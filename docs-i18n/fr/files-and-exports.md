@@ -1,0 +1,56 @@
+# Fichiers et exports
+
+## Projets
+
+| Action | Résultat |
+|---|---|
+| Enregistrer (`Ctrl+S`) | Écrit le dossier du projet (application de bureau) ou le télécharge sous `Name.zip` (navigateur) |
+| Ouvrir (`Ctrl+O`) | Lit `Name.json` ; l'application de bureau ouvre aussi un dossier de projet |
+| Copier le lien | Encode le projet dans l'adresse de la page |
+
+Le dossier du projet contient :
+
+```
+Name/
+  Name.json
+  images/    abaque, schéma et graphes, en SVG et PNG
+  data/      points.csv, sweep.csv, circles.csv
+  netlists/  Name.cir (LTspice), Name.ckt (format Smith)
+```
+
+Une sortie qui ne peut pas être produite est sautée, et le message d'état indique laquelle. Dans
+l'application de bureau, `Name.json` est réenregistré environ 3 s après chaque modification, le titre de la
+fenêtre affiche `Name •` tant que le projet n'est pas enregistré, et le menu Fichier liste les projets
+récents. L'application n'écrit que dans le dossier du projet ouvert.
+
+Un lien est limité à environ 6000 caractères : pour partager une grande charge tabulée, passez plutôt par le
+fichier JSON. Le mode d'affichage (Z / Y, graduations, thème) et l'historique d'annulation ne sont pas
+enregistrés dans le projet.
+
+## Imports
+
+Les fichiers suivants sont importés comme charge :
+
+- Touchstone `.s1p` et `.s2p` (version 1.x, formats MA / DB / RI, unités de Hz à GHz). Pour un `.s2p`, le
+  port 2 est fermé sur une charge de votre choix.
+- Fichiers CITI, paramètres de bruit compris. Seul le premier bloc de données est lu.
+- Tableaux CSV « fréquence, R, X ». Cela couvre les fichiers `LastZ.txt` d'EZNEC.
+
+Un fichier déposé sur la fenêtre s'ouvre directement : un fichier `.json` comme projet, tout autre fichier
+comme mesure.
+
+## Exports
+
+| Export | Format |
+|---|---|
+| Abaque | SVG, PNG, presse-papiers |
+| Schéma | SVG |
+| Points, sweep et cercles | CSV (séparateur `;` ou `,`) |
+| Netlist LTspice | `.cir` |
+| Netlist au format Smith | `.ckt` (format de Dellsperger) |
+
+Le CSV des cercles donne le centre et le rayon de chaque cercle dans le plan Γ.
+
+!!! warning "Netlist LTspice"
+    La netlist LTspice est vérifiée par un solveur indépendant, pas par LTspice lui-même. Une charge fixe
+    ou tabulée est remplacée par son équivalent série à f0, et les pertes des lignes sont constantes.

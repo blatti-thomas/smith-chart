@@ -21,6 +21,33 @@ nav = [
   { "Limitations" = "limitations.md" },
 ]
 
+# Language selector: one site per language, same pages in each (docs/ is English,
+# docs-i18n/<lang>/ the translations). Keep the five lists of pages in step.
+[[project.extra.alternate]]
+name = "English"
+link = "/smith-chart/"
+lang = "en"
+
+[[project.extra.alternate]]
+name = "Français"
+link = "/smith-chart/fr/"
+lang = "fr"
+
+[[project.extra.alternate]]
+name = "Deutsch"
+link = "/smith-chart/de/"
+lang = "de"
+
+[[project.extra.alternate]]
+name = "Italiano"
+link = "/smith-chart/it/"
+lang = "it"
+
+[[project.extra.alternate]]
+name = "Español"
+link = "/smith-chart/es/"
+lang = "es"
+
 [project.theme]
 language = "en"
 features = [

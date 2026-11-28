@@ -1,0 +1,70 @@
+# Documentation in fr: same as zensical.toml except the language-specific values. Built into site/fr/ by build-docs.sh.
+[project]
+site_name = "Smith Chart"
+site_description = "Abaque de Smith interactif et outil d'adaptation d'impédance pour les cours de conception RF."
+site_author = "Thomas Blatti"
+site_url = "https://blatti-thomas.github.io/smith-chart/fr/"
+repo_url = "https://github.com/blatti-thomas/smith-chart"
+repo_name = "blatti-thomas/smith-chart"
+copyright = "Licence MIT"
+docs_dir = "docs-i18n/fr"
+site_dir = "site/fr"
+nav = [
+  { "Accueil" = "index.md" },
+  { "Prise en main" = "getting-started.md" },
+  { "Abaque et points" = "chart-and-points.md" },
+  { "Éléments du réseau" = "network-elements.md" },
+  { "Adaptation automatique" = "matching.md" },
+  { "Amplificateur" = "amplifier.md" },
+  { "Fichiers et exports" = "files-and-exports.md" },
+  { "Réglages" = "settings.md" },
+  { "Mises à jour de l'application" = "updates.md" },
+  { "Limites" = "limitations.md" },
+]
+
+# Language selector: one site per language, same pages in each (docs/ is English,
+# docs-i18n/<lang>/ the translations). Keep the five lists of pages in step.
+[[project.extra.alternate]]
+name = "English"
+link = "/smith-chart/"
+lang = "en"
+
+[[project.extra.alternate]]
+name = "Français"
+link = "/smith-chart/fr/"
+lang = "fr"
+
+[[project.extra.alternate]]
+name = "Deutsch"
+link = "/smith-chart/de/"
+lang = "de"
+
+[[project.extra.alternate]]
+name = "Italiano"
+link = "/smith-chart/it/"
+lang = "it"
+
+[[project.extra.alternate]]
+name = "Español"
+link = "/smith-chart/es/"
+lang = "es"
+
+[project.theme]
+language = "fr"
+features = [
+  "navigation.instant",
+  "navigation.footer",
+  "content.code.copy",
+]
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: light)"
+scheme = "default"
+toggle.icon = "lucide/sun"
+toggle.name = "Passer en mode sombre"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: dark)"
+scheme = "slate"
+toggle.icon = "lucide/moon"
+toggle.name = "Passer en mode clair"

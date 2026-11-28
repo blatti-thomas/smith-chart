@@ -1,0 +1,70 @@
+# Documentation in de: same as zensical.toml except the language-specific values. Built into site/de/ by build-docs.sh.
+[project]
+site_name = "Smith Chart"
+site_description = "Interaktives Smith-Diagramm und Werkzeug zur Impedanzanpassung für HF-Kurse."
+site_author = "Thomas Blatti"
+site_url = "https://blatti-thomas.github.io/smith-chart/de/"
+repo_url = "https://github.com/blatti-thomas/smith-chart"
+repo_name = "blatti-thomas/smith-chart"
+copyright = "MIT-Lizenz"
+docs_dir = "docs-i18n/de"
+site_dir = "site/de"
+nav = [
+  { "Startseite" = "index.md" },
+  { "Erste Schritte" = "getting-started.md" },
+  { "Diagramm und Punkte" = "chart-and-points.md" },
+  { "Netzwerkelemente" = "network-elements.md" },
+  { "Automatische Anpassung" = "matching.md" },
+  { "Verstärker" = "amplifier.md" },
+  { "Dateien und Exporte" = "files-and-exports.md" },
+  { "Einstellungen" = "settings.md" },
+  { "Updates der Anwendung" = "updates.md" },
+  { "Einschränkungen" = "limitations.md" },
+]
+
+# Language selector: one site per language, same pages in each (docs/ is English,
+# docs-i18n/<lang>/ the translations). Keep the five lists of pages in step.
+[[project.extra.alternate]]
+name = "English"
+link = "/smith-chart/"
+lang = "en"
+
+[[project.extra.alternate]]
+name = "Français"
+link = "/smith-chart/fr/"
+lang = "fr"
+
+[[project.extra.alternate]]
+name = "Deutsch"
+link = "/smith-chart/de/"
+lang = "de"
+
+[[project.extra.alternate]]
+name = "Italiano"
+link = "/smith-chart/it/"
+lang = "it"
+
+[[project.extra.alternate]]
+name = "Español"
+link = "/smith-chart/es/"
+lang = "es"
+
+[project.theme]
+language = "de"
+features = [
+  "navigation.instant",
+  "navigation.footer",
+  "content.code.copy",
+]
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: light)"
+scheme = "default"
+toggle.icon = "lucide/sun"
+toggle.name = "Zum dunklen Modus wechseln"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: dark)"
+scheme = "slate"
+toggle.icon = "lucide/moon"
+toggle.name = "Zum hellen Modus wechseln"

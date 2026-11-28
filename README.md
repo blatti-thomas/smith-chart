@@ -72,6 +72,8 @@ You can also skip the installer: download the repository and open `index.html` i
 | `i18n-check.mjs` | Checks that every UI string is translated in every language: `node i18n-check.mjs` |
 | `SPEC.md` | Specification: functions taken from Smith, added, excluded, and why |
 | `docs/screenshots/` | Images shown in this README |
+| `docs/`, `docs-i18n/<lang>/` | Online documentation in English and in French, German, Italian, Spanish (same pages in each); `sh build-docs.sh` builds all five into `site/` with Zensical. A change to a page goes into every language |
+| `zensical.toml`, `zensical.<lang>.toml` | Documentation settings, one file per language |
 | `main.js`, `package.json` | Desktop wrapper (Electron) used to build the Windows, macOS and Linux apps |
 | `preload.js`, `project-files.js` | Bridge to the page, and project-folder access of the desktop app (writes only inside the open project folder) |
 

@@ -1,0 +1,57 @@
+# Dateien und Exporte
+
+## Projekte
+
+| Aktion | Ergebnis |
+|---|---|
+| Speichern (`Strg+S`) | Schreibt den Projektordner (Desktop-Anwendung) oder lädt ihn als `Name.zip` herunter (Browser) |
+| Öffnen (`Strg+O`) | Liest `Name.json`; die Desktop-Anwendung öffnet auch einen Projektordner |
+| Link kopieren | Kodiert das Projekt in der Adresse der Seite |
+
+Der Projektordner enthält:
+
+```
+Name/
+  Name.json
+  images/    Diagramm, Schaltplan und Kurven, als SVG und PNG
+  data/      points.csv, sweep.csv, circles.csv
+  netlists/  Name.cir (LTspice), Name.ckt (Smith-Format)
+```
+
+Eine Ausgabe, die nicht erzeugt werden kann, wird übersprungen, und die Statusmeldung nennt sie. In der
+Desktop-Anwendung wird `Name.json` etwa 3 s nach jeder Änderung erneut gespeichert, der Fenstertitel zeigt
+`Name •`, bis das Projekt gespeichert ist, und das Menü Datei listet die zuletzt verwendeten Projekte auf.
+Die Anwendung schreibt nur innerhalb des geöffneten Projektordners.
+
+Ein Link ist auf etwa 6000 Zeichen begrenzt: Eine grosse tabellierte Last teilen Sie besser über die
+JSON-Datei. Der Anzeigemodus (Z / Y, Skalenteilung, Design) und der Rückgängig-Verlauf werden nicht im
+Projekt gespeichert.
+
+## Importe
+
+Diese Dateien werden als Last importiert:
+
+- Touchstone `.s1p` und `.s2p` (Version 1.x, Formate MA / DB / RI, Einheiten Hz bis GHz). Bei einer
+  `.s2p` wird Tor 2 mit einer Last Ihrer Wahl abgeschlossen.
+- CITI-Dateien, einschliesslich Rauschparametern. Nur der erste Datenblock wird gelesen.
+- CSV-Tabellen „Frequenz, R, X“. Damit sind auch EZNEC-Dateien `LastZ.txt` abgedeckt.
+
+Eine auf das Fenster gezogene Datei wird direkt geöffnet: eine `.json`-Datei als Projekt, alles andere als
+Messung.
+
+## Exporte
+
+| Export | Format |
+|---|---|
+| Diagramm | SVG, PNG, Zwischenablage |
+| Schaltplan | SVG |
+| Punkte, Durchlauf und Kreise | CSV (Trennzeichen `;` oder `,`) |
+| LTspice-Netzliste | `.cir` |
+| Netzliste im Smith-Format | `.ckt` (Format von Dellsperger) |
+
+Die Kreis-CSV gibt Mittelpunkt und Radius jedes Kreises in der Γ-Ebene an.
+
+!!! warning "LTspice-Netzliste"
+    Die LTspice-Netzliste wird von einem unabhängigen Solver geprüft, nicht von LTspice selbst. Eine feste
+    oder tabellierte Last wird durch ihr Serienersatzschaltbild bei f0 ersetzt, und die Leitungsverluste
+    sind konstant.

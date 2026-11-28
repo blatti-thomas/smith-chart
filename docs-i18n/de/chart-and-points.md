@@ -1,0 +1,87 @@
+# Diagramm und Punkte
+
+## Ebenen und Raster
+
+Das Diagramm zeigt die Z-Ebene, die Y-Ebene oder beide überlagert (Menü Ansicht). Die Rasterdichte passt
+sich der Zoomstufe an. Die Beschriftungen sind normiert oder in Ω / mS.
+
+Die Option „Erweitertes Diagramm“ zeigt das Diagramm bis |Γ| = 2, mit dem Raster des Bereichs r < 0.
+Punkte mit |Γ| > 1 werden als „Aktiv / instabil“ gekennzeichnet.
+
+Das Diagramm verwendet standardmässig drei Farbtöne: Z in Rot, Y in Blau, den Frequenzdurchlauf in Grün.
+Trajektorien, Kreise und die Auswahl werden in Tinte gezeichnet und durch die Strichart und eine
+Beschriftung unterschieden. Diese Palette wurde auf Farbenblindheit geprüft. Sie können sie in den
+[Einstellungen](settings.md) ändern.
+
+## Navigieren
+
+| Aktion | Wirkung |
+|---|---|
+| Mausrad | Zoom, auf den Mauszeiger zentriert |
+| Hintergrund ziehen | Verschieben |
+| `0` oder Schaltfläche „Anpassen“ | Ansicht anpassen |
+| Doppelklick ins Diagramm | Einen Datenpunkt hinzufügen |
+| `+` `−` und Pfeiltasten | Zoomen und verschieben mit der Tastatur |
+
+## Punkte
+
+Das Werkzeug verwendet dieselben Bezeichnungen wie Smith:
+
+| Punkt | Bedeutung |
+|---|---|
+| **DP** (data point, Datenpunkt) | Ein Lastpunkt, den Sie eingeben. Der aktive DP (standardmässig DP1) ist die Last des Projekts. |
+| **TP** (transformed point, transformierter Punkt) | Die Impedanz nach jedem Element: TP2 folgt auf das erste Element, TP3 auf das zweite usw. |
+| **SP** (sweep point, Sweep-Punkt) | Ein Abtastwert des Frequenzdurchlaufs. |
+
+Das Ziehen eines TP-Punkts stimmt das Element, das an diesem Punkt endet, entlang seiner Ortskurve ab. Das
+Ziehen des aktiven DP verschiebt eine feste Last.
+
+### Mehrere Datenpunkte
+
+Ein Doppelklick ins Diagramm fügt an dieser Stelle einen Datenpunkt hinzu (seine Impedanz wird aus Γ bei
+der aktuellen Zoomstufe gelesen) und macht ihn zur Last. Ausserhalb der Kreisscheibe |Γ| ≤ 1 wird nichts
+hinzugefügt, und ein Projekt enthält höchstens 100 Datenpunkte. Der neue Punkt heisst DPn, wobei n seine
+Position in der Liste ist: Nach einer Entfernung kann eine Nummer wiederverwendet werden.
+
+Die übrigen Datenpunkte bleiben im Diagramm, in Tinte mit ihrer Beschriftung; dort können sie weder
+ausgewählt noch gezogen werden. Die Tabelle „Punkte“ listet sie auf: Ein Klick auf eine Zeile macht diesen
+Punkt zur Last, die Schaltfläche × entfernt ihn (der letzte bleibt erhalten). Das Aktivieren oder
+Hinzufügen eines Punkts ersetzt eine R-L-C- oder Z(f)-Last durch eine feste Impedanz; eine Meldung weist
+darauf hin, und Rückgängig stellt die Last wieder her. Die Liste wird in der Projektdatei und im Link
+gespeichert; ein älteres Projekt wird mit einem einzigen Datenpunkt geöffnet, seiner Last.
+
+## Anzeige der Werte
+
+Das Anzeigefeld liefert Z, Y, Γ (Real-/Imaginärteil und Betrag/Phase), VSWR, Rückflussdämpfung,
+Fehlanpassungsdämpfung, Q, die normierten Werte sowie die Serien- und Parallelersatzschaltung. Es zeigt
+die Werte für den Cursor, einen Punkt unter dem Mauszeiger, einen Abtastwert des Durchlaufs oder,
+standardmässig, den Netzwerkeingang.
+
+## Frequenzdurchlauf und Diagramme
+
+Das Feld „Frequenzdurchlauf“ legt Start, Ende und Anzahl der Punkte fest, auf linearer oder
+logarithmischer Skala. Der Durchlauf wird im Diagramm grün gezeichnet, mit einem Pfeil in Richtung
+steigender Frequenz, und wird während des Abstimmens laufend neu berechnet.
+
+Jedes der drei Frequenzdiagramme hat ein Formatmenü, wie bei einem Netzwerkanalysator:
+
+- Log Mag (|S11| in dB) und Lin Mag (|Γ|)
+- Phase von Γ
+- VSWR, Rückflussdämpfung, Fehlanpassungsdämpfung
+- Realteil, Imaginärteil und Betrag von Zin
+- Gruppenlaufzeit von Γ (−dφ/dω, in ns)
+
+Die gewählten Formate sind eine Benutzereinstellung, die von einer Sitzung zur nächsten erhalten bleibt;
+sie gehören nicht zum Projekt. Fährt man mit der Maus über ein Diagramm, bewegt sich der Cursor im
+Smith-Diagramm, und umgekehrt.
+
+## Kreise
+
+Das Feld „Kreise“ zeichnet Kreise konstanten VSWR und konstanter Güte Q, mit Schaltflächen für
+Voreinstellungen (VSWR 1.2 … 10, Q 0.2 … 10) und Schaltern für die Beschriftungen im Diagramm.
+
+## Vorlesungsmodus
+
+Der Vorlesungsmodus zeigt für jedes Element den Kreis konstanten r oder konstanten g, dem es folgt, mit
+einer Beschriftung Δx / Δb wie auf den Vorlesungsfolien, sowie die Symmetrie z ↔ y bezüglich des
+Mittelpunkts.

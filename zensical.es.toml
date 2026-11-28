@@ -1,0 +1,70 @@
+# Documentation in es: same as zensical.toml except the language-specific values. Built into site/es/ by build-docs.sh.
+[project]
+site_name = "Smith Chart"
+site_description = "Carta de Smith interactiva y herramienta de adaptación de impedancias para cursos de diseño RF."
+site_author = "Thomas Blatti"
+site_url = "https://blatti-thomas.github.io/smith-chart/es/"
+repo_url = "https://github.com/blatti-thomas/smith-chart"
+repo_name = "blatti-thomas/smith-chart"
+copyright = "Licencia MIT"
+docs_dir = "docs-i18n/es"
+site_dir = "site/es"
+nav = [
+  { "Inicio" = "index.md" },
+  { "Primeros pasos" = "getting-started.md" },
+  { "Carta y puntos" = "chart-and-points.md" },
+  { "Elementos de la red" = "network-elements.md" },
+  { "Adaptación automática" = "matching.md" },
+  { "Amplificador" = "amplifier.md" },
+  { "Archivos y exportaciones" = "files-and-exports.md" },
+  { "Ajustes" = "settings.md" },
+  { "Actualizaciones de la aplicación" = "updates.md" },
+  { "Limitaciones" = "limitations.md" },
+]
+
+# Language selector: one site per language, same pages in each (docs/ is English,
+# docs-i18n/<lang>/ the translations). Keep the five lists of pages in step.
+[[project.extra.alternate]]
+name = "English"
+link = "/smith-chart/"
+lang = "en"
+
+[[project.extra.alternate]]
+name = "Français"
+link = "/smith-chart/fr/"
+lang = "fr"
+
+[[project.extra.alternate]]
+name = "Deutsch"
+link = "/smith-chart/de/"
+lang = "de"
+
+[[project.extra.alternate]]
+name = "Italiano"
+link = "/smith-chart/it/"
+lang = "it"
+
+[[project.extra.alternate]]
+name = "Español"
+link = "/smith-chart/es/"
+lang = "es"
+
+[project.theme]
+language = "es"
+features = [
+  "navigation.instant",
+  "navigation.footer",
+  "content.code.copy",
+]
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: light)"
+scheme = "default"
+toggle.icon = "lucide/sun"
+toggle.name = "Cambiar a modo oscuro"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: dark)"
+scheme = "slate"
+toggle.icon = "lucide/moon"
+toggle.name = "Cambiar a modo claro"

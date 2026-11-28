@@ -1,0 +1,85 @@
+# Abaque et points
+
+## Plans et grille
+
+L'abaque montre le plan Z, le plan Y ou les deux superposés (menu Affichage). La densité de la grille
+s'adapte au niveau de zoom. Les graduations sont normalisées ou en Ω / mS.
+
+L'option « Abaque étendu » montre l'abaque jusqu'à |Γ| = 2, avec la grille de la région r < 0. Les points
+où |Γ| > 1 sont signalés « Actif / instable ».
+
+Par défaut, l'abaque utilise trois teintes : Z en rouge, Y en bleu, le sweep en fréquence en vert. Les
+trajectoires, les cercles et la sélection sont tracés à l'encre et se distinguent par le style du trait et
+par une étiquette. Cette palette a été vérifiée pour le daltonisme. Vous pouvez la modifier dans les
+[réglages](settings.md).
+
+## Naviguer
+
+| Geste | Effet |
+|---|---|
+| Molette de la souris | Zoom, centré sur le pointeur |
+| Glisser le fond | Déplacement |
+| `0` ou le bouton Ajuster | Ajustement à la fenêtre |
+| Double-clic sur l'abaque | Ajoute un point de données |
+| `+` `−` et flèches | Zoom et déplacement au clavier |
+
+## Points
+
+L'outil reprend les noms de Smith :
+
+| Point | Signification |
+|---|---|
+| **DP** (data point, point de données) | Un point de charge que vous saisissez. Le DP actif (DP1 par défaut) est la charge du projet. |
+| **TP** (transformed point, point transformé) | L'impédance après chaque élément : TP2 suit le premier élément, TP3 le deuxième, et ainsi de suite. |
+| **SP** (sweep point) | Un échantillon du sweep en fréquence. |
+
+Glisser un point TP règle l'élément qui se termine à ce point, le long de son lieu. Glisser le DP actif
+déplace une charge fixe.
+
+### Plusieurs points de données
+
+Un double-clic dans l'abaque ajoute un point de données à cet endroit (son impédance est lue à partir de Γ,
+au zoom courant) et en fait la charge. Rien n'est ajouté hors du disque |Γ| ≤ 1, et un projet contient au
+plus 100 points de données. Le nouveau point est nommé DPn, n étant sa place dans la liste : après une
+suppression, un numéro peut être réutilisé.
+
+Les autres points de données restent sur l'abaque, à l'encre avec leur étiquette ; on ne peut ni les y
+sélectionner ni les y glisser. Le tableau « Points » les énumère : cliquez sur une ligne pour faire de ce
+point la charge, ou retirez-le avec son bouton × (le dernier reste). Activer ou ajouter un point remplace
+une charge R-L-C ou Z(f) par une impédance fixe ; un message l'indique, et Annuler rétablit la charge. La
+liste est enregistrée dans le fichier de projet et dans le lien ; un projet plus ancien s'ouvre avec un
+seul point de données, sa charge.
+
+## Lecture des valeurs
+
+Le panneau de lecture donne Z, Y, Γ (partie réelle / imaginaire et module / phase), le VSWR, la perte de
+retour, la perte de désadaptation, Q, les valeurs normalisées et les composants équivalents série et
+parallèle. Il affiche les valeurs du curseur, d'un point survolé, d'un échantillon du sweep ou, par défaut,
+de l'entrée du réseau.
+
+## Sweep en fréquence et graphes
+
+Le panneau « Sweep en fréquence » fixe le début, la fin et le nombre de points, sur une échelle linéaire ou
+logarithmique. Le sweep est tracé en vert sur l'abaque, avec une flèche dans le sens des fréquences
+croissantes, et il est recalculé en direct pendant le réglage.
+
+Chacun des trois graphes en fréquence a un menu de format, comme sur un analyseur de réseau :
+
+- Log Mag (|S11| en dB) et Lin Mag (|Γ|)
+- Phase de Γ
+- VSWR, perte de retour, perte de désadaptation
+- Partie réelle, partie imaginaire et module de Zin
+- Retard de groupe de Γ (−dφ/dω, en ns)
+
+Les formats choisis sont un réglage de l'utilisateur, conservé d'une session à l'autre ; ils ne font pas
+partie du projet. Survoler un graphe déplace le curseur sur l'abaque, et inversement.
+
+## Cercles
+
+Le panneau « Cercles » trace des cercles de VSWR constant et de Q constant, avec des boutons de préréglage
+(VSWR 1.2 … 10, Q 0.2 … 10) et des cases pour les étiquettes sur l'abaque.
+
+## Mode cours
+
+Le mode cours montre, pour chaque élément, le cercle à r constant ou à g constant qu'il suit, avec une
+étiquette Δx / Δb comme sur les transparents du cours, ainsi que la symétrie z ↔ y par rapport au centre.

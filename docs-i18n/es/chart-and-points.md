@@ -1,0 +1,83 @@
+# Carta y puntos
+
+## Planos y cuadrícula
+
+La carta muestra el plano Z, el plano Y o ambos superpuestos (menú «Ver»). La densidad de la cuadrícula se
+adapta al nivel de zoom. Las etiquetas están normalizadas o en Ω / mS.
+
+La opción «Carta extendida» muestra la carta hasta |Γ| = 2, con la cuadrícula de la región r < 0. Los
+puntos con |Γ| > 1 se señalan como «Activo / inestable».
+
+Por defecto, la carta usa tres tonos: Z en rojo, Y en azul y el barrido en frecuencia en verde. Las
+trayectorias, los círculos y la selección se dibujan en tinta y se distinguen por el tipo de trazo y una
+etiqueta. Esta paleta se ha comprobado para el daltonismo. Puede cambiarla en los [ajustes](settings.md).
+
+## Navegar
+
+| Gesto | Efecto |
+|---|---|
+| Rueda del ratón | Zoom, centrado en el puntero |
+| Arrastrar el fondo | Desplazar |
+| `0` o el botón «Ajustar» | Ajustar la vista |
+| Doble clic en la carta | Añadir un punto de datos |
+| `+` `−` y flechas | Zoom y desplazamiento con el teclado |
+
+## Puntos
+
+La herramienta usa los mismos nombres que Smith:
+
+| Punto | Significado |
+|---|---|
+| **DP** (punto de datos) | Un punto de carga que usted introduce. El DP activo (DP1 por defecto) es la carga del proyecto. |
+| **TP** (punto transformado) | La impedancia después de cada elemento: TP2 sigue al primer elemento, TP3 al segundo, y así sucesivamente. |
+| **SP** (punto de barrido) | Una muestra del barrido en frecuencia. |
+
+Arrastrar un punto TP ajusta el elemento que termina en ese punto, a lo largo de su lugar geométrico.
+Arrastrar el DP activo desplaza una carga fija.
+
+### Varios puntos de datos
+
+Un doble clic dentro de la carta añade un punto de datos en esa posición (su impedancia se lee a partir de
+Γ, con el zoom actual) y lo convierte en la carga. No se añade nada fuera del disco |Γ| ≤ 1, y un proyecto
+contiene como máximo 100 puntos de datos. El nuevo punto se llama DPn, siendo n su posición en la lista:
+tras una eliminación, un número puede volver a usarse.
+
+Los demás puntos de datos permanecen en la carta, en tinta y con su etiqueta; ahí no se pueden seleccionar
+ni arrastrar. La tabla «Puntos» los enumera: haga clic en una fila para convertir ese punto en la carga, o
+quítelo con su botón × (el último se conserva). Activar o añadir un punto sustituye una carga R-L-C o Z(f)
+por una impedancia fija; un mensaje lo indica, y deshacer recupera la carga. La lista se guarda en el
+archivo del proyecto y en el enlace; un proyecto más antiguo se abre con un solo punto de datos, su carga.
+
+## Lectura
+
+El panel de lectura da Z, Y, Γ (re/im y módulo/fase), VSWR, pérdida de retorno, pérdida por
+desadaptación, Q, los valores normalizados y los componentes equivalentes serie y paralelo. Muestra los
+valores del cursor, de un punto sobrevolado, de una muestra del barrido o, por defecto, de la entrada de
+la red.
+
+## Barrido en frecuencia y gráficos
+
+El panel «Barrido en frecuencia» fija el inicio, el final y el número de puntos, en escala lineal o
+logarítmica. El barrido se dibuja en verde en la carta, con una flecha en el sentido de la frecuencia
+creciente, y se recalcula en directo mientras usted ajusta.
+
+Cada uno de los tres gráficos en frecuencia tiene un menú de formato, como en un analizador de redes:
+
+- Log Mag (|S11| en dB) y Lin Mag (|Γ|)
+- Fase de Γ
+- VSWR, pérdida de retorno, pérdida por desadaptación
+- Parte real, parte imaginaria y módulo de Zin
+- Retardo de grupo de Γ (−dφ/dω, en ns)
+
+Los formatos elegidos son un ajuste del usuario, conservado de una sesión a otra; no forman parte del
+proyecto. Pasar el ratón sobre un gráfico mueve el cursor en la carta, y viceversa.
+
+## Círculos
+
+El panel «Círculos» dibuja círculos de VSWR constante y de Q constante, con botones predefinidos (VSWR
+1.2 … 10, Q 0.2 … 10) e interruptores para las etiquetas de la carta.
+
+## Modo curso
+
+El «Modo curso» muestra, para cada elemento, el círculo de r constante o de g constante que sigue, con una
+etiqueta Δx / Δb como en las diapositivas del curso, y la simetría z ↔ y respecto al centro.

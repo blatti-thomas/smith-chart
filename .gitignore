@@ -6,3 +6,4 @@ out/
 # Documentation (Zensical)
 site/
 .cache/
+docs-i18n/*/screenshots/

@@ -1,0 +1,57 @@
+# Elementos de la red
+
+La red se construye desde la carga hacia la fuente. Un elemento en serie desplaza la impedancia a lo largo
+de un círculo de r constante; un elemento en paralelo la desplaza a lo largo de un círculo de g constante.
+Cada elemento dibuja su trayectoria en la carta, muestreada de cero a su valor.
+
+## Carga
+
+La carga (el punto de datos activo, DP1 por defecto) puede ser:
+
+- una impedancia fija, introducida como Z, Y, valor normalizado, Γ o S11 (dB y fase);
+- un circuito R-L-C serie o paralelo;
+- una tabla Z(f), importada de un archivo Touchstone, CITI o CSV.
+
+Durante un barrido, una impedancia fija permanece fija (como en Smith), un circuito R-L-C varía con la
+frecuencia, y una tabla se interpola linealmente sobre Γ, sin extrapolación.
+
+## Elementos concentrados
+
+R, L y C, en serie o en paralelo. L y C admiten un Q finito: la resistencia serie se da directamente o se
+deduce de un Q a una frecuencia. Esta resistencia es constante con la frecuencia.
+
+Z_L = jωL, Z_C = 1/(jωC), ω = 2πf.
+
+## Líneas
+
+Una línea de transmisión en serie tiene una impedancia característica Zc, una permitividad efectiva εr_eff
+y una longitud en grados, en λ o en mm (eléctrica o física).
+
+- La longitud eléctrica se define a una frecuencia de referencia. La línea conserva su longitud física
+  cuando la frecuencia varía.
+- Longitud física = longitud eléctrica / √εr_eff.
+- La atenuación α está en dB por metro de longitud física. Por defecto sigue α·√(f/f_ref) (pérdidas en el
+  conductor); también puede ser constante.
+- La trayectoria se dibuja incluso con pérdidas.
+
+## Stubs
+
+Stubs en paralelo, abiertos o en cortocircuito, con pérdidas opcionales:
+
+- stub abierto: Y = tanh(γl)/Zc;
+- stub en cortocircuito: Y = coth(γl)/Zc.
+
+## Transformador ideal
+
+Un transformador ideal de relación n da Zin = n²·Z, con n = espiras del lado de la fuente / espiras del
+lado de la carga. El sentido de la relación se indica en la interfaz.
+
+## Combinaciones R-L-C
+
+Un circuito R-L-C paralelo insertado en serie, un circuito R-L-C serie insertado en paralelo, y las otras
+dos combinaciones.
+
+## Valores nulos e infinitos
+
+Se acepta un valor de elemento nulo o infinito: el elemento se vuelve transparente o bloqueante. El motor
+trata los cortocircuitos y los circuitos abiertos de forma exacta, sin división antes de la visualización.
