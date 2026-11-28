@@ -1,6 +1,6 @@
 # Smith-Diagramm
 
-Smith-Diagramm (Smith Chart) ist ein interaktives Smith-Diagramm und Werkzeug zur Impedanzanpassung. Es
+Smith Chart ist ein interaktives Werkzeug für das Smith-Diagramm und die Impedanzanpassung. Es
 wurde für den Kurs SysRF (HEIG-VD, Kapitel 8) entwickelt, um Smith V3.10 von F. Dellsperger zu ersetzen.
 Das ganze Werkzeug besteht aus einer einzigen HTML-Datei: Es braucht weder Installation noch
 Netzwerkverbindung. Die Oberfläche ist auf Englisch, Französisch, Deutsch, Italienisch und Spanisch

@@ -11,7 +11,7 @@ docs_dir = "docs-i18n/it"
 site_dir = "site/it"
 nav = [
   { "Home" = "index.md" },
-  { "Primi passi" = "getting-started.md" },
+  { "Per iniziare" = "getting-started.md" },
   { "Carta e punti" = "chart-and-points.md" },
   { "Elementi della rete" = "network-elements.md" },
   { "Adattamento automatico" = "matching.md" },
@@ -19,7 +19,7 @@ nav = [
   { "File ed esportazioni" = "files-and-exports.md" },
   { "Impostazioni" = "settings.md" },
   { "Aggiornamenti dell'applicazione" = "updates.md" },
-  { "Limitazioni" = "limitations.md" },
+  { "Limiti" = "limitations.md" },
 ]
 
 # Language selector: one site per language, same pages in each (docs/ is English,

@@ -10,7 +10,7 @@ puntos con |Γ| > 1 se señalan como «Activo / inestable».
 
 Por defecto, la carta usa tres tonos: Z en rojo, Y en azul y el barrido en frecuencia en verde. Las
 trayectorias, los círculos y la selección se dibujan en tinta y se distinguen por el tipo de trazo y una
-etiqueta. Esta paleta se ha comprobado para el daltonismo. Puede cambiarla en los [ajustes](settings.md).
+etiqueta. Esta paleta se ha validado para personas con daltonismo. Puede cambiarla en los [ajustes](settings.md).
 
 ## Navegar
 

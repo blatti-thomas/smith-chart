@@ -1,4 +1,4 @@
-# Primi passi
+# Per iniziare
 
 ## La finestra
 
@@ -62,7 +62,7 @@ Prefissi e unità distinguono maiuscole e minuscole: `m` è milli, `M` è mega. 
 | `Canc` | Elimina l'elemento selezionato |
 | `Esc` | Deseleziona, o chiude un menu |
 | ← → | Spostamento nello schema |
-| `+` `−` `0` e frecce | Zoom, adattamento e spostamento della carta |
+| `+` `−` `0` e frecce | Zoom, adatta la vista e spostamento della carta |
 
 ## Condividere un progetto
 

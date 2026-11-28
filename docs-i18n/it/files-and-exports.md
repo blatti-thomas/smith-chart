@@ -4,23 +4,23 @@
 
 | Azione | Risultato |
 |---|---|
-| Salva (`Ctrl+S`) | Scrive la cartella del progetto (applicazione desktop) o la scarica come `Name.zip` (browser) |
-| Apri (`Ctrl+O`) | Legge `Name.json`; l'applicazione desktop apre anche una cartella di progetto |
+| Salva (`Ctrl+S`) | Scrive la cartella del progetto (applicazione desktop) o la scarica come `Nome.zip` (browser) |
+| Apri (`Ctrl+O`) | Legge `Nome.json`; l'applicazione desktop apre anche una cartella di progetto |
 | Copia il link | Codifica il progetto nell'indirizzo della pagina |
 
 La cartella del progetto contiene:
 
 ```
-Name/
-  Name.json
+Nome/
+  Nome.json
   images/    carta, schema e grafici, in SVG e PNG
   data/      points.csv, sweep.csv, circles.csv
-  netlists/  Name.cir (LTspice), Name.ckt (formato Smith)
+  netlists/  Nome.cir (LTspice), Nome.ckt (formato Smith)
 ```
 
 Un file di uscita che non può essere prodotto viene saltato, e il messaggio di stato indica quale.
-Nell'applicazione desktop, `Name.json` viene salvato di nuovo circa 3 s dopo ogni modifica, il titolo della
-finestra mostra `Name •` finché il progetto non è salvato, e il menu File elenca i progetti recenti.
+Nell'applicazione desktop, `Nome.json` viene salvato di nuovo circa 3 s dopo ogni modifica, il titolo della
+finestra mostra `Nome •` finché il progetto non è salvato, e il menu File elenca i progetti recenti.
 L'applicazione scrive solo all'interno della cartella del progetto aperto.
 
 Un link è limitato a circa 6000 caratteri: per condividere un carico tabulato voluminoso, usare il file
@@ -52,5 +52,5 @@ come misura.
 Il CSV dei cerchi fornisce il centro e il raggio di ciascun cerchio nel piano Γ.
 
 !!! warning "Netlist LTspice"
-    La netlist LTspice è verificata da un solutore indipendente, non da LTspice stesso. Un carico fisso o
+    La netlist LTspice è verificata da un risolutore indipendente, non da LTspice stesso. Un carico fisso o
     tabulato è sostituito dal suo equivalente serie a f0, e le perdite delle linee sono costanti.

@@ -23,7 +23,7 @@
   2 Tore.
 - CSV-Tabellen akzeptieren kein Dezimalkomma.
 - Die LTspice-Netzliste wird von einem unabhängigen Solver geprüft, nicht von LTspice selbst. Eine feste
-  oder tabellierte Last wird durch ihr Serienersatzschaltbild bei f0 ersetzt; die Leitungsverluste sind
+  oder tabellierte Last wird durch ihre Serienersatzschaltung bei f0 ersetzt; die Leitungsverluste sind
   konstant.
 - Netzliste im Smith-Format: Die Richtung des Transformators ist von Dellsperger nicht dokumentiert, und
   die Serienwiderstände der Bauteile werden nicht geschrieben.

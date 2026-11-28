@@ -21,7 +21,7 @@ Bei π und T ist Q die höchste Knotengüte innerhalb des Netzwerks.
 
 Die Lösungen werden nach maximaler Knotengüte Q und nach tatsächlicher Bandbreite geordnet. Die Bandbreite
 ist der Bereich um f0, in dem die Rückflussdämpfung über einem Schwellwert bleibt. Sie wird gemessen, indem
-das synthetisierte Netzwerk mit dem Lastmodell des Projekts durchgestimmt wird. Jede Lösung zeigt
+das synthetisierte Netzwerk mit dem Lastmodell des Projekts über der Frequenz durchlaufen wird. Jede Lösung zeigt
 ausserdem, ob sie ein Tiefpass oder ein Hochpass ist und ob sie Gleichstrom durchlässt oder sperrt.
 
 ## Normwerte

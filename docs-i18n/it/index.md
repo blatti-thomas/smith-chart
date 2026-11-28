@@ -5,10 +5,10 @@ realizzata per il corso SysRF (HEIG-VD, capitolo 8) per sostituire Smith V3.10 d
 strumento è un unico file HTML: non richiede installazione né connessione di rete. L'interfaccia è
 disponibile in inglese, francese, tedesco, italiano e spagnolo.
 
-![Rete di adattamento a L, carta di Smith e grafici dello sweep in frequenza](screenshots/main-light.png#only-light)
-![Rete di adattamento a L, carta di Smith e grafici dello sweep in frequenza](screenshots/main-dark.png#only-dark)
+![Rete di adattamento ad L, carta di Smith e grafici dello sweep in frequenza](screenshots/main-light.png#only-light)
+![Rete di adattamento ad L, carta di Smith e grafici dello sweep in frequenza](screenshots/main-dark.png#only-dark)
 
-*Una rete a L (2.055 nH in serie, 4.862 pF in parallelo) adatta un carico di 15 + j10 Ω a 50 Ω a 1 GHz:
+*Una rete ad L (2.055 nH in serie, 4.862 pF in parallelo) adatta un carico di 15 + j10 Ω a 50 Ω a 1 GHz:
 schema, traiettorie degli elementi sulla carta, cerchio di VSWR, pannello di lettura e grafici dello sweep
 in frequenza.*
 
@@ -39,11 +39,11 @@ all'ultima versione.
 | Linux, x86-64 (archivio) | [Smith-Chart-Linux-x64.tar.gz](https://github.com/blatti-thomas/smith-chart/releases/latest/download/Smith-Chart-Linux-x64.tar.gz) |
 
 Si può anche fare a meno dell'installer: scaricare il repository e aprire `index.html` in un browser.
-L'apertura diretta da `file://` non è stata verificata; vedere [Limitazioni](limitations.md).
+L'apertura diretta da `file://` non è stata verificata; vedere [Limiti](limitations.md).
 
 ### Primo avvio
 
-Le versioni non hanno una firma del codice. Sono generate dal workflow pubblico GitHub Actions del
+Le versioni non sono firmate digitalmente. Sono generate dal workflow pubblico GitHub Actions del
 repository.
 
 - **Windows:** SmartScreen può mostrare un avviso al primo avvio. Fare clic su «Ulteriori informazioni»,

@@ -3,14 +3,14 @@
 ![Panel del amplificador con los círculos de estabilidad en la carta](screenshots/amplifier-light.png#only-light)
 ![Panel del amplificador con los círculos de estabilidad en la carta](screenshots/amplifier-dark.png#only-dark)
 
-*El panel del amplificador con el ejemplo BFG33G: parámetros S, círculos de estabilidad, ganancia y factor de ruido.*
+*El panel del amplificador con el ejemplo BFG33G: parámetros S, círculos de estabilidad, ganancia y figura de ruido.*
 
 El panel «Amplificador (parámetros S)» toma los parámetros S de un transistor, introducidos a mano o leídos
 de un archivo `.s2p` o CITI importado. Dibuja en la carta:
 
 - los círculos de estabilidad de entrada y de salida;
 - los círculos de ganancia constante;
-- los círculos de factor de ruido constante (cuando se dispone de los parámetros de ruido).
+- los círculos de figura de ruido constante (cuando se dispone de los parámetros de ruido).
 
 Da los factores de estabilidad K y μ, y las ganancias máximas MAG y MSG.
 

@@ -13,7 +13,7 @@
       impedancia (Z0/5 a 5·Z0) de líneas y stubs; no los circuitos R-L-C.
     - Usa 15 puntos por banda durante la búsqueda y 41 para la tabla; la adaptación apunta a Z0.
     - Con 4 elementos o más, la búsqueda bloquea la interfaz durante unos segundos.
-    - Un valor de partida fuera de estos rangos (por ejemplo una línea de más de 360°) se devuelve dentro
+    - Un valor de partida fuera de estos rangos (por ejemplo una línea de más de 360°) se lleva de nuevo dentro
       de ellos, por lo que el elemento puede cambiar ligeramente.
 - El redondeo a las series E toma el valor más cercano; las líneas no se redondean.
 - Amplificador: círculos para una sola frecuencia a la vez; sin figura de mérito unilateral.
@@ -23,12 +23,12 @@
 - Touchstone 1.x con 1 o 2 puertos solamente: sin versión 2.0, sin parámetros H ni G, sin Z ni Y para 2
   puertos.
 - Las tablas CSV no aceptan la coma decimal.
-- La netlist LTspice se comprueba con un solucionador independiente, no con el propio LTspice. Una carga
+- La netlist de LTspice se comprueba con un solucionador independiente, no con el propio LTspice. Una carga
   fija o tabulada se sustituye por su equivalente serie a f0; las pérdidas de las líneas son constantes.
 - Netlist en formato Smith: Dellsperger no documenta el sentido del transformador, y las resistencias
   serie de los componentes no se escriben.
-- Los proyectos `.xmlsc` de Smith no se leen. De un archivo CITI solo se lee el primer bloque de datos, y
-  no se convierte a Touchstone.
+- Los proyectos `.xmlsc` de Smith no se leen. De un archivo CITI solo se lee el primer bloque de datos;
+  el archivo no se convierte a Touchstone.
 - Un enlace está limitado a unos 6000 caracteres.
 - El modo de visualización (Z / Y, graduaciones, tema) y el historial de deshacer no se guardan.
 

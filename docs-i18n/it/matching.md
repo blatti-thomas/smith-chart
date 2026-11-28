@@ -7,7 +7,7 @@ qualsiasi (adattamento coniugato), a f0. Le famiglie sono:
 
 | Famiglia | Dettaglio |
 |---|---|
-| Rete a L | Fino a 4 soluzioni, a seconda della regione del carico |
+| Rete ad L | Fino a 4 soluzioni, a seconda della regione del carico |
 | π e T | A Q imposto; due soluzioni ciascuna |
 | Stub singolo | Aperto o in cortocircuito, due posizioni |
 | Doppio stub | Spaziatura imposta; la zona proibita è segnalata. I due stub sono dello stesso tipo. |
@@ -19,8 +19,8 @@ Per π e T, Q è il Q di nodo più alto all'interno della rete.
 
 ## Classificazione delle soluzioni
 
-Le soluzioni sono classificate in base al Q di nodo massimo e alla banda passante effettiva. La banda
-passante è l'intervallo attorno a f0 in cui la perdita di ritorno resta al di sopra di una soglia. Viene
+Le soluzioni sono classificate in base al Q di nodo massimo e alla larghezza di banda effettiva. La larghezza
+di banda è l'intervallo attorno a f0 in cui la perdita di ritorno resta al di sopra di una soglia. Viene
 misurata eseguendo uno sweep della rete sintetizzata con il modello di carico del progetto. Ogni soluzione
 indica inoltre se è passa-basso o passa-alto e se lascia passare o blocca la continua (DC).
 
@@ -47,4 +47,4 @@ Per ottimizzare:
 
 L'ottimizzatore regola i valori di R, L e C, i rapporti dei trasformatori, e la lunghezza (da 0 a 360°) e
 l'impedenza (da Z0/5 a 5·Z0) di linee e stub. Non regola i circuiti R-L-C. Si tratta di una ricerca
-numerica, senza garanzia di ottimo globale. Vedere le [limitazioni](limitations.md).
+numerica, senza garanzia di ottimo globale. Vedere i [limiti](limitations.md).

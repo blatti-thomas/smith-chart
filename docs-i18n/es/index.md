@@ -20,19 +20,19 @@ barrido en frecuencia.*
 - Sintetizar redes de adaptación automáticamente (L, π, T, stubs, transformador λ/4) y clasificar las
   soluciones.
 - Optimizar una red en varias bandas de frecuencia a la vez.
-- Diseñar un amplificador: círculos de estabilidad, de ganancia y de factor de ruido.
+- Diseñar un amplificador: círculos de estabilidad, de ganancia y de figura de ruido.
 - Importar medidas Touchstone, CITI y CSV; exportar la carta, el esquema, datos CSV y netlists.
 
 ## Descarga
 
-Las versiones de escritorio se adjuntan a cada
-[versión publicada](https://github.com/blatti-thomas/smith-chart/releases/latest). Los enlaces siguientes
+Las compilaciones de escritorio se adjuntan a cada
+[publicación](https://github.com/blatti-thomas/smith-chart/releases/latest). Los enlaces siguientes
 apuntan siempre a la última versión.
 
 | Plataforma | Descarga |
 |---|---|
 | Windows (instalador) | [Smith-Chart-Windows-Setup-x64.exe](https://github.com/blatti-thomas/smith-chart/releases/latest/download/Smith-Chart-Windows-Setup-x64.exe) |
-| Windows (portable, sin instalación) | [Smith-Chart-Windows-Portable-x64.exe](https://github.com/blatti-thomas/smith-chart/releases/latest/download/Smith-Chart-Windows-Portable-x64.exe) |
+| Windows (portátil, sin instalación) | [Smith-Chart-Windows-Portable-x64.exe](https://github.com/blatti-thomas/smith-chart/releases/latest/download/Smith-Chart-Windows-Portable-x64.exe) |
 | macOS, Apple Silicon (M1 y posteriores) | [Smith-Chart-macOS-arm64.dmg](https://github.com/blatti-thomas/smith-chart/releases/latest/download/Smith-Chart-macOS-arm64.dmg) |
 | macOS, Intel | [Smith-Chart-macOS-x64.dmg](https://github.com/blatti-thomas/smith-chart/releases/latest/download/Smith-Chart-macOS-x64.dmg) |
 | Linux, x86-64 (AppImage) | [Smith-Chart-Linux-x86_64.AppImage](https://github.com/blatti-thomas/smith-chart/releases/latest/download/Smith-Chart-Linux-x86_64.AppImage) |

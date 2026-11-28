@@ -53,5 +53,5 @@ Die Kreis-CSV gibt Mittelpunkt und Radius jedes Kreises in der Γ-Ebene an.
 
 !!! warning "LTspice-Netzliste"
     Die LTspice-Netzliste wird von einem unabhängigen Solver geprüft, nicht von LTspice selbst. Eine feste
-    oder tabellierte Last wird durch ihr Serienersatzschaltbild bei f0 ersetzt, und die Leitungsverluste
+    oder tabellierte Last wird durch ihre Serienersatzschaltung bei f0 ersetzt, und die Leitungsverluste
     sind konstant.

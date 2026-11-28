@@ -4,23 +4,23 @@
 
 | Acción | Resultado |
 |---|---|
-| Guardar (`Ctrl+S`) | Escribe la carpeta del proyecto (aplicación de escritorio) o la descarga como `Name.zip` (navegador) |
-| Abrir (`Ctrl+O`) | Lee `Name.json`; la aplicación de escritorio también abre una carpeta de proyecto |
+| Guardar (`Ctrl+S`) | Escribe la carpeta del proyecto (aplicación de escritorio) o la descarga como `Nombre.zip` (navegador) |
+| Abrir (`Ctrl+O`) | Lee `Nombre.json`; la aplicación de escritorio también abre una carpeta de proyecto |
 | Copiar el enlace | Codifica el proyecto en la dirección de la página |
 
 La carpeta del proyecto contiene:
 
 ```
-Name/
-  Name.json
+Nombre/
+  Nombre.json
   images/    carta, esquema y gráficos, en SVG y PNG
   data/      points.csv, sweep.csv, circles.csv
-  netlists/  Name.cir (LTspice), Name.ckt (formato Smith)
+  netlists/  Nombre.cir (LTspice), Nombre.ckt (formato Smith)
 ```
 
 Una salida que no se puede generar se omite, y el mensaje de estado indica cuál. En la aplicación de
-escritorio, `Name.json` se vuelve a guardar unos 3 s después de cada cambio, el título de la ventana
-muestra `Name •` hasta que se guarda el proyecto, y el menú «Archivo» enumera los proyectos recientes. La
+escritorio, `Nombre.json` se vuelve a guardar unos 3 s después de cada cambio, el título de la ventana
+muestra `Nombre •` hasta que se guarda el proyecto, y el menú «Archivo» enumera los proyectos recientes. La
 aplicación solo escribe dentro de la carpeta del proyecto abierto.
 
 Un enlace está limitado a unos 6000 caracteres: comparta una carga tabulada grande mediante el archivo JSON.
@@ -46,11 +46,11 @@ como medida.
 | Carta | SVG, PNG, portapapeles |
 | Esquema | SVG |
 | Puntos, barrido y círculos | CSV (separador `;` o `,`) |
-| Netlist LTspice | `.cir` |
+| Netlist de LTspice | `.cir` |
 | Netlist en formato Smith | `.ckt` (formato de Dellsperger) |
 
 El CSV de círculos da el centro y el radio de cada círculo en el plano Γ.
 
-!!! warning "Netlist LTspice"
-    La netlist LTspice se comprueba con un solucionador independiente, no con el propio LTspice. Una carga
+!!! warning "Netlist de LTspice"
+    La netlist de LTspice se comprueba con un solucionador independiente, no con el propio LTspice. Una carga
     fija o tabulada se sustituye por su equivalente serie a f0, y las pérdidas de las líneas son constantes.

@@ -9,8 +9,8 @@ Die Option „Erweitertes Diagramm“ zeigt das Diagramm bis |Γ| = 2, mit dem R
 Punkte mit |Γ| > 1 werden als „Aktiv / instabil“ gekennzeichnet.
 
 Das Diagramm verwendet standardmässig drei Farbtöne: Z in Rot, Y in Blau, den Frequenzdurchlauf in Grün.
-Trajektorien, Kreise und die Auswahl werden in Tinte gezeichnet und durch die Strichart und eine
-Beschriftung unterschieden. Diese Palette wurde auf Farbenblindheit geprüft. Sie können sie in den
+Trajektorien, Kreise und die Auswahl werden in Tintenfarbe gezeichnet und durch die Strichart und eine
+Beschriftung unterschieden. Diese Palette wurde auf Farbsehschwäche geprüft. Sie können sie in den
 [Einstellungen](settings.md) ändern.
 
 ## Navigieren
@@ -43,7 +43,7 @@ der aktuellen Zoomstufe gelesen) und macht ihn zur Last. Ausserhalb der Kreissch
 hinzugefügt, und ein Projekt enthält höchstens 100 Datenpunkte. Der neue Punkt heisst DPn, wobei n seine
 Position in der Liste ist: Nach einer Entfernung kann eine Nummer wiederverwendet werden.
 
-Die übrigen Datenpunkte bleiben im Diagramm, in Tinte mit ihrer Beschriftung; dort können sie weder
+Die übrigen Datenpunkte bleiben im Diagramm, in Tintenfarbe mit ihrer Beschriftung; dort können sie weder
 ausgewählt noch gezogen werden. Die Tabelle „Punkte“ listet sie auf: Ein Klick auf eine Zeile macht diesen
 Punkt zur Last, die Schaltfläche × entfernt ihn (der letzte bleibt erhalten). Das Aktivieren oder
 Hinzufügen eines Punkts ersetzt eine R-L-C- oder Z(f)-Last durch eine feste Impedanz; eine Meldung weist
@@ -77,11 +77,11 @@ Smith-Diagramm, und umgekehrt.
 
 ## Kreise
 
-Das Feld „Kreise“ zeichnet Kreise konstanten VSWR und konstanter Güte Q, mit Schaltflächen für
+Das Feld „Kreise“ zeichnet Kreise mit konstantem VSWR und konstanter Güte Q, mit Schaltflächen für
 Voreinstellungen (VSWR 1.2 … 10, Q 0.2 … 10) und Schaltern für die Beschriftungen im Diagramm.
 
 ## Vorlesungsmodus
 
-Der Vorlesungsmodus zeigt für jedes Element den Kreis konstanten r oder konstanten g, dem es folgt, mit
+Der Vorlesungsmodus zeigt für jedes Element den Kreis mit konstantem r oder konstantem g, dem es folgt, mit
 einer Beschriftung Δx / Δb wie auf den Vorlesungsfolien, sowie die Symmetrie z ↔ y bezüglich des
 Mittelpunkts.

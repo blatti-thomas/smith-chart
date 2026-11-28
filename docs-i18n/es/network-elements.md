@@ -30,8 +30,8 @@ y una longitud en grados, en λ o en mm (eléctrica o física).
 - La longitud eléctrica se define a una frecuencia de referencia. La línea conserva su longitud física
   cuando la frecuencia varía.
 - Longitud física = longitud eléctrica / √εr_eff.
-- La atenuación α está en dB por metro de longitud física. Por defecto sigue α·√(f/f_ref) (pérdidas en el
-  conductor); también puede ser constante.
+- Las pérdidas α están en dB por metro de longitud física. Por defecto siguen α·√(f/f_ref) (pérdidas en el
+  conductor); también pueden ser constantes.
 - La trayectoria se dibuja incluso con pérdidas.
 
 ## Stubs

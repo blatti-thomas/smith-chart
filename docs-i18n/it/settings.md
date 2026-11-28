@@ -14,8 +14,8 @@ quindi si applicano a ogni progetto aperto.
 | Serie E | Serie predefinita per i valori normalizzati |
 | Nome del collegamento in derivazione | Termine usato nell'interfaccia per gli elementi in parallelo |
 
-«Ripristina i valori predefiniti» ripristina i valori iniziali, compresa la tavolozza a tre tinte adatta al
-daltonismo.
+«Ripristina i valori predefiniti» ripristina i valori iniziali, compresa la tavolozza a tre tinte leggibile
+anche con deficit della visione dei colori.
 
 ## Pannelli
 

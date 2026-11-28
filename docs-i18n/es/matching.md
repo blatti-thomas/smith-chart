@@ -22,7 +22,7 @@ Para π y T, Q es el Q de nodo más alto dentro de la red.
 Las soluciones se clasifican por Q de nodo máximo y por ancho de banda real. El ancho de banda es el
 intervalo alrededor de f0 en el que la pérdida de retorno se mantiene por encima de un umbral. Se mide
 barriendo la red sintetizada con el modelo de carga del proyecto. Cada solución indica también si es paso
-bajo o paso alto y si deja pasar o bloquea la continua.
+bajo o paso alto y si deja pasar o bloquea la corriente continua.
 
 ## Valores normalizados
 

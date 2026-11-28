@@ -30,8 +30,8 @@ lunghezza in gradi, in λ o in mm (elettrica o fisica).
 - La lunghezza elettrica è definita a una frequenza di riferimento. La linea conserva la sua lunghezza
   fisica quando la frequenza varia.
 - Lunghezza fisica = lunghezza elettrica / √εr_eff.
-- L'attenuazione α è in dB per metro di lunghezza fisica. Per impostazione predefinita segue α·√(f/f_ref)
-  (perdite nei conduttori); può anche essere costante.
+- Le perdite α sono in dB per metro di lunghezza fisica. Per impostazione predefinita seguono α·√(f/f_ref)
+  (perdite nei conduttori); possono anche essere costanti.
 - La traiettoria è tracciata anche in presenza di perdite.
 
 ## Stub

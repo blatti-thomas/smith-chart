@@ -12,10 +12,10 @@ gespeichert, nicht im Projekt, und gelten daher für jedes Projekt, das Sie öff
 | Linienstärken | Strichstärken im Diagramm |
 | Standardbereich des Reglers | Bereich des Schiebereglers „Einstellung“ eines neuen Elements |
 | E-Reihe | Standardreihe für Normwerte |
-| Bezeichnung des Querzweigs | Bezeichnung der Parallelelemente in der Oberfläche (shunt oder parallel) |
+| Bezeichnung des Querzweigs | Bezeichnung der Parallelelemente in der Oberfläche („Parallel“ oder „Shunt“) |
 
-„Auf Standard zurücksetzen“ stellt die Ausgangswerte wieder her, einschliesslich der für Farbenblinde
-geeigneten Palette mit drei Farbtönen.
+„Auf Standard zurücksetzen“ stellt die Ausgangswerte wieder her, einschliesslich der auch bei
+Farbsehschwäche gut lesbaren Palette mit drei Farbtönen.
 
 ## Felder
 

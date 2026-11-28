@@ -1,4 +1,4 @@
-# Limitazioni
+# Limiti
 
 ## Calcolo
 
@@ -21,7 +21,7 @@
 
 - Touchstone 1.x solo a 1 o 2 porte: niente versione 2.0, niente parametri H o G, niente Z o Y a 2 porte.
 - Le tabelle CSV non accettano la virgola decimale.
-- La netlist LTspice è verificata da un solutore indipendente, non da LTspice stesso. Un carico fisso o
+- La netlist LTspice è verificata da un risolutore indipendente, non da LTspice stesso. Un carico fisso o
   tabulato è sostituito dal suo equivalente serie a f0; le perdite delle linee sono costanti.
 - Netlist in formato Smith: il verso del trasformatore non è documentato da Dellsperger, e le resistenze
   serie dei componenti non vengono scritte.
