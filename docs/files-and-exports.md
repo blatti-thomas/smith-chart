@@ -1,0 +1,39 @@
+# Files and exports
+
+## Projects
+
+| Action | Result |
+|---|---|
+| Save (`Ctrl+S`) | Writes the project as a JSON file |
+| Open (`Ctrl+O`) | Reads a JSON project |
+| Copy link | Encodes the project in the page address |
+
+A link is limited to about 6000 characters: share a large tabulated load through the JSON file instead.
+The display mode (Z / Y, graduations, theme) and the undo history are not saved in the project.
+
+## Imports
+
+These files are imported as the load:
+
+- Touchstone `.s1p` and `.s2p` (version 1.x, MA / DB / RI formats, units Hz to GHz). For an `.s2p`, port 2
+  is terminated in a load of your choice.
+- CITI files, including noise parameters. Only the first data block is read.
+- CSV tables "frequency, R, X". This covers EZNEC `LastZ.txt` files.
+
+A file dropped on the window opens directly: a `.json` file as a project, anything else as a measurement.
+
+## Exports
+
+| Export | Format |
+|---|---|
+| Chart | SVG, PNG, clipboard |
+| Schematic | SVG |
+| Points, sweep and circles | CSV (separator `;` or `,`) |
+| LTspice netlist | `.cir` |
+| Smith-format netlist | `.ckt` (Dellsperger's format) |
+
+The circles CSV gives the centre and radius of each circle in the Γ plane.
+
+!!! warning "LTspice netlist"
+    The LTspice netlist is checked by an independent solver, not by LTspice itself. A fixed or tabulated
+    load is replaced by its series equivalent at f0, and line losses are constant.
