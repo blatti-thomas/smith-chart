@@ -4,9 +4,23 @@
 
 | Action | Result |
 |---|---|
-| Save (`Ctrl+S`) | Writes the project as a JSON file |
-| Open (`Ctrl+O`) | Reads a JSON project |
+| Save (`Ctrl+S`) | Writes the project folder (desktop app) or downloads it as `Name.zip` (browser) |
+| Open (`Ctrl+O`) | Reads `Name.json`; the desktop app also opens a project folder |
 | Copy link | Encodes the project in the page address |
+
+The project folder holds:
+
+```
+Name/
+  Name.json
+  images/    chart, schematic and plots, as SVG and PNG
+  data/      points.csv, sweep.csv, circles.csv
+  netlists/  Name.cir (LTspice), Name.ckt (Smith format)
+```
+
+An output that cannot be produced is skipped, and the status message says which. In the desktop app,
+`Name.json` is saved again about 3 s after each change, the window title shows `Name •` until the project
+is saved, and the File menu lists the recent projects. The app writes only inside the open project folder.
 
 A link is limited to about 6000 characters: share a large tabulated load through the JSON file instead.
 The display mode (Z / Y, graduations, theme) and the undo history are not saved in the project.

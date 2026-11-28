@@ -152,6 +152,7 @@ Decision: **R** = kept, **A** = kept and improved, **X** = excluded (reason in �
 | Active region | r < 0 drawn outside the disc, flagged "active / unstable" |
 | Engineering input | "6.8p", "15n", "869M", "2k2", "0.25λ", "90°", comma or period as decimal separator; wheel and arrows for fine adjustment |
 | Project | Full undo / redo, JSON, state encoded in the URL hash |
+| Project folder | Request of 2026-11-28. "New project" dialog (name, location, Z0, f0, load R + jX, author, description, template), also on first start. Save writes `Name/` with `Name.json`, `images/`, `data/`, `netlists/`; skipped outputs are reported. Desktop: written through `project-files.js` (IPC from the main frame of the application page only; folders opened only after a native dialog, recent folders kept by the main process in `userData/recent-projects.json`; open in two steps, read then activate, so a project that cannot be read changes nothing; every write names its folder and a write for another folder is refused; writes confined to the open folder, each segment a valid name, links not followed; atomic, with retry of a refused rename), saved at once before the project changes and when the window closes, auto-save of `Name.json` 3 s after a change, title `Name •`, recent projects in `prefs.recent`. Browser: `Name.zip` (store method, CRC-32, UTF-8 names) built by `io.zip` in `smith-core`. Project fields `name`, `author`, `description` |
 | Exports | Chart SVG / PNG, schematic as SVG, LTspice `.cir` netlist, `.ckt` netlist, CSV |
 | Displayed convention | Permanent banner "construction: load → source" |
 
@@ -232,6 +233,7 @@ and evaluates it with `node:vm`: the tested code is exactly the shipped code, wi
 | Inputs / outputs | Engineering notation; Touchstone MA / DB / RI; JSON and URL hash round trip; `.cir` / `.ckt` netlists re-read by a mini-parser and Zin recomputed |
 | Datapoints | Chart position → Z against Z0(1 + Γ)/(1 − Γ) and Γ round trip; nothing for \|Γ\| > 1 or Γ = 1; list absent, invalid entries, active index out of range, R-L-C load at f0; add / activate / remove (never the last one); kept by file and link |
 | Edge cases | Table of § 6.5, no NaN |
+| Project folder | CRC-32 against `zlib.crc32`; `io.zip` read back by an independent reader (end record, central directory, local headers, flags, CRC, sizes, DOS date); project-name rule in the page and in `project-files.js`; path rule with `path.win32` and `path.posix`; device names and streams refused; allowed folders, read then activate, late write refused; junction not followed; size in UTF-8 bytes; atomic write with injected rename failures; page URL check; opening a folder; new fields bounded; older projects still open |
 | Amplifier (if Q2 = yes) | Dellsperger example 13: BFG33G at 2 GHz, K = 1.17, Gmax = 12.94 dB, Γ₂ and Z₂ for Zs = 50 + j30 Ω (signs of the imaginary parts to be re-read on the PDF page, lost in text extraction) |
 
 What the tests do not cover: rendering and interaction (validated by screenshots in phases 2 to 5) and

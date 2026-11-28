@@ -2,7 +2,9 @@
 
 ## The window
 
-The tool opens on an empty project with a 50 Ω load. "New project" (button or File menu) resets it.
+On first start the "New project" dialog opens. Give the project a name, a location (desktop app), Z0, f0,
+the starting load R + jX and, if you like, an author and a description. The template "Example: BFG33G at 2 GHz"
+loads the amplifier example. The same dialog opens from the "New project" button and the File menu.
 
 The menu bar holds:
 
@@ -52,7 +54,7 @@ rejected.
 |---|---|
 | `F1` | Documentation |
 | `Ctrl+Z` / `Ctrl+Y` | Undo / redo |
-| `Ctrl+S` | Save the project |
+| `Ctrl+S` | Save the project folder (a `.zip` in a browser) |
 | `Ctrl+O` | Open a project |
 | `Del` | Delete the selected element |
 | `Esc` | Deselect, or close a menu |
@@ -61,5 +63,5 @@ rejected.
 
 ## Share a project
 
-The project is encoded in the page address, so "Copy link" is enough to share it. "Save" writes a JSON
-file.
+The project is encoded in the page address, so "Copy link" is enough to share it. "Save" writes the whole
+project folder; see [Files and exports](files-and-exports.md).

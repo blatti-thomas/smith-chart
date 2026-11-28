@@ -123,6 +123,20 @@ h1, h2 { margin: 0; font-weight: 600; }
 dialog.sheet { width: min(860px, 94vw); max-height: 88vh; padding: 0; overflow: hidden; background: var(--panel); color: var(--ink); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 18px 60px rgba(0, 0, 0, 0.4); }
 dialog.sheet::backdrop { background: rgba(0, 0, 0, 0.45); }
 dialog.sheet.small { width: min(460px, 94vw); }
+/* new project window */
+.pj-form { display: grid; gap: 8px; max-height: calc(88vh - 56px); padding: 14px 16px 16px; overflow-y: auto; }
+.pj-form > label, .pj-row { display: grid; grid-template-columns: 120px minmax(0, 1fr); align-items: center; gap: 8px; color: var(--ink-2); }
+.pj-form input, .pj-form select, .pj-form textarea { min-width: 0; height: 28px; padding: 0 8px; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; color: var(--ink); font: inherit; }
+.pj-form textarea { height: 64px; padding: 6px 8px; resize: vertical; }
+.pj-form input[readonly] { color: var(--ink-2); }
+.pj-pair { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.pj-pair input { flex: 1; }
+.pj-note { margin: -4px 0 0 128px; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+.pj-note.bad { color: var(--crit); }
+.pj-note:empty { display: none; }
+.pj-form .actions { justify-content: flex-end; }
+#dlg-project:not(.desk) .desk-only, #dlg-project:not(.mode-new) .new-only, #dlg-project.mode-props .loc-only { display: none; }
+@media (max-width: 520px) { .pj-form > label, .pj-row { grid-template-columns: 1fr; gap: 4px; } .pj-note { margin-left: 0; } }
 /* the documentation has a fixed height: its two panes scroll, the window does not */
 #dlg-help[open] { display: flex; flex-direction: column; height: 88vh; }
 .sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--border); }
@@ -479,7 +493,7 @@ body.dropping .chart-wrap, body.dropping #chart { outline: 2px dashed var(--mute
       <button type="button" data-units="norm" title="Normalized graduations">z, y</button>
       <button type="button" data-units="abs" title="Graduations in ohms and siemens">Ω, mS</button>
     </div>
-    <button type="button" class="btn" id="btn-new" title="Start an empty project: 50 Ω load, no element (can be undone)">New project</button>
+    <button type="button" class="btn" id="btn-new" title="Create a new project: name, Z0, f0, starting load and template">New project</button>
     <label class="field">Language <select id="sel-lang" aria-label="Language"></select></label>
     <span class="spacer"></span>
     <button type="button" class="btn" id="btn-course" aria-pressed="false" title="Shows the r or g circle followed by each element, its Δx or Δb, and the impedance / admittance symmetry">Course mode</button>
@@ -687,6 +701,23 @@ body.dropping .chart-wrap, body.dropping #chart { outline: 2px dashed var(--mute
     <p>Independent rewrite, inspired by the Smith software by Fritz Dellsperger. No code from that software is used.</p>
     <p>The desktop application is built with Electron.</p>
   </div>
+</dialog>
+<dialog class="sheet small" id="dlg-project" aria-labelledby="project-title">
+  <div class="sheet-head"><h2 id="project-title" data-i18n-skip></h2><button type="button" class="btn sm" data-close>Cancel</button></div>
+  <form class="pj-form" id="pj-form" novalidate>
+    <label><span>Project name</span><input id="pj-name" autocomplete="off" spellcheck="false" maxlength="100"></label>
+    <p class="pj-note bad" id="pj-name-msg" data-i18n-skip role="alert"></p>
+    <div class="pj-row desk-only loc-only"><span>Location</span><span class="pj-pair"><input id="pj-dir" readonly aria-label="Location"><button type="button" class="btn sm" id="pj-browse">Browse…</button></span></div>
+    <p class="pj-note desk-only loc-only" id="pj-path" data-i18n-skip></p>
+    <label class="new-only"><span>Z<sub>0</sub></span><input id="pj-z0" autocomplete="off" spellcheck="false" aria-label="Reference impedance Z0"></label>
+    <label class="new-only"><span>f<sub>0</sub></span><input id="pj-f0" autocomplete="off" spellcheck="false" aria-label="Design frequency"></label>
+    <div class="pj-row new-only"><span>Starting load</span><span class="pj-pair"><input id="pj-r" autocomplete="off" spellcheck="false" aria-label="Load resistance R"><span data-i18n-skip>+ j</span><input id="pj-x" autocomplete="off" spellcheck="false" aria-label="Load reactance X"><span data-i18n-skip>Ω</span></span></div>
+    <label class="new-only"><span>Template</span><select id="pj-template"><option value="empty">Empty project</option><option value="amp">Example: BFG33G at 2 GHz</option></select></label>
+    <label><span>Author</span><input id="pj-author" autocomplete="off" maxlength="100"></label>
+    <label><span>Description</span><textarea id="pj-desc" maxlength="2000"></textarea></label>
+    <p class="pj-note bad" id="pj-msg" data-i18n-skip role="alert"></p>
+    <div class="actions"><button type="button" class="btn" data-close>Cancel</button><button type="submit" class="btn" id="pj-ok" data-i18n-skip></button></div>
+  </form>
 </dialog>
 <script id="smith-i18n">
 /* ============================================================================
@@ -1170,7 +1201,6 @@ SmithI18n.register('fr', {
   'Defaults, display, colors and line widths.': 'Valeurs par défaut, affichage, couleurs et épaisseurs de trait.',
   'Project, imported measurements, exports.': 'Projet, mesures importées, exports.',
   'Files': 'Fichiers',
-  '<b>Project</b>: Save produces a JSON file; Open reads it back. "Copy link" encodes the project in an address.': '<b>Projet</b> : Enregistrer produit un fichier JSON ; Ouvrir le relit. « Copier le lien » encode le projet dans une adresse.',
   '<b>Measurements</b>: Touchstone .s1p and .s2p files, CITI files, or a CSV table "frequency, R, X". The measurement becomes the load of the project.': '<b>Mesures</b> : fichiers Touchstone .s1p et .s2p, fichiers CITI, ou table CSV « fréquence, R, X ». La mesure devient la charge du projet.',
   '<b>Exports</b>: chart as SVG or PNG, schematic as SVG, points, sweep and circles as CSV, LTspice netlist (.cir) and Smith-format netlist (.ckt).': '<b>Exports</b> : abaque en SVG ou PNG, schéma en SVG, points, sweep et cercles en CSV, netlist LTspice (.cir) et netlist au format Smith (.ckt).',
   'A file dropped on the window opens directly: .json as a project, anything else as a measurement.': 'Un fichier déposé sur la fenêtre s\'ouvre directement : .json comme projet, tout le reste comme mesure.',
@@ -1196,7 +1226,7 @@ SmithI18n.register('fr', {
   'The LTspice netlist is checked by an independent solver, not by LTspice itself.': 'La netlist LTspice est vérifiée par un solveur indépendant, pas par LTspice lui-même.',
   'Smith .xmlsc projects are not read.': 'Les projets Smith .xmlsc ne sont pas lus.',
   'The direction of the transformer ratio could not be compared with Smith.': 'Le sens du rapport du transformateur n\'a pas pu être comparé à Smith.',
-  'Start an empty project: 50 Ω load, no element (can be undone)': 'Démarrer un projet vide : charge 50 Ω, aucun élément (annulable)',
+  'Create a new project: name, Z0, f0, starting load and template': 'Créer un nouveau projet : nom, Z0, f0, charge de départ et modèle',
   'Labels on the chart': 'Étiquettes sur l\'abaque',
   'Load (DP)': 'Charge (DP)',
   'Transformed points (TP)': 'Points transformés (TP)',
@@ -1681,7 +1711,6 @@ SmithI18n.register('de', {
   'Defaults, display, colors and line widths.': 'Standardwerte, Anzeige, Farben und Linienstärken.',
   'Project, imported measurements, exports.': 'Projekt, importierte Messungen, Exporte.',
   'Files': 'Dateien',
-  '<b>Project</b>: Save produces a JSON file; Open reads it back. "Copy link" encodes the project in an address.': '<b>Projekt</b>: Speichern erzeugt eine JSON-Datei; Öffnen liest sie wieder ein. „Link kopieren“ kodiert das Projekt in einer Adresse.',
   '<b>Measurements</b>: Touchstone .s1p and .s2p files, CITI files, or a CSV table "frequency, R, X". The measurement becomes the load of the project.': '<b>Messungen</b>: Touchstone-Dateien .s1p und .s2p, CITI-Dateien oder eine CSV-Tabelle „Frequenz, R, X“. Die Messung wird zur Last des Projekts.',
   '<b>Exports</b>: chart as SVG or PNG, schematic as SVG, points, sweep and circles as CSV, LTspice netlist (.cir) and Smith-format netlist (.ckt).': '<b>Exporte</b>: Diagramm als SVG oder PNG, Schaltplan als SVG, Punkte, Durchlauf und Kreise als CSV, LTspice-Netzliste (.cir) und Netzliste im Smith-Format (.ckt).',
   'A file dropped on the window opens directly: .json as a project, anything else as a measurement.': 'Eine auf das Fenster gezogene Datei wird direkt geöffnet: .json als Projekt, alles andere als Messung.',
@@ -1707,7 +1736,7 @@ SmithI18n.register('de', {
   'The LTspice netlist is checked by an independent solver, not by LTspice itself.': 'Die LTspice-Netzliste wird von einem unabhängigen Solver geprüft, nicht von LTspice selbst.',
   'Smith .xmlsc projects are not read.': 'Smith-.xmlsc-Projekte werden nicht gelesen.',
   'The direction of the transformer ratio could not be compared with Smith.': 'Die Richtung des Transformatorverhältnisses konnte nicht mit Smith verglichen werden.',
-  'Start an empty project: 50 Ω load, no element (can be undone)': 'Leeres Projekt starten: Last 50 Ω, kein Element (kann rückgängig gemacht werden)',
+  'Create a new project: name, Z0, f0, starting load and template': 'Neues Projekt anlegen: Name, Z0, f0, Startlast und Vorlage',
   'Labels on the chart': 'Beschriftungen im Diagramm',
   'Load (DP)': 'Last (DP)',
   'Transformed points (TP)': 'Transformierte Punkte (TP)',
@@ -2192,7 +2221,6 @@ SmithI18n.register('it', {
   'Defaults, display, colors and line widths.': 'Valori predefiniti, visualizzazione, colori e spessori delle linee.',
   'Project, imported measurements, exports.': 'Progetto, misure importate, esportazioni.',
   'Files': 'File',
-  '<b>Project</b>: Save produces a JSON file; Open reads it back. "Copy link" encodes the project in an address.': '<b>Progetto</b>: Salva produce un file JSON; Apri lo rilegge. «Copia il link» codifica il progetto in un indirizzo.',
   '<b>Measurements</b>: Touchstone .s1p and .s2p files, CITI files, or a CSV table "frequency, R, X". The measurement becomes the load of the project.': '<b>Misure</b>: file Touchstone .s1p e .s2p, file CITI o una tabella CSV «frequenza, R, X». La misura diventa il carico del progetto.',
   '<b>Exports</b>: chart as SVG or PNG, schematic as SVG, points, sweep and circles as CSV, LTspice netlist (.cir) and Smith-format netlist (.ckt).': '<b>Esportazioni</b>: carta in SVG o PNG, schema in SVG, punti, sweep e cerchi in CSV, netlist LTspice (.cir) e netlist in formato Smith (.ckt).',
   'A file dropped on the window opens directly: .json as a project, anything else as a measurement.': 'Un file rilasciato sulla finestra si apre direttamente: .json come progetto, tutto il resto come misura.',
@@ -2218,7 +2246,7 @@ SmithI18n.register('it', {
   'The LTspice netlist is checked by an independent solver, not by LTspice itself.': 'La netlist LTspice è verificata da un risolutore indipendente, non da LTspice stesso.',
   'Smith .xmlsc projects are not read.': 'I progetti Smith .xmlsc non vengono letti.',
   'The direction of the transformer ratio could not be compared with Smith.': 'Il verso del rapporto del trasformatore non ha potuto essere confrontato con Smith.',
-  'Start an empty project: 50 Ω load, no element (can be undone)': 'Avvia un progetto vuoto: carico 50 Ω, nessun elemento (si può annullare)',
+  'Create a new project: name, Z0, f0, starting load and template': 'Crea un nuovo progetto: nome, Z0, f0, carico iniziale e modello',
   'Labels on the chart': 'Etichette sulla carta',
   'Load (DP)': 'Carico (DP)',
   'Transformed points (TP)': 'Punti trasformati (TP)',
@@ -2703,7 +2731,6 @@ SmithI18n.register('es', {
   'Defaults, display, colors and line widths.': 'Valores por defecto, visualización, colores y grosores de línea.',
   'Project, imported measurements, exports.': 'Proyecto, medidas importadas, exportaciones.',
   'Files': 'Archivos',
-  '<b>Project</b>: Save produces a JSON file; Open reads it back. "Copy link" encodes the project in an address.': '<b>Proyecto</b>: Guardar produce un archivo JSON; Abrir lo lee de nuevo. «Copiar el enlace» codifica el proyecto en una dirección.',
   '<b>Measurements</b>: Touchstone .s1p and .s2p files, CITI files, or a CSV table "frequency, R, X". The measurement becomes the load of the project.': '<b>Medidas</b>: archivos Touchstone .s1p y .s2p, archivos CITI o una tabla CSV «frecuencia, R, X». La medida pasa a ser la carga del proyecto.',
   '<b>Exports</b>: chart as SVG or PNG, schematic as SVG, points, sweep and circles as CSV, LTspice netlist (.cir) and Smith-format netlist (.ckt).': '<b>Exportaciones</b>: carta como SVG o PNG, esquema como SVG, puntos, barrido y círculos como CSV, netlist de LTspice (.cir) y netlist en formato Smith (.ckt).',
   'A file dropped on the window opens directly: .json as a project, anything else as a measurement.': 'Un archivo soltado sobre la ventana se abre directamente: .json como proyecto, cualquier otro como medida.',
@@ -2729,7 +2756,7 @@ SmithI18n.register('es', {
   'The LTspice netlist is checked by an independent solver, not by LTspice itself.': 'La netlist de LTspice se verifica con un solucionador independiente, no con el propio LTspice.',
   'Smith .xmlsc projects are not read.': 'Los proyectos .xmlsc de Smith no se leen.',
   'The direction of the transformer ratio could not be compared with Smith.': 'El sentido de la relación del transformador no se pudo comparar con Smith.',
-  'Start an empty project: 50 Ω load, no element (can be undone)': 'Iniciar un proyecto vacío: carga 50 Ω, ningún elemento (se puede deshacer)',
+  'Create a new project: name, Z0, f0, starting load and template': 'Crear un proyecto nuevo: nombre, Z0, f0, carga inicial y plantilla',
   'Labels on the chart': 'Etiquetas en la carta',
   'Load (DP)': 'Carga (DP)',
   'Transformed points (TP)': 'Puntos transformados (TP)',
@@ -2812,6 +2839,172 @@ SmithI18n.register('es', {
   'Updates': 'Actualizaciones',
   'The desktop application checks for a new version at startup; <b>Help, Check for updates…</b> checks on demand. With the Windows installer and the Linux AppImage, "Install" downloads the update and "Restart now" installs it. On macOS and with the portable versions, "Download" opens the download page.': 'La aplicación de escritorio busca una nueva versión al iniciarse; <b>Ayuda, Buscar actualizaciones…</b> la busca a petición. Con el instalador de Windows y la AppImage de Linux, «Instalar» descarga la actualización y «Reiniciar ahora» la instala. En macOS y con las versiones portátiles, «Descargar» abre la página de descarga.',
   'Shunt or parallel wording': 'Nombre de la conexión en derivación',
+});
+
+// Project folder (new project dialog, full save, zip download).
+SmithI18n.register('fr', {
+  '<b>Project</b>: "New project" asks for a name, Z0, f0, the starting load, an author, a description and a template. "Copy link" encodes the project in an address.': '<b>Projet</b> : « Nouveau projet » demande un nom, Z0, f0, la charge de départ, un auteur, une description et un modèle. « Copier le lien » encode le projet dans une adresse.',
+  '<b>Desktop application</b>: a project is a folder <code>Name/</code> holding <code>Name.json</code>, <code>images/</code> (chart, schematic, plots), <code>data/</code> (CSV files) and <code>netlists/</code>. Save writes all of it; <code>Name.json</code> alone is saved again 3 s after each change. Open reads <code>Name.json</code> or the folder; the File menu lists the recent projects.': '<b>Application de bureau</b> : un projet est un dossier <code>Nom/</code> qui contient <code>Nom.json</code>, <code>images/</code> (abaque, schéma, graphes), <code>data/</code> (fichiers CSV) et <code>netlists/</code>. Enregistrer écrit le tout ; <code>Nom.json</code> seul est réenregistré 3 s après chaque modification. Ouvrir lit <code>Nom.json</code> ou le dossier ; le menu Fichier liste les projets récents.',
+  '<b>Browser</b>: Save downloads <code>Name.zip</code> with the same folders; Open reads <code>Name.json</code>. There is no automatic save.': '<b>Navigateur</b> : Enregistrer télécharge <code>Nom.zip</code> avec les mêmes dossiers ; Ouvrir lit <code>Nom.json</code>. Il n’y a pas de sauvegarde automatique.',
+  'Enter a project name.': 'Entrez un nom de projet.',
+  'The name is too long ({0} characters at most).': 'Le nom est trop long ({0} caractères au plus).',
+  'The name contains a character that is not allowed: {0}': 'Le nom contient un caractère interdit : {0}',
+  'The name cannot start or end with a space, nor end with a dot.': 'Le nom ne peut ni commencer ni finir par une espace, ni finir par un point.',
+  '"{0}" is a name reserved by Windows.': '« {0} » est un nom réservé par Windows.',
+  'A project with this name already exists in this folder.': 'Un projet de ce nom existe déjà dans ce dossier.',
+  'This name cannot be used for a folder.': 'Ce nom ne peut pas servir de nom de dossier.',
+  'Choose the location with the Browse button.': 'Choisissez l’emplacement avec le bouton Parcourir.',
+  'Path refused: it leaves the project folder.': 'Chemin refusé : il sort du dossier du projet.',
+  'No project found there.': 'Aucun projet trouvé à cet endroit.',
+  'Access refused.': 'Accès refusé.',
+  'The project folder has changed: the file was not written.': 'Le dossier du projet a changé : le fichier n’a pas été écrit.',
+  'The file could not be written.': 'Le fichier n’a pas pu être écrit.',
+  'File error: {0}': 'Erreur de fichier : {0}',
+  'Automatic save failed: {0}': 'Échec de la sauvegarde automatique : {0}',
+  '{0} files saved in {1}. Not written: {2}.': '{0} fichiers enregistrés dans {1}. Non écrits : {2}.',
+  '{0} files saved in {1}.': '{0} fichiers enregistrés dans {1}.',
+  'Save failed: {0}': 'Échec de l’enregistrement : {0}',
+  'Project properties…': 'Propriétés du projet…',
+  'Project properties': 'Propriétés du projet',
+  'Open project folder…': 'Ouvrir un dossier de projet…',
+  'Show project folder': 'Afficher le dossier du projet',
+  'Create': 'Créer',
+  'Cancel': 'Annuler',
+  'Check the values marked in red.': 'Vérifiez les valeurs marquées en rouge.',
+  'Project "{0}" created. Save downloads {0}.zip.': 'Projet « {0} » créé. Enregistrer télécharge {0}.zip.',
+  'Project name': 'Nom du projet',
+  'Location': 'Emplacement',
+  'Browse…': 'Parcourir…',
+  'Starting load': 'Charge de départ',
+  'Template': 'Modèle',
+  'Empty project': 'Projet vide',
+  'Author': 'Auteur',
+  'Description': 'Description',
+  'Load resistance R': 'Résistance de charge R',
+  'Load reactance X': 'Réactance de charge X',
+});
+SmithI18n.register('de', {
+  '<b>Project</b>: "New project" asks for a name, Z0, f0, the starting load, an author, a description and a template. "Copy link" encodes the project in an address.': '<b>Projekt</b>: „Neues Projekt“ fragt nach Name, Z0, f0, Startlast, Autor, Beschreibung und Vorlage. „Link kopieren“ kodiert das Projekt in einer Adresse.',
+  '<b>Desktop application</b>: a project is a folder <code>Name/</code> holding <code>Name.json</code>, <code>images/</code> (chart, schematic, plots), <code>data/</code> (CSV files) and <code>netlists/</code>. Save writes all of it; <code>Name.json</code> alone is saved again 3 s after each change. Open reads <code>Name.json</code> or the folder; the File menu lists the recent projects.': '<b>Desktop-Anwendung</b>: Ein Projekt ist ein Ordner <code>Name/</code> mit <code>Name.json</code>, <code>images/</code> (Diagramm, Schaltbild, Kurven), <code>data/</code> (CSV-Dateien) und <code>netlists/</code>. Speichern schreibt alles; <code>Name.json</code> allein wird 3 s nach jeder Änderung erneut gespeichert. Öffnen liest <code>Name.json</code> oder den Ordner; das Menü Datei listet die letzten Projekte.',
+  '<b>Browser</b>: Save downloads <code>Name.zip</code> with the same folders; Open reads <code>Name.json</code>. There is no automatic save.': '<b>Browser</b>: Speichern lädt <code>Name.zip</code> mit denselben Ordnern herunter; Öffnen liest <code>Name.json</code>. Es gibt kein automatisches Speichern.',
+  'Enter a project name.': 'Geben Sie einen Projektnamen ein.',
+  'The name is too long ({0} characters at most).': 'Der Name ist zu lang (höchstens {0} Zeichen).',
+  'The name contains a character that is not allowed: {0}': 'Der Name enthält ein unzulässiges Zeichen: {0}',
+  'The name cannot start or end with a space, nor end with a dot.': 'Der Name darf weder mit einem Leerzeichen beginnen oder enden noch mit einem Punkt enden.',
+  '"{0}" is a name reserved by Windows.': '„{0}“ ist ein von Windows reservierter Name.',
+  'A project with this name already exists in this folder.': 'In diesem Ordner gibt es bereits ein Projekt mit diesem Namen.',
+  'This name cannot be used for a folder.': 'Dieser Name kann nicht als Ordnername dienen.',
+  'Choose the location with the Browse button.': 'Wählen Sie den Speicherort mit der Schaltfläche Durchsuchen.',
+  'Path refused: it leaves the project folder.': 'Pfad abgelehnt: Er verlässt den Projektordner.',
+  'No project found there.': 'Dort wurde kein Projekt gefunden.',
+  'Access refused.': 'Zugriff verweigert.',
+  'The project folder has changed: the file was not written.': 'Der Projektordner hat sich geändert: Die Datei wurde nicht geschrieben.',
+  'The file could not be written.': 'Die Datei konnte nicht geschrieben werden.',
+  'File error: {0}': 'Dateifehler: {0}',
+  'Automatic save failed: {0}': 'Automatisches Speichern fehlgeschlagen: {0}',
+  '{0} files saved in {1}. Not written: {2}.': '{0} Dateien in {1} gespeichert. Nicht geschrieben: {2}.',
+  '{0} files saved in {1}.': '{0} Dateien in {1} gespeichert.',
+  'Save failed: {0}': 'Speichern fehlgeschlagen: {0}',
+  'Project properties…': 'Projekteigenschaften…',
+  'Project properties': 'Projekteigenschaften',
+  'Open project folder…': 'Projektordner öffnen…',
+  'Show project folder': 'Projektordner anzeigen',
+  'Create': 'Anlegen',
+  'Cancel': 'Abbrechen',
+  'Check the values marked in red.': 'Prüfen Sie die rot markierten Werte.',
+  'Project "{0}" created. Save downloads {0}.zip.': 'Projekt „{0}“ angelegt. Speichern lädt {0}.zip herunter.',
+  'Project name': 'Projektname',
+  'Location': 'Speicherort',
+  'Browse…': 'Durchsuchen…',
+  'Starting load': 'Startlast',
+  'Template': 'Vorlage',
+  'Empty project': 'Leeres Projekt',
+  'Author': 'Autor',
+  'Description': 'Beschreibung',
+  'Load resistance R': 'Lastwiderstand R',
+  'Load reactance X': 'Lastreaktanz X',
+});
+SmithI18n.register('it', {
+  '<b>Project</b>: "New project" asks for a name, Z0, f0, the starting load, an author, a description and a template. "Copy link" encodes the project in an address.': '<b>Progetto</b>: «Nuovo progetto» chiede un nome, Z0, f0, il carico iniziale, un autore, una descrizione e un modello. «Copia il link» codifica il progetto in un indirizzo.',
+  '<b>Desktop application</b>: a project is a folder <code>Name/</code> holding <code>Name.json</code>, <code>images/</code> (chart, schematic, plots), <code>data/</code> (CSV files) and <code>netlists/</code>. Save writes all of it; <code>Name.json</code> alone is saved again 3 s after each change. Open reads <code>Name.json</code> or the folder; the File menu lists the recent projects.': '<b>Applicazione desktop</b>: un progetto è una cartella <code>Nome/</code> che contiene <code>Nome.json</code>, <code>images/</code> (carta, schema, grafici), <code>data/</code> (file CSV) e <code>netlists/</code>. Salva scrive tutto; <code>Nome.json</code> da solo viene salvato di nuovo 3 s dopo ogni modifica. Apri legge <code>Nome.json</code> o la cartella; il menu File elenca i progetti recenti.',
+  '<b>Browser</b>: Save downloads <code>Name.zip</code> with the same folders; Open reads <code>Name.json</code>. There is no automatic save.': '<b>Browser</b>: Salva scarica <code>Nome.zip</code> con le stesse cartelle; Apri legge <code>Nome.json</code>. Non c’è salvataggio automatico.',
+  'Enter a project name.': 'Inserisci un nome di progetto.',
+  'The name is too long ({0} characters at most).': 'Il nome è troppo lungo ({0} caratteri al massimo).',
+  'The name contains a character that is not allowed: {0}': 'Il nome contiene un carattere non ammesso: {0}',
+  'The name cannot start or end with a space, nor end with a dot.': 'Il nome non può iniziare o finire con uno spazio, né finire con un punto.',
+  '"{0}" is a name reserved by Windows.': '«{0}» è un nome riservato da Windows.',
+  'A project with this name already exists in this folder.': 'In questa cartella esiste già un progetto con questo nome.',
+  'This name cannot be used for a folder.': 'Questo nome non può essere usato per una cartella.',
+  'Choose the location with the Browse button.': 'Scegli la posizione con il pulsante Sfoglia.',
+  'Path refused: it leaves the project folder.': 'Percorso rifiutato: esce dalla cartella del progetto.',
+  'No project found there.': 'Nessun progetto trovato qui.',
+  'Access refused.': 'Accesso negato.',
+  'The project folder has changed: the file was not written.': 'La cartella del progetto è cambiata: il file non è stato scritto.',
+  'The file could not be written.': 'Non è stato possibile scrivere il file.',
+  'File error: {0}': 'Errore di file: {0}',
+  'Automatic save failed: {0}': 'Salvataggio automatico non riuscito: {0}',
+  '{0} files saved in {1}. Not written: {2}.': '{0} file salvati in {1}. Non scritti: {2}.',
+  '{0} files saved in {1}.': '{0} file salvati in {1}.',
+  'Save failed: {0}': 'Salvataggio non riuscito: {0}',
+  'Project properties…': 'Proprietà del progetto…',
+  'Project properties': 'Proprietà del progetto',
+  'Open project folder…': 'Apri una cartella di progetto…',
+  'Show project folder': 'Mostra la cartella del progetto',
+  'Create': 'Crea',
+  'Cancel': 'Annulla',
+  'Check the values marked in red.': 'Controlla i valori segnati in rosso.',
+  'Project "{0}" created. Save downloads {0}.zip.': 'Progetto «{0}» creato. Salva scarica {0}.zip.',
+  'Project name': 'Nome del progetto',
+  'Location': 'Posizione',
+  'Browse…': 'Sfoglia…',
+  'Starting load': 'Carico iniziale',
+  'Template': 'Modello',
+  'Empty project': 'Progetto vuoto',
+  'Author': 'Autore',
+  'Description': 'Descrizione',
+  'Load resistance R': 'Resistenza di carico R',
+  'Load reactance X': 'Reattanza di carico X',
+});
+SmithI18n.register('es', {
+  '<b>Project</b>: "New project" asks for a name, Z0, f0, the starting load, an author, a description and a template. "Copy link" encodes the project in an address.': '<b>Proyecto</b>: «Nuevo proyecto» pide un nombre, Z0, f0, la carga inicial, un autor, una descripción y una plantilla. «Copiar el enlace» codifica el proyecto en una dirección.',
+  '<b>Desktop application</b>: a project is a folder <code>Name/</code> holding <code>Name.json</code>, <code>images/</code> (chart, schematic, plots), <code>data/</code> (CSV files) and <code>netlists/</code>. Save writes all of it; <code>Name.json</code> alone is saved again 3 s after each change. Open reads <code>Name.json</code> or the folder; the File menu lists the recent projects.': '<b>Aplicación de escritorio</b>: un proyecto es una carpeta <code>Nombre/</code> que contiene <code>Nombre.json</code>, <code>images/</code> (carta, esquema, gráficas), <code>data/</code> (archivos CSV) y <code>netlists/</code>. Guardar lo escribe todo; <code>Nombre.json</code> solo se guarda de nuevo 3 s después de cada cambio. Abrir lee <code>Nombre.json</code> o la carpeta; el menú Archivo lista los proyectos recientes.',
+  '<b>Browser</b>: Save downloads <code>Name.zip</code> with the same folders; Open reads <code>Name.json</code>. There is no automatic save.': '<b>Navegador</b>: Guardar descarga <code>Nombre.zip</code> con las mismas carpetas; Abrir lee <code>Nombre.json</code>. No hay guardado automático.',
+  'Enter a project name.': 'Introduzca un nombre de proyecto.',
+  'The name is too long ({0} characters at most).': 'El nombre es demasiado largo ({0} caracteres como máximo).',
+  'The name contains a character that is not allowed: {0}': 'El nombre contiene un carácter no permitido: {0}',
+  'The name cannot start or end with a space, nor end with a dot.': 'El nombre no puede empezar ni terminar con un espacio, ni terminar con un punto.',
+  '"{0}" is a name reserved by Windows.': '«{0}» es un nombre reservado por Windows.',
+  'A project with this name already exists in this folder.': 'Ya existe un proyecto con este nombre en esta carpeta.',
+  'This name cannot be used for a folder.': 'Este nombre no puede usarse para una carpeta.',
+  'Choose the location with the Browse button.': 'Elija la ubicación con el botón Examinar.',
+  'Path refused: it leaves the project folder.': 'Ruta rechazada: sale de la carpeta del proyecto.',
+  'No project found there.': 'No se encontró ningún proyecto allí.',
+  'Access refused.': 'Acceso denegado.',
+  'The project folder has changed: the file was not written.': 'La carpeta del proyecto ha cambiado: el archivo no se ha escrito.',
+  'The file could not be written.': 'No se pudo escribir el archivo.',
+  'File error: {0}': 'Error de archivo: {0}',
+  'Automatic save failed: {0}': 'Error del guardado automático: {0}',
+  '{0} files saved in {1}. Not written: {2}.': '{0} archivos guardados en {1}. No escritos: {2}.',
+  '{0} files saved in {1}.': '{0} archivos guardados en {1}.',
+  'Save failed: {0}': 'Error al guardar: {0}',
+  'Project properties…': 'Propiedades del proyecto…',
+  'Project properties': 'Propiedades del proyecto',
+  'Open project folder…': 'Abrir una carpeta de proyecto…',
+  'Show project folder': 'Mostrar la carpeta del proyecto',
+  'Create': 'Crear',
+  'Cancel': 'Cancelar',
+  'Check the values marked in red.': 'Revise los valores marcados en rojo.',
+  'Project "{0}" created. Save downloads {0}.zip.': 'Proyecto «{0}» creado. Guardar descarga {0}.zip.',
+  'Project name': 'Nombre del proyecto',
+  'Location': 'Ubicación',
+  'Browse…': 'Examinar…',
+  'Starting load': 'Carga inicial',
+  'Template': 'Plantilla',
+  'Empty project': 'Proyecto vacío',
+  'Author': 'Autor',
+  'Description': 'Descripción',
+  'Load resistance R': 'Resistencia de carga R',
+  'Load reactance X': 'Reactancia de carga X',
 });
 
 // Wording variants chosen in the settings: shunt connections called "parallel" or "shunt".
@@ -4854,7 +5047,85 @@ const SmithCore = (() => {
       shuntWord: pick(src.shuntWord, ['parallel', 'shunt'], null),   // null: the usual word of the language
       plots: PLOT_DEFAULT.map((d, k) => pick(Array.isArray(src.plots) ? src.plots[k] : undefined, PLOT_FORMATS, d)),
       hidden: Array.isArray(src.hidden) ? PANELS.filter((id) => src.hidden.includes(id)) : [],   // hidden panels
+      // folders of the last projects (desktop application), most recent first, no repeat
+      recent: Array.isArray(src.recent)
+        ? src.recent.filter((p, i, all) => typeof p === 'string' && p.length > 0 && p.length <= 1024 && !/[\u0000-\u001f]/.test(p) && all.indexOf(p) === i).slice(0, RECENT_MAX)
+        : [],
     };
+  };
+
+  /* --- Project name --------------------------------------------------------------------- */
+
+  const NAME_MAX = 100;
+  const RECENT_MAX = 8;
+  const NAME_RESERVED = /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\..*)?$/i;
+  /** Why a project name cannot be used as a folder and file name on Windows, macOS and Linux,
+   *  or '' when it can. The name is used as it is: leading or trailing spaces are refused. */
+  const checkProjectName = (name) => {
+    const s = typeof name === 'string' ? name : '';
+    if (!s.trim()) return t('Enter a project name.');
+    if (s.length > NAME_MAX) return t('The name is too long ({0} characters at most).', NAME_MAX);
+    const bad = /[<>:"/\\|?*\u0000-\u001f]/.exec(s);
+    if (bad) return t('The name contains a character that is not allowed: {0}', bad[0].charCodeAt(0) < 32 ? `U+${bad[0].charCodeAt(0).toString(16).padStart(4, '0')}` : bad[0]);
+    if (s !== s.trim() || /\.$/.test(s)) return t('The name cannot start or end with a space, nor end with a dot.');
+    if (NAME_RESERVED.test(s)) return t('"{0}" is a name reserved by Windows.', s);
+    return '';
+  };
+
+  /* --- Zip archive (method "store", no compression) -------------------------------------- */
+
+  const CRC_TABLE = (() => {
+    const table = new Uint32Array(256);
+    for (let n = 0; n < 256; n += 1) {
+      let c = n;
+      for (let k = 0; k < 8; k += 1) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1;
+      table[n] = c >>> 0;
+    }
+    return table;
+  })();
+  /** CRC-32 (IEEE 802.3, reflected, as in zip and PNG) of a byte array. */
+  const crc32 = (bytes) => {
+    let c = 0xFFFFFFFF;
+    for (let i = 0; i < bytes.length; i += 1) c = CRC_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+    return (c ^ 0xFFFFFFFF) >>> 0;
+  };
+  const asBytes = (data) => (typeof data === 'string' ? Uint8Array.from(utf8Bytes(data)) : data instanceof Uint8Array ? data : Uint8Array.from(data || []));
+  /** MS-DOS time and date of a Date-like object; 1980-01-01 00:00 without one. */
+  const dosStamp = (date) => {
+    if (!date || typeof date.getFullYear !== 'function' || !Number.isFinite(date.getFullYear())) return { time: 0, date: 0x21 };
+    const y = Math.min(2107, Math.max(1980, date.getFullYear()));
+    return {
+      time: (date.getHours() << 11) | (date.getMinutes() << 5) | (date.getSeconds() >> 1),
+      date: ((y - 1980) << 9) | ((date.getMonth() + 1) << 5) | date.getDate(),
+    };
+  };
+  /** A zip archive of `entries` ([{ name, data }], data a string written as UTF-8 or bytes):
+   *  stored entries (method 0), UTF-8 names (flag bit 11), local headers, central directory
+   *  and end record. No zip64: fewer than 65535 entries and 4 GB in all. */
+  const zip = (entries, date) => {
+    const when = dosStamp(date);
+    const parts = [];
+    const central = [];
+    let offset = 0;
+    const u16 = (v) => [v & 0xFF, (v >>> 8) & 0xFF];
+    const u32 = (v) => [v & 0xFF, (v >>> 8) & 0xFF, (v >>> 16) & 0xFF, (v >>> 24) & 0xFF];
+    for (const entry of entries) {
+      const name = Uint8Array.from(utf8Bytes(String(entry.name)));
+      const data = asBytes(entry.data);
+      const crc = crc32(data);
+      const common = [...u16(20), ...u16(0x0800), ...u16(0), ...u16(when.time), ...u16(when.date), ...u32(crc), ...u32(data.length), ...u32(data.length), ...u16(name.length), ...u16(0)];
+      const local = Uint8Array.from([...u32(0x04034B50), ...common]);
+      parts.push(local, name, data);
+      central.push(Uint8Array.from([...u32(0x02014B50), ...u16(20), ...common, ...u16(0), ...u16(0), ...u16(0), ...u32(0), ...u32(offset)]), name);
+      offset += local.length + name.length + data.length;
+    }
+    const size = central.reduce((s, b) => s + b.length, 0);
+    const end = Uint8Array.from([...u32(0x06054B50), ...u16(0), ...u16(0), ...u16(entries.length), ...u16(entries.length), ...u32(size), ...u32(offset), ...u16(0)]);
+    const all = [...parts, ...central, end];
+    const out = new Uint8Array(all.reduce((s, b) => s + b.length, 0));
+    let at = 0;
+    for (const b of all) { out.set(b, at); at += b.length; }
+    return out;
   };
 
   /** A well-formed project from anything that was read from a file or a link:
@@ -4872,7 +5143,11 @@ const SmithCore = (() => {
     const rawDps = (Array.isArray(src.dps) ? src.dps.slice(0, MAX_DPS) : []).map((z) => cxOf(z, null));
     const dp = Number.isInteger(src.dp) && src.dp >= 0 && src.dp < rawDps.length && rawDps[src.dp]
       ? rawDps.slice(0, src.dp).filter(Boolean).length : -1;
+    const text = (v, max) => (typeof v === 'string' ? v.slice(0, max) : '');
     const out = {
+      name: text(src.name, NAME_MAX).trim(),
+      author: text(src.author, 100),
+      description: text(src.description, 2000),
       z0,
       f0,
       load: cleanLoad(src.load, z0, f0),
@@ -4967,7 +5242,7 @@ const SmithCore = (() => {
     match: { synthesize, assess, character, throughLine, stubLength },
     eseries: { values: (name) => E_SERIES[name], snap: snapValue, snapElements },
     amp: { figures: ampFigures, stabilityCircle, gainCircle, noiseCircle, noiseFigure, conjugateMatch, powerGains, deviceAt, table: ampTable },
-    io: { stringify, parse: parseJson, parseTouchstone, parseCiti, terminated, touchstoneToTable, parseImpedanceTable, toCir, toCkt, circlesCsv, normalizeProject, normalizePrefs, PANELS, PLOT_FORMATS, exportProject, importProject, encodeLink, decodeLink },
+    io: { stringify, parse: parseJson, parseTouchstone, parseCiti, terminated, touchstoneToTable, parseImpedanceTable, toCir, toCkt, circlesCsv, normalizeProject, normalizePrefs, PANELS, PLOT_FORMATS, exportProject, importProject, encodeLink, decodeLink, checkProjectName, NAME_MAX, RECENT_MAX, crc32, zip },
   };
 })();
 </script>
@@ -5454,6 +5729,18 @@ const SmithChart = (() => {
   /** Bands of the project that are drawn and assessed, or [] when they are off. */
   const activeBands = (p) => (p.bands && p.bands.on ? p.bands.list : []);
   const history = { undo: [], redo: [], key: null, time: 0 };
+  /** Called after every change of the project (project folder: unsaved mark, auto-save). */
+  let onEdit = () => {};
+  /** Saves at once a change waiting for the automatic save; called before the project or its
+   *  folder changes (set by the project section). */
+  let flushSave = async () => {};
+  /** The project no longer has a folder: the main process closes it (set by the project section). */
+  let closeFolder = () => {};
+  /** Where the project is saved: its name (file and folder name), its folder in the desktop
+   *  application ('' in a browser or before the first save), unsaved changes. */
+  const projectFile = { name: '', dir: '', dirty: false, edits: 0, timer: 0 };
+  /** Entries of the File menu that depend on the project folder (set by the project section). */
+  let projectMenu = () => [];
 
   const recompute = () => {
     const p = state.project;
@@ -5490,6 +5777,7 @@ const SmithChart = (() => {
     state.optResult = null;    // the network changed: the last optimizer summary no longer applies
     mutate(state.project);
     refresh();
+    onEdit();
   };
   const travel = (from, to) => {
     if (!from.length) return;
@@ -5498,6 +5786,7 @@ const SmithChart = (() => {
     history.key = null;
     state.optResult = null;
     refresh();
+    onEdit();
   };
   const undo = () => travel(history.undo, history.redo);
   const redo = () => travel(history.redo, history.undo);
@@ -7106,11 +7395,29 @@ const SmithChart = (() => {
     input.value = '';
     if (!file) return;
     const reader = new FileReader();
-    reader.onload = () => { try { handler(String(reader.result), file.name); } catch (err) { say(err.message, true); } };
+    reader.onload = () => {
+      Promise.resolve().then(() => handler(String(reader.result), file.name)).catch((err) => say(err.message, true));
+    };
     reader.onerror = () => say(tr('Cannot read the file.'), true);
     reader.readAsText(file);
   };
-  const openProjectText = (text, name) => loadProject(io.importProject(text), tr('Project "{0}" opened.', name));
+  /** Window title: the project name, followed by a dot while changes are not saved. */
+  const showTitle = () => {
+    document.title = projectFile.name ? `${projectFile.name}${projectFile.dirty ? ' •' : ''}` : tr('Smith Chart');
+  };
+  /** Open a project read from a file (browser, or a file dropped on the window): its name
+   *  becomes the project name; it has no folder until it is saved. */
+  const openProjectText = async (text, name) => {
+    const project = io.importProject(text);   // a file that cannot be read changes nothing
+    await flushSave();                         // the previous project keeps its last change
+    loadProject(project, tr('Project "{0}" opened.', name));
+    clearTimeout(projectFile.timer);
+    projectFile.timer = 0;
+    const base = String(name).replace(/\.json$/i, '');
+    Object.assign(projectFile, { name: io.checkProjectName(base) ? state.project.name || '' : base, dir: '', dirty: false });
+    closeFolder();
+    showTitle();
+  };
   $('file-project').addEventListener('change', (ev) => readFile(ev.target, openProjectText));
   const importDataText = (text, name) => {
     let points;
@@ -7150,7 +7457,8 @@ const SmithChart = (() => {
     ev.preventDefault();
     const reader = new FileReader();
     reader.onload = () => {
-      try { (/\.json$/i.test(dropped.name) ? openProjectText : importDataText)(String(reader.result), dropped.name); } catch (err) { say(err.message, true); }
+      const open = /\.json$/i.test(dropped.name) ? openProjectText : importDataText;
+      Promise.resolve().then(() => open(String(reader.result), dropped.name)).catch((err) => say(err.message, true));
       if (!panelShown('card-files')) setPanel('card-files', true);
       $('card-files').open = true;
     };
@@ -7445,10 +7753,7 @@ const SmithChart = (() => {
     if (lost) say(lost.trim());
   });
 
-  $('btn-new').addEventListener('click', () => {
-    state.selected = -1;
-    change(() => { state.project = emptyProject(); });
-  });
+  $('btn-new').addEventListener('click', () => openProjectDialog('new'));
 
   $('btn-undo').addEventListener('click', undo);
   $('btn-redo').addEventListener('click', redo);
@@ -7574,7 +7879,7 @@ const SmithChart = (() => {
   const applyLang = (code) => {
     SmithI18n.setLang(code);
     root.lang = SmithI18n.lang;
-    document.title = tr('Smith Chart');
+    showTitle();
     langSelect.value = SmithI18n.lang;
     SmithI18n.applyStatic(document.body);
     // elements whose content is drawn by the code carry data-i18n-skip: their own label is set here
@@ -7636,6 +7941,7 @@ const SmithChart = (() => {
       [tr('New project'), press('btn-new')],
       [tr('Open project…'), () => FILE_ACTIONS['f-open'](), { key: 'Ctrl+O' }],
       [tr('Save project'), () => FILE_ACTIONS['f-save'](), { key: 'Ctrl+S' }],
+      ...projectMenu(),
       [tr('Copy project link'), () => FILE_ACTIONS['f-link']()],
       null,
       [tr('Import a measurement (.s1p, .s2p, CITI, CSV)…'), () => FILE_ACTIONS['f-import']()],
@@ -7820,7 +8126,9 @@ const SmithChart = (() => {
 
       H('h-files', tr('Files')),
       LIST('ul', [
-        tr('<b>Project</b>: Save produces a JSON file; Open reads it back. "Copy link" encodes the project in an address.'),
+        tr('<b>Project</b>: "New project" asks for a name, Z0, f0, the starting load, an author, a description and a template. "Copy link" encodes the project in an address.'),
+        tr('<b>Desktop application</b>: a project is a folder <code>Name/</code> holding <code>Name.json</code>, <code>images/</code> (chart, schematic, plots), <code>data/</code> (CSV files) and <code>netlists/</code>. Save writes all of it; <code>Name.json</code> alone is saved again 3 s after each change. Open reads <code>Name.json</code> or the folder; the File menu lists the recent projects.'),
+        tr('<b>Browser</b>: Save downloads <code>Name.zip</code> with the same folders; Open reads <code>Name.json</code>. There is no automatic save.'),
         tr('<b>Measurements</b>: Touchstone .s1p and .s2p files, CITI files, or a CSV table "frequency, R, X". The measurement becomes the load of the project.'),
         tr('<b>Exports</b>: chart as SVG or PNG, schematic as SVG, points, sweep and circles as CSV, LTspice netlist (.cir) and Smith-format netlist (.ckt).'),
         tr('A file dropped on the window opens directly: .json as a project, anything else as a measurement.'),
@@ -7871,6 +8179,297 @@ const SmithChart = (() => {
   };
   langHooks.push(() => { closeMenu(); MENUS = buildMenus(); renderMenubar(); renderHelp(); });
   langHooks[langHooks.length - 1]();
+
+  /* --- Project folder ------------------------------------------------------------------------ */
+  // A project has a name. In the desktop application it also has a folder "Name/" (see
+  // project-files.js) that every full save fills: Name.json, images/, data/, netlists/; Name.json
+  // alone is saved again a few seconds after each change. In a browser the same tree is
+  // downloaded as Name.zip, and there is no automatic save.
+
+  const AUTOSAVE_MS = 3000;
+  const dlgProject = $('dlg-project');
+  let projectMode = 'new';            // 'new' | 'save' (choose name and folder) | 'props'
+  let projectDir = '';                // location chosen in the dialog (desktop)
+
+  const fileError = (res) => ({
+    exists: tr('A project with this name already exists in this folder.'),
+    name: tr('This name cannot be used for a folder.'),
+    parent: tr('Choose the location with the Browse button.'),
+    path: tr('Path refused: it leaves the project folder.'),
+    none: tr('No project found there.'),
+    denied: tr('Access refused.'),
+    root: tr('The project folder has changed: the file was not written.'),
+    write: tr('The file could not be written.'),
+  }[res && res.error] || tr('File error: {0}', (res && res.message) || '?'));
+
+  const refreshMenus = () => { closeMenu(); MENUS = buildMenus(); renderMenubar(); };
+  const rememberRecent = (dir) => {
+    if (!desktop || !dir) return;
+    prefs.recent = [dir, ...prefs.recent.filter((d) => d !== dir)].slice(0, io.RECENT_MAX);
+    savePrefs();
+  };
+  const setProjectFile = (name, dir) => {
+    clearTimeout(projectFile.timer);
+    projectFile.timer = 0;
+    Object.assign(projectFile, { name, dir: dir || '', dirty: false });
+    rememberRecent(projectFile.dir);
+    showTitle();
+    refreshMenus();
+  };
+
+  const projectJson = () => io.exportProject({ ...state.project, name: projectFile.name });
+  /** Writes Name.json alone (automatic save). Every write names the folder it is meant for: the
+   *  main process refuses it if another folder was opened meanwhile. The unsaved mark goes only
+   *  if nothing changed meanwhile. */
+  const autoSave = async () => {
+    projectFile.timer = 0;
+    if (!desktop || !projectFile.dir || !projectFile.dirty) return;
+    const { edits, dir, name } = projectFile;
+    const res = await desktop.project.write(dir, `${name}.json`, projectJson());
+    if (!res || !res.ok) { say(tr('Automatic save failed: {0}', fileError(res)), true); return; }
+    if (projectFile.dir === dir && projectFile.edits === edits) { projectFile.dirty = false; showTitle(); }
+  };
+  const scheduleSave = () => {
+    clearTimeout(projectFile.timer);
+    projectFile.timer = setTimeout(autoSave, AUTOSAVE_MS);
+  };
+  flushSave = async () => {
+    clearTimeout(projectFile.timer);
+    projectFile.timer = 0;
+    await autoSave();
+  };
+  if (desktop) closeFolder = () => { desktop.project.close(); };
+  onEdit = () => {
+    projectFile.edits += 1;
+    if (!projectFile.name) return;
+    projectFile.dirty = true;
+    showTitle();
+    if (desktop && projectFile.dir) scheduleSave();
+  };
+  // The window closes less than AUTOSAVE_MS after a change: the last Name.json is written
+  // synchronously, so that it is on disk before the page goes away.
+  if (desktop) {
+    window.addEventListener('beforeunload', () => {
+      clearTimeout(projectFile.timer);
+      projectFile.timer = 0;
+      if (!projectFile.dir || !projectFile.dirty) return;
+      try { desktop.project.writeSync(projectFile.dir, `${projectFile.name}.json`, projectJson()); } catch (err) { /* the window closes anyway */ }
+    });
+  }
+
+  /** Every file of a full save, as [{ path, data }] relative to the project folder, and the
+   *  outputs that could not be made (no sweep, hidden panel, refused conversion). */
+  const projectOutputs = async (name) => {
+    const files = [];
+    const skipped = [];
+    const add = (path, data) => files.push({ path, data });
+    const shown = (el) => Boolean(el) && el.getBoundingClientRect().width > 0;
+    const image = async (base, make) => {
+      let img = null;
+      try { img = make(); } catch (err) { img = null; }
+      if (!img || !img.w || !img.h) { skipped.push(`${base}.svg`, `${base}.png`); return; }
+      add(`${base}.svg`, img.text);
+      try { add(`${base}.png`, new Uint8Array(await (await svgToPng(img)).arrayBuffer())); } catch (err) { skipped.push(`${base}.png`); }
+    };
+    add(`${name}.json`, io.exportProject({ ...state.project, name }));
+    await image('images/chart', chartSvg);
+    if (shown($('schem'))) await image('images/schematic', () => standaloneSvg($('schem'), '.s-hit', '--panel'));
+    else skipped.push('images/schematic.svg', 'images/schematic.png');
+    if (model.sweep && PLOTS.every((pl) => shown($(pl.id)))) {
+      for (const [n, pl] of PLOTS.entries()) {
+        await image(`images/plot-${n + 1}-${String(prefs.plots[n]).replace(/[^A-Za-z0-9-]+/g, '-')}`, () => standaloneSvg($(pl.id), `#cur-${pl.id} *`, '--panel'));
+      }
+    } else skipped.push('images/plot-*');
+    if (state.device) {
+      for (const [id, base] of [['af-gain', 'amp-gain'], ['af-k', 'amp-stability'], ['af-rl', 'amp-return-loss']]) {
+        if (shown($(id))) await image(`images/${base}`, () => standaloneSvg($(id), '.af-cur', '--panel'));
+        else skipped.push(`images/${base}.*`);
+      }
+    }
+    add('data/points.csv', pointsCsv());
+    if (model.sweep) add('data/sweep.csv', sweepCsv()); else skipped.push('data/sweep.csv');
+    const circles = io.circlesCsv(state.project);
+    if (circles.trim().includes('\n')) add('data/circles.csv', circles); else skipped.push('data/circles.csv');
+    try { add(`netlists/${name}.cir`, io.toCir(state.project)); } catch (err) { skipped.push(`netlists/${name}.cir`); }
+    try { add(`netlists/${name}.ckt`, io.toCkt(state.project)); } catch (err) { skipped.push(`netlists/${name}.ckt`); }
+    return { files, skipped };
+  };
+  const saveSummary = (where, count, skipped) => say(skipped.length
+    ? tr('{0} files saved in {1}. Not written: {2}.', count, where, skipped.join(', '))
+    : tr('{0} files saved in {1}.', count, where));
+
+  /** Full save: the project folder (desktop) or Name.zip (browser). */
+  let saving = false;
+  const saveProject = async () => {
+    if (saving) return;
+    saving = true;
+    try {
+      const { name, dir, edits } = projectFile;
+      // a change made while the outputs are generated arms the timer again (onEdit)
+      clearTimeout(projectFile.timer);
+      projectFile.timer = 0;
+      const { files, skipped } = await projectOutputs(name);
+      if (desktop) {
+        const failed = [];
+        for (const f of files) {
+          const res = await desktop.project.write(dir, f.path, f.data);
+          if (!res || !res.ok) failed.push(f.path);
+        }
+        if (failed.includes(`${name}.json`)) { say(tr('Save failed: {0}', failed.join(', ')), true); return; }
+        saveSummary(`${name}/`, files.length - failed.length, [...failed, ...skipped]);
+      } else {
+        const bytes = io.zip(files.map((f) => ({ name: `${name}/${f.path}`, data: f.data })), new Date());
+        download(`${name}.zip`, new Blob([bytes], { type: 'application/zip' }));
+        saveSummary(`${name}.zip`, files.length, skipped);
+      }
+      if (projectFile.edits === edits) { projectFile.dirty = false; showTitle(); }
+      else if (desktop && projectFile.dir && projectFile.dir === dir && !projectFile.timer) scheduleSave();
+    } finally {
+      saving = false;
+    }
+  };
+
+  /** Opens a project read by the main process ({ dir, name, text }). The change waiting for
+   *  the automatic save is written first; the folder is opened (activate) only once the
+   *  project could be read, so a failure leaves the current project and its folder as they are. */
+  const openFromDisk = async (read) => {
+    await flushSave();
+    const res = await read();
+    if (!res || !res.ok) {
+      if (res && res.error !== 'cancel') say(fileError(res), true);
+      return res ? res.error : 'none';
+    }
+    let project;
+    try { project = io.importProject(res.text); } catch (err) { say(err.message, true); return 'read'; }
+    await flushSave();                       // a change made while the dialog was open
+    const act = await desktop.project.activate(res.dir);
+    if (!act || !act.ok) { say(fileError(act), true); return act ? act.error : 'denied'; }
+    loadProject(project, tr('Project "{0}" opened.', res.name));
+    setProjectFile(res.name, act.dir);
+    return true;
+  };
+  const openRecent = async (dir) => {
+    const result = await openFromDisk(() => desktop.project.openPath(dir));
+    if (result !== 'none' && result !== 'denied') return;   // opened, or a failure worth retrying
+    prefs.recent = prefs.recent.filter((d) => d !== dir);   // moved, deleted or unknown: forget it
+    savePrefs();
+    refreshMenus();
+  };
+
+  FILE_ACTIONS['f-save'] = () => {
+    if (!projectFile.name || (desktop && !projectFile.dir)) { openProjectDialog('save'); return; }
+    saveProject();
+  };
+  if (desktop) FILE_ACTIONS['f-open'] = () => openFromDisk(() => desktop.project.open(false));
+  const folderLabel = (dir) => dir.split(/[\\/]/).filter(Boolean).pop() || dir;
+  projectMenu = () => [
+    [tr('Project properties…'), () => openProjectDialog('props'), { off: () => !projectFile.name }],
+    ...(desktop ? [
+      [tr('Open project folder…'), () => openFromDisk(() => desktop.project.open(true))],
+      [tr('Show project folder'), () => desktop.project.reveal(), { off: () => !projectFile.dir }],
+      ...(prefs.recent.length ? [null, ...prefs.recent.map((dir) => [`${folderLabel(dir)}  ·  ${dir}`, () => openRecent(dir)])] : []),
+      null,
+    ] : []),
+  ];
+
+  /* The dialog: a new project, the name and folder of the current one, or its properties. */
+  const pj = (id) => $(`pj-${id}`);
+  const showPath = () => {
+    const name = pj('name').value;
+    const sep = projectDir.includes('\\') ? '\\' : '/';
+    pj('path').textContent = projectDir && name ? `${projectDir.replace(/[\\/]+$/, '')}${sep}${name}${sep}` : '';
+  };
+  const checkName = () => {
+    const msg = projectMode === 'props' ? '' : io.checkProjectName(pj('name').value);
+    pj('name-msg').textContent = msg;
+    if (msg) pj('name').setAttribute('aria-invalid', 'true'); else pj('name').removeAttribute('aria-invalid');
+    showPath();
+    return !msg;
+  };
+  function openProjectDialog(mode) {
+    projectMode = mode;
+    const p = state.project;
+    dlgProject.classList.toggle('desk', Boolean(desktop));
+    for (const m of ['new', 'save', 'props']) dlgProject.classList.toggle(`mode-${m}`, m === mode);
+    $('project-title').textContent = { new: tr('New project'), save: tr('Save project'), props: tr('Project properties') }[mode];
+    pj('ok').textContent = { new: tr('Create'), save: tr('Save'), props: tr('Apply') }[mode];
+    pj('name').value = mode === 'new' ? '' : projectFile.name || p.name || '';
+    pj('name').readOnly = mode === 'props';
+    pj('author').value = mode === 'new' ? '' : p.author || '';
+    pj('desc').value = mode === 'new' ? '' : p.description || '';
+    pj('z0').value = eng.format(prefs.z0, 'Ω', 6);
+    pj('f0').value = eng.format(prefs.f0, 'Hz', 6);
+    pj('r').value = sig(prefs.z0, 6);
+    pj('x').value = '0';
+    pj('template').value = 'empty';
+    pj('msg').textContent = '';
+    for (const id of ['z0', 'f0', 'r', 'x']) pj(id).removeAttribute('aria-invalid');
+    pj('name-msg').textContent = '';
+    pj('name').removeAttribute('aria-invalid');
+    if (desktop && !projectDir) desktop.project.defaultDir().then((res) => { if (res && res.ok && !projectDir) { projectDir = res.dir; pj('dir').value = projectDir; showPath(); } });
+    pj('dir').value = projectDir;
+    showPath();
+    if (!dlgProject.open) dlgProject.showModal();
+    pj(mode === 'props' ? 'author' : 'name').focus();
+  }
+  pj('name').addEventListener('input', checkName);
+  pj('template').addEventListener('change', () => { if (pj('template').value === 'amp') pj('f0').value = eng.format(2e9, 'Hz', 6); });
+  pj('browse').addEventListener('click', async () => {
+    const res = await desktop.project.pickDir(projectDir);
+    if (res && res.ok) { projectDir = res.dir; pj('dir').value = projectDir; showPath(); }
+  });
+  /** Reads a number of the dialog; marks the field and returns NaN when it is not valid. */
+  const pjNumber = (id, unit, valid) => {
+    const v = eng.parse(pj(id).value, unit);
+    const good = Number.isFinite(v) && valid(v);
+    if (good) pj(id).removeAttribute('aria-invalid'); else pj(id).setAttribute('aria-invalid', 'true');
+    return good ? v : NaN;
+  };
+  pj('form').addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    pj('msg').textContent = '';
+    if (!checkName()) { pj('name').focus(); return; }
+    const name = pj('name').value;
+    const author = pj('author').value;
+    const description = pj('desc').value;
+    if (projectMode === 'props') {
+      dlgProject.close();
+      change((p) => { p.author = author; p.description = description; });
+      return;
+    }
+    let project = null;
+    if (projectMode === 'new') {
+      const z0 = pjNumber('z0', 'Ω', (v) => v > 0);
+      const f0 = pjNumber('f0', 'Hz', (v) => v > 0);
+      const r = pjNumber('r', 'Ω', (v) => v >= 0);
+      const x = pjNumber('x', 'Ω', () => true);
+      if ([z0, f0, r, x].some(Number.isNaN)) { pj('msg').textContent = tr('Check the values marked in red.'); return; }
+      project = emptyProject();
+      Object.assign(project, { z0, f0, load: { kind: 'z', z: { re: r, im: x } }, dps: [{ re: r, im: x }] });
+      if (pj('template').value === 'amp') project.amp = exampleDevice();
+    }
+    let dir = '';
+    if (desktop) {
+      await flushSave();
+      const res = await desktop.project.create(projectDir, name);
+      if (!res || !res.ok) { pj('msg').textContent = fileError(res); return; }
+      dir = res.dir;
+    }
+    dlgProject.close();
+    if (project) {
+      state.selected = -1;
+      change(() => { state.project = io.normalizeProject({ ...project, name, author, description }); });
+    } else change((p) => { p.name = name; p.author = author; p.description = description; });
+    setProjectFile(name, dir);
+    if (desktop) await saveProject();
+    else if (projectMode === 'save') await saveProject();
+    else say(tr('Project "{0}" created. Save downloads {0}.zip.', name));
+    if (projectMode === 'new' && project.amp && !panelShown('card-amp')) setPanel('card-amp', true);
+  });
+  langHooks.push(showTitle);
+  refreshMenus();
+  // first start: no project in the link and, in the desktop application, no recent project
+  if (!/^#p1\./.test(location.hash) && !(desktop && prefs.recent.length)) openProjectDialog('new');
 
   /* --- Updates (desktop application only, see updater.js) ------------------------------------ */
 

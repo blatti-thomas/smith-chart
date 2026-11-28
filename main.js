@@ -2,6 +2,7 @@
 const { app, BrowserWindow, Menu, shell } = require('electron');
 const path = require('path');
 const { setupUpdates } = require('./updater');
+const { setupProjectFiles } = require('./project-files');
 
 const INDEX = path.join(__dirname, 'index.html');
 const PRELOAD = path.join(__dirname, 'preload.js');
@@ -62,6 +63,7 @@ app.whenReady().then(() => {
   }
   createWindow();
   setupUpdates(() => mainWindow);
+  setupProjectFiles(() => mainWindow);
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();
   });

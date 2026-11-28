@@ -73,10 +73,14 @@ You can also skip the installer: download the repository and open `index.html` i
 | `SPEC.md` | Specification: functions taken from Smith, added, excluded, and why |
 | `docs/screenshots/` | Images shown in this README |
 | `main.js`, `package.json` | Desktop wrapper (Electron) used to build the Windows, macOS and Linux apps |
+| `preload.js`, `project-files.js` | Bridge to the page, and project-folder access of the desktop app (writes only inside the open project folder) |
 
 ## Usage
 
-Open `index.html`: an empty project with a 50 Ω load. "New project" (button or File menu) resets it. The "Language" menu switches the interface language (the browser language
+Open `index.html`: the "New project" dialog opens on first start (and from the button or the File menu). It asks
+for a name, a location (desktop app), Z0 and f0 (from the settings), the starting load R + jX, an author, a
+description and a template (empty, or the amplifier example). The name must be usable as a folder name on
+Windows, macOS and Linux. The "Language" menu switches the interface language (the browser language
 is used by default, and the choice is remembered).
 
 **Menu bar.** File (open, save, link, import, exports), Edit (undo, redo, delete), View (planes, graduations,
@@ -147,8 +151,15 @@ Smith-format netlist.
 `Del` delete the selected element; `Esc` deselect or close a menu; ← → arrows in the schematic;
 `+` `−` `0` and arrows on the chart.
 
-**Share.** The project is encoded in the page address: "Copy link" is enough. "Save" produces a JSON
-file.
+**Project folder.** "Save" (`Ctrl+S`) writes everything into a folder `Name/`: `Name.json`, `images/` (chart,
+schematic and plots as SVG and PNG), `data/` (points, sweep and circles as CSV) and `netlists/` (`Name.cir`,
+`Name.ckt`). An output that cannot be produced (no schematic shown, no sweep) is skipped and listed in the
+status message. In the desktop app the folder is written in place, `Name.json` alone is saved again about
+3 s after each change, the window title shows `Name •` while changes are unsaved, "Open" accepts
+`Name.json` or the folder, and the File menu lists the recent projects. In a browser, "Save" downloads
+`Name.zip` holding the same folder.
+
+**Share.** The project is encoded in the page address: "Copy link" is enough.
 
 ## RF conventions
 
@@ -175,7 +186,7 @@ file.
 ## Verification
 
 `node tests.mjs` extracts the `smith-core` and `smith-chart` blocks of `index.html` and runs them as
-they are: the tested code is the shipped code. 127 tests cover:
+they are: the tested code is the shipped code. 142 tests cover:
 
 - the 8 course vectors, the slide 17 chain (values displayed by Smith V3.10) and Dellsperger's examples
   1, 4, 9, 10, 11 and 13;
@@ -189,6 +200,13 @@ they are: the tested code is the shipped code. 127 tests cover:
 - edge cases (short circuit, open circuit, f = 0, |Γ| = 1, r < 0, zero or infinite values);
 - the SVG geometry (arc flags, grid density, labels, the extended-chart grid, polyline thinning);
 - the readers and writers: Touchstone, CITI, CSV tables, circles CSV, project settings;
+- the project folder: CRC-32 against zlib, the zip archive read back byte by byte by an independent reader,
+  the project-name rule (same answer in the page and in `project-files.js`), the path rule of the desktop
+  app (absolute paths, `..`, drives, UNC, device names and alternate streams refused, with Windows and
+  POSIX paths), links inside the folder not followed (junction), the folders the main process allows,
+  a late save of the previous project refused, the size limit in UTF-8 bytes, the atomic write (retried
+  rename, no temporary file left), opening a folder or its `.json`, the name, author and description
+  fields, projects saved before these fields;
 - the data points: chart position to Z against the closed form, list repair on opening (absent list,
   invalid entries, active index out of range), add / activate / remove.
 
@@ -225,6 +243,10 @@ Files
 - Smith `.xmlsc` projects are not read. A CITI file is read for its first data block only, and is not converted to Touchstone.
 - A link is limited to about 6000 characters: a large tabulated load goes through the JSON file.
 - The display mode (Z / Y, graduations, theme) and the undo history are not saved.
+- The browser zip is stored without compression. The project folder of the desktop app (dialogs, writing,
+  auto-save, recent projects) has **not been run in Electron**: its rules are tested under Node, not the
+  dialogs nor the IPC. A file symbolic link inside the folder is refused by the code, but the test could
+  not create one on Windows without the privilege (folder junctions are tested).
 
 Interface
 - No grid outside the disc (|Γ| > 1): active points are only placed there and flagged.

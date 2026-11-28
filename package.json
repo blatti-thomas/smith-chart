@@ -35,6 +35,7 @@
       "main.js",
       "preload.js",
       "updater.js",
+      "project-files.js",
       "package.json"
     ],
     "win": {

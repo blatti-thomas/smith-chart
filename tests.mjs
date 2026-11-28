@@ -16,8 +16,11 @@
 // that are too coarse for 1e-3 are checked to half a unit of the last digit.
 
 import { readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import fs from 'node:fs';
+import os from 'node:os';
+import path, { dirname, join } from 'node:path';
+import { createRequire } from 'node:module';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import vm from 'node:vm';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -1924,14 +1927,14 @@ test('trajectory of an element pushed to an extreme value: no jump and no sharp 
 });
 test('settings: defaults, valid fields kept, doubtful values discarded', () => {
   const d = io.normalizePrefs(null);
-  same(JSON.stringify(d), JSON.stringify({ z0: 50, f0: 1e9, colors: { z: null, y: null, sweep: null, traj: null, ring: null }, widths: { grid: 1, traj: 1, ring: 1, sweep: 1 }, slider: 0, eseries: 'E24', mode: 'zy', units: 'norm', labels: { dp: true, tp: true, rings: true }, schemVertical: false, extended: false, shuntWord: null, plots: ['logmag', 'vswr', 'phase'], hidden: [] }));
+  same(JSON.stringify(d), JSON.stringify({ z0: 50, f0: 1e9, colors: { z: null, y: null, sweep: null, traj: null, ring: null }, widths: { grid: 1, traj: 1, ring: 1, sweep: 1 }, slider: 0, eseries: 'E24', mode: 'zy', units: 'norm', labels: { dp: true, tp: true, rings: true }, schemVertical: false, extended: false, shuntWord: null, plots: ['logmag', 'vswr', 'phase'], hidden: [], recent: [] }));
   same(JSON.stringify(io.normalizePrefs('x')), JSON.stringify(d));
   same(JSON.stringify(io.normalizePrefs({ colors: 3, widths: null, labels: 'no' })), JSON.stringify(d));
-  const good = { z0: 75, f0: 2.4e9, colors: { z: '#AA0011', y: '#0011aa', sweep: null, traj: '#123456', ring: '#abcdef' }, widths: { grid: 0.5, traj: 3, ring: 1.5, sweep: 2 }, slider: 10, eseries: 'E96', mode: 'y', units: 'abs', labels: { dp: false, tp: true, rings: false }, schemVertical: true, extended: true, shuntWord: 'shunt', plots: ['gd', 'zre', 'rl'], hidden: ['plots', 'card-amp'] };
+  const good = { z0: 75, f0: 2.4e9, colors: { z: '#AA0011', y: '#0011aa', sweep: null, traj: '#123456', ring: '#abcdef' }, widths: { grid: 0.5, traj: 3, ring: 1.5, sweep: 2 }, slider: 10, eseries: 'E96', mode: 'y', units: 'abs', labels: { dp: false, tp: true, rings: false }, schemVertical: true, extended: true, shuntWord: 'shunt', plots: ['gd', 'zre', 'rl'], hidden: ['plots', 'card-amp'], recent: ['C:\\Users\\me\\Documents\\Filter', '/home/me/LNA'] };
   const kept = io.normalizePrefs(JSON.parse(JSON.stringify(good)));
   same(JSON.stringify(kept), JSON.stringify({ ...good, colors: { ...good.colors, z: '#aa0011' } }));
   same(JSON.stringify(io.normalizePrefs(kept)), JSON.stringify(kept));                       // idempotent
-  const bad = io.normalizePrefs({ z0: -5, f0: 'abc', colors: { z: 'red', y: '#12345', sweep: 'url(x)', traj: '#12345g', ring: 7 }, widths: { grid: 0, traj: 99, ring: NaN, sweep: '2' }, slider: 3, eseries: 'E48', mode: 'both', units: 'ohm', labels: { dp: 0 }, schemVertical: 'yes', extended: 1, shuntWord: 'both', plots: ['smith', 7], hidden: 'plots', extra: { evil: true } });
+  const bad = io.normalizePrefs({ z0: -5, f0: 'abc', colors: { z: 'red', y: '#12345', sweep: 'url(x)', traj: '#12345g', ring: 7 }, widths: { grid: 0, traj: 99, ring: NaN, sweep: '2' }, slider: 3, eseries: 'E48', mode: 'both', units: 'ohm', labels: { dp: 0 }, schemVertical: 'yes', extended: 1, shuntWord: 'both', plots: ['smith', 7], hidden: 'plots', recent: 'C:\\x', extra: { evil: true } });
   same(JSON.stringify(bad), JSON.stringify(d));
   // hidden panels: unknown names and repeats dropped, kept in the order of PANELS
   same(JSON.stringify(io.normalizePrefs({ hidden: ['card-amp', 'chart', 'plots', 'plots', 7] }).hidden), JSON.stringify(['plots', 'card-amp']));
@@ -2126,6 +2129,376 @@ test('group delay: a zero or infinite Γ gives NaN without breaking its neighbou
   same(net.groupDelay([1], [c(0.5)]).length, 1);
   ok(Number.isNaN(net.groupDelay([1], [c(0.5)])[0]), 'single point');
 });
+
+/* ========================================================================== */
+group('20. Project folder: name, zip archive, path rule');
+
+// Independent paths: zlib computes the CRC-32, a zip reader written here (from the
+// PKWARE APPNOTE layout) walks end record, central directory and local headers, and
+// project-files.js (the Electron module) is loaded without Electron.
+const zlib = createRequire(import.meta.url)('node:zlib');
+const files = createRequire(import.meta.url)('./project-files.js');
+const bytesOf = (s) => new Uint8Array(Buffer.from(s, 'utf8'));
+
+test('CRC-32: same value as zlib (empty, ASCII, UTF-8, every byte value, 100 kB)', () => {
+  const big = new Uint8Array(100000).map((_, i) => (i * 7919 + (i >> 3)) & 255);
+  const all = new Uint8Array(256).map((_, i) => i);
+  for (const data of [new Uint8Array(0), bytesOf('123456789'), bytesOf('Γ = 0,5 ∠ 30° — Ω'), all, big]) {
+    same(Core.io.crc32(data), zlib.crc32(data), `length ${data.length}`);
+  }
+  same(Core.io.crc32(bytesOf('123456789')), 0xCBF43926, 'check value of the standard');
+});
+
+/** Reads a zip archive the way an unzip tool does: from the end record. */
+const readZip = (buf) => {
+  const v = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+  const eocd = buf.length - 22;
+  same(v.getUint32(eocd, true), 0x06054B50, 'end record signature');
+  const count = v.getUint16(eocd + 10, true);
+  same(v.getUint16(eocd + 8, true), count, 'entries on this disk');
+  const cdSize = v.getUint32(eocd + 12, true);
+  const cdOffset = v.getUint32(eocd + 16, true);
+  same(cdOffset + cdSize, eocd, 'central directory ends at the end record');
+  const out = [];
+  let at = cdOffset;
+  for (let n = 0; n < count; n += 1) {
+    same(v.getUint32(at, true), 0x02014B50, 'central header signature');
+    const flags = v.getUint16(at + 8, true);
+    const method = v.getUint16(at + 10, true);
+    const crc = v.getUint32(at + 16, true);
+    const csize = v.getUint32(at + 20, true);
+    const usize = v.getUint32(at + 24, true);
+    const nlen = v.getUint16(at + 28, true);
+    const xlen = v.getUint16(at + 30, true);
+    const klen = v.getUint16(at + 32, true);
+    const local = v.getUint32(at + 42, true);
+    const name = Buffer.from(buf.subarray(at + 46, at + 46 + nlen)).toString('utf8');
+    // local header: same fields as the central one
+    same(v.getUint32(local, true), 0x04034B50, 'local header signature');
+    for (const [off, len] of [[4, 2], [6, 2], [8, 2], [10, 2], [12, 2], [14, 4], [18, 4], [22, 4], [26, 2]]) {
+      for (let k = 0; k < len; k += 1) same(buf[local + off + k], buf[at + 2 + off + k], `${name}: local byte ${off + k}`);
+    }
+    same(v.getUint16(local + 28, true), 0, 'local extra field');
+    const lname = Buffer.from(buf.subarray(local + 30, local + 30 + nlen)).toString('utf8');
+    same(lname, name, 'local name');
+    const data = buf.subarray(local + 30 + nlen, local + 30 + nlen + csize);
+    out.push({ name, flags, method, crc, csize, usize, xlen, klen, data, local, time: v.getUint16(at + 12, true), date: v.getUint16(at + 14, true) });
+    at += 46 + nlen + xlen + klen;
+  }
+  same(at, eocd, 'central directory size');
+  return out;
+};
+
+test('zip: headers read back byte by byte, stored data identical, UTF-8 names', () => {
+  const png = new Uint8Array([0x89, 0x50, 0x4E, 0x47, 0, 255, 13, 10, 26, 10]);
+  const entries = [
+    { name: 'Filtre Γ/Filtre Γ.json', data: '{"z0":50}\n' },
+    { name: 'Filtre Γ/images/chart.png', data: png },
+    { name: 'Filtre Γ/data/empty.csv', data: '' },
+  ];
+  const zip = Core.io.zip(entries, new Date(2026, 10, 28, 14, 35, 42));
+  // the core runs in its own realm: compare the tag, not the constructor
+  same(Object.prototype.toString.call(zip), '[object Uint8Array]', 'bytes');
+  const read = readZip(zip);
+  same(read.length, 3, 'entry count');
+  read.forEach((e, i) => {
+    const expect = typeof entries[i].data === 'string' ? bytesOf(entries[i].data) : entries[i].data;
+    same(e.name, entries[i].name, 'name');
+    same(e.flags, 0x0800, 'flag bit 11 (UTF-8 name)');
+    same(e.method, 0, 'method store');
+    same(e.csize, expect.length, 'compressed size');
+    same(e.usize, expect.length, 'size');
+    same(e.crc, zlib.crc32(expect), 'CRC in the header');
+    same(Buffer.from(e.data).toString('hex'), Buffer.from(expect).toString('hex'), 'content');
+    same(e.time, (14 << 11) | (35 << 5) | 21, 'DOS time');
+    same(e.date, ((2026 - 1980) << 9) | (11 << 5) | 28, 'DOS date');
+  });
+  same(read[0].local, 0, 'first local header at 0');
+  // no date: 1980-01-01 00:00, still a valid archive
+  const plain = readZip(Core.io.zip([{ name: 'a.txt', data: 'a' }]));
+  same(plain[0].date, 0x21, 'default date');
+  // an empty archive is the end record alone
+  same(Core.io.zip([]).length, 22, 'empty archive');
+});
+
+test('project name: Windows-forbidden characters, reserved names, ends, length', () => {
+  const good = ['Filtre passe-bas', 'LNA 2.4 GHz', 'Étude Γ', 'a', 'con-test', 'x'.repeat(100), 'COM0', 'nul_'];
+  const bad = ['', '   ', 'a/b', 'a\\b', 'a:b', 'a*b', 'a?b', 'a"b', 'a<b', 'a>b', 'a|b', 'tab\there', ' lead', 'trail ', 'dot.', 'CON', 'con', 'Nul.txt', 'com1', 'LPT9', 'aux.json', 'x'.repeat(101), '.', '..'];
+  for (const n of good) {
+    same(Core.io.checkProjectName(n), '', `"${n}" refused`);
+    ok(files.validName(n), `"${n}" refused by project-files.js`);
+  }
+  for (const n of bad) {
+    ok(Core.io.checkProjectName(n) !== '', `"${n}" accepted`);
+    ok(!files.validName(n), `"${n}" accepted by project-files.js`);
+  }
+  ok(/:/.test(Core.io.checkProjectName('a:b')), 'the message names the character');
+  ok(/U\+0009/.test(Core.io.checkProjectName('tab\there')), 'control character shown by its code');
+  ok(/CON/.test(Core.io.checkProjectName('CON')), 'reserved name quoted');
+  same(Core.io.checkProjectName(42), Core.io.checkProjectName(''), 'not a string');
+});
+
+test('project folder: writes stay inside it (absolute, "..", drive, UNC, empty segments refused)', () => {
+  const { resolveInside } = files;
+  const cases = [
+    [path.win32, 'C:\\Users\\me\\Documents\\Filtre'],
+    [path.posix, '/home/me/Filtre'],
+  ];
+  for (const [p, root] of cases) {
+    same(resolveInside(root, 'Filtre.json', p), p.join(root, 'Filtre.json'), 'file at the root');
+    same(resolveInside(root, 'images/chart.png', p), p.join(root, 'images', 'chart.png'), 'sub-folder (/)');
+    same(resolveInside(root, 'netlists\\Filtre.cir', p), p.join(root, 'netlists', 'Filtre.cir'), 'sub-folder (\\)');
+    for (const rel of ['', '..', '../x.json', 'images/../../x', 'a/./b', 'a//b', 'a/', '/etc/passwd', '\\x', 'C:\\x', 'C:x', 'c:/x', '\\\\server\\share\\x', '//server/share/x', 'a\0b', 42, null, `${'a/'.repeat(600)}b`]) {
+      same(resolveInside(root, rel, p), null, `${p === path.win32 ? 'win32' : 'posix'}: ${JSON.stringify(rel)}`);
+    }
+  }
+  same(resolveInside('', 'a.json'), null, 'no root');
+  same(resolveInside(path.win32.parse('C:\\x').root, 'a.json', path.win32), 'C:\\a.json', 'root of a drive');
+});
+
+test('project folder: a folder or its .json opens the project file', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'smith-test-'));
+  try {
+    const dir = path.join(tmp, 'Filtre');
+    fs.mkdirSync(path.join(dir, 'data'), { recursive: true });
+    fs.writeFileSync(path.join(dir, 'Filtre.json'), '{"z0":75}');
+    fs.writeFileSync(path.join(dir, 'other.json'), '{}');
+    const byDir = files.readProject(dir);
+    same(byDir.name, 'Filtre'); same(byDir.dir, dir); same(byDir.text, '{"z0":75}');
+    const other = files.readProject(path.join(dir, 'other.json'));
+    same(other.name, 'other'); same(other.dir, dir);
+    // a renamed folder with one .json still opens; with several and none of its name, nothing
+    const lone = path.join(tmp, 'Renamed');
+    fs.mkdirSync(lone);
+    fs.writeFileSync(path.join(lone, 'Old name.json'), '{}');
+    same(files.readProject(lone).name, 'Old name');
+    fs.writeFileSync(path.join(lone, 'second.json'), '{}');
+    same(files.readProject(lone), null, 'two candidates');
+    same(files.readProject(path.join(dir, 'data')), null, 'no .json');
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test('project fields: name, author, description kept and bounded; old projects still open', () => {
+  const p = io.normalizeProject({ name: '  LNA  ', author: 'T. B.', description: 'Ligne\nde test', z0: 50, f0: 1e9 });
+  same(p.name, 'LNA'); same(p.author, 'T. B.'); same(p.description, 'Ligne\nde test');
+  const long = io.normalizeProject({ name: 'n'.repeat(300), author: 'a'.repeat(300), description: 'd'.repeat(5000) });
+  same(long.name.length, 100); same(long.author.length, 100); same(long.description.length, 2000);
+  const wrong = io.normalizeProject({ name: 5, author: { x: 1 }, description: ['d'] });
+  same(wrong.name, ''); same(wrong.author, ''); same(wrong.description, '');
+  // a project saved before these fields existed
+  const old = io.importProject(JSON.stringify({ z0: 50, f0: 1e9, load: { kind: 'z', z: { re: 25, im: 10 } }, elements: [{ kind: 'C', conn: 'series', value: 1e-12 }] }));
+  same(old.name, ''); same(old.author, ''); same(old.description, '');
+  same(old.elements.length, 1); same(old.load.z.re, 25);
+  // round trip through the file format and the link
+  const back = io.importProject(io.exportProject(p));
+  same(back.name, 'LNA'); same(back.description, 'Ligne\nde test');
+  same(io.decodeLink(io.encodeLink(p)).author, 'T. B.');
+});
+
+test('settings: recent project folders, most recent first, bounded, no repeat', () => {
+  const list = Array.from({ length: 12 }, (_, i) => `C:\\P${i}`);
+  same(JSON.stringify(io.normalizePrefs({ recent: list }).recent), JSON.stringify(list.slice(0, io.RECENT_MAX)));
+  same(JSON.stringify(io.normalizePrefs({ recent: ['/a', '/a', 3, '', 'x'.repeat(1025), 'a\nb', '/b'] }).recent), JSON.stringify(['/a', '/b']));
+});
+
+// The desktop store (project-files.js) is exercised on real folders, in a temporary folder of the
+// system (never in the project folder), removed at the end of each test.
+const withTemp = (fn) => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'smith-test-'));
+  try { fn(tmp); } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+};
+const makeProject = (parent, name, text = '{}') => {
+  const dir = path.join(parent, name);
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, `${name}.json`), text);
+  return dir;
+};
+const tmpLeft = (dir) => fs.readdirSync(dir).filter((f) => f.endsWith('.tmp'));
+const linkNotes = [];
+
+test('project folder: every path segment must be a valid name (devices, streams, final dot or space)', () => {
+  const root = path.win32 === path ? 'C:\\P' : '/p';
+  for (const rel of ['data/CON.csv', 'data/con', 'aux.json', 'images/LPT1.png', 'a:b.txt', 'Filtre.json:hidden', 'images/x.', 'images/x ', ' images/x.svg', `${'n'.repeat(256)}.svg`]) {
+    same(files.resolveInside(root, rel), null, JSON.stringify(rel));
+  }
+  for (const rel of ['images/plot-1-log-mag.svg', 'data/points.csv', `netlists/${'n'.repeat(100)}.cir`, 'console.json', 'Étude Γ.json']) {
+    ok(files.resolveInside(root, rel) !== null, `${JSON.stringify(rel)} refused`);
+  }
+});
+
+test('project folder: only folders picked by the user, remembered by the main process, can be opened', () => withTemp((tmp) => {
+  const stateFile = path.join(tmp, 'userData', 'recent-projects.json');
+  const a = makeProject(tmp, 'A');
+  const b = makeProject(tmp, 'B');
+  const store = files.createProjectStore({ stateFile });
+  // a folder named by the page alone is refused, even if it holds a project
+  same(store.readRecent(a).error, 'denied', 'never opened');
+  same(store.readRecent('A').error, 'none', 'relative path');
+  same(store.readRecent(42).error, 'none', 'not a string');
+  // picked in a dialog: read first, the root changes only on activate, and only to that folder
+  const read = store.read(a);
+  ok(read.ok && read.name === 'A' && read.dir === a, 'read');
+  same(store.root, null, 'root unchanged by read');
+  same(store.activate(b).error, 'denied', 'activate another folder');
+  same(store.activate(a).dir, a, 'activate');
+  same(store.root, a);
+  same(store.activate(a).error, 'denied', 'activate twice');
+  // kept by the main process, across restarts
+  ok(JSON.parse(fs.readFileSync(stateFile, 'utf8')).recent.includes(a), 'state file');
+  const again = files.createProjectStore({ stateFile });
+  same(JSON.stringify(again.recent()), JSON.stringify([a]));
+  ok(again.readRecent(a).ok, 'recent folder');
+  same(again.readRecent(b).error, 'denied', 'folder never opened');
+  // a damaged state file gives an empty list
+  fs.writeFileSync(stateFile, '{ not json');
+  same(files.createProjectStore({ stateFile }).recent().length, 0, 'damaged state');
+  fs.writeFileSync(stateFile, JSON.stringify({ recent: ['relative', 3, a] }));
+  same(JSON.stringify(files.createProjectStore({ stateFile }).recent()), JSON.stringify([a]), 'invalid entries');
+  // create: only in a folder the user chose; the list stays bounded, most recent first
+  const made = files.createProjectStore({ stateFile });
+  same(made.create(tmp, 'C').error, 'parent', 'parent not chosen');
+  made.addParent(tmp);
+  same(made.create(tmp, 'CON').error, 'name');
+  same(made.create(tmp, 'A').error, 'exists');
+  for (let i = 0; i < 10; i += 1) ok(made.create(tmp, `P${i}`).ok, `create P${i}`);
+  same(made.recent().length, 8, 'bounded');
+  same(made.recent()[0], path.join(tmp, 'P9'), 'most recent first');
+  same(made.root, path.join(tmp, 'P9'));
+}));
+
+test('project folder: a write names its folder; a late write of the previous project is refused', () => withTemp((tmp) => {
+  const store = files.createProjectStore();
+  store.addParent(tmp);
+  same(store.write(tmp, 'x.json', '{}').error, 'none', 'no open folder');
+  const a = store.create(tmp, 'A').dir;
+  ok(store.write(a, 'A.json', 'first').ok, 'write in the open folder');
+  same(store.write(undefined, 'A.json', 'x').error, 'root', 'no folder named');
+  same(store.write(tmp, 'A.json', 'x').error, 'root', 'another folder');
+  // B is read: the open folder is still A until the page activates B
+  const b = makeProject(tmp, 'B', 'b');
+  ok(store.read(b).ok);
+  ok(store.write(a, 'A.json', 'second').ok, 'A still open');
+  ok(store.activate(b).ok);
+  same(store.write(a, 'A.json', 'late').error, 'root', 'late save of A');
+  ok(!fs.existsSync(path.join(b, 'A.json')), 'nothing written in B');
+  same(fs.readFileSync(path.join(a, 'A.json'), 'utf8'), 'second', 'A unchanged');
+  // a folder without project: the open folder stays B
+  fs.mkdirSync(path.join(tmp, 'Empty'));
+  same(store.read(path.join(tmp, 'Empty')).error, 'none');
+  same(store.root, b, 'root unchanged by a failed read');
+  same(store.activate(path.join(tmp, 'Empty')).error, 'denied');
+  ok(store.write(b, 'B.json', 'b2').ok);
+  store.close();
+  same(store.write(b, 'B.json', 'x').error, 'none', 'closed');
+}));
+
+test('project folder: links inside the folder are not followed (folder junction, file link)', () => withTemp((tmp) => {
+  const outside = path.join(tmp, 'outside');
+  fs.mkdirSync(outside);
+  const store = files.createProjectStore();
+  store.addParent(tmp);
+  const root = store.create(tmp, 'P').dir;
+  // a folder of the project that is a link to another folder (junction on Windows)
+  let dirLink = true;
+  try { fs.symlinkSync(outside, path.join(root, 'images'), process.platform === 'win32' ? 'junction' : 'dir'); } catch (err) { dirLink = false; linkNotes.push(`folder link not created (${err.code})`); }
+  if (dirLink) {
+    ok(fs.lstatSync(path.join(root, 'images')).isSymbolicLink(), 'lstat sees the link');
+    same(files.prepareTarget(root, 'images/chart.svg'), null, 'through a folder link');
+    same(store.write(root, 'images/chart.svg', '<svg/>').error, 'path');
+    same(store.write(root, 'images/sub/chart.svg', '<svg/>').error, 'path', 'nothing created through the link');
+    same(fs.readdirSync(outside).length, 0, 'outside untouched');
+  }
+  // a file of the project that is a link to a file outside
+  const victim = path.join(outside, 'victim.txt');
+  fs.writeFileSync(victim, 'keep');
+  let fileLink = true;
+  try { fs.symlinkSync(victim, path.join(root, 'P.json'), 'file'); } catch (err) { fileLink = false; linkNotes.push(`file link not created (${err.code})`); }
+  if (fileLink) {
+    same(store.write(root, 'P.json', 'overwrite').error, 'path', 'file link');
+    same(fs.readFileSync(victim, 'utf8'), 'keep', 'target untouched');
+  }
+  // a project folder reached through a link is used by its real path
+  const real = makeProject(tmp, 'Real');
+  let rootLink = true;
+  try { fs.symlinkSync(real, path.join(tmp, 'Alias'), process.platform === 'win32' ? 'junction' : 'dir'); } catch (err) { rootLink = false; }
+  if (rootLink) {
+    ok(files.prepareTarget(path.join(tmp, 'Alias'), 'data/points.csv') !== null, 'root that is a link');
+    ok(fs.existsSync(path.join(real, 'data')), 'folder created in the real folder');
+  }
+  ok(dirLink || fileLink, 'no link could be created on this system');
+}));
+
+test('project folder: size limit counts UTF-8 bytes, not characters', () => withTemp((tmp) => {
+  const store = files.createProjectStore({ maxWrite: 10 });
+  store.addParent(tmp);
+  const root = store.create(tmp, 'S').dir;
+  same(files.byteLength('é'.repeat(6)), 12);
+  same(files.byteLength(new Uint8Array(7)), 7);
+  same(files.byteLength(42), null);
+  same(store.write(root, 'a.txt', 'é'.repeat(6)).error, 'write', '6 characters, 12 bytes');
+  ok(store.write(root, 'b.txt', 'abcdefghij').ok, '10 bytes');
+  same(store.write(root, 'c.bin', new Uint8Array(11)).error, 'write', '11 bytes');
+  ok(store.write(root, 'd.bin', new Uint8Array([1, 2, 3])).ok, 'bytes');
+  same(fs.readFileSync(path.join(root, 'd.bin')).toString('hex'), '010203');
+  same(store.write(root, 'e.txt', { length: 1 }).error, 'write', 'not text nor bytes');
+  ok(!fs.existsSync(path.join(root, 'a.txt')) && !fs.existsSync(path.join(root, 'c.bin')), 'nothing written');
+}));
+
+test('project folder: atomic write retries a refused rename and never leaves a temporary file', () => withTemp((tmp) => {
+  const failing = (times, code) => {
+    let calls = 0;
+    const f = Object.create(fs);
+    f.renameSync = (a, b) => {
+      calls += 1;
+      if (calls <= times) { const e = new Error(code); e.code = code; throw e; }
+      return fs.renameSync(a, b);
+    };
+    f.calls = () => calls;
+    return f;
+  };
+  const target = path.join(tmp, 'P.json');
+  fs.writeFileSync(target, 'old');
+  const twice = failing(2, 'EPERM');
+  files.writeAtomic(target, 'new', twice, { delay: 1 });
+  same(fs.readFileSync(target, 'utf8'), 'new', 'written after 2 refusals');
+  same(twice.calls(), 3);
+  same(tmpLeft(tmp).length, 0, 'no temporary file');
+  const always = failing(100, 'EBUSY');
+  let threw = false;
+  try { files.writeAtomic(target, 'never', always, { retries: 3, delay: 1 }); } catch (err) { threw = err.code === 'EBUSY'; }
+  ok(threw, 'error after the last try');
+  same(always.calls(), 4, '1 + 3 retries');
+  same(fs.readFileSync(target, 'utf8'), 'new', 'previous file kept');
+  same(tmpLeft(tmp).length, 0, 'temporary file removed');
+  const other = failing(1, 'EXDEV');
+  threw = false;
+  try { files.writeAtomic(target, 'x', other, { delay: 1 }); } catch (err) { threw = true; }
+  ok(threw && other.calls() === 1, 'other errors are not retried');
+  same(tmpLeft(tmp).length, 0);
+  // the temporary file is written, then the disk fails
+  const full = Object.create(fs);
+  full.writeFileSync = (file, data, opt) => { fs.writeFileSync(file, data.slice(0, 1), opt); const e = new Error('ENOSPC'); e.code = 'ENOSPC'; throw e; };
+  threw = false;
+  try { files.writeAtomic(target, 'abc', full); } catch (err) { threw = err.code === 'ENOSPC'; }
+  ok(threw, 'disk full reported');
+  same(tmpLeft(tmp).length, 0, 'partial temporary file removed');
+  same(fs.readFileSync(target, 'utf8'), 'new');
+}));
+
+test('project folder: only the application page itself is the page of the app', () => {
+  const index = path.join(os.tmpdir(), 'Smith app', 'index.html');
+  const url = pathToFileURL(index).href;
+  ok(files.sameDocument(url, index), 'same file');
+  ok(files.sameDocument(`${url}#p1.abc`, index), 'with a link');
+  ok(files.sameDocument(`${url}?x=1`, index), 'with a query');
+  ok(!files.sameDocument(pathToFileURL(path.join(os.tmpdir(), 'Smith app', 'other.html')).href, index), 'other page');
+  ok(!files.sameDocument('http://127.0.0.1/index.html', index), 'http');
+  ok(!files.sameDocument('not a url', index), 'not a URL');
+  ok(!files.sameDocument(undefined, index), 'nothing');
+});
+if (linkNotes.length) console.log(`        note: ${linkNotes.join('; ')}`);
 
 /* ========================================================================== */
 const total = passed + failures.length;
