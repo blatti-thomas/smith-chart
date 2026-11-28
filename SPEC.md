@@ -84,7 +84,7 @@ Decision: **R** = kept, **A** = kept and improved, **X** = excluded (reason in �
 |---|---|---|---|
 | Mouse entry on the chart, then frequency | [S2 p. 7] | R | Click on the chart in "place the load" mode |
 | Keyboard entry: Z, Y or Γ, Cartesian or polar | [S2 p. 7] | A | + S11 (dB/phase), + normalized value, + load described by a series or parallel R-L-C circuit (the slide 16 case) |
-| Several datapoints, a single "Start" | [S2 p. 9] | A | Load = fixed value, R-L-C model, or multi-frequency **Z(f) table** |
+| Several datapoints, a single "Start" | [S2 p. 9] | A | Load = fixed value, R-L-C model, or multi-frequency **Z(f) table**. Since 2026-11-28: a list of datapoints DP1…DPn placed by double-click on the chart; the active one is the load (§ 11) |
 | Import of S11 / S22 from Touchstone .s1p / .s2p | [S1], [S2 p. 7, 72] | A | MA / DB / RI formats, units Hz…GHz, arbitrary `R`; .s2p with port 2 terminated in a load of choice |
 | CITI import | [S2 p. 74] | R | Taken back after the binary analysis (§ 12.2) |
 | EZNEC `LastZ.txt` import | [S2 p. 76] | A | Via a generic "f, R, X" CSV import (covers EZNEC) |
@@ -230,6 +230,7 @@ and evaluates it with `node:vm`: the tested code is exactly the shipped code, wi
 | Matching | Each solution fed back into the forward engine: \|Γ\| < 10⁻⁶; π / T: node Q = requested Q; number of L solutions according to the load region; double-stub forbidden zone |
 | E series | Reference E12 / E24 tables, E96 by formula; rounding to nearest on a log scale |
 | Inputs / outputs | Engineering notation; Touchstone MA / DB / RI; JSON and URL hash round trip; `.cir` / `.ckt` netlists re-read by a mini-parser and Zin recomputed |
+| Datapoints | Chart position → Z against Z0(1 + Γ)/(1 − Γ) and Γ round trip; nothing for \|Γ\| > 1 or Γ = 1; list absent, invalid entries, active index out of range, R-L-C load at f0; add / activate / remove (never the last one); kept by file and link |
 | Edge cases | Table of § 6.5, no NaN |
 | Amplifier (if Q2 = yes) | Dellsperger example 13: BFG33G at 2 GHz, K = 1.17, Gmax = 12.94 dB, Γ₂ and Z₂ for Zs = 50 + j30 Ω (signs of the imaginary parts to be re-read on the PDF page, lost in text extraction) |
 
@@ -330,6 +331,7 @@ Deviations from this document:
 | Vertical schematic | not taken (§ 12.2) | taken on 2026-11-15: "Vertical schematic" checkbox in the settings |
 | Menus | toolbar and panels only | menu bar (File, Edit, View, Options, Help) added on 2026-11-15 at the user's request, with built-in documentation and an "About" window naming the author. No "Window" menu (single window) |
 | Dashes | em dash for a missing value | plain hyphen everywhere, at the user's request |
+| Several datapoints | covered by the Z(f) table load (§ 12.2) | taken on 2026-11-28 at the user's request. The project holds `dps` (impedances in Ω) and `dp` (active index); the active entry always equals the load, an R-L-C or Z(f) load appears as its impedance at f0, and a project without a list has one point, its load. Double-click on the chart adds DPn at that Γ (nothing outside \|Γ\| ≤ 1, at most 100) and makes it the load; the "Points" table activates (the load becomes that fixed impedance) or removes a point, never the last one. Inactive points are drawn in ink with their DPk label. Fitting the view moved to the `0` key and the "Fit" button. Only the active point drives the network: no sweep over the datapoints |
 | Extended chart | Smith's "Expanded" option, not described in its help (`Help V3.10.chm`, read on 2026-11-15: no mention) | "Extended chart" checkbox: view up to |Γ| = 2 and grid of the r < 0 region. This is my interpretation of the option, not a verified reproduction of Smith |
 
 The limitations are listed in `README.md`.
@@ -375,6 +377,6 @@ only affects line losses, to within 0.003 %.
 | Drag and drop of a file | `FrmSmithChart.frmSmithChart_DragDrop` | **Taken** |
 | Reading `.xmlsc` projects | `CFile.ReadData` | **Dropped** on 2026-11-14: the demo version does not save a project, so there is no sample file to fix the type codes (not visible in the metadata). To be taken back only if a real `.xmlsc` is provided |
 | CITI import with noise parameters | `CFile.ReadCITIFile` | **Taken**: `io.parseCiti` (S[i,j], PortZ[1], Sopt, Rn, NFmin). Smith's examples `BFG33G.cti` and `BFG33_591Pt.cti` read back identically to the manufacturer `.s2p`. CITI → Touchstone conversion stays excluded |
-| Several datapoints, sweep on datapoints | `CDatapoint`, `CalculateCircuitDatapointSweep` | Covered differently by the Z(f) table load |
+| Several datapoints, sweep on datapoints | `CDatapoint`, `CalculateCircuitDatapointSweep` | Several datapoints **taken** on 2026-11-28 (§ 11), one active at a time; the sweep over datapoints stays covered by the Z(f) table load |
 | Vertical schematic, custom labels | `FrmSettings` | Vertical schematic taken on 2026-11-15 (§ 11); custom labels not taken |
 | Polar S12 / S21 plot, S → H / Z / Y / A conversion, `.smc` format, recent files, dockable windows | `FrmS12`, `FrmS21`, `FormMain` | Excluded (§ 5) |

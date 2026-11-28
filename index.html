@@ -281,6 +281,10 @@ tbody tr[aria-selected="true"] { background: var(--wash-2); }
 td .sub { display: block; color: var(--muted); font-size: 11px; }
 /* the element description may be long (German, Spanish): it wraps instead of widening the table */
 #tbl-points td:first-child { white-space: normal; }
+table.dps { margin-top: 10px; }
+.dp-del { width: 20px; height: 20px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--ink-2); cursor: pointer; line-height: 1; }
+.dp-del:hover:not(:disabled) { background: var(--wash-2); color: var(--ink); }
+.dp-del:disabled { visibility: hidden; }
 .row { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
 .row label { flex: none; width: 46px; color: var(--ink-2); line-height: 1.25; overflow-wrap: break-word; hyphens: auto; }
 .mini-input { width: 70px; }
@@ -529,7 +533,7 @@ body.dropping .chart-wrap, body.dropping #chart { outline: 2px dashed var(--mute
         <button type="button" class="btn" id="btn-zout" aria-label="Zoom out">−</button>
         <button type="button" class="btn" id="btn-zfit">Fit</button>
       </div>
-      <div class="hint">Wheel: zoom · drag background: pan · drag a point: tune · double-click: fit</div>
+      <div class="hint">Wheel: zoom · drag background: pan · drag a point: tune · double-click: add a data point</div>
     </section>
     <section class="plots" id="plots" aria-label="Frequency plots">
       <div class="plot"><select class="plot-fmt" id="fmt-0" data-i18n-skip aria-label="Format of plot 1"></select><svg id="plot-s11" data-i18n-skip role="img" aria-label="Plot 1 versus frequency"></svg></div>
@@ -555,6 +559,11 @@ body.dropping .chart-wrap, body.dropping #chart { outline: 2px dashed var(--mute
         <thead><tr><th>Point</th><th class="num">Z (Ω)</th><th class="num">Q</th></tr></thead>
         <tbody id="tbl-points" data-i18n-skip></tbody>
       </table>
+      <table class="dps">
+        <thead><tr><th>Data point</th><th class="num">Z (Ω)</th><th></th></tr></thead>
+        <tbody id="tbl-dps" data-i18n-skip></tbody>
+      </table>
+      <p class="info">Double-click inside the chart to add a data point. Click a row to make it the load.</p>
     </details>
     <details class="card ed" id="card-match">
       <summary>Automatic matching</summary>
@@ -812,7 +821,7 @@ SmithI18n.register('fr', {
   'Zoom in': 'Zoom avant',
   'Zoom out': 'Zoom arrière',
   'Fit': 'Ajuster',
-  'Wheel: zoom · drag background: pan · drag a point: tune · double-click: fit': 'Molette : zoom · glisser le fond : déplacer · glisser un point : régler · double-clic : ajuster',
+  'Wheel: zoom · drag background: pan · drag a point: tune · double-click: add a data point': 'Molette : zoom · glisser le fond : déplacer · glisser un point : régler · double-clic : ajouter un point de données',
   'Frequency plots': 'Graphes en fréquence',
   'Panels': 'Panneaux',
   'Schematic': 'Schéma',
@@ -825,6 +834,13 @@ SmithI18n.register('fr', {
   'Element': 'Élément',
   'Cursor': 'Curseur',
   'Points': 'Points',
+  'Data point': 'Point de données',
+  'Double-click inside the chart to add a data point. Click a row to make it the load.': 'Un double-clic dans l\'abaque ajoute un point de données. Un clic sur une ligne en fait la charge.',
+  'At most {0} data points.': 'Au plus {0} points de données.',
+  '{0} added: {1}.': '{0} ajouté : {1}.',
+  'The {0} load was replaced by a fixed impedance. Undo restores it.': 'La charge {0} a été remplacée par une impédance fixe. Annuler la rétablit.',
+  'Double-click the chart': 'Double-clic dans l\'abaque',
+  'Adds a data point there and makes it the load. The other data points stay on the chart; the "Points" table activates or removes them.': 'Ajoute un point de données à cet endroit et en fait la charge. Les autres points de données restent sur l\'abaque ; le tableau « Points » les active ou les supprime.',
   'Point': 'Point',
   'Automatic matching': 'Adaptation automatique',
   'Preferred values': 'Valeurs normalisées',
@@ -899,7 +915,6 @@ SmithI18n.register('fr', {
   'Tabulated load ({0} points)': 'Charge tabulée ({0} points)',
   'f increasing': 'f croissant',
   'input': 'entrée',
-  'DP1 · load': 'DP1 · charge',
   'Z(f), {0} points': 'Z(f), {0} points',
   'Adjustment': 'Réglage',
   'Fine adjustment of the value': 'Réglage fin de la valeur',
@@ -931,7 +946,7 @@ SmithI18n.register('fr', {
   'R-L-C circuit': 'Circuit R-L-C',
   'Z(f) table': 'Table Z(f)',
   'Input': 'Saisie',
-  'The DP1 point can also be dragged directly on the chart. The load stays fixed when the frequency varies.': 'Le point DP1 se glisse aussi directement sur l\'abaque. La charge reste fixe quand la fréquence varie.',
+  'The {0} point can also be dragged directly on the chart. The load stays fixed when the frequency varies.': 'Le point {0} se glisse aussi directement sur l\'abaque. La charge reste fixe quand la fréquence varie.',
   'Connection': 'Montage',
   'Parallel': 'Parallèle',
   'One line per point: frequency, R, X (in ohms). Linear interpolation on Γ, no extrapolation.': 'Une ligne par point : fréquence, R, X (en ohms). Interpolation linéaire sur Γ, sans extrapolation.',
@@ -1131,13 +1146,13 @@ SmithI18n.register('fr', {
   '"Whole locus" range: the two ends of the slider are the two ends of the element locus. Narrower ranges are offered next to it.': 'Plage « Tout le lieu » : les deux extrémités du curseur sont les deux extrémités du lieu de l\'élément. Des plages plus étroites sont proposées à côté.',
   'Drag a TP point on the chart': 'Glisser un point TP sur l\'abaque',
   'Tunes the element that ends at this point, along its locus.': 'Règle l\'élément qui se termine à ce point, le long de son lieu.',
-  'Drag DP1': 'Glisser DP1',
+  'Drag the active DP': 'Glisser le DP actif',
   'Moves a fixed load.': 'Déplace une charge fixe.',
   '"Normalize" buttons E12, E24, E96': 'Boutons « Normaliser » E12, E24, E96',
   'Round the value to the chosen series, after a free adjustment.': 'Arrondissent la valeur à la série choisie, après un réglage libre.',
   'Reading the chart': 'Lire l\'abaque',
   'The Z plane is red, the Y plane blue, the sweep green. Trajectories, circles and selection are drawn in ink. These colors can be changed in the settings.': 'Le plan Z est rouge, le plan Y bleu, le sweep vert. Les trajectoires, les cercles et la sélection sont tracés à l\'encre. Ces couleurs peuvent être modifiées dans les réglages.',
-  'Wheel: zoom. Drag the background: pan. Double-click or key <kbd>0</kbd>: fit the view.': 'Molette : zoom. Glisser le fond : déplacer. Double-clic ou touche <kbd>0</kbd> : ajuster la vue.',
+  'Wheel: zoom. Drag the background: pan. Key <kbd>0</kbd> or "Fit" button: fit the view. Double-click: add a data point.': 'Molette : zoom. Glisser le fond : déplacer. Touche <kbd>0</kbd> ou bouton « Ajuster » : ajuster la vue. Double-clic : ajouter un point de données.',
   'The readout panel gives Z, Y, Γ, VSWR, return loss, mismatch loss, Q, the normalized values and the equivalent components of the hovered point, or of the network input by default.': 'Le panneau de lecture donne Z, Y, Γ, VSWR, perte de retour, perte de désadaptation, Q, les valeurs normalisées et les composants équivalents du point survolé, ou de l\'entrée du réseau par défaut.',
   'Points are called DP (load), TP (transformed points) and SP (sweep points), as in Smith.': 'Les points s\'appellent DP (charge), TP (points transformés) et SP (points du sweep), comme dans Smith.',
   '<b>Extended chart</b> (View menu) shows the negative-resistance region, up to |Γ| = 2.': '<b>Abaque étendu</b> (menu Affichage) montre la région à résistance négative, jusqu\'à |Γ| = 2.',
@@ -1317,7 +1332,7 @@ SmithI18n.register('de', {
   'Zoom in': 'Vergrößern',
   'Zoom out': 'Verkleinern',
   'Fit': 'Anpassen',
-  'Wheel: zoom · drag background: pan · drag a point: tune · double-click: fit': 'Mausrad: Zoom · Hintergrund ziehen: verschieben · Punkt ziehen: abstimmen · Doppelklick: anpassen',
+  'Wheel: zoom · drag background: pan · drag a point: tune · double-click: add a data point': 'Mausrad: Zoom · Hintergrund ziehen: verschieben · Punkt ziehen: abstimmen · Doppelklick: Datenpunkt hinzufügen',
   'Frequency plots': 'Frequenzdiagramme',
   'Panels': 'Felder',
   'Schematic': 'Schaltplan',
@@ -1330,6 +1345,13 @@ SmithI18n.register('de', {
   'Element': 'Element',
   'Cursor': 'Cursor',
   'Points': 'Punkte',
+  'Data point': 'Datenpunkt',
+  'Double-click inside the chart to add a data point. Click a row to make it the load.': 'Ein Doppelklick ins Diagramm fügt einen Datenpunkt hinzu. Ein Klick auf eine Zeile macht ihn zur Last.',
+  'At most {0} data points.': 'Höchstens {0} Datenpunkte.',
+  '{0} added: {1}.': '{0} hinzugefügt: {1}.',
+  'The {0} load was replaced by a fixed impedance. Undo restores it.': 'Die Last {0} wurde durch eine feste Impedanz ersetzt. Rückgängig stellt sie wieder her.',
+  'Double-click the chart': 'Doppelklick ins Diagramm',
+  'Adds a data point there and makes it the load. The other data points stay on the chart; the "Points" table activates or removes them.': 'Fügt dort einen Datenpunkt hinzu und macht ihn zur Last. Die übrigen Datenpunkte bleiben im Diagramm; die Tabelle „Punkte“ aktiviert oder entfernt sie.',
   'Point': 'Punkt',
   'Automatic matching': 'Automatische Anpassung',
   'Preferred values': 'Normwerte',
@@ -1404,7 +1426,6 @@ SmithI18n.register('de', {
   'Tabulated load ({0} points)': 'Tabellierte Last ({0} Punkte)',
   'f increasing': 'f steigend',
   'input': 'Eingang',
-  'DP1 · load': 'DP1 · Last',
   'Z(f), {0} points': 'Z(f), {0} Punkte',
   'Adjustment': 'Einstellung',
   'Fine adjustment of the value': 'Feineinstellung des Werts',
@@ -1436,7 +1457,7 @@ SmithI18n.register('de', {
   'R-L-C circuit': 'R-L-C-Schaltung',
   'Z(f) table': 'Tabelle Z(f)',
   'Input': 'Eingabe',
-  'The DP1 point can also be dragged directly on the chart. The load stays fixed when the frequency varies.': 'Der Punkt DP1 kann auch direkt im Diagramm verschoben werden. Die Last bleibt bei Frequenzänderung konstant.',
+  'The {0} point can also be dragged directly on the chart. The load stays fixed when the frequency varies.': 'Der Punkt {0} kann auch direkt im Diagramm verschoben werden. Die Last bleibt bei Frequenzänderung konstant.',
   'Connection': 'Schaltung',
   'Parallel': 'Parallel',
   'One line per point: frequency, R, X (in ohms). Linear interpolation on Γ, no extrapolation.': 'Eine Zeile pro Punkt: Frequenz, R, X (in Ohm). Lineare Interpolation auf Γ, keine Extrapolation.',
@@ -1636,13 +1657,13 @@ SmithI18n.register('de', {
   '"Whole locus" range: the two ends of the slider are the two ends of the element locus. Narrower ranges are offered next to it.': 'Bereich „Ganze Ortskurve“: Die beiden Enden des Reglers entsprechen den beiden Enden der Ortskurve des Elements. Daneben werden engere Bereiche angeboten.',
   'Drag a TP point on the chart': 'Einen TP-Punkt im Diagramm ziehen',
   'Tunes the element that ends at this point, along its locus.': 'Stimmt das Element, das an diesem Punkt endet, entlang seiner Ortskurve ab.',
-  'Drag DP1': 'DP1 ziehen',
+  'Drag the active DP': 'Aktiven DP ziehen',
   'Moves a fixed load.': 'Verschiebt eine feste Last.',
   '"Normalize" buttons E12, E24, E96': 'Schaltflächen „Auf Normwert“ E12, E24, E96',
   'Round the value to the chosen series, after a free adjustment.': 'Rundet den Wert nach freier Einstellung auf die gewählte Reihe.',
   'Reading the chart': 'Das Diagramm lesen',
   'The Z plane is red, the Y plane blue, the sweep green. Trajectories, circles and selection are drawn in ink. These colors can be changed in the settings.': 'Die Z-Ebene ist rot, die Y-Ebene blau, der Frequenzdurchlauf grün. Trajektorien, Kreise und Auswahl werden in Tintenfarbe gezeichnet. Diese Farben lassen sich in den Einstellungen ändern.',
-  'Wheel: zoom. Drag the background: pan. Double-click or key <kbd>0</kbd>: fit the view.': 'Mausrad: Zoom. Hintergrund ziehen: verschieben. Doppelklick oder Taste <kbd>0</kbd>: Ansicht anpassen.',
+  'Wheel: zoom. Drag the background: pan. Key <kbd>0</kbd> or "Fit" button: fit the view. Double-click: add a data point.': 'Mausrad: Zoom. Hintergrund ziehen: verschieben. Taste <kbd>0</kbd> oder Schaltfläche „Anpassen“: Ansicht anpassen. Doppelklick: Datenpunkt hinzufügen.',
   'The readout panel gives Z, Y, Γ, VSWR, return loss, mismatch loss, Q, the normalized values and the equivalent components of the hovered point, or of the network input by default.': 'Das Anzeigefeld gibt Z, Y, Γ, VSWR, Rückflussdämpfung, Fehlanpassungsdämpfung, Q, die normierten Werte und die Ersatzbauteile des überfahrenen Punkts an, standardmäßig des Netzwerkeingangs.',
   'Points are called DP (load), TP (transformed points) and SP (sweep points), as in Smith.': 'Die Punkte heißen DP (Last), TP (transformierte Punkte) und SP (Sweep-Punkte), wie in Smith.',
   '<b>Extended chart</b> (View menu) shows the negative-resistance region, up to |Γ| = 2.': '<b>Erweitertes Diagramm</b> (Menü Ansicht) zeigt den Bereich negativer Widerstände bis |Γ| = 2.',
@@ -1822,7 +1843,7 @@ SmithI18n.register('it', {
   'Zoom in': 'Ingrandisci',
   'Zoom out': 'Riduci',
   'Fit': 'Adatta',
-  'Wheel: zoom · drag background: pan · drag a point: tune · double-click: fit': 'Rotellina: zoom · trascina lo sfondo: sposta · trascina un punto: regola · doppio clic: adatta',
+  'Wheel: zoom · drag background: pan · drag a point: tune · double-click: add a data point': 'Rotellina: zoom · trascina lo sfondo: sposta · trascina un punto: regola · doppio clic: aggiungi un punto dati',
   'Frequency plots': 'Grafici in frequenza',
   'Panels': 'Pannelli',
   'Schematic': 'Schema',
@@ -1835,6 +1856,13 @@ SmithI18n.register('it', {
   'Element': 'Elemento',
   'Cursor': 'Cursore',
   'Points': 'Punti',
+  'Data point': 'Punto dati',
+  'Double-click inside the chart to add a data point. Click a row to make it the load.': 'Un doppio clic sulla carta aggiunge un punto dati. Un clic su una riga lo rende il carico.',
+  'At most {0} data points.': 'Al massimo {0} punti dati.',
+  '{0} added: {1}.': '{0} aggiunto: {1}.',
+  'The {0} load was replaced by a fixed impedance. Undo restores it.': 'Il carico {0} è stato sostituito da un\'impedenza fissa. Annulla lo ripristina.',
+  'Double-click the chart': 'Doppio clic sulla carta',
+  'Adds a data point there and makes it the load. The other data points stay on the chart; the "Points" table activates or removes them.': 'Aggiunge lì un punto dati e lo rende il carico. Gli altri punti dati restano sulla carta; la tabella «Punti» li attiva o li rimuove.',
   'Point': 'Punto',
   'Automatic matching': 'Adattamento automatico',
   'Preferred values': 'Valori normalizzati',
@@ -1909,7 +1937,6 @@ SmithI18n.register('it', {
   'Tabulated load ({0} points)': 'Carico tabulato ({0} punti)',
   'f increasing': 'f crescente',
   'input': 'ingresso',
-  'DP1 · load': 'DP1 · carico',
   'Z(f), {0} points': 'Z(f), {0} punti',
   'Adjustment': 'Regolazione',
   'Fine adjustment of the value': 'Regolazione fine del valore',
@@ -1941,7 +1968,7 @@ SmithI18n.register('it', {
   'R-L-C circuit': 'Circuito R-L-C',
   'Z(f) table': 'Tabella Z(f)',
   'Input': 'Inserimento',
-  'The DP1 point can also be dragged directly on the chart. The load stays fixed when the frequency varies.': 'Il punto DP1 si può anche trascinare direttamente sulla carta. Il carico resta fisso al variare della frequenza.',
+  'The {0} point can also be dragged directly on the chart. The load stays fixed when the frequency varies.': 'Il punto {0} si può anche trascinare direttamente sulla carta. Il carico resta fisso al variare della frequenza.',
   'Connection': 'Collegamento',
   'Parallel': 'Parallelo',
   'One line per point: frequency, R, X (in ohms). Linear interpolation on Γ, no extrapolation.': 'Una riga per punto: frequenza, R, X (in ohm). Interpolazione lineare su Γ, senza estrapolazione.',
@@ -2141,13 +2168,13 @@ SmithI18n.register('it', {
   '"Whole locus" range: the two ends of the slider are the two ends of the element locus. Narrower ranges are offered next to it.': 'Intervallo «Intero luogo»: le due estremità del cursore sono le due estremità del luogo dell\'elemento. Accanto sono proposti intervalli più stretti.',
   'Drag a TP point on the chart': 'Trascina un punto TP sulla carta',
   'Tunes the element that ends at this point, along its locus.': 'Regola l\'elemento che termina in questo punto, lungo il suo luogo.',
-  'Drag DP1': 'Trascina DP1',
+  'Drag the active DP': 'Trascina il DP attivo',
   'Moves a fixed load.': 'Sposta un carico fisso.',
   '"Normalize" buttons E12, E24, E96': 'Pulsanti «Normalizza» E12, E24, E96',
   'Round the value to the chosen series, after a free adjustment.': 'Arrotondano il valore alla serie scelta, dopo una regolazione libera.',
   'Reading the chart': 'Leggere la carta',
   'The Z plane is red, the Y plane blue, the sweep green. Trajectories, circles and selection are drawn in ink. These colors can be changed in the settings.': 'Il piano Z è rosso, il piano Y blu, lo sweep verde. Traiettorie, cerchi e selezione sono disegnati in inchiostro. Questi colori si possono cambiare nelle impostazioni.',
-  'Wheel: zoom. Drag the background: pan. Double-click or key <kbd>0</kbd>: fit the view.': 'Rotellina: zoom. Trascina lo sfondo: sposta. Doppio clic o tasto <kbd>0</kbd>: adatta la vista.',
+  'Wheel: zoom. Drag the background: pan. Key <kbd>0</kbd> or "Fit" button: fit the view. Double-click: add a data point.': 'Rotellina: zoom. Trascina lo sfondo: sposta. Tasto <kbd>0</kbd> o pulsante «Adatta»: adatta la vista. Doppio clic: aggiungi un punto dati.',
   'The readout panel gives Z, Y, Γ, VSWR, return loss, mismatch loss, Q, the normalized values and the equivalent components of the hovered point, or of the network input by default.': 'Il pannello di lettura fornisce Z, Y, Γ, VSWR, perdita di ritorno, perdita di disadattamento, Q, i valori normalizzati e i componenti equivalenti del punto sorvolato, o per impostazione predefinita dell\'ingresso della rete.',
   'Points are called DP (load), TP (transformed points) and SP (sweep points), as in Smith.': 'I punti si chiamano DP (carico), TP (punti trasformati) e SP (punti di sweep), come in Smith.',
   '<b>Extended chart</b> (View menu) shows the negative-resistance region, up to |Γ| = 2.': 'La <b>carta estesa</b> (menu Visualizza) mostra la regione a resistenza negativa, fino a |Γ| = 2.',
@@ -2327,7 +2354,7 @@ SmithI18n.register('es', {
   'Zoom in': 'Acercar',
   'Zoom out': 'Alejar',
   'Fit': 'Ajustar',
-  'Wheel: zoom · drag background: pan · drag a point: tune · double-click: fit': 'Rueda: zoom · arrastrar el fondo: desplazar · arrastrar un punto: ajustar · doble clic: ajustar',
+  'Wheel: zoom · drag background: pan · drag a point: tune · double-click: add a data point': 'Rueda: zoom · arrastrar el fondo: desplazar · arrastrar un punto: ajustar · doble clic: añadir un punto de datos',
   'Frequency plots': 'Gráficos en frecuencia',
   'Panels': 'Paneles',
   'Schematic': 'Esquema',
@@ -2340,6 +2367,13 @@ SmithI18n.register('es', {
   'Element': 'Elemento',
   'Cursor': 'Cursor',
   'Points': 'Puntos',
+  'Data point': 'Punto de datos',
+  'Double-click inside the chart to add a data point. Click a row to make it the load.': 'Un doble clic en la carta añade un punto de datos. Un clic en una fila lo convierte en la carga.',
+  'At most {0} data points.': 'Como máximo {0} puntos de datos.',
+  '{0} added: {1}.': '{0} añadido: {1}.',
+  'The {0} load was replaced by a fixed impedance. Undo restores it.': 'La carga {0} se sustituyó por una impedancia fija. Deshacer la restablece.',
+  'Double-click the chart': 'Doble clic en la carta',
+  'Adds a data point there and makes it the load. The other data points stay on the chart; the "Points" table activates or removes them.': 'Añade allí un punto de datos y lo convierte en la carga. Los demás puntos de datos quedan en la carta; la tabla «Puntos» los activa o los quita.',
   'Point': 'Punto',
   'Automatic matching': 'Adaptación automática',
   'Preferred values': 'Valores normalizados',
@@ -2414,7 +2448,6 @@ SmithI18n.register('es', {
   'Tabulated load ({0} points)': 'Carga tabulada ({0} puntos)',
   'f increasing': 'f creciente',
   'input': 'entrada',
-  'DP1 · load': 'DP1 · carga',
   'Z(f), {0} points': 'Z(f), {0} puntos',
   'Adjustment': 'Ajuste',
   'Fine adjustment of the value': 'Ajuste fino del valor',
@@ -2446,7 +2479,7 @@ SmithI18n.register('es', {
   'R-L-C circuit': 'Circuito R-L-C',
   'Z(f) table': 'Tabla Z(f)',
   'Input': 'Entrada',
-  'The DP1 point can also be dragged directly on the chart. The load stays fixed when the frequency varies.': 'El punto DP1 también se puede arrastrar directamente sobre la carta. La carga permanece fija cuando varía la frecuencia.',
+  'The {0} point can also be dragged directly on the chart. The load stays fixed when the frequency varies.': 'El punto {0} también se puede arrastrar directamente sobre la carta. La carga permanece fija cuando varía la frecuencia.',
   'Connection': 'Conexión',
   'Parallel': 'Paralelo',
   'One line per point: frequency, R, X (in ohms). Linear interpolation on Γ, no extrapolation.': 'Una línea por punto: frecuencia, R, X (en ohmios). Interpolación lineal sobre Γ, sin extrapolación.',
@@ -2646,13 +2679,13 @@ SmithI18n.register('es', {
   '"Whole locus" range: the two ends of the slider are the two ends of the element locus. Narrower ranges are offered next to it.': 'Rango «Todo el lugar geométrico»: los dos extremos del deslizador son los dos extremos del lugar geométrico del elemento. Junto a él se ofrecen rangos más estrechos.',
   'Drag a TP point on the chart': 'Arrastrar un punto TP sobre la carta',
   'Tunes the element that ends at this point, along its locus.': 'Ajusta el elemento que termina en este punto, a lo largo de su lugar geométrico.',
-  'Drag DP1': 'Arrastrar DP1',
+  'Drag the active DP': 'Arrastrar el DP activo',
   'Moves a fixed load.': 'Mueve una carga fija.',
   '"Normalize" buttons E12, E24, E96': 'Botones «Normalizar» E12, E24, E96',
   'Round the value to the chosen series, after a free adjustment.': 'Redondean el valor a la serie elegida, tras un ajuste libre.',
   'Reading the chart': 'Leer la carta',
   'The Z plane is red, the Y plane blue, the sweep green. Trajectories, circles and selection are drawn in ink. These colors can be changed in the settings.': 'El plano Z es rojo, el plano Y azul, el barrido verde. Las trayectorias, los círculos y la selección se dibujan en tinta. Estos colores se pueden cambiar en los ajustes.',
-  'Wheel: zoom. Drag the background: pan. Double-click or key <kbd>0</kbd>: fit the view.': 'Rueda: zoom. Arrastrar el fondo: desplazar. Doble clic o tecla <kbd>0</kbd>: ajustar la vista.',
+  'Wheel: zoom. Drag the background: pan. Key <kbd>0</kbd> or "Fit" button: fit the view. Double-click: add a data point.': 'Rueda: zoom. Arrastrar el fondo: desplazar. Tecla <kbd>0</kbd> o botón «Ajustar»: ajustar la vista. Doble clic: añadir un punto de datos.',
   'The readout panel gives Z, Y, Γ, VSWR, return loss, mismatch loss, Q, the normalized values and the equivalent components of the hovered point, or of the network input by default.': 'El panel de lectura da Z, Y, Γ, VSWR, pérdida de retorno, pérdida por desadaptación, Q, los valores normalizados y los componentes equivalentes del punto bajo el cursor, o de la entrada de la red por defecto.',
   'Points are called DP (load), TP (transformed points) and SP (sweep points), as in Smith.': 'Los puntos se llaman DP (carga), TP (puntos transformados) y SP (puntos de barrido), como en Smith.',
   '<b>Extended chart</b> (View menu) shows the negative-resistance region, up to |Γ| = 2.': 'La <b>carta extendida</b> (menú Ver) muestra la región de resistencia negativa, hasta |Γ| = 2.',
@@ -3240,7 +3273,9 @@ const SmithCore = (() => {
    *   load,               { kind: 'z', z: {re, im} }                       fixed impedance
    *                       { kind: 'rlc', topology: 'series'|'parallel', r, l, c }   (null = absent)
    *                       { kind: 'table', points: [{ f, z: {re, im} }] }   sorted by f
-   *   elements: [         ordered from the load towards the source
+   *   dps, dp             data points (impedances, ohms) and index of the active
+   *                       one, which equals the load (see "Data points")
+   *   elements: [        ordered from the load towards the source
    *     { kind: 'R', conn, value }
    *     { kind: 'L', conn, value, loss? }      loss = { mode: 'esr', esr } | { mode: 'q', q, f }
    *     { kind: 'C', conn, value, loss? }
@@ -3621,6 +3656,86 @@ const SmithCore = (() => {
       else { a = c1; c1 = c2; d1 = d2; c2 = a + PHI * (b - a); d2 = dist(at(c2)); }
     }
     return at((a + b) / 2);
+  };
+
+  /* --- Data points ---------------------------------------------------------------------
+   * A project holds a list of data points `dps` (impedances in ohms, DP1, DP2...)
+   * and the index `dp` of the active one. The active point IS the load: the
+   * network starts from it, and its entry always equals the load. A load that is
+   * not a fixed impedance (R-L-C circuit, Z(f) table) is entered in the list as
+   * its impedance at f0. A project without a list (older files) has a single
+   * data point, its load. */
+
+  const MAX_DPS = 100;
+
+  /** Impedance (ohms) of a point placed on the chart at reflection coefficient
+   *  `g`, or null outside the passive disc (|g| > 1) and at g = 1 (open). */
+  const dataPointAt = (g, z0) => {
+    if (!isFiniteCx(g) || Math.hypot(g.re, g.im) > 1) return null;
+    const z = gammaToZ(g, z0);
+    return isFiniteCx(z) ? { re: Math.max(0, z.re), im: z.im } : null;
+  };
+
+  /** The impedance that stands for the load in the list of data points. */
+  const loadImpedance = (project) => {
+    const z = project.load.kind === 'z' ? project.load.z : stZ(loadState(project.load, project.f0, project.z0));
+    return { re: z.re, im: z.im };
+  };
+
+  /** Bring `dps` and `dp` in line with the load, in place: an older project
+   *  gets a one-point list; an active index outside the list points to the
+   *  entry equal to the load, or to the load appended to the list; the active
+   *  entry is then overwritten with the load. Returns the project. */
+  const syncDataPoints = (project) => {
+    if (!Array.isArray(project.dps)) project.dps = [];
+    const zl = loadImpedance(project);
+    const n = project.dps.length;
+    if (!(Number.isInteger(project.dp) && project.dp >= 0 && project.dp < n)) {
+      const k = project.dps.findIndex((z) => z && z.re === zl.re && z.im === zl.im);
+      if (k >= 0) project.dp = k;
+      else if (n < MAX_DPS) { project.dps.push(zl); project.dp = n; }
+      else project.dp = n - 1;
+    }
+    project.dps[project.dp] = zl;
+    return project;
+  };
+
+  /** Make data point k the active one: the load becomes its fixed impedance.
+   *  Activating the point that is already active changes nothing. */
+  const activateDataPoint = (project, k) => {
+    syncDataPoints(project);
+    if (!(Number.isInteger(k) && k >= 0 && k < project.dps.length)) return false;
+    if (k === project.dp) return true;
+    project.dp = k;
+    project.load = { kind: 'z', z: { re: project.dps[k].re, im: project.dps[k].im } };
+    return true;
+  };
+
+  /** Append impedance z as a new data point and make it active. Returns its
+   *  index, or -1 when z is not finite or the list is full. */
+  const addDataPoint = (project, z) => {
+    syncDataPoints(project);
+    if (!z || !isFiniteCx(z) || project.dps.length >= MAX_DPS) return -1;
+    project.dps.push({ re: z.re, im: z.im });
+    activateDataPoint(project, project.dps.length - 1);
+    return project.dp;
+  };
+
+  /** Remove data point k. The last one is never removed. When the active point
+   *  goes, the next one (or the previous one at the end) becomes the load. */
+  const removeDataPoint = (project, k) => {
+    syncDataPoints(project);
+    const n = project.dps.length;
+    if (n <= 1 || !(Number.isInteger(k) && k >= 0 && k < n)) return false;
+    const wasActive = k === project.dp;
+    project.dps.splice(k, 1);
+    if (k < project.dp) project.dp -= 1;
+    else if (wasActive) {
+      project.dp = Math.min(k, n - 2);
+      const z = project.dps[project.dp];
+      project.load = { kind: 'z', z: { re: z.re, im: z.im } };
+    }
+    return true;
   };
 
   /* --- Multi-band matching -------------------------------------------------------- */
@@ -4753,10 +4868,16 @@ const SmithCore = (() => {
     const sw = src.sweep && typeof src.sweep === 'object' ? src.sweep : {};
     const start = posNum(sw.start, f0 / 2);
     const stop = posNum(sw.stop, f0 * 2);
-    return {
+    // data points: invalid entries dropped; the active index follows its entry
+    const rawDps = (Array.isArray(src.dps) ? src.dps.slice(0, MAX_DPS) : []).map((z) => cxOf(z, null));
+    const dp = Number.isInteger(src.dp) && src.dp >= 0 && src.dp < rawDps.length && rawDps[src.dp]
+      ? rawDps.slice(0, src.dp).filter(Boolean).length : -1;
+    const out = {
       z0,
       f0,
       load: cleanLoad(src.load, z0, f0),
+      dps: rawDps.filter(Boolean),
+      dp,
       elements: (Array.isArray(src.elements) ? src.elements.slice(0, 200) : []).map(cleanElement).filter(Boolean),
       markers: (Array.isArray(src.markers) ? src.markers.slice(0, 50) : [])
         .map((m) => (m && cxOf(m.z, null) ? { label: String(m.label == null ? '' : m.label).slice(0, 60), z: cxOf(m.z) } : null)).filter(Boolean),
@@ -4772,6 +4893,7 @@ const SmithCore = (() => {
       amp: cleanAmp(src.amp),
       bands: cleanBands(src.bands),
     };
+    return syncDataPoints(out);
   };
 
   const FILE_TAG = 'abaque-smith';
@@ -4841,7 +4963,7 @@ const SmithCore = (() => {
       lineLengths, rereferenceLine,
     },
     eng: { parse: parseEng, format: formatEng, formatCx },
-    net: { applyElement, branchOf, loadState, loadCovers, evaluate, solve, inputAt, frequencyList, sweep, groupDelay, trajectory, stepInfo, defaultElement, primaryKey, tuneToward, bandFrequencies, bandReport, optParams, optimize },
+    net: { applyElement, branchOf, loadState, loadCovers, evaluate, solve, inputAt, frequencyList, sweep, groupDelay, trajectory, stepInfo, defaultElement, primaryKey, tuneToward, MAX_DPS, dataPointAt, loadImpedance, syncDataPoints, activateDataPoint, addDataPoint, removeDataPoint, bandFrequencies, bandReport, optParams, optimize },
     match: { synthesize, assess, character, throughLine, stubLength },
     eseries: { values: (name) => E_SERIES[name], snap: snapValue, snapElements },
     amp: { figures: ampFigures, stabilityCircle, gainCircle, noiseCircle, noiseFigure, conjugateMatch, powerGains, deviceAt, table: ampTable },
@@ -5291,7 +5413,8 @@ const SmithChart = (() => {
     if (load.kind === 'rlc') return tr('Load {0}', rlcParts(load));
     return tr('Tabulated load ({0} points)', load.points.length);
   };
-  const nodeName = (i) => (i === 0 ? 'DP1' : `TP${i + 1}`);
+  /** Node 0 is the active data point (the load), named after its place in the list. */
+  const nodeName = (i) => (i === 0 ? `DP${state.project.dp + 1}` : `TP${i + 1}`);
 
   /* --- Empty project ---------------------------------------------------------------------- */
 
@@ -5304,7 +5427,7 @@ const SmithChart = (() => {
 
   /** The project the tool starts with, and the one "Nouveau" gives: a matched load, no element. */
   const emptyProject = () => ({
-    z0: prefs.z0, f0: prefs.f0, load: { kind: 'z', z: { re: prefs.z0, im: 0 } }, elements: [],
+    z0: prefs.z0, f0: prefs.f0, load: { kind: 'z', z: { re: prefs.z0, im: 0 } }, dps: [{ re: prefs.z0, im: 0 }], dp: 0, elements: [],
     markers: [], circles: { vswr: [], q: [] },
     sweep: { on: false, start: 500e6, stop: 1500e6, points: 201, scale: 'lin' },
     bands: { on: false, rlGoal: 10, list: [] },
@@ -5334,6 +5457,7 @@ const SmithChart = (() => {
 
   const recompute = () => {
     const p = state.project;
+    net.syncDataPoints(p);     // the active data point follows every change of the load
     model = {
       nodes: net.solve(p),
       paths: p.elements.map((_, i) => net.trajectory(p, i)),
@@ -5538,6 +5662,18 @@ const SmithChart = (() => {
       const q = markerPx[i];
       pts += `<circle class="pt-mark" cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="4"/>${placeLabel(boxes, q, mk.label, 'dim')}`;
     });
+    // data points other than the active one: hollow squares in ink, labelled DPk
+    const dpPx = p.dps.map((z, k) => {
+      if (k === p.dp) return null;
+      const g = rf.zToGamma(z, p.z0);
+      return K.isFinite(g) ? CR.toPx(v, g) : null;
+    });
+    dpPx.forEach((q) => q && reserve(q));
+    dpPx.forEach((q, k) => {
+      if (!q) return;
+      pts += `<rect class="pt-mark" x="${(q.x - 4).toFixed(1)}" y="${(q.y - 4).toFixed(1)}" width="8" height="8"/>`;
+      if (state.labels.dp) pts += placeLabel(boxes, q, `DP${k + 1}`, 'dim');
+    });
     model.nodes.forEach((m, i) => {
       const q = nodePx[i];
       if (!q) return;
@@ -5635,11 +5771,11 @@ const SmithChart = (() => {
     });
 
     // load: an impedance box between the rails
-    hit(0, xLoad - LOADW / 2 + 2, LOADW - 4, `DP1, ${describeLoad(p.load)}`);
+    hit(0, xLoad - LOADW / 2 + 2, LOADW - 4, `${nodeName(0)}, ${describeLoad(p.load)}`);
     const loadText = p.load.kind === 'z' ? fmtZ(p.load.z) : p.load.kind === 'rlc' ? rlcParts(p.load) : tr('Z(f), {0} points', p.load.points.length);
     body += `<path class="s-wire" d="M${xLoad} ${TOP}V${TOP + 12}M${xLoad} ${BOT - 12}V${BOT}"/><rect class="s-sym" x="${xLoad - 8}" y="${TOP + 12}" width="16" height="${BOT - TOP - 24}"/>`;
     body += `<text class="s-val" x="${xLoad + (flip ? -14 : 14)}" y="${MID + 4}" text-anchor="${flip ? 'end' : 'start'}">Z<tspan font-size="8" dy="3">L</tspan></text>`;
-    body += `<text class="s-val" x="${xLoad}" y="${BOT + 18}" text-anchor="middle">${esc(loadText)}</text><text class="s-name" x="${xLoad}" y="${TOP - 10}" text-anchor="middle">${tr('DP1 · load')}</text>`;
+    body += `<text class="s-val" x="${xLoad}" y="${BOT + 18}" text-anchor="middle">${esc(loadText)}</text><text class="s-name" x="${xLoad}" y="${TOP - 10}" text-anchor="middle">${tr('{0} · load', nodeName(0))}</text>`;
 
     // rails, with gaps where series elements sit
     const x0 = Math.min(xPort, xLoad);
@@ -5821,7 +5957,7 @@ const SmithChart = (() => {
           scope: 'load',
         });
       });
-      out += `<p class="info">${tr('The DP1 point can also be dragged directly on the chart. The load stays fixed when the frequency varies.')}</p>`;
+      out += `<p class="info">${tr('The {0} point can also be dragged directly on the chart. The load stays fixed when the frequency varies.', nodeName(0))}</p>`;
     } else if (L().kind === 'rlc') {
       out += segRow('load-topo', tr('Connection'), [['series', tr('Series')], ['parallel', tr('Parallel')]], L().topology, (value) => change(() => { L().topology = value; }));
       out += rlcRows(L, 'load', (fn) => change(fn));
@@ -5917,7 +6053,7 @@ const SmithChart = (() => {
     if (node < 0) {
       html = `<p class="empty">${tr('Select the load or an element (schematic, chart or points table) to edit it. The "Series" and "Shunt" buttons add an element after the selection, on the source side.')}</p>`;
     } else if (node === 0) {
-      title = tr('DP1 · load');
+      title = tr('{0} · load', nodeName(0));
       html = loadEditor();
     } else {
       title = `${nodeName(node)} · ${kindName(p.elements[node - 1])}`;
@@ -6277,6 +6413,13 @@ const SmithChart = (() => {
     $('tbl-points').innerHTML = model.nodes.map((m, i) => {
       const sub = i === 0 ? describeLoad(p.load) : describe(p.elements[i - 1], p.f0);
       return `<tr data-node="${i}" aria-selected="${state.selected === i}"><td>${nodeName(i)}<span class="sub">${esc(sub)}</span></td><td class="num">${esc(K.isFinite(m.z) ? fmtCx(m.z) : '∞')}</td><td class="num">${esc(sig(m.q, 3))}</td></tr>`;
+    }).join('');
+    const lone = p.dps.length <= 1;
+    $('tbl-dps').innerHTML = p.dps.map((z, k) => {
+      const name = `DP${k + 1}`;
+      const sub = k === p.dp ? `<span class="sub">${esc(describeLoad(p.load))}</span>` : '';
+      return `<tr data-dp="${k}" aria-selected="${k === p.dp}"><td>${name}${sub}</td><td class="num">${esc(K.isFinite(z) ? fmtCx(z) : '∞')}</td>`
+        + `<td class="num"><button type="button" class="dp-del" data-del="${k}"${lone ? ' disabled' : ''} aria-label="${esc(tr('Remove {0}', name))}">×</button></td></tr>`;
     }).join('');
 
     const chips = (list, id) => {
@@ -6869,6 +7012,13 @@ const SmithChart = (() => {
 
   /* --- Files, exports, link (section "io") -------------------------------------------------- */
 
+  /* Activating or adding a data point turns an R-L-C or Z(f) load into a fixed
+   * impedance: the note that says so, or '' when the load is already fixed. */
+  const replacedLoadNote = () => {
+    const kind = state.project.load.kind;
+    if (kind === 'z') return '';
+    return ' ' + tr('The {0} load was replaced by a fixed impedance. Undo restores it.', kind === 'rlc' ? 'R-L-C' : 'Z(f)');
+  };
   const say = (text, bad = false) => {
     const el = $('status');
     el.textContent = text;
@@ -7171,7 +7321,18 @@ const SmithChart = (() => {
     wheelFactor *= Math.exp(-ev.deltaY * (ev.deltaMode === 1 ? 0.05 : 0.0016));
     wheelZoom(x, y);
   }, { passive: false });
-  svg.addEventListener('dblclick', () => { fitView(); drawAll(); });
+  /* Double-click: a new data point where the pointer is (zoom and pan included),
+   * which becomes the load. Nothing outside the passive disc. Fit stays on "0". */
+  svg.addEventListener('dblclick', (ev) => {
+    const { x, y } = localXY(ev);
+    const z = net.dataPointAt(CR.toGamma(state.view, x, y), state.project.z0);
+    if (!z) return;
+    if (state.project.dps.length >= net.MAX_DPS) { say(tr('At most {0} data points.', net.MAX_DPS), true); return; }
+    ev.preventDefault();
+    const lost = replacedLoadNote();
+    change((p) => { net.addDataPoint(p, z); });
+    say(tr('{0} added: {1}.', nodeName(0), fmtZ(z)) + lost);
+  });
   svg.addEventListener('keydown', (ev) => {
     const v = state.view;
     const pan = (dx, dy) => { state.view = { ...v, ox: v.ox + dx, oy: v.oy + dy }; state.fitted = false; drawAll(); };
@@ -7267,6 +7428,21 @@ const SmithChart = (() => {
     if (!row) return;
     const i = Number(row.dataset.node);
     select(state.selected === i ? -1 : i);
+  });
+  $('tbl-dps').addEventListener('click', (ev) => {
+    const del = ev.target.closest('button[data-del]');
+    if (del) {
+      const k = Number(del.dataset.del);
+      if (state.project.dps.length > 1) change((p) => { net.removeDataPoint(p, k); });
+      return;
+    }
+    const row = ev.target.closest('tr[data-dp]');
+    if (!row) return;
+    const k = Number(row.dataset.dp);
+    if (k === state.project.dp) return;
+    const lost = replacedLoadNote();
+    change((p) => { net.activateDataPoint(p, k); });
+    if (lost) say(lost.trim());
   });
 
   $('btn-new').addEventListener('click', () => {
@@ -7613,14 +7789,15 @@ const SmithChart = (() => {
         [tr('Mouse wheel or up and down arrows on a field'), tr('Plus or minus 1 % (1° for an angle). Shift multiplies the step by 10, Alt divides it by 10.')],
         [tr('"Adjustment" slider'), tr('"Whole locus" range: the two ends of the slider are the two ends of the element locus. Narrower ranges are offered next to it.')],
         [tr('Drag a TP point on the chart'), tr('Tunes the element that ends at this point, along its locus.')],
-        [tr('Drag DP1'), tr('Moves a fixed load.')],
+        [tr('Drag the active DP'), tr('Moves a fixed load.')],
+        [tr('Double-click the chart'), tr('Adds a data point there and makes it the load. The other data points stay on the chart; the "Points" table activates or removes them.')],
         [tr('"Normalize" buttons E12, E24, E96'), tr('Round the value to the chosen series, after a free adjustment.')],
       ]),
 
       H('h-chart', tr('Reading the chart')),
       P(tr('The Z plane is red, the Y plane blue, the sweep green. Trajectories, circles and selection are drawn in ink. These colors can be changed in the settings.')),
       LIST('ul', [
-        tr('Wheel: zoom. Drag the background: pan. Double-click or key <kbd>0</kbd>: fit the view.'),
+        tr('Wheel: zoom. Drag the background: pan. Key <kbd>0</kbd> or "Fit" button: fit the view. Double-click: add a data point.'),
         tr('The readout panel gives Z, Y, Γ, VSWR, return loss, mismatch loss, Q, the normalized values and the equivalent components of the hovered point, or of the network input by default.'),
         tr('Points are called DP (load), TP (transformed points) and SP (sweep points), as in Smith.'),
         tr('<b>Extended chart</b> (View menu) shows the negative-resistance region, up to |Γ| = 2.'),

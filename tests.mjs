@@ -1529,6 +1529,85 @@ test('link: round trip, URL-safe characters, damaged link rejected', () => {
     ok(/unreadable|project/i.test(message), `link wrongly accepted: "${bad}"`);
   }
 });
+test('data point: chart position to impedance against Z = Z0 (1 + G) / (1 - G)', () => {
+  const closed = (g, z0) => cmul(c(z0), cdiv(c(1 + g.re, g.im), c(1 - g.re, -g.im)));
+  for (const [g, z0] of [[c(0, 0), 50], [c(0.3, -0.4), 50], [c(-0.6, 0.2), 75], [c(0, 1), 50], [c(-1, 0), 50], [c(0.99, 0.05), 100]]) {
+    const z = net.dataPointAt(g, z0);
+    close(z, closed(g, z0), EXACT, `G = ${show(g)}`);
+    close(rf.gammaToZ(g, z0), closed(g, z0), EXACT, `gammaToZ ${show(g)}`);
+    close(rf.zToGamma(z, z0), g, 1e-9, `round trip ${show(g)}`);
+  }
+  same(net.dataPointAt(c(0, 1), 50).re, 0);              // rim: pure reactance, no negative R from rounding
+  same(net.dataPointAt(c(0.8, 0.7), 50), null);          // |G| > 1: outside the passive disc
+  same(net.dataPointAt(c(1, 0), 50), null);              // open circuit: no finite impedance
+  same(net.dataPointAt(c(NaN, 0), 50), null);
+});
+test('data point: impedance round trip through G for passive loads', () => {
+  for (const z of [c(50), c(10, -30), c(200, 150), c(0, 25), c(1e-3, 0)]) {
+    close(rf.gammaToZ(rf.zToGamma(z, 50), 50), z, 1e-9, show(z));
+  }
+});
+test('data points: older project, invalid entries, active index out of range', () => {
+  const base = project(50, 1e9, { kind: 'z', z: c(30, 40) }, []);
+  const old = io.normalizeProject(base);                 // no list: one point, the load
+  same(io.stringify(old.dps), io.stringify([c(30, 40)])); same(old.dp, 0);
+  const messy = io.normalizeProject({ ...base, dps: [c(10, 0), null, { re: 'x', im: 0 }, c(30, 40), c(5, 5)], dp: 3 });
+  same(io.stringify(messy.dps), io.stringify([c(10, 0), c(30, 40), c(5, 5)])); same(messy.dp, 1);   // index follows its entry
+  const bad = io.normalizeProject({ ...base, dps: [c(10, 0), c(30, 40)], dp: 7 });
+  same(bad.dp, 1); same(bad.dps.length, 2);              // out of range: the entry equal to the load
+  const noMatch = io.normalizeProject({ ...base, dps: [c(10, 0)], dp: -1 });
+  same(io.stringify(noMatch.dps), io.stringify([c(10, 0), c(30, 40)])); same(noMatch.dp, 1);   // load appended
+  const pointsAtInvalid = io.normalizeProject({ ...base, dps: [c(10, 0), 'junk'], dp: 1 });
+  same(pointsAtInvalid.dp, 1); same(pointsAtInvalid.dps.length, 2);
+  const stale = io.normalizeProject({ ...base, dps: [c(1, 1), c(2, 2)], dp: 0 });
+  same(io.stringify(stale.dps[0]), io.stringify(c(30, 40)));   // the active entry is the load
+  const full = io.normalizeProject({ ...base, dps: Array.from({ length: 150 }, (_, k) => c(k + 1, 0)), dp: 2.5 });
+  same(full.dps.length, net.MAX_DPS); same(full.dp, net.MAX_DPS - 1); same(full.dps[full.dp].re, 30);
+  // R-L-C load: entered as its impedance at f0
+  const rlc = io.normalizeProject(project(50, 869e6, { kind: 'rlc', topology: 'series', r: 2, l: 92e-9, c: null }, []));
+  close(rlc.dps[0], c(2, 2 * Math.PI * 869e6 * 92e-9), EXACT);
+});
+test('data points: add, activate, remove; the last one stays', () => {
+  const p = io.normalizeProject(project(50, 1e9, { kind: 'z', z: c(30, 40) }, ladder));
+  same(net.addDataPoint(p, c(10, -5)), 1);
+  same(p.dp, 1); same(io.stringify(p.load), io.stringify({ kind: 'z', z: c(10, -5) }));
+  close(net.inputAt(p).z, net.inputAt({ ...p, load: { kind: 'z', z: c(10, -5) } }).z, EXACT);
+  same(net.addDataPoint(p, c(Infinity, 0)), -1); same(net.addDataPoint(p, null), -1);
+  ok(net.activateDataPoint(p, 0), 'activate DP1'); same(p.dp, 0); same(p.load.z.re, 30);
+  ok(!net.activateDataPoint(p, 9), 'out of range accepted');
+  net.addDataPoint(p, c(70, 0));                         // DP3, active
+  ok(net.removeDataPoint(p, 0), 'remove DP1'); same(p.dp, 1); same(p.load.z.re, 70);   // index shifts
+  ok(net.removeDataPoint(p, 1), 'remove active'); same(p.dp, 0); same(p.load.z.re, 10);  // previous one takes over
+  ok(!net.removeDataPoint(p, 0), 'last data point removed'); same(p.dps.length, 1);
+  const fullP = io.normalizeProject({ ...p, dps: Array.from({ length: net.MAX_DPS }, (_, k) => c(k + 1, 0)), dp: 0 });
+  same(net.addDataPoint(fullP, c(1, 1)), -1); same(fullP.dps.length, net.MAX_DPS);
+});
+test('data points: parallel LC at resonance (infinite load) is entered as an open, without NaN', () => {
+  // Pins the current behaviour: the engine gives I = 0 exactly at f0, so the
+  // list holds { re: Infinity, im: 0 } (an open), not NaN.
+  const L = 10e-9, f0 = 1e9, C = 1 / ((2 * Math.PI * f0) ** 2 * L);
+  const p = io.normalizeProject(project(50, f0, { kind: 'rlc', topology: 'parallel', r: null, l: L, c: C }, []));
+  same(p.dps.length, 1); same(p.dp, 0);
+  same(p.dps[0].re, Infinity); same(p.dps[0].im, 0);
+  same(net.syncDataPoints(p), p); same(p.dps.length, 1);  // idempotent
+  const again = io.normalizeProject(p);
+  same(again.dps.length, 1); same(again.dps[0].re, Infinity);
+  const back = io.importProject(io.exportProject(p));
+  same(back.dps[0].re, Infinity); same(back.load.kind, 'rlc');
+  same(net.addDataPoint(p, c(10, 0)), 1);
+  ok(net.activateDataPoint(p, 0), 'activate the open');
+  same(p.load.kind, 'z'); same(p.load.z.re, Infinity);
+  const g = net.inputAt(p).gamma;
+  ok(!Number.isNaN(g.re) && !Number.isNaN(g.im), 'NaN in Γ');
+  close(g, c(1, 0), 1e-12, 'open');
+  ok(p.dps.every((z) => !Number.isNaN(z.re) && !Number.isNaN(z.im)), 'NaN in the list');
+});
+test('data points: kept by the project file and the link', () => {
+  const p = io.normalizeProject({ ...fullProject(), load: { kind: 'z', z: c(25, 10) }, dps: [c(80, -20), c(25, 10), c(5, 0)], dp: 1 });
+  for (const back of [io.importProject(io.exportProject(p)), io.decodeLink(io.encodeLink(p))]) {
+    same(io.stringify(back.dps), io.stringify(p.dps)); same(back.dp, 1);
+  }
+});
 
 /* ========================================================================== */
 group('17. Amplifier: stability, gain, noise');

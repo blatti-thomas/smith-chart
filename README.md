@@ -2,6 +2,7 @@
 
 [![Latest release](https://img.shields.io/github/v/release/blatti-thomas/smith-chart?label=latest%20release)](https://github.com/blatti-thomas/smith-chart/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Documentation](https://img.shields.io/badge/docs-online-blue.svg)](https://blatti-thomas.github.io/smith-chart/)
 
 Smith chart and impedance-matching tool built for the SysRF course (HEIG-VD, chapter 8), designed to
 replace Smith V3.10 by F. Dellsperger. One file, no installation, no network connection.
@@ -88,7 +89,7 @@ the load, and the input impedance is seen after the last element.
 
 1. Set `Z0` and `f0` in the top bar.
 2. Click the load in the schematic and enter it (Z, Y, normalized values, Γ, S11, R-L-C circuit or Z(f)
-   table). The DP1 point can also be dragged on the chart.
+   table). The active data point (DP1 by default) can also be dragged on the chart.
 3. Add elements with the "Series" and "Shunt" buttons. The new element is inserted after the selected
    element, on the source side, and its value field gets the focus: type the value, then Enter.
 
@@ -103,11 +104,18 @@ rejected.
 | Mouse wheel or ↑ ↓ arrows on a field | ± 1 % (± 1° for an angle); Shift: × 10; Alt: ÷ 10 |
 | "Adjustment" slider | Sweeps the range chosen next to it (by default the whole locus, from zero to infinity); returns to the centre when released |
 | Drag a TP point on the chart | Tunes the element that ends at this point, along its locus |
-| Drag DP1 | Moves a fixed load |
+| Drag the active DP | Moves a fixed load |
+
+**Several data points.** Double-click inside the chart: a new data point DPn is placed there (n is its
+place in the list, so a number can be used again after a removal). Its impedance is read from Γ, at the
+current zoom, and it becomes the load; nothing is added outside the disc |Γ| ≤ 1. The other data points stay on the chart, in ink with their label. The "Points" table lists
+them: click a row to make that point the load, or remove it with its × button (the last one stays).
+Activating a point replaces an R-L-C or Z(f) load by that fixed impedance; undo brings it back. The list is
+saved in the project file and the link; an older project opens with one data point, its load.
 
 **Read the chart.** The readout panel gives Z, Y, Γ, VSWR, return loss, mismatch loss, Q, the normalized
 values and the equivalent components, for the cursor, a hovered point, a sweep sample or, by default,
-the network input. Wheel: zoom; drag the background: pan; double-click or `0`: fit.
+the network input. Wheel: zoom; drag the background: pan; `0` or the "Fit" button: fit.
 
 **Inspector panels** (collapsible): automatic matching, preferred values E12/E24/E96, frequency sweep,
 multi-band, VSWR and Q circles (with preset buttons and switches for the chart labels), amplifier (stability, gain,
@@ -167,7 +175,7 @@ file.
 ## Verification
 
 `node tests.mjs` extracts the `smith-core` and `smith-chart` blocks of `index.html` and runs them as
-they are: the tested code is the shipped code. 122 tests cover:
+they are: the tested code is the shipped code. 127 tests cover:
 
 - the 8 course vectors, the slide 17 chain (values displayed by Smith V3.10) and Dellsperger's examples
   1, 4, 9, 10, 11 and 13;
@@ -180,7 +188,9 @@ they are: the tested code is the shipped code. 122 tests cover:
   dual-frequency transformer (Monzon) reached and checked with ABCD matrices;
 - edge cases (short circuit, open circuit, f = 0, |Γ| = 1, r < 0, zero or infinite values);
 - the SVG geometry (arc flags, grid density, labels, the extended-chart grid, polyline thinning);
-- the readers and writers: Touchstone, CITI, CSV tables, circles CSV, project settings.
+- the readers and writers: Touchstone, CITI, CSV tables, circles CSV, project settings;
+- the data points: chart position to Z against the closed form, list repair on opening (absent list,
+  invalid entries, active index out of range), add / activate / remove.
 
 The interface was validated by hand in a Chromium browser: slides 16 and 17 redone from start to finish,
 Dellsperger's example 13 reproduced, imports, exports and link checked.
