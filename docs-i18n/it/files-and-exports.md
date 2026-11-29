@@ -36,6 +36,10 @@ Questi file vengono importati come carico:
 - File CITI, compresi i parametri di rumore. Viene letto solo il primo blocco di dati.
 - Tabelle CSV «frequenza, R, X». Questo comprende i file `LastZ.txt` di EZNEC.
 
+Lo sweep prende l'intervallo di frequenze del file, con un punto per ogni punto misurato (al massimo 2001):
+la curva passa per ogni punto misurato. f0 sceglie il punto della misura da cui parte l'adattamento:
+inserirlo nella barra superiore, o fare doppio clic sulla curva.
+
 Un file trascinato sulla finestra si apre direttamente: un file `.json` come progetto, qualsiasi altro file
 come misura.
 

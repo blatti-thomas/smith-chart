@@ -35,6 +35,7 @@ on a log scale; lines are not rounded.
 The "Multi-band" panel takes up to 8 bands (for example 863 … 870 MHz and 2.4 … 2.4835 GHz) and a return
 loss goal. Each band is traced on the chart (thick green stroke, labels B1, B2…) and shaded on the plots.
 A table gives the worst return loss and the worst VSWR of each band.
+Once a band is set, the sweep curve outside the bands is drawn at minimal width.
 
 To optimize:
 

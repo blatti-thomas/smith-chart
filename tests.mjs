@@ -1481,7 +1481,7 @@ group('16. Project and shareable link');
 const fullProject = () => ({
   ...project(50, 869e6, { kind: 'rlc', topology: 'series', r: 2, l: 92e-9, c: null }, [...ladder, TL(50, 45, 869e6, { er: 1, alpha: 0, alphaLaw: 'sqrt' })]),
   markers: [{ label: 'z = 1.2 − j1.4 “µ ß” Ω', z: c(60, -70) }],
-  circles: { vswr: [2], q: [1, 3] },
+  circles: { vswr: [2], gamma: [0.33], q: [1, 3] },
   sweep: { on: true, start: 700e6, stop: 1e9, points: 201, scale: 'lin' },
 });
 
@@ -1499,7 +1499,7 @@ test('project file: doubtful content cleaned, foreign content rejected', () => {
     z0: -5, f0: 'abc', load: { kind: 'z', z: { re: 'x', im: 0 } },
     elements: [{ kind: 'C', conn: 'bogus', value: 1e-12 }, { kind: 'EVIL', run: 'alert(1)' }, null, { kind: 'TL', zc: -1, deg: NaN, fref: 0, er: 0.2, alpha: -3 }, { kind: 'L', value: 1e-9, loss: { mode: 'q', q: -1, f: 0 }, extra: '<script>' }],
     markers: [{ label: { toString: () => 'x'.repeat(500) }, z: c(1, 2) }, { label: 'no z' }],
-    circles: { vswr: [0.5, 2, 'a', Infinity], q: [-1, 3] },
+    circles: { vswr: [0.5, 2, 'a', Infinity], gamma: [0, 0.2, 1, 1.5, 'b'], q: [-1, 3] },
     sweep: { on: 1, start: 9e9, stop: 1e9, points: 1e9, scale: 'cubic' },
   });
   same(messy.z0, 50); same(messy.f0, 1e9);
@@ -1510,7 +1510,8 @@ test('project file: doubtful content cleaned, foreign content rejected', () => {
   same(Object.keys(messy.elements[2]).join(), 'kind,conn,value,loss');
   same(messy.elements[2].loss.q, 100);
   same(messy.markers.length, 1); same(messy.markers[0].label.length, 60);
-  same(messy.circles.vswr.join(), '2'); same(messy.circles.q.join(), '3');
+  same(messy.circles.vswr.join(), '2'); same(messy.circles.gamma.join(), '0.2'); same(messy.circles.q.join(), '3');
+  same(io.normalizeProject({ circles: { vswr: [2] } }).circles.gamma.length, 0);   // projects saved before the |gamma| circles
   same(messy.sweep.start, 1e9); same(messy.sweep.stop, 9e9); same(messy.sweep.points, 2001); same(messy.sweep.scale, 'lin'); same(messy.sweep.on, true);
   net.solve(messy).forEach((m) => noNaN(m));
   for (const bad of ['[1, 2]', '"text"', 'null', '{not json']) {
@@ -1781,17 +1782,18 @@ test('per-frequency gain table of an .s2p: K, μ, MAG, MSG and return loss (inde
   ok(conditional > 3 && conditional < 37, `unbalanced sample (${conditional} conditional)`);
 });
 test('circles CSV export: every row read back gives a circle with the announced property', () => {
-  const p = { ...fullProject(), circles: { vswr: [2, 5], q: [0.5, 3] }, amp: { s: BFG, noise: BFG_NOISE, stab: { source: true, load: true }, gains: [{ kind: 'available', db: 11 }, { kind: 'operating', db: 12 }, { kind: 'unilateral-source', db: -0.01 }], nfs: [3.9] } };
+  const p = { ...fullProject(), circles: { vswr: [2, 5], gamma: [0.2, 0.5], q: [0.5, 3] }, amp: { s: BFG, noise: BFG_NOISE, stab: { source: true, load: true }, gains: [{ kind: 'available', db: 11 }, { kind: 'operating', db: 12 }, { kind: 'unilateral-source', db: -0.01 }], nfs: [3.9] } };
   const lines = io.circlesCsv(p, ',').trim().split('\n');
   same(lines[0], 'type,value,plane,center_re,center_im,radius,note');
   const rows = lines.slice(1).map((line) => { const f = line.split(','); return { kind: f[0], value: Number(f[1]), plane: f[2], circle: { cx: Number(f[3]), cy: Number(f[4]), rad: Number(f[5]) }, note: f[6] }; });
-  same(rows.length, 2 + 4 + 2 + 3 + 1);
+  same(rows.length, 2 + 2 + 4 + 2 + 3 + 1);
   const zOf = (g) => cdiv(cadd(c(1), g), csub(c(1), g));
   for (const row of rows) {
     for (const deg of [20, 140, 255]) {
       const g = onCircle(row.circle, deg);
       const m = Math.sqrt(mod2(g));
       if (row.kind === 'VSWR') close((1 + m) / (1 - m), row.value, 1e-7, 'VSWR');
+      else if (row.kind === '|gamma|') close(m, row.value, 1e-9, '|gamma|');
       else if (row.kind === 'Q') {
         if (m >= 1) continue;                                   // only the part of the arc inside the chart
         const z = zOf(g);

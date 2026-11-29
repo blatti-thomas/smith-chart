@@ -36,6 +36,10 @@ Estos archivos se importan como carga:
 - Archivos CITI, incluidos los parámetros de ruido. Solo se lee el primer bloque de datos.
 - Tablas CSV «frecuencia, R, X». Esto incluye los archivos `LastZ.txt` de EZNEC.
 
+El barrido toma el rango de frecuencias del archivo, con un punto por cada punto medido (2001 como máximo):
+la curva pasa por cada punto medido. f0 elige el punto de la medida desde el que parte la adaptación:
+introdúzcalo en la barra superior o haga doble clic en la curva.
+
 Un archivo soltado sobre la ventana se abre directamente: un archivo `.json` como proyecto, cualquier otro
 como medida.
 

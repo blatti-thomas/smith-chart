@@ -27,7 +27,8 @@ gespeichert.
 Das Netzwerk wird **von der Last zur Quelle** aufgebaut. Das erste Element liegt an der Last; die
 Eingangsimpedanz wird nach dem letzten Element gesehen.
 
-1. `Z0` und `f0` in der oberen Leiste einstellen.
+1. `Z0` und `f0` in der oberen Leiste einstellen („f0 / fmatch“: Bei einer gemessenen Last ist f0 auch
+   die Frequenz, an der die Anpassung beginnt).
 2. Die Last im Schaltplan anklicken und eingeben: Z, Y, normierter Wert, Γ, S11, R-L-C-Schaltung oder
    Tabelle Z(f). Sie können auch den aktiven Datenpunkt (standardmässig DP1) im Diagramm ziehen.
 3. Elemente mit den Schaltflächen „Reihe“ und „Parallel“ hinzufügen. Das neue Element wird nach dem

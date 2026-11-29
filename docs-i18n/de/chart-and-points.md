@@ -20,7 +20,7 @@ Beschriftung unterschieden. Diese Palette wurde auf Farbsehschwäche geprüft. S
 | Mausrad | Zoom, auf den Mauszeiger zentriert |
 | Hintergrund ziehen | Verschieben |
 | `0` oder Schaltfläche „Anpassen“ | Ansicht anpassen |
-| Doppelklick ins Diagramm | Einen Datenpunkt hinzufügen |
+| Doppelklick ins Diagramm | Einen Datenpunkt hinzufügen; auf der Kurve einer gemessenen oder R-L-C-Last f0 setzen |
 | `+` `−` und Pfeiltasten | Zoomen und verschieben mit der Tastatur |
 
 ## Punkte
@@ -42,6 +42,10 @@ Ein Doppelklick ins Diagramm fügt an dieser Stelle einen Datenpunkt hinzu (sein
 der aktuellen Zoomstufe gelesen) und macht ihn zur Last. Ausserhalb der Kreisscheibe |Γ| ≤ 1 wird nichts
 hinzugefügt, und ein Projekt enthält höchstens 100 Datenpunkte. Der neue Punkt heisst DPn, wobei n seine
 Position in der Liste ist: Nach einer Entfernung kann eine Nummer wiederverwendet werden.
+
+Bei einer gemessenen (Z(f)) oder R-L-C-Last ersetzt ein Doppelklick nie die Last. Auf der Kurve setzt er f0
+(in der oberen Leiste als „f0 / fmatch“ angezeigt) auf die Frequenz dieses Punkts, der zum Startpunkt der
+Anpassung wird. Anderswo bewirkt er nichts.
 
 Die übrigen Datenpunkte bleiben im Diagramm, in Tintenfarbe mit ihrer Beschriftung; dort können sie weder
 ausgewählt noch gezogen werden. Die Tabelle „Punkte“ listet sie auf: Ein Klick auf eine Zeile macht diesen
@@ -77,8 +81,8 @@ Smith-Diagramm, und umgekehrt.
 
 ## Kreise
 
-Das Feld „Kreise“ zeichnet Kreise mit konstantem VSWR und konstanter Güte Q, mit Schaltflächen für
-Voreinstellungen (VSWR 1.2 … 10, Q 0.2 … 10) und Schaltern für die Beschriftungen im Diagramm.
+Das Feld „Kreise“ zeichnet Kreise mit konstantem VSWR, konstantem |Γ| und konstanter Güte Q, mit
+Schaltflächen für Voreinstellungen (VSWR 1.2 … 10, |Γ| 0.1 … 0.5, Q 0.2 … 10) und Schaltern für die Beschriftungen im Diagramm.
 
 ## Vorlesungsmodus
 

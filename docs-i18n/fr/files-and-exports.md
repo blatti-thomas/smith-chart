@@ -36,6 +36,10 @@ Les fichiers suivants sont importés comme charge :
 - Fichiers CITI, paramètres de bruit compris. Seul le premier bloc de données est lu.
 - Tableaux CSV « fréquence, R, X ». Cela couvre les fichiers `LastZ.txt` d'EZNEC.
 
+Le sweep prend la plage de fréquences du fichier, avec un point par point mesuré (2001 au plus) : la courbe
+passe par chaque point mesuré. f0 choisit le point de la mesure d'où part l'adaptation : saisissez-le dans
+la barre du haut, ou double-cliquez sur la courbe.
+
 Un fichier déposé sur la fenêtre s'ouvre directement : un fichier `.json` comme projet, tout autre fichier
 comme mesure.
 

@@ -35,7 +35,8 @@ L'arrotondamento prende il valore più vicino su scala logaritmica; le linee non
 Il pannello «Multibanda» accetta fino a 8 bande (ad esempio 863 … 870 MHz e 2.4 … 2.4835 GHz) e un
 obiettivo di perdita di ritorno. Ogni banda è tracciata sulla carta (tratto verde spesso, etichette B1,
 B2…) e ombreggiata sui grafici. Una tabella fornisce la peggiore perdita di ritorno e il peggiore VSWR di
-ciascuna banda.
+ciascuna banda. Appena una banda è definita, la curva dello sweep fuori dalle bande è tracciata con lo
+spessore minimo.
 
 Per ottimizzare:
 

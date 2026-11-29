@@ -34,6 +34,10 @@ These files are imported as the load:
 - CITI files, including noise parameters. Only the first data block is read.
 - CSV tables "frequency, R, X". This covers EZNEC `LastZ.txt` files.
 
+The sweep takes the frequency range of the file, with one point per measured point (2001 at most), so the
+curve goes through every measured point. f0 picks the point of the measurement the match starts from:
+type it in the top bar, or double-click on the curve.
+
 A file dropped on the window opens directly: a `.json` file as a project, anything else as a measurement.
 
 ## Exports

@@ -26,7 +26,8 @@ l'interface. La langue du navigateur est utilisée par défaut, et le choix est 
 Le réseau se construit **de la charge vers la source**. Le premier élément touche la charge ; l'impédance
 d'entrée est vue après le dernier élément.
 
-1. Réglez `Z0` et `f0` dans la barre du haut.
+1. Réglez `Z0` et `f0` dans la barre du haut (« f0 / fmatch » : avec une charge mesurée, f0 est aussi
+   la fréquence d'où part l'adaptation).
 2. Cliquez sur la charge dans le schéma et saisissez-la : Z, Y, valeur normalisée, Γ, S11, circuit R-L-C ou
    table Z(f). Vous pouvez aussi glisser le point de données actif (DP1 par défaut) sur l'abaque.
 3. Ajoutez des éléments avec les boutons « Série » et « Parallèle ». Le nouvel élément est inséré après

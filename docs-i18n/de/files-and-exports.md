@@ -36,6 +36,10 @@ Diese Dateien werden als Last importiert:
 - CITI-Dateien, einschliesslich Rauschparametern. Nur der erste Datenblock wird gelesen.
 - CSV-Tabellen „Frequenz, R, X“. Damit sind auch EZNEC-Dateien `LastZ.txt` abgedeckt.
 
+Der Sweep übernimmt den Frequenzbereich der Datei, mit einem Punkt pro Messpunkt (höchstens 2001): Die
+Kurve geht durch jeden Messpunkt. f0 wählt den Punkt der Messung, an dem die Anpassung beginnt: in der
+oberen Leiste eingeben oder auf die Kurve doppelklicken.
+
 Eine auf das Fenster gezogene Datei wird direkt geöffnet: eine `.json`-Datei als Projekt, alles andere als
 Messung.
 

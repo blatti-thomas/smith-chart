@@ -20,7 +20,7 @@ par une étiquette. Cette palette a été vérifiée pour le daltonisme. Vous po
 | Molette de la souris | Zoom, centré sur le pointeur |
 | Glisser le fond | Déplacement |
 | `0` ou le bouton Ajuster | Ajustement à la fenêtre |
-| Double-clic sur l'abaque | Ajoute un point de données |
+| Double-clic sur l'abaque | Ajoute un point de données ; sur la courbe d'une charge mesurée ou R-L-C, règle f0 |
 | `+` `−` et flèches | Zoom et déplacement au clavier |
 
 ## Points
@@ -42,6 +42,10 @@ Un double-clic dans l'abaque ajoute un point de données à cet endroit (son imp
 au zoom courant) et en fait la charge. Rien n'est ajouté hors du disque |Γ| ≤ 1, et un projet contient au
 plus 100 points de données. Le nouveau point est nommé DPn, n étant sa place dans la liste : après une
 suppression, un numéro peut être réutilisé.
+
+Avec une charge mesurée (Z(f)) ou R-L-C, un double-clic ne remplace jamais la charge. Sur la courbe, il
+règle f0 (affiché « f0 / fmatch » dans la barre du haut) sur la fréquence de ce point, qui devient le point
+de départ de l'adaptation. Ailleurs, il ne fait rien.
 
 Les autres points de données restent sur l'abaque, à l'encre avec leur étiquette ; on ne peut ni les y
 sélectionner ni les y glisser. Le tableau « Points » les énumère : cliquez sur une ligne pour faire de ce
@@ -76,8 +80,8 @@ partie du projet. Survoler un graphe déplace le curseur sur l'abaque, et invers
 
 ## Cercles
 
-Le panneau « Cercles » trace des cercles de VSWR constant et de Q constant, avec des boutons de préréglage
-(VSWR 1.2 … 10, Q 0.2 … 10) et des cases pour les étiquettes sur l'abaque.
+Le panneau « Cercles » trace des cercles de VSWR constant, de |Γ| constant et de Q constant, avec des
+boutons de préréglage (VSWR 1.2 … 10, |Γ| 0.1 … 0.5, Q 0.2 … 10) et des cases pour les étiquettes sur l'abaque.
 
 ## Mode cours
 

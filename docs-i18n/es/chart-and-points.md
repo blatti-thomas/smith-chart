@@ -19,7 +19,7 @@ etiqueta. Esta paleta se ha validado para personas con daltonismo. Puede cambiar
 | Rueda del ratón | Zoom, centrado en el puntero |
 | Arrastrar el fondo | Desplazar |
 | `0` o el botón «Ajustar» | Ajustar la vista |
-| Doble clic en la carta | Añadir un punto de datos |
+| Doble clic en la carta | Añadir un punto de datos; sobre la curva de una carga medida o R-L-C, fijar f0 |
 | `+` `−` y flechas | Zoom y desplazamiento con el teclado |
 
 ## Puntos
@@ -41,6 +41,10 @@ Un doble clic dentro de la carta añade un punto de datos en esa posición (su i
 Γ, con el zoom actual) y lo convierte en la carga. No se añade nada fuera del disco |Γ| ≤ 1, y un proyecto
 contiene como máximo 100 puntos de datos. El nuevo punto se llama DPn, siendo n su posición en la lista:
 tras una eliminación, un número puede volver a usarse.
+
+Con una carga medida (Z(f)) o R-L-C, un doble clic nunca sustituye la carga. Sobre la curva, fija f0
+(mostrado como «f0 / fmatch» en la barra superior) en la frecuencia de ese punto, que pasa a ser el punto
+de partida de la adaptación. En otro lugar no hace nada.
 
 Los demás puntos de datos permanecen en la carta, en tinta y con su etiqueta; ahí no se pueden seleccionar
 ni arrastrar. La tabla «Puntos» los enumera: haga clic en una fila para convertir ese punto en la carga, o
@@ -74,8 +78,8 @@ proyecto. Pasar el ratón sobre un gráfico mueve el cursor en la carta, y vicev
 
 ## Círculos
 
-El panel «Círculos» dibuja círculos de VSWR constante y de Q constante, con botones predefinidos (VSWR
-1.2 … 10, Q 0.2 … 10) e interruptores para las etiquetas de la carta.
+El panel «Círculos» dibuja círculos de VSWR constante, de |Γ| constante y de Q constante, con botones
+predefinidos (VSWR 1.2 … 10, |Γ| 0.1 … 0.5, Q 0.2 … 10) e interruptores para las etiquetas de la carta.
 
 ## Modo curso
 

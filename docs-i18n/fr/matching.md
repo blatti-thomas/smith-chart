@@ -35,6 +35,7 @@ L'arrondi prend la valeur la plus proche sur une échelle logarithmique ; les li
 Le panneau « Multi-bandes » accepte jusqu'à 8 bandes (par exemple 863 … 870 MHz et 2.4 … 2.4835 GHz) et
 un objectif de perte de retour. Chaque bande est tracée sur l'abaque (trait vert épais, étiquettes B1,
 B2…) et ombrée sur les graphes. Un tableau donne la pire perte de retour et le pire VSWR de chaque bande.
+Dès qu'une bande est définie, la courbe du sweep hors des bandes est tracée en épaisseur minimale.
 
 Pour optimiser :
 

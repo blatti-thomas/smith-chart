@@ -35,6 +35,7 @@ El redondeo toma el valor más cercano en escala logarítmica; las líneas no se
 El panel «Multibanda» admite hasta 8 bandas (por ejemplo 863 … 870 MHz y 2.4 … 2.4835 GHz) y un objetivo
 de pérdida de retorno. Cada banda se traza en la carta (trazo verde grueso, etiquetas B1, B2…) y se sombrea
 en los gráficos. Una tabla da la peor pérdida de retorno y el peor VSWR de cada banda.
+En cuanto se define una banda, la curva del barrido fuera de las bandas se dibuja con el grosor mínimo.
 
 Para optimizar:
 

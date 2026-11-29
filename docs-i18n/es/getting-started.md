@@ -26,7 +26,8 @@ interfaz. Por defecto se usa el idioma del navegador, y la elección se recuerda
 La red se construye **desde la carga hacia la fuente**. El primer elemento toca la carga; la impedancia de
 entrada se ve después del último elemento.
 
-1. Fije `Z0` y `f0` en la barra superior.
+1. Fije `Z0` y `f0` en la barra superior («f0 / fmatch»: con una carga medida, f0 es también la
+   frecuencia desde la que parte la adaptación).
 2. Haga clic en la carga en el esquema e introdúzcala: Z, Y, valor normalizado, Γ, S11, circuito R-L-C o
    tabla Z(f). También puede arrastrar el punto de datos activo (DP1 por defecto) en la carta.
 3. Añada elementos con los botones «Serie» y «Paralelo». El nuevo elemento se inserta después del elemento

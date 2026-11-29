@@ -19,7 +19,7 @@ checked for colour-blindness. You can change it in the [settings](settings.md).
 | Mouse wheel | Zoom, centred on the pointer |
 | Drag the background | Pan |
 | `0` or the Fit button | Fit |
-| Double-click on the chart | Add a data point |
+| Double-click on the chart | Add a data point; on the curve of a measured or R-L-C load, set f0 |
 | `+` `−` and arrows | Zoom and pan from the keyboard |
 
 ## Points
@@ -41,6 +41,10 @@ A double-click inside the chart adds a data point at that position (its impedanc
 current zoom) and makes it the load. Nothing is added outside the disc |Γ| ≤ 1, and a project holds at most
 100 data points. The new point is named DPn, n being its place in the list: after a removal, a number can
 be used again.
+
+With a measured (Z(f)) or R-L-C load, a double-click never replaces the load. On the curve, it sets f0
+(shown as "f0 / fmatch" in the top bar) to the frequency of that point, which becomes the starting point of
+the match. Elsewhere it does nothing.
 
 The other data points stay on the chart, in ink with their label; they cannot be selected or dragged there.
 The "Points" table lists them: click a row to make that point the load, or remove it with its × button
@@ -73,8 +77,8 @@ project. Hovering over a plot moves the cursor on the chart, and the other way r
 
 ## Circles
 
-The "Circles" panel draws constant-VSWR and constant-Q circles, with preset buttons (VSWR 1.2 … 10,
-Q 0.2 … 10) and switches for the chart labels.
+The "Circles" panel draws constant-VSWR, constant-|Γ| and constant-Q circles, with preset buttons
+(VSWR 1.2 … 10, |Γ| 0.1 … 0.5, Q 0.2 … 10) and switches for the chart labels.
 
 ## Course mode
 

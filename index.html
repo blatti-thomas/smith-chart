@@ -247,6 +247,7 @@ input[aria-invalid="true"] { border-color: var(--crit); }
 .ring-label { fill: var(--ink-2); font-size: 10.5px; paint-order: stroke; stroke: var(--surface); stroke-width: 3px; }
 .sweep { fill: none; stroke: var(--sweep); stroke-width: calc(2px * var(--w-sweep, 1)); stroke-linejoin: round; stroke-linecap: round; }
 .sweep-head { fill: var(--sweep); }
+.sweep.thin { stroke-width: calc(0.75px * var(--w-sweep, 1)); }
 .band { fill: none; stroke: var(--sweep); stroke-width: calc(6px * var(--w-sweep, 1)); stroke-opacity: 0.45; stroke-linejoin: round; stroke-linecap: round; }
 .band-label { font-size: 11px; font-weight: 600; fill: var(--ink); paint-order: stroke; stroke: var(--surface); stroke-width: 3px; }
 .p-band { fill: var(--ink); fill-opacity: 0.07; }
@@ -483,7 +484,7 @@ body.dropping .chart-wrap, body.dropping #chart { outline: 2px dashed var(--mute
     <nav class="menubar" id="menubar" role="menubar" aria-label="Application menus" data-i18n-skip></nav>
     <h1>Smith Chart</h1>
     <label class="field"><span>Z<sub>0</sub></span> <input id="in-z0" autocomplete="off" spellcheck="false" aria-label="Reference impedance Z0"></label>
-    <label class="field"><span>f<sub>0</sub></span> <input id="in-f0" autocomplete="off" spellcheck="false" aria-label="Design frequency"></label>
+    <label class="field" title="Design frequency f0: a measured or R-L-C load is taken at this frequency, and the match starts from that point. Double-click on the curve to choose it."><span data-i18n-skip>f<sub>0</sub> / f<sub>match</sub></span> <input id="in-f0" autocomplete="off" spellcheck="false" aria-label="Design frequency"></label>
     <div class="seg" id="seg-mode" role="group" aria-label="Displayed planes">
       <button type="button" data-mode="z">Z</button>
       <button type="button" data-mode="y">Y</button>
@@ -601,6 +602,8 @@ body.dropping .chart-wrap, body.dropping #chart { outline: 2px dashed var(--mute
       <summary>Circles</summary>
       <div class="row"><label for="in-vswr">VSWR</label><input class="mini-input" id="in-vswr" placeholder="2" autocomplete="off"><div class="chips" id="chips-vswr" data-i18n-skip></div></div>
       <div class="presets" id="pre-vswr" role="group" aria-label="Common VSWR circles" data-i18n-skip></div>
+      <div class="row"><label for="in-gamma">|Γ|</label><input class="mini-input" id="in-gamma" placeholder="0.33" autocomplete="off"><div class="chips" id="chips-gamma" data-i18n-skip></div></div>
+      <div class="presets" id="pre-gamma" role="group" aria-label="Common reflection coefficient circles" data-i18n-skip></div>
       <div class="row"><label for="in-q">Q</label><input class="mini-input" id="in-q" placeholder="1" autocomplete="off"><div class="chips" id="chips-q" data-i18n-skip></div></div>
       <div class="presets" id="pre-q" role="group" aria-label="Common Q loci" data-i18n-skip></div>
       <div class="sub-head">Labels on the chart</div>
@@ -806,6 +809,9 @@ SmithI18n.register('fr', {
   'Smith Chart': 'Abaque de Smith',
   'Reference impedance Z0': 'Impédance de référence Z0',
   'Design frequency': 'Fréquence de conception',
+  'Design frequency f0: a measured or R-L-C load is taken at this frequency, and the match starts from that point. Double-click on the curve to choose it.': 'Fréquence de conception f0 : une charge mesurée ou R-L-C est prise à cette fréquence, et l\'adaptation part de ce point. Double-cliquez sur la courbe pour le choisir.',
+  'f0 = {0}: the match starts from this point of the curve.': 'f0 = {0} : l\'adaptation part de ce point de la courbe.',
+  'Double-click on the curve to start the match at that frequency. To replace the {0} load, change its type in the load editor.': 'Double-cliquez sur la courbe pour démarrer l\'adaptation à cette fréquence. Pour remplacer la charge {0}, changez son type dans l\'éditeur de charge.',
   'Displayed planes': 'Plans affichés',
   'Chart graduations': 'Graduations de l\'abaque',
   'Normalized graduations': 'Graduations normalisées',
@@ -1122,7 +1128,7 @@ SmithI18n.register('fr', {
   'Return loss (dB): S11 ───  S22 ─ ─': 'Perte de retour (dB) : S11 ───  S22 ─ ─',
   'Hover a plot to read the values; click a table row to load its S parameters.': 'Survolez un graphe pour lire les valeurs ; cliquez sur une ligne du tableau pour charger ses paramètres S.',
   'Could not read the file.': 'Impossible de lire le fichier.',
-  'No circle to export: add a VSWR, Q or amplifier circle.': 'Aucun cercle à exporter : ajoutez un cercle de VSWR, de Q ou d\'amplificateur.',
+  'No circle to export: add a VSWR, |Γ|, Q or amplifier circle.': 'Aucun cercle à exporter : ajoutez un cercle de VSWR, de |Γ|, de Q ou d\'amplificateur.',
   'File': 'Fichier',
   'Open project…': 'Ouvrir un projet…',
   'Save project': 'Enregistrer le projet',
@@ -1195,7 +1201,7 @@ SmithI18n.register('fr', {
   'Proposes L, π, T, stub, quarter-wave or line-and-reactance networks, ranked by bandwidth or by Q.': 'Propose des réseaux en L, en π, en T, à stub, quart d\'onde ou ligne et réactance, classés par bande passante ou par Q.',
   'Rounds all R, L and C to an E series and shows the effect on the match.': 'Arrondit tous les R, L et C à une série E et montre l\'effet sur l\'adaptation.',
   'Plots the network input over a frequency range, with three plots. The menu at the top left of each plot picks its format, as on a network analyzer: Log Mag (|S11| in dB), Lin Mag (|Γ|), phase, VSWR, return loss, mismatch loss, real part, imaginary part and magnitude of Zin, group delay of Γ.': 'Trace l\'entrée du réseau sur une plage de fréquences, avec trois graphes. Le menu en haut à gauche de chaque graphe choisit son format, comme sur un analyseur de réseau : Log Mag (|S11| en dB), Lin Mag (|Γ|), phase, VSWR, perte de retour, perte de désadaptation, partie réelle, partie imaginaire et module de Zin, retard de groupe de Γ.',
-  'VSWR circles and Q loci, with presets, and the choice of displayed labels.': 'Cercles de VSWR et lieux de Q, avec préréglages, et choix des étiquettes affichées.',
+  'VSWR circles, |Γ| circles and Q loci, with presets, and the choice of displayed labels.': 'Cercles de VSWR, cercles de |Γ| et lieux de Q, avec préréglages, et choix des étiquettes affichées.',
   'Stability, gain and noise of a two-port described by its S parameters; table and per-frequency plots after importing an .s2p or CITI file.': 'Stabilité, gain et bruit d\'un quadripôle décrit par ses paramètres S ; tableau et graphes par fréquence après l\'import d\'un fichier .s2p ou CITI.',
   'Settings': 'Réglages',
   'Defaults, display, colors and line widths.': 'Valeurs par défaut, affichage, couleurs et épaisseurs de trait.',
@@ -1316,6 +1322,9 @@ SmithI18n.register('de', {
   'Smith Chart': 'Smith-Diagramm',
   'Reference impedance Z0': 'Bezugsimpedanz Z0',
   'Design frequency': 'Entwurfsfrequenz',
+  'Design frequency f0: a measured or R-L-C load is taken at this frequency, and the match starts from that point. Double-click on the curve to choose it.': 'Entwurfsfrequenz f0: Eine gemessene oder R-L-C-Last wird bei dieser Frequenz genommen, und die Anpassung beginnt an diesem Punkt. Doppelklick auf die Kurve, um ihn zu wählen.',
+  'f0 = {0}: the match starts from this point of the curve.': 'f0 = {0}: Die Anpassung beginnt an diesem Punkt der Kurve.',
+  'Double-click on the curve to start the match at that frequency. To replace the {0} load, change its type in the load editor.': 'Doppelklick auf die Kurve, um die Anpassung bei dieser Frequenz zu beginnen. Um die {0}-Last zu ersetzen, ihren Typ im Last-Editor ändern.',
   'Displayed planes': 'Angezeigte Ebenen',
   'Chart graduations': 'Skalenteilung des Diagramms',
   'Normalized graduations': 'Normierte Skalenteilung',
@@ -1632,7 +1641,7 @@ SmithI18n.register('de', {
   'Return loss (dB): S11 ───  S22 ─ ─': 'Rückflussdämpfung (dB): S11 ───  S22 ─ ─',
   'Hover a plot to read the values; click a table row to load its S parameters.': 'Mit der Maus über ein Diagramm fahren, um die Werte abzulesen; auf eine Tabellenzeile klicken, um deren S-Parameter zu laden.',
   'Could not read the file.': 'Die Datei konnte nicht gelesen werden.',
-  'No circle to export: add a VSWR, Q or amplifier circle.': 'Kein Kreis zum Exportieren: VSWR-, Q- oder Verstärkerkreis hinzufügen.',
+  'No circle to export: add a VSWR, |Γ|, Q or amplifier circle.': 'Kein Kreis zum Exportieren: VSWR-, |Γ|-, Q- oder Verstärkerkreis hinzufügen.',
   'File': 'Datei',
   'Open project…': 'Projekt öffnen…',
   'Save project': 'Projekt speichern',
@@ -1705,7 +1714,7 @@ SmithI18n.register('de', {
   'Proposes L, π, T, stub, quarter-wave or line-and-reactance networks, ranked by bandwidth or by Q.': 'Schlägt L-, π-, T-, Stub-, Viertelwellen- oder Leitung-mit-Blindwiderstand-Netzwerke vor, geordnet nach Bandbreite oder Q.',
   'Rounds all R, L and C to an E series and shows the effect on the match.': 'Rundet alle R, L und C auf eine E-Reihe und zeigt die Wirkung auf die Anpassung.',
   'Plots the network input over a frequency range, with three plots. The menu at the top left of each plot picks its format, as on a network analyzer: Log Mag (|S11| in dB), Lin Mag (|Γ|), phase, VSWR, return loss, mismatch loss, real part, imaginary part and magnitude of Zin, group delay of Γ.': 'Stellt den Netzwerkeingang über einem Frequenzbereich in drei Diagrammen dar. Das Menü oben links in jedem Diagramm wählt dessen Format, wie bei einem Netzwerkanalysator: Log Mag (|S11| in dB), Lin Mag (|Γ|), Phase, VSWR, Rückflussdämpfung, Fehlanpassungsdämpfung, Real-, Imaginärteil und Betrag von Zin, Gruppenlaufzeit von Γ.',
-  'VSWR circles and Q loci, with presets, and the choice of displayed labels.': 'VSWR-Kreise und Q-Ortskurven, mit Voreinstellungen, und die Wahl der angezeigten Beschriftungen.',
+  'VSWR circles, |Γ| circles and Q loci, with presets, and the choice of displayed labels.': 'VSWR-Kreise, |Γ|-Kreise und Q-Ortskurven, mit Voreinstellungen, und die Wahl der angezeigten Beschriftungen.',
   'Stability, gain and noise of a two-port described by its S parameters; table and per-frequency plots after importing an .s2p or CITI file.': 'Stabilität, Verstärkung und Rauschen eines Zweitors, beschrieben durch seine S-Parameter; Tabelle und Diagramme pro Frequenz nach dem Import einer .s2p- oder CITI-Datei.',
   'Settings': 'Einstellungen',
   'Defaults, display, colors and line widths.': 'Standardwerte, Anzeige, Farben und Linienstärken.',
@@ -1826,6 +1835,9 @@ SmithI18n.register('it', {
   'Smith Chart': 'Carta di Smith',
   'Reference impedance Z0': 'Impedenza di riferimento Z0',
   'Design frequency': 'Frequenza di progetto',
+  'Design frequency f0: a measured or R-L-C load is taken at this frequency, and the match starts from that point. Double-click on the curve to choose it.': 'Frequenza di progetto f0: un carico misurato o R-L-C è preso a questa frequenza, e l\'adattamento parte da quel punto. Doppio clic sulla curva per sceglierlo.',
+  'f0 = {0}: the match starts from this point of the curve.': 'f0 = {0}: l\'adattamento parte da questo punto della curva.',
+  'Double-click on the curve to start the match at that frequency. To replace the {0} load, change its type in the load editor.': 'Doppio clic sulla curva per iniziare l\'adattamento a quella frequenza. Per sostituire il carico {0}, cambiane il tipo nell\'editor del carico.',
   'Displayed planes': 'Piani visualizzati',
   'Chart graduations': 'Graduazioni della carta',
   'Normalized graduations': 'Graduazioni normalizzate',
@@ -2142,7 +2154,7 @@ SmithI18n.register('it', {
   'Return loss (dB): S11 ───  S22 ─ ─': 'Perdita di ritorno (dB): S11 ───  S22 ─ ─',
   'Hover a plot to read the values; click a table row to load its S parameters.': 'Passa il mouse su un grafico per leggere i valori; fai clic su una riga della tabella per caricarne i parametri S.',
   'Could not read the file.': 'Impossibile leggere il file.',
-  'No circle to export: add a VSWR, Q or amplifier circle.': 'Nessun cerchio da esportare: aggiungi un cerchio di VSWR, di Q o dell\'amplificatore.',
+  'No circle to export: add a VSWR, |Γ|, Q or amplifier circle.': 'Nessun cerchio da esportare: aggiungi un cerchio di VSWR, di |Γ|, di Q o dell\'amplificatore.',
   'File': 'File',
   'Open project…': 'Apri progetto…',
   'Save project': 'Salva progetto',
@@ -2215,7 +2227,7 @@ SmithI18n.register('it', {
   'Proposes L, π, T, stub, quarter-wave or line-and-reactance networks, ranked by bandwidth or by Q.': 'Propone reti ad L, a π, a T, a stub, a quarto d\'onda o a linea e reattanza, ordinate per larghezza di banda o per Q.',
   'Rounds all R, L and C to an E series and shows the effect on the match.': 'Arrotonda tutti gli R, L e C a una serie E e mostra l\'effetto sull\'adattamento.',
   'Plots the network input over a frequency range, with three plots. The menu at the top left of each plot picks its format, as on a network analyzer: Log Mag (|S11| in dB), Lin Mag (|Γ|), phase, VSWR, return loss, mismatch loss, real part, imaginary part and magnitude of Zin, group delay of Γ.': 'Traccia l\'ingresso della rete su un intervallo di frequenza, con tre grafici. Il menu in alto a sinistra di ogni grafico ne sceglie il formato, come su un analizzatore di reti: Log Mag (|S11| in dB), Lin Mag (|Γ|), fase, VSWR, perdita di ritorno, perdita di disadattamento, parte reale, parte immaginaria e modulo di Zin, ritardo di gruppo di Γ.',
-  'VSWR circles and Q loci, with presets, and the choice of displayed labels.': 'Cerchi di VSWR e luoghi di Q, con preimpostazioni, e scelta delle etichette visualizzate.',
+  'VSWR circles, |Γ| circles and Q loci, with presets, and the choice of displayed labels.': 'Cerchi di VSWR, cerchi di |Γ| e luoghi di Q, con preimpostazioni, e scelta delle etichette visualizzate.',
   'Stability, gain and noise of a two-port described by its S parameters; table and per-frequency plots after importing an .s2p or CITI file.': 'Stabilità, guadagno e rumore di un doppio bipolo descritto dai suoi parametri S; tabella e grafici per frequenza dopo l\'importazione di un file .s2p o CITI.',
   'Settings': 'Impostazioni',
   'Defaults, display, colors and line widths.': 'Valori predefiniti, visualizzazione, colori e spessori delle linee.',
@@ -2336,6 +2348,9 @@ SmithI18n.register('es', {
   'Smith Chart': 'Carta de Smith',
   'Reference impedance Z0': 'Impedancia de referencia Z0',
   'Design frequency': 'Frecuencia de diseño',
+  'Design frequency f0: a measured or R-L-C load is taken at this frequency, and the match starts from that point. Double-click on the curve to choose it.': 'Frecuencia de diseño f0: una carga medida o R-L-C se toma a esta frecuencia, y la adaptación parte de ese punto. Haga doble clic en la curva para elegirlo.',
+  'f0 = {0}: the match starts from this point of the curve.': 'f0 = {0}: la adaptación parte de este punto de la curva.',
+  'Double-click on the curve to start the match at that frequency. To replace the {0} load, change its type in the load editor.': 'Haga doble clic en la curva para empezar la adaptación a esa frecuencia. Para sustituir la carga {0}, cambie su tipo en el editor de carga.',
   'Displayed planes': 'Planos mostrados',
   'Chart graduations': 'Graduaciones de la carta',
   'Normalized graduations': 'Graduaciones normalizadas',
@@ -2652,7 +2667,7 @@ SmithI18n.register('es', {
   'Return loss (dB): S11 ───  S22 ─ ─': 'Pérdida de retorno (dB): S11 ───  S22 ─ ─',
   'Hover a plot to read the values; click a table row to load its S parameters.': 'Pase el cursor sobre un gráfico para leer los valores; haga clic en una fila de la tabla para cargar sus parámetros S.',
   'Could not read the file.': 'No se pudo leer el archivo.',
-  'No circle to export: add a VSWR, Q or amplifier circle.': 'Ningún círculo que exportar: añada un círculo de VSWR, de Q o de amplificador.',
+  'No circle to export: add a VSWR, |Γ|, Q or amplifier circle.': 'Ningún círculo que exportar: añada un círculo de VSWR, de |Γ|, de Q o de amplificador.',
   'File': 'Archivo',
   'Open project…': 'Abrir proyecto…',
   'Save project': 'Guardar proyecto',
@@ -2725,7 +2740,7 @@ SmithI18n.register('es', {
   'Proposes L, π, T, stub, quarter-wave or line-and-reactance networks, ranked by bandwidth or by Q.': 'Propone redes en L, π, T, stub, cuarto de onda o línea y reactancia, ordenadas por ancho de banda o por Q.',
   'Rounds all R, L and C to an E series and shows the effect on the match.': 'Redondea todos los R, L y C a una serie E y muestra el efecto sobre la adaptación.',
   'Plots the network input over a frequency range, with three plots. The menu at the top left of each plot picks its format, as on a network analyzer: Log Mag (|S11| in dB), Lin Mag (|Γ|), phase, VSWR, return loss, mismatch loss, real part, imaginary part and magnitude of Zin, group delay of Γ.': 'Traza la entrada de la red en un rango de frecuencias, con tres gráficos. El menú arriba a la izquierda de cada gráfico elige su formato, como en un analizador de redes: Log Mag (|S11| en dB), Lin Mag (|Γ|), fase, VSWR, pérdida de retorno, pérdida por desadaptación, parte real, parte imaginaria y módulo de Zin, retardo de grupo de Γ.',
-  'VSWR circles and Q loci, with presets, and the choice of displayed labels.': 'Círculos de VSWR y lugares geométricos de Q, con preajustes, y elección de las etiquetas mostradas.',
+  'VSWR circles, |Γ| circles and Q loci, with presets, and the choice of displayed labels.': 'Círculos de VSWR, círculos de |Γ| y lugares geométricos de Q, con preajustes, y elección de las etiquetas mostradas.',
   'Stability, gain and noise of a two-port described by its S parameters; table and per-frequency plots after importing an .s2p or CITI file.': 'Estabilidad, ganancia y ruido de un cuadripolo descrito por sus parámetros S; tabla y gráficos por frecuencia tras importar un archivo .s2p o CITI.',
   'Settings': 'Ajustes',
   'Defaults, display, colors and line widths.': 'Valores por defecto, visualización, colores y grosores de línea.',
@@ -3350,6 +3365,8 @@ const SmithCore = (() => {
   const gCircle = (g) => ({ cx: -g / (g + 1), cy: 0, rad: 1 / (g + 1) });
   const bArc = (b) => ({ cx: -1, cy: -1 / b, rad: 1 / Math.abs(b) });
   const vswrCircle = (s) => ({ cx: 0, cy: 0, rad: (s - 1) / (s + 1) });
+  /** Constant |gamma| circle: centred on the chart, radius |gamma|. */
+  const gammaCircle = (g) => ({ cx: 0, cy: 0, rad: g });
   /** Constant-Q locus, Q = |x| / r: two circular arcs through gamma = -1 and +1.
    *  `upper` selects the inductive half (x > 0). */
   const qArc = (q, upper = true) => ({ cx: 0, cy: upper ? -1 / q : 1 / q, rad: Math.sqrt(1 + 1 / (q * q)) });
@@ -4776,6 +4793,7 @@ const SmithCore = (() => {
       if (c && Number.isFinite(c.rad)) rows.push([kind, value, plane, c.cx, c.cy, c.rad, note].map(cell).join(sep));
     };
     for (const s of project.circles.vswr) put('VSWR', s, '', vswrCircle(s), '');
+    for (const g of project.circles.gamma || []) put('|gamma|', g, '', gammaCircle(g), '');
     for (const q of project.circles.q) {
       put('Q', q, '', qArc(q, true), 'arc Im(gamma) > 0');
       put('Q', q, '', qArc(q, false), 'arc Im(gamma) < 0');
@@ -5158,6 +5176,7 @@ const SmithCore = (() => {
         .map((m) => (m && cxOf(m.z, null) ? { label: String(m.label == null ? '' : m.label).slice(0, 60), z: cxOf(m.z) } : null)).filter(Boolean),
       circles: {
         vswr: numberList(src.circles && src.circles.vswr, (v) => v > 1),
+        gamma: numberList(src.circles && src.circles.gamma, (v) => v > 0 && v < 1),
         q: numberList(src.circles && src.circles.q, (v) => v > 0),
       },
       sweep: {
@@ -5234,7 +5253,7 @@ const SmithCore = (() => {
       stFromZ, stFromY, stFromGamma, stZ, stY, stGamma, ST_SHORT, ST_OPEN,
       zToGamma, gammaToZ, gammaToY, invZ, metrics,
       componentForReactance, componentForSusceptance, seriesEquivalent, parallelEquivalent, rlcResonance,
-      rCircle, xArc, gCircle, bArc, vswrCircle, qArc, circlePoint,
+      rCircle, xArc, gCircle, bArc, vswrCircle, gammaCircle, qArc, circlePoint,
       lineLengths, rereferenceLine,
     },
     eng: { parse: parseEng, format: formatEng, formatCx },
@@ -5703,7 +5722,7 @@ const SmithChart = (() => {
   /** The project the tool starts with, and the one "Nouveau" gives: a matched load, no element. */
   const emptyProject = () => ({
     z0: prefs.z0, f0: prefs.f0, load: { kind: 'z', z: { re: prefs.z0, im: 0 } }, dps: [{ re: prefs.z0, im: 0 }], dp: 0, elements: [],
-    markers: [], circles: { vswr: [], q: [] },
+    markers: [], circles: { vswr: [], gamma: [], q: [] },
     sweep: { on: false, start: 500e6, stop: 1500e6, points: 201, scale: 'lin' },
     bands: { on: false, rlGoal: 10, list: [] },
   });
@@ -5750,12 +5769,22 @@ const SmithChart = (() => {
       paths: p.elements.map((_, i) => net.trajectory(p, i)),
       steps: p.elements.map((_, i) => net.stepInfo(p, i)),
       sweep: p.sweep.on && p.sweep.stop > p.sweep.start ? net.sweep(p, p.sweep) : null,
+      context: null,
       bands: null,
     };
+    // a measured load: its whole range, drawn thin when the sweep does not cover it
+    const table = p.load.kind === 'table' ? p.load.points : null;
+    if (table && table.length > 1) {
+      const lo = table[0].f;
+      const hi = table[table.length - 1].f;
+      if (!model.sweep || p.sweep.start > lo || p.sweep.stop < hi) model.context = net.sweep(p, { start: lo, stop: hi, points: Math.min(2001, table.length) });
+    }
+    // as many points in a band as the measurement has there, 61 at least
+    const inBand = (b) => (table ? table.filter((pt) => pt.f >= b.start && pt.f <= b.stop).length : 0);
     const bands = activeBands(p);
     if (bands.length) {
       model.bands = {
-        traces: bands.map((b) => net.sweep(p, { start: b.start, stop: b.stop, points: 61 })),
+        traces: bands.map((b) => net.sweep(p, { start: b.start, stop: b.stop, points: Math.min(2001, Math.max(61, inBand(b))) })),
         report: net.bandReport(p, bands),
       };
     }
@@ -5870,7 +5899,7 @@ const SmithChart = (() => {
     $('l-rim').innerHTML = `${outer}<line class="axis" x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}"/><path class="rim" d="${CR.circleD(v, { cx: 0, cy: 0, rad: 1 })}"/>`;
   };
 
-  const RING_PRESETS = { vswr: [1.2, 1.5, 2, 3, 5, 10], q: [0.2, 0.5, 1, 2, 5, 10] };
+  const RING_PRESETS = { vswr: [1.2, 1.5, 2, 3, 5, 10], gamma: [0.1, 0.2, 0.33, 0.5], q: [0.2, 0.5, 1, 2, 5, 10] };
   /* Which labels are drawn on the chart: load, transformed points, circles. A
    * display choice, like the Z / Y mode: it is not stored in the project. */
   state.labels = prefs.labels;
@@ -5901,6 +5930,11 @@ const SmithChart = (() => {
       const top = CR.toPx(v, K.make(0, c.rad));
       rings += `<path class="ring" d="${CR.circleD(v, c)}"/><text class="ring-label" x="${top.x.toFixed(1)}" y="${(top.y - 5).toFixed(1)}" text-anchor="middle">VSWR ${esc(sig(s))}</text>`;
     }
+    for (const g of p.circles.gamma) {
+      const c = rf.gammaCircle(g);
+      const bottom = CR.toPx(v, K.make(0, -c.rad));
+      rings += `<path class="ring" d="${CR.circleD(v, c)}"/><text class="ring-label" x="${bottom.x.toFixed(1)}" y="${(bottom.y + 13).toFixed(1)}" text-anchor="middle">|Γ| ${esc(sig(g))}</text>`;
+    }
     for (const q of p.circles.q) {
       for (const upper of [true, false]) {
         const c = rf.qArc(q, upper);
@@ -5911,9 +5945,11 @@ const SmithChart = (() => {
     $('l-rings').innerHTML = ringText(rings);
 
     let sweep = '';
+    if (model.context) sweep += `<path class="sweep thin" d="${CR.polyD(v, model.context.map((m) => m.gamma))}"/>`;
     if (model.sweep) {
       const gammas = model.sweep.map((m) => m.gamma);
-      sweep = `<path class="sweep" d="${CR.polyD(v, gammas)}"/>`;
+      // once a band is set, what lies outside the bands is drawn at minimal width
+      sweep += `<path class="sweep${model.bands ? ' thin' : ''}" d="${CR.polyD(v, gammas)}"/>`;
       const at = CR.pointAlong(v, gammas, 0.8);
       if (at && at.length > 30) {
         sweep += `<path class="sweep-head" d="${CR.arrowD(at, 11)}"/><text class="ring-label" x="${(at.x + 10).toFixed(1)}" y="${(at.y - 8).toFixed(1)}">${tr('f increasing')}</text>`;
@@ -6715,12 +6751,14 @@ const SmithChart = (() => {
       $(id).innerHTML = list.map((val, i) => `<span class="chip">${esc(sig(val))}<button type="button" data-i="${i}" aria-label="${esc(tr('Remove {0}', sig(val)))}">×</button></span>`).join('');
     };
     chips(p.circles.vswr, 'chips-vswr');
+    chips(p.circles.gamma, 'chips-gamma');
     chips(p.circles.q, 'chips-q');
     // the usual values of Smith V3.10, as toggles
     const presets = (list, id, values) => {
       $(id).innerHTML = values.map((val) => `<button type="button" class="btn sm" data-v="${val}" aria-pressed="${list.includes(val)}">${esc(sig(val))}</button>`).join('');
     };
     presets(p.circles.vswr, 'pre-vswr', RING_PRESETS.vswr);
+    presets(p.circles.gamma, 'pre-gamma', RING_PRESETS.gamma);
     presets(p.circles.q, 'pre-q', RING_PRESETS.q);
 
     for (const [id, unit, val] of [['in-z0', 'Ω', p.z0], ['in-f0', 'Hz', p.f0]]) {
@@ -7440,7 +7478,8 @@ const SmithChart = (() => {
       const lo = points[0].f;
       const hi = points[points.length - 1].f;
       if (p.f0 < lo || p.f0 > hi) p.f0 = points[Math.floor(points.length / 2)].f;
-      if (hi > lo) p.sweep = { ...p.sweep, on: true, start: lo, stop: hi };
+      // one sweep point per measured point (equally spaced files fall exactly on them)
+      if (hi > lo) p.sweep = { ...p.sweep, on: true, start: lo, stop: hi, points: Math.min(2001, Math.max(2, points.length)), scale: 'lin' };
     });
     say(tr('"{0}": {1} points imported as load ({2}).', name, points.length, note));
   };
@@ -7513,7 +7552,7 @@ const SmithChart = (() => {
     'f-sweep': () => { if (model.sweep) download(`${stamp()}-sweep.csv`, sweepCsv(), 'text/csv'); else say(tr('Turn on the frequency sweep first.'), true); },
     'f-circles': () => {
       const text = io.circlesCsv(state.project);
-      if (text.trim().includes('\n')) download(`${stamp()}-circles.csv`, text, 'text/csv'); else say(tr('No circle to export: add a VSWR, Q or amplifier circle.'), true);
+      if (text.trim().includes('\n')) download(`${stamp()}-circles.csv`, text, 'text/csv'); else say(tr('No circle to export: add a VSWR, |Γ|, Q or amplifier circle.'), true);
     },
     'f-cir': () => download(`${stamp()}.cir`, io.toCir(state.project), 'text/plain'),
     'f-ckt': () => download(`${stamp()}.ckt`, io.toCkt(state.project), 'text/plain'),
@@ -7629,10 +7668,37 @@ const SmithChart = (() => {
     wheelFactor *= Math.exp(-ev.deltaY * (ev.deltaMode === 1 ? 0.05 : 0.0016));
     wheelZoom(x, y);
   }, { passive: false });
+  /** Frequency of the curve point nearest to (x, y) within 9 px: sweep, band
+   *  traces or the whole measurement. NaN when no curve is that close. */
+  const curveFrequencyAt = (x, y) => {
+    let best = NaN;
+    let dBest = 9;
+    const traces = [model.sweep, model.context, ...(model.bands ? model.bands.traces : [])].filter(Boolean);
+    for (const trace of traces) {
+      for (const m of trace) {
+        if (!K.isFinite(m.gamma)) continue;
+        const q = CR.toPx(state.view, m.gamma);
+        const d = Math.hypot(q.x - x, q.y - y);
+        if (d <= dBest) { dBest = d; best = m.f; }
+      }
+    }
+    return best;
+  };
   /* Double-click: a new data point where the pointer is (zoom and pan included),
-   * which becomes the load. Nothing outside the passive disc. Fit stays on "0". */
+   * which becomes the load. Nothing outside the passive disc. Fit stays on "0".
+   * A measured or R-L-C load is never replaced: a double-click on its curve moves
+   * f0 to that frequency, which is where the match starts. */
   svg.addEventListener('dblclick', (ev) => {
     const { x, y } = localXY(ev);
+    if (state.project.load.kind !== 'z') {
+      ev.preventDefault();
+      const f = curveFrequencyAt(x, y);
+      if (Number.isFinite(f)) {
+        change((p) => { p.f0 = f; });
+        say(tr('f0 = {0}: the match starts from this point of the curve.', eng.format(f, 'Hz', 6)));
+      } else say(tr('Double-click on the curve to start the match at that frequency. To replace the {0} load, change its type in the load editor.', state.project.load.kind === 'rlc' ? 'R-L-C' : 'Z(f)'));
+      return;
+    }
     const z = net.dataPointAt(CR.toGamma(state.view, x, y), state.project.z0);
     if (!z) return;
     if (state.project.dps.length >= net.MAX_DPS) { say(tr('At most {0} data points.', net.MAX_DPS), true); return; }
@@ -7717,7 +7783,7 @@ const SmithChart = (() => {
       if (b) change(() => list().splice(Number(b.dataset.i), 1));
     });
   };
-  for (const [id, key] of [['pre-vswr', 'vswr'], ['pre-q', 'q']]) {
+  for (const [id, key] of [['pre-vswr', 'vswr'], ['pre-gamma', 'gamma'], ['pre-q', 'q']]) {
     $(id).addEventListener('click', (ev) => {
       const b = ev.target.closest('button');
       if (!b) return;
@@ -7729,6 +7795,7 @@ const SmithChart = (() => {
     $(id).addEventListener('change', (ev) => { state.labels[key] = ev.target.checked; savePrefs(); drawData(); });
   }
   bindRing('in-vswr', 'chips-vswr', () => state.project.circles.vswr, (v) => v > 1 && Number.isFinite(v));
+  bindRing('in-gamma', 'chips-gamma', () => state.project.circles.gamma, (v) => v > 0 && v < 1);
   bindRing('in-q', 'chips-q', () => state.project.circles.q, (v) => v > 0 && Number.isFinite(v));
 
   $('tbl-points').addEventListener('click', (ev) => {
@@ -8117,7 +8184,7 @@ const SmithChart = (() => {
         [tr('Preferred values'), tr('Rounds all R, L and C to an E series and shows the effect on the match.')],
         [tr('Frequency sweep'), tr('Plots the network input over a frequency range, with three plots. The menu at the top left of each plot picks its format, as on a network analyzer: Log Mag (|S11| in dB), Lin Mag (|Γ|), phase, VSWR, return loss, mismatch loss, real part, imaginary part and magnitude of Zin, group delay of Γ.')],
         [tr('Multi-band'), tr('Up to 8 bands to cover at once: trace of each band on the chart (B1, B2…), bands shaded on the plots, worst RL and VSWR per band against the RL goal. "Optimize" tunes the elements checked "Optimize" in their editor to maximize the worst RL over all the bands; the topology stays yours.')],
-        [tr('Circles'), tr('VSWR circles and Q loci, with presets, and the choice of displayed labels.')],
+        [tr('Circles'), tr('VSWR circles, |Γ| circles and Q loci, with presets, and the choice of displayed labels.')],
         [tr('Amplifier (S-parameters)'), tr('Stability, gain and noise of a two-port described by its S parameters; table and per-frequency plots after importing an .s2p or CITI file.')],
         [tr('Settings'), tr('Defaults, display, colors and line widths.')],
         [tr('Files and exports'), tr('Project, imported measurements, exports.')],

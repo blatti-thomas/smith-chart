@@ -20,7 +20,7 @@ un'etichetta. Questa tavolozza è stata verificata per il daltonismo. Si può mo
 | Rotellina del mouse | Zoom, centrato sul puntatore |
 | Trascinare lo sfondo | Spostamento |
 | `0` o il pulsante Adatta | Adatta la vista |
-| Doppio clic sulla carta | Aggiunge un punto dati |
+| Doppio clic sulla carta | Aggiunge un punto dati; sulla curva di un carico misurato o R-L-C, imposta f0 |
 | `+` `−` e frecce | Zoom e spostamento da tastiera |
 
 ## Punti
@@ -42,6 +42,10 @@ Un doppio clic all'interno della carta aggiunge un punto dati in quella posizion
 da Γ, allo zoom corrente) e lo rende il carico. Nulla viene aggiunto fuori dal disco |Γ| ≤ 1, e un progetto
 contiene al massimo 100 punti dati. Il nuovo punto si chiama DPn, dove n è la sua posizione nell'elenco:
 dopo una rimozione, un numero può essere riutilizzato.
+
+Con un carico misurato (Z(f)) o R-L-C, un doppio clic non sostituisce mai il carico. Sulla curva, imposta f0
+(mostrato come «f0 / fmatch» nella barra superiore) alla frequenza di quel punto, che diventa il punto di
+partenza dell'adattamento. Altrove non fa nulla.
 
 Gli altri punti dati restano sulla carta, a inchiostro con la loro etichetta; lì non possono essere
 selezionati né trascinati. La tabella «Punti» li elenca: un clic su una riga rende quel punto il carico,
@@ -76,8 +80,8 @@ progetto. Passare il puntatore su un grafico sposta il cursore sulla carta, e vi
 
 ## Cerchi
 
-Il pannello «Cerchi» traccia i cerchi a VSWR costante e a Q costante, con pulsanti preimpostati (VSWR 1.2 …
-10, Q 0.2 … 10) e interruttori per le etichette della carta.
+Il pannello «Cerchi» traccia i cerchi a VSWR costante, a |Γ| costante e a Q costante, con pulsanti
+preimpostati (VSWR 1.2 … 10, |Γ| 0.1 … 0.5, Q 0.2 … 10) e interruttori per le etichette della carta.
 
 ## Modalità corso
 

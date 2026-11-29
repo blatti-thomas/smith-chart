@@ -35,7 +35,8 @@ den nächstgelegenen Wert auf logarithmischer Skala; Leitungen werden nicht geru
 Das Feld „Mehrband“ nimmt bis zu 8 Bänder (zum Beispiel 863 … 870 MHz und 2.4 … 2.4835 GHz) und ein Ziel
 für die Rückflussdämpfung auf. Jedes Band wird im Diagramm eingezeichnet (dicker grüner Strich,
 Beschriftungen B1, B2…) und in den Kurven schattiert. Eine Tabelle gibt die schlechteste Rückflussdämpfung
-und das schlechteste VSWR jedes Bands an.
+und das schlechteste VSWR jedes Bands an. Sobald ein Band gesetzt ist, wird die Sweep-Kurve ausserhalb
+der Bänder mit minimaler Strichstärke gezeichnet.
 
 Zum Optimieren:
 

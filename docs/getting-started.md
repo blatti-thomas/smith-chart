@@ -25,7 +25,8 @@ interface language. The browser language is used by default, and the choice is r
 The network is built **from the load towards the source**. The first element touches the load; the input
 impedance is seen after the last element.
 
-1. Set `Z0` and `f0` in the top bar.
+1. Set `Z0` and `f0` in the top bar ("f0 / fmatch": with a measured load, f0 is also the frequency
+   the match starts from).
 2. Click the load in the schematic and enter it: Z, Y, normalized value, Γ, S11, R-L-C circuit or Z(f)
    table. You can also drag the active data point (DP1 by default) on the chart.
 3. Add elements with the "Series" and "Shunt" buttons. The new element is inserted after the selected

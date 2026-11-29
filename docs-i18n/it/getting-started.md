@@ -26,7 +26,8 @@ dell'interfaccia. Per impostazione predefinita si usa la lingua del browser, e l
 La rete si costruisce **dal carico verso la sorgente**. Il primo elemento tocca il carico; l'impedenza
 d'ingresso si vede dopo l'ultimo elemento.
 
-1. Impostare `Z0` e `f0` nella barra superiore.
+1. Impostare `Z0` e `f0` nella barra superiore («f0 / fmatch»: con un carico misurato, f0 è anche la
+   frequenza da cui parte l'adattamento).
 2. Fare clic sul carico nello schema e inserirlo: Z, Y, valore normalizzato, Γ, S11, circuito R-L-C o
    tabella Z(f). Si può anche trascinare il punto dati attivo (DP1 per impostazione predefinita) sulla
    carta.
