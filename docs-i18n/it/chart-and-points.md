@@ -81,7 +81,7 @@ progetto. Passare il puntatore su un grafico sposta il cursore sulla carta, e vi
 ## Cerchi
 
 Il pannello «Cerchi» traccia i cerchi a VSWR costante, a |Γ| costante e a Q costante, con pulsanti
-preimpostati (VSWR 1.2 … 10, |Γ| 0.1 … 0.5, Q 0.2 … 10) e interruttori per le etichette della carta.
+preimpostati (VSWR 1.2 … 10, |Γ| −20 … −3 dB, inserito in dB, Q 0.2 … 10) e interruttori per le etichette della carta.
 
 ## Modalità corso
 

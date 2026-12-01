@@ -1820,7 +1820,10 @@ test('circles CSV export: every row read back gives a circle with the announced 
       const g = onCircle(row.circle, deg);
       const m = Math.sqrt(mod2(g));
       if (row.kind === 'VSWR') close((1 + m) / (1 - m), row.value, 1e-7, 'VSWR');
-      else if (row.kind === '|gamma|') close(m, row.value, 1e-9, '|gamma|');
+      else if (row.kind === '|gamma|') {
+        close(m, row.value, 1e-9, '|gamma|');
+        close(Number(row.note.replace(' dB', '')), 20 * Math.log10(row.value), 1e-3, '|gamma| in dB');
+      }
       else if (row.kind === 'Q') {
         if (m >= 1) continue;                                   // only the part of the arc inside the chart
         const z = zOf(g);

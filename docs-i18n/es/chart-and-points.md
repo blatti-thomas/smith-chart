@@ -79,7 +79,7 @@ proyecto. Pasar el ratón sobre un gráfico mueve el cursor en la carta, y vicev
 ## Círculos
 
 El panel «Círculos» dibuja círculos de VSWR constante, de |Γ| constante y de Q constante, con botones
-predefinidos (VSWR 1.2 … 10, |Γ| 0.1 … 0.5, Q 0.2 … 10) e interruptores para las etiquetas de la carta.
+predefinidos (VSWR 1.2 … 10, |Γ| −20 … −3 dB, introducido en dB, Q 0.2 … 10) e interruptores para las etiquetas de la carta.
 
 ## Modo curso
 

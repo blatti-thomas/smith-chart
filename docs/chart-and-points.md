@@ -78,7 +78,7 @@ project. Hovering over a plot moves the cursor on the chart, and the other way r
 ## Circles
 
 The "Circles" panel draws constant-VSWR, constant-|Γ| and constant-Q circles, with preset buttons
-(VSWR 1.2 … 10, |Γ| 0.1 … 0.5, Q 0.2 … 10) and switches for the chart labels.
+(VSWR 1.2 … 10, |Γ| −20 … −3 dB, entered in dB, Q 0.2 … 10) and switches for the chart labels.
 
 ## Course mode
 

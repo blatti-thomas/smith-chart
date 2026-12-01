@@ -25,7 +25,7 @@ const grab = (id) => {
 };
 const LANGS = ['fr', 'de', 'it', 'es'];
 // Static texts that are symbols, units or node names: the same in every language, no entry needed.
-const NEUTRAL = new Set(['Z', '0', 'f', 'Y', 'Z + Y', 'z, y', 'Ω, mS', 'R', 'L', 'C', 'RLC', '+', '−', 'Z (Ω)', 'Q', 'VSWR', '|Γ|', '0.33', '1', '2']);
+const NEUTRAL = new Set(['Z', '0', 'f', 'Y', 'Z + Y', 'z, y', 'Ω, mS', 'R', 'L', 'C', 'RLC', '+', '−', 'Z (Ω)', 'Q', 'VSWR', '|Γ| (dB)', '-10', '1', '2']);
 
 /* ------------------------------------------------------------------ harness */
 

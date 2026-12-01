@@ -81,7 +81,7 @@ partie du projet. Survoler un graphe déplace le curseur sur l'abaque, et invers
 ## Cercles
 
 Le panneau « Cercles » trace des cercles de VSWR constant, de |Γ| constant et de Q constant, avec des
-boutons de préréglage (VSWR 1.2 … 10, |Γ| 0.1 … 0.5, Q 0.2 … 10) et des cases pour les étiquettes sur l'abaque.
+boutons de préréglage (VSWR 1.2 … 10, |Γ| −20 … −3 dB, saisi en dB, Q 0.2 … 10) et des cases pour les étiquettes sur l'abaque.
 
 ## Mode cours
 

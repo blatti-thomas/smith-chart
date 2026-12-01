@@ -82,7 +82,7 @@ Smith-Diagramm, und umgekehrt.
 ## Kreise
 
 Das Feld „Kreise“ zeichnet Kreise mit konstantem VSWR, konstantem |Γ| und konstanter Güte Q, mit
-Schaltflächen für Voreinstellungen (VSWR 1.2 … 10, |Γ| 0.1 … 0.5, Q 0.2 … 10) und Schaltern für die Beschriftungen im Diagramm.
+Schaltflächen für Voreinstellungen (VSWR 1.2 … 10, |Γ| −20 … −3 dB, Eingabe in dB, Q 0.2 … 10) und Schaltern für die Beschriftungen im Diagramm.
 
 ## Vorlesungsmodus
 

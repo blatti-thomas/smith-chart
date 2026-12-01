@@ -602,7 +602,7 @@ body.dropping .chart-wrap, body.dropping #chart { outline: 2px dashed var(--mute
       <summary>Circles</summary>
       <div class="row"><label for="in-vswr">VSWR</label><input class="mini-input" id="in-vswr" placeholder="2" autocomplete="off"><div class="chips" id="chips-vswr" data-i18n-skip></div></div>
       <div class="presets" id="pre-vswr" role="group" aria-label="Common VSWR circles" data-i18n-skip></div>
-      <div class="row"><label for="in-gamma">|Γ|</label><input class="mini-input" id="in-gamma" placeholder="0.33" autocomplete="off"><div class="chips" id="chips-gamma" data-i18n-skip></div></div>
+      <div class="row"><label for="in-gamma">|Γ| (dB)</label><input class="mini-input" id="in-gamma" placeholder="-10" autocomplete="off"><div class="chips" id="chips-gamma" data-i18n-skip></div></div>
       <div class="presets" id="pre-gamma" role="group" aria-label="Common reflection coefficient circles" data-i18n-skip></div>
       <div class="row"><label for="in-q">Q</label><input class="mini-input" id="in-q" placeholder="1" autocomplete="off"><div class="chips" id="chips-q" data-i18n-skip></div></div>
       <div class="presets" id="pre-q" role="group" aria-label="Common Q loci" data-i18n-skip></div>
@@ -4797,7 +4797,7 @@ const SmithCore = (() => {
       if (c && Number.isFinite(c.rad)) rows.push([kind, value, plane, c.cx, c.cy, c.rad, note].map(cell).join(sep));
     };
     for (const s of project.circles.vswr) put('VSWR', s, '', vswrCircle(s), '');
-    for (const g of project.circles.gamma || []) put('|gamma|', g, '', gammaCircle(g), '');
+    for (const g of project.circles.gamma || []) put('|gamma|', g, '', gammaCircle(g), `${Number((20 * Math.log10(g)).toPrecision(4))} dB`);
     for (const q of project.circles.q) {
       put('Q', q, '', qArc(q, true), 'arc Im(gamma) > 0');
       put('Q', q, '', qArc(q, false), 'arc Im(gamma) < 0');
@@ -5905,7 +5905,10 @@ const SmithChart = (() => {
     $('l-rim').innerHTML = `${outer}<line class="axis" x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}"/><path class="rim" d="${CR.circleD(v, { cx: 0, cy: 0, rad: 1 })}"/>`;
   };
 
-  const RING_PRESETS = { vswr: [1.2, 1.5, 2, 3, 5, 10], gamma: [0.1, 0.2, 0.33, 0.5], q: [0.2, 0.5, 1, 2, 5, 10] };
+  // |Γ| circles are stored as a magnitude and entered, shown and preset in dB (20·log10|Γ|)
+  const gammaDb = (g) => 20 * Math.log10(g);
+  const dbGamma = (db) => 10 ** (db / 20);
+  const RING_PRESETS = { vswr: [1.2, 1.5, 2, 3, 5, 10], gamma: [-20, -15, -10, -6, -3], q: [0.2, 0.5, 1, 2, 5, 10] };
   /* Which labels are drawn on the chart: load, transformed points, circles. A
    * display choice, like the Z / Y mode: it is not stored in the project. */
   state.labels = prefs.labels;
@@ -5939,7 +5942,7 @@ const SmithChart = (() => {
     for (const g of p.circles.gamma) {
       const c = rf.gammaCircle(g);
       const bottom = CR.toPx(v, K.make(0, -c.rad));
-      rings += `<path class="ring" d="${CR.circleD(v, c)}"/><text class="ring-label" x="${bottom.x.toFixed(1)}" y="${(bottom.y + 13).toFixed(1)}" text-anchor="middle">|Γ| ${esc(sig(g))}</text>`;
+      rings += `<path class="ring" d="${CR.circleD(v, c)}"/><text class="ring-label" x="${bottom.x.toFixed(1)}" y="${(bottom.y + 13).toFixed(1)}" text-anchor="middle">|Γ| ${esc(sig(gammaDb(g)))} dB</text>`;
     }
     for (const q of p.circles.q) {
       for (const upper of [true, false]) {
@@ -6757,18 +6760,18 @@ const SmithChart = (() => {
         + `<td class="num"><button type="button" class="dp-del" data-del="${k}"${lone ? ' disabled' : ''} aria-label="${esc(tr('Remove {0}', name))}">×</button></td></tr>`;
     }).join('');
 
-    const chips = (list, id) => {
-      $(id).innerHTML = list.map((val, i) => `<span class="chip">${esc(sig(val))}<button type="button" data-i="${i}" aria-label="${esc(tr('Remove {0}', sig(val)))}">×</button></span>`).join('');
+    const chips = (list, id, show = sig) => {
+      $(id).innerHTML = list.map((val, i) => `<span class="chip">${esc(show(val))}<button type="button" data-i="${i}" aria-label="${esc(tr('Remove {0}', show(val)))}">×</button></span>`).join('');
     };
     chips(p.circles.vswr, 'chips-vswr');
-    chips(p.circles.gamma, 'chips-gamma');
+    chips(p.circles.gamma, 'chips-gamma', (g) => `${sig(gammaDb(g))} dB`);
     chips(p.circles.q, 'chips-q');
     // the usual values of Smith V3.10, as toggles
-    const presets = (list, id, values) => {
-      $(id).innerHTML = values.map((val) => `<button type="button" class="btn sm" data-v="${val}" aria-pressed="${list.includes(val)}">${esc(sig(val))}</button>`).join('');
+    const presets = (list, id, values, stored = (val) => val) => {
+      $(id).innerHTML = values.map((val) => `<button type="button" class="btn sm" data-v="${val}" aria-pressed="${list.includes(stored(val))}">${esc(sig(val))}</button>`).join('');
     };
     presets(p.circles.vswr, 'pre-vswr', RING_PRESETS.vswr);
-    presets(p.circles.gamma, 'pre-gamma', RING_PRESETS.gamma);
+    presets(p.circles.gamma, 'pre-gamma', RING_PRESETS.gamma, dbGamma);
     presets(p.circles.q, 'pre-q', RING_PRESETS.q);
 
     for (const [id, unit, val] of [['in-z0', 'Ω', p.z0], ['in-f0', 'Hz', p.f0]]) {
@@ -7781,12 +7784,13 @@ const SmithChart = (() => {
   bindQuantity('in-z0', 'Ω', () => state.project.z0, (v) => { state.project.z0 = v; });
   bindQuantity('in-f0', 'Hz', () => state.project.f0, (v) => { state.project.f0 = v; });
 
-  const bindRing = (inputId, chipsId, list, valid) => {
+  const bindRing = (inputId, chipsId, list, valid, unit = '', stored = (x) => x) => {
     const input = $(inputId);
     input.addEventListener('keydown', (ev) => {
       if (ev.key !== 'Enter') return;
-      const v = eng.parse(input.value);
-      if (valid(v) && !list().includes(v)) { input.value = ''; input.removeAttribute('aria-invalid'); change(() => list().push(v)); } else input.setAttribute('aria-invalid', 'true');
+      const typed = eng.parse(input.value, unit);
+      const v = stored(typed);
+      if (valid(typed) && !list().includes(v)) { input.value = ''; input.removeAttribute('aria-invalid'); change(() => list().push(v)); } else input.setAttribute('aria-invalid', 'true');
     });
     $(chipsId).addEventListener('click', (ev) => {
       const b = ev.target.closest('button');
@@ -7797,7 +7801,7 @@ const SmithChart = (() => {
     $(id).addEventListener('click', (ev) => {
       const b = ev.target.closest('button');
       if (!b) return;
-      const v = Number(b.dataset.v);
+      const v = key === 'gamma' ? dbGamma(Number(b.dataset.v)) : Number(b.dataset.v);
       change((p) => { const list = p.circles[key]; const at = list.indexOf(v); if (at < 0) list.push(v); else list.splice(at, 1); });
     });
   }
@@ -7805,7 +7809,7 @@ const SmithChart = (() => {
     $(id).addEventListener('change', (ev) => { state.labels[key] = ev.target.checked; savePrefs(); drawData(); });
   }
   bindRing('in-vswr', 'chips-vswr', () => state.project.circles.vswr, (v) => v > 1 && Number.isFinite(v));
-  bindRing('in-gamma', 'chips-gamma', () => state.project.circles.gamma, (v) => v > 0 && v < 1);
+  bindRing('in-gamma', 'chips-gamma', () => state.project.circles.gamma, (db) => db < 0 && Number.isFinite(db), 'dB', dbGamma);
   bindRing('in-q', 'chips-q', () => state.project.circles.q, (v) => v > 0 && Number.isFinite(v));
 
   $('tbl-points').addEventListener('click', (ev) => {
