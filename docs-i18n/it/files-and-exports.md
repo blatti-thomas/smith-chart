@@ -53,7 +53,7 @@ come misura.
 | Netlist LTspice | `.cir` |
 | Netlist in formato Smith | `.ckt` (formato di Dellsperger) |
 
-Il CSV dei cerchi fornisce il centro e il raggio di ciascun cerchio nel piano Γ.
+Il CSV dei cerchi fornisce il centro e il raggio di ciascun cerchio nel piano Γ; per un cerchio di |Γ|, la colonna note ne riporta il valore in dB.
 
 !!! warning "Netlist LTspice"
     La netlist LTspice è verificata da un risolutore indipendente, non da LTspice stesso. Un carico fisso o

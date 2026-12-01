@@ -53,7 +53,7 @@ como medida.
 | Netlist de LTspice | `.cir` |
 | Netlist en formato Smith | `.ckt` (formato de Dellsperger) |
 
-El CSV de círculos da el centro y el radio de cada círculo en el plano Γ.
+El CSV de círculos da el centro y el radio de cada círculo en el plano Γ; para un círculo de |Γ|, la columna note da su valor en dB.
 
 !!! warning "Netlist de LTspice"
     La netlist de LTspice se comprueba con un solucionador independiente, no con el propio LTspice. Una carga

@@ -50,7 +50,7 @@ A file dropped on the window opens directly: a `.json` file as a project, anythi
 | LTspice netlist | `.cir` |
 | Smith-format netlist | `.ckt` (Dellsperger's format) |
 
-The circles CSV gives the centre and radius of each circle in the Γ plane.
+The circles CSV gives the centre and radius of each circle in the Γ plane; for a |Γ| circle, the note column gives its value in dB.
 
 !!! warning "LTspice netlist"
     The LTspice netlist is checked by an independent solver, not by LTspice itself. A fixed or tabulated

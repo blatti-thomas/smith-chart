@@ -53,7 +53,7 @@ Messung.
 | LTspice-Netzliste | `.cir` |
 | Netzliste im Smith-Format | `.ckt` (Format von Dellsperger) |
 
-Die Kreis-CSV gibt Mittelpunkt und Radius jedes Kreises in der Γ-Ebene an.
+Die Kreis-CSV gibt Mittelpunkt und Radius jedes Kreises in der Γ-Ebene an; bei einem |Γ|-Kreis steht sein Wert in dB in der Spalte note.
 
 !!! warning "LTspice-Netzliste"
     Die LTspice-Netzliste wird von einem unabhängigen Solver geprüft, nicht von LTspice selbst. Eine feste

@@ -124,7 +124,7 @@ values and the equivalent components, for the cursor, a hovered point, a sweep s
 the network input. Wheel: zoom; drag the background: pan; `0` or the "Fit" button: fit.
 
 **Inspector panels** (collapsible): automatic matching, preferred values E12/E24/E96, frequency sweep,
-multi-band, VSWR and Q circles (with preset buttons and switches for the chart labels), amplifier (stability, gain,
+multi-band, VSWR, |Γ| (in dB) and Q circles (with preset buttons and switches for the chart labels), amplifier (stability, gain,
 noise; for an imported .s2p or CITI file, a gain table with K, μ, MAG, MSG and plots of gain, stability and
 return loss against frequency), settings, files and exports.
 

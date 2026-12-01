@@ -53,7 +53,7 @@ comme mesure.
 | Netlist LTspice | `.cir` |
 | Netlist au format Smith | `.ckt` (format de Dellsperger) |
 
-Le CSV des cercles donne le centre et le rayon de chaque cercle dans le plan Γ.
+Le CSV des cercles donne le centre et le rayon de chaque cercle dans le plan Γ ; pour un cercle de |Γ|, la colonne note donne sa valeur en dB.
 
 !!! warning "Netlist LTspice"
     La netlist LTspice est vérifiée par un solveur indépendant, pas par LTspice lui-même. Une charge fixe
