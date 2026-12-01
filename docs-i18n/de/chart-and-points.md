@@ -56,7 +56,7 @@ gespeichert; ein älteres Projekt wird mit einem einzigen Datenpunkt geöffnet, 
 
 ## Anzeige der Werte
 
-Das Anzeigefeld liefert Z, Y, Γ (Real-/Imaginärteil und Betrag/Phase), VSWR, Rückflussdämpfung,
+Das Anzeigefeld liefert Z, Y, Γ (Betrag in dB und Phase), VSWR, Rückflussdämpfung,
 Fehlanpassungsdämpfung, Q, die normierten Werte sowie die Serien- und Parallelersatzschaltung. Es zeigt
 die Werte für den Cursor, einen Punkt unter dem Mauszeiger, einen Abtastwert des Durchlaufs oder,
 standardmässig, den Netzwerkeingang.

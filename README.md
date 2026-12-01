@@ -119,7 +119,7 @@ them: click a row to make that point the load, or remove it with its × button (
 Activating a point replaces an R-L-C or Z(f) load by that fixed impedance; undo brings it back. The list is
 saved in the project file and the link; an older project opens with one data point, its load.
 
-**Read the chart.** The readout panel gives Z, Y, Γ, VSWR, return loss, mismatch loss, Q, the normalized
+**Read the chart.** The readout panel gives Z, Y, Γ (magnitude in dB, 20·log|Γ|), VSWR, return loss, mismatch loss, Q, the normalized
 values and the equivalent components, for the cursor, a hovered point, a sweep sample or, by default,
 the network input. Wheel: zoom; drag the background: pan; `0` or the "Fit" button: fit.
 

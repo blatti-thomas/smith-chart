@@ -54,7 +54,7 @@ older project opens with one data point, its load.
 
 ## Readout
 
-The readout panel gives Z, Y, Γ (re/im and magnitude/phase), VSWR, return loss, mismatch loss, Q, the
+The readout panel gives Z, Y, Γ (magnitude in dB and phase), VSWR, return loss, mismatch loss, Q, the
 normalized values and the equivalent series and parallel components. It shows the values for the cursor,
 a hovered point, a sweep sample or, by default, the network input.
 

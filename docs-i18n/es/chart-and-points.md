@@ -54,7 +54,7 @@ archivo del proyecto y en el enlace; un proyecto más antiguo se abre con un sol
 
 ## Lectura
 
-El panel de lectura da Z, Y, Γ (re/im y módulo/fase), VSWR, pérdida de retorno, pérdida por
+El panel de lectura da Z, Y, Γ (módulo en dB y fase), VSWR, pérdida de retorno, pérdida por
 desadaptación, Q, los valores normalizados y los componentes equivalentes serie y paralelo. Muestra los
 valores del cursor, de un punto sobrevolado, de una muestra del barrido o, por defecto, de la entrada de
 la red.

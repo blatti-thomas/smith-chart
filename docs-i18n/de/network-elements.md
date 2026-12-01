@@ -49,8 +49,16 @@ Windungen auf der Lastseite. Die Richtung des Verhältnisses wird in der Oberfl�
 
 ## R-L-C-Kombinationen
 
-Eine Parallel-R-L-C-Schaltung in Reihe eingefügt, eine Serien-R-L-C-Schaltung parallel eingefügt, und die
-beiden anderen Kombinationen.
+Wie in Smith lassen sich zwei R-L-C-Makrobauteile einfügen: ein Parallel-R-L-C in Reihe und ein
+Serien-R-L-C parallel. Die Schaltung folgt der Anschlussart: Wird ein R-L-C von Reihe auf parallel
+umgestellt, wird es zum Serien-R-L-C, und umgekehrt. Die beiden anderen Kombinationen brauchen kein
+Makrobauteil: Ein Serien-R-L-C in Reihe ist R, L und C nacheinander in Reihe, ein Parallel-R-L-C parallel
+ist R, L und C nacheinander parallel. Ein mit einer früheren Version gespeichertes Projekt, das eine davon
+enthält, wird mit diesen gleichwertigen R-, L- und C-Elementen geöffnet.
+
+Die Lage des Punkts nach einem R-L-C hängt wie bei L und C von der Frequenz ab: Auf der einen Seite der
+Resonanz überwiegt L, auf der anderen C. Bei Resonanz heben sich L und C auf, und der Punkt liegt auf der
+reellen Achse, bestimmt durch R.
 
 ## Werte null und unendlich
 

@@ -48,8 +48,15 @@ Le sens du rapport est indiqué dans l'interface.
 
 ## Combinaisons R-L-C
 
-Un circuit R-L-C parallèle inséré en série, un circuit R-L-C série inséré en parallèle, et les deux autres
-combinaisons.
+Deux macrocomposants R-L-C peuvent être insérés, comme dans Smith : un R-L-C parallèle en série et un R-L-C
+série en parallèle. Le circuit suit la connexion : passer un R-L-C de série à parallèle en fait un R-L-C
+série, et inversement. Les deux autres combinaisons n'ont pas besoin de macrocomposant : un R-L-C série en
+série, c'est R, L et C en série à la suite, et un R-L-C parallèle en parallèle, c'est R, L et C en parallèle
+à la suite. Un projet enregistré par une version antérieure avec l'une d'elles s'ouvre avec ces éléments R,
+L et C équivalents.
+
+La position du point après un R-L-C dépend de la fréquence, comme pour L et C : d'un côté de la résonance L
+domine, de l'autre C. À la résonance, L et C s'annulent et le point est sur l'axe réel, défini par R.
 
 ## Valeurs nulles et infinies
 

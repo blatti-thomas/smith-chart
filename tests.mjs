@@ -330,6 +330,13 @@ test('V9  slide 17, Cursor panel for Z = 33.22 − j42.08 Ω', () => {
   shown(m.q, 1.27, 2, 'Q');
   close(m.y, c(11.56e-3, 14.64e-3), TOL, 'Y');
 });
+test('|Γ| in dB: VSWR = 2 is |Γ| = 1/3, i.e. −9.54 dB, the opposite of the return loss', () => {
+  const m = rf.metrics(rf.stFromZ(c(100, 0)), 50, F869);
+  close(m.vswr, 2, EXACT, 'VSWR');
+  close(m.mag, 1 / 3, EXACT, '|Γ|');
+  close(20 * Math.log10(m.mag), -9.5424, 1e-4, '|Γ| (dB)');
+  close(20 * Math.log10(m.mag), -m.rl, EXACT, '|Γ| (dB) = −RL');
+});
 test('V10 Dellsperger ex. 1: 10 + j7 Ω at 150 MHz, series C 39.2 pF then shunt L 26.6 nH', () => {
   const nodes = net.solve(project(50, 150e6, c(10, 7), [C('series', 39.2e-12), L('shunt', 26.6e-9)]));
   close(nodes[1].z, c(10.000, -20.067));
@@ -1493,6 +1500,26 @@ test('project file: lossless round trip', () => {
   same(back.markers[0].label, 'z = 1.2 − j1.4 “µ ß” Ω');
   const open = io.importProject(io.exportProject({ ...p, load: { kind: 'z', z: OPEN } }));
   same(open.load.z.re, Infinity);
+});
+test('R-L-C macro-component: topology follows the connection, older combinations split into R, L, C', () => {
+  same(net.rlcTopology('series'), 'parallel');
+  same(net.rlcTopology('shunt'), 'series');
+  const kept = [
+    { kind: 'RLC', conn: 'shunt', topology: 'series', r: 33, l: 22e-9, c: 18e-12 },
+    { kind: 'RLC', conn: 'series', topology: 'parallel', r: 330, l: 12e-9, c: 4.7e-12 },
+  ];
+  const legacy = [
+    { kind: 'RLC', conn: 'series', topology: 'series', r: null, l: 22e-9, c: 18e-12 },
+    { kind: 'RLC', conn: 'shunt', topology: 'parallel', r: 330, l: null, c: 4.7e-12, off: true },
+    { kind: 'RLC', conn: 'shunt', topology: 'parallel', r: 120, l: 8.2e-9, c: 2.2e-12 },
+    { kind: 'RLC', conn: 'series', topology: 'series', r: null, l: null, c: null },
+  ];
+  const p = project(50, 500e6, c(40, 30), [...kept, ...legacy]);
+  const back = io.normalizeProject(p);
+  same(back.elements.map((e) => `${e.kind}:${e.conn}${e.off ? ':off' : ''}`).join(' '),
+    'RLC:shunt RLC:series L:series C:series R:shunt:off C:shunt:off R:shunt L:shunt C:shunt');
+  same(io.stringify(back.elements.slice(0, 2)), io.stringify(kept));
+  for (const f of [200e6, 500e6, 1.3e9]) close(net.inputAt(back, f).z, net.inputAt(p, f).z, EXACT, `Zin at ${f} Hz`);
 });
 test('project file: doubtful content cleaned, foreign content rejected', () => {
   const messy = io.normalizeProject({

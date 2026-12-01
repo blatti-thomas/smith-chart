@@ -56,7 +56,7 @@ seul point de données, sa charge.
 
 ## Lecture des valeurs
 
-Le panneau de lecture donne Z, Y, Γ (partie réelle / imaginaire et module / phase), le VSWR, la perte de
+Le panneau de lecture donne Z, Y, Γ (module en dB et phase), le VSWR, la perte de
 retour, la perte de désadaptation, Q, les valeurs normalisées et les composants équivalents série et
 parallèle. Il affiche les valeurs du curseur, d'un point survolé, d'un échantillon du sweep ou, par défaut,
 de l'entrée du réseau.

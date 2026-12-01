@@ -48,8 +48,16 @@ verso del rapporto è indicato nell'interfaccia.
 
 ## Combinazioni R-L-C
 
-Un circuito R-L-C parallelo inserito in serie, un circuito R-L-C serie inserito in parallelo, e le altre due
-combinazioni.
+Come in Smith, si possono inserire due macrocomponenti R-L-C: un R-L-C parallelo in serie e un R-L-C serie
+in parallelo. Il circuito segue il collegamento: passando un R-L-C da serie a parallelo diventa un R-L-C
+serie, e viceversa. Le altre due combinazioni non richiedono un macrocomponente: un R-L-C serie in serie è
+R, L e C in serie uno dopo l'altro, e un R-L-C parallelo in parallelo è R, L e C in parallelo uno dopo
+l'altro. Un progetto salvato da una versione precedente con una di esse si apre con questi elementi R, L e C
+equivalenti.
+
+La posizione del punto dopo un R-L-C dipende dalla frequenza, come per L e C: da un lato della risonanza
+domina L, dall'altro C. Alla risonanza L e C si annullano e il punto si trova sull'asse reale, definito da
+R.
 
 ## Valori nulli e infiniti
 

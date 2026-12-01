@@ -56,7 +56,7 @@ il suo carico.
 
 ## Lettura
 
-Il pannello di lettura fornisce Z, Y, Γ (re/im e modulo/fase), VSWR, perdita di ritorno, perdita di
+Il pannello di lettura fornisce Z, Y, Γ (modulo in dB e fase), VSWR, perdita di ritorno, perdita di
 disadattamento, Q, i valori normalizzati e i componenti equivalenti serie e parallelo. Mostra i valori per
 il cursore, un punto sorvolato, un campione dello sweep o, per impostazione predefinita, l'ingresso della
 rete.

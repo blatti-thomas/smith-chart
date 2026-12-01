@@ -48,8 +48,16 @@ side. The direction of the ratio is shown in the interface.
 
 ## R-L-C combinations
 
-A parallel R-L-C circuit inserted in series, a series R-L-C circuit inserted in shunt, and the other two
-combinations.
+Two R-L-C macro-components can be inserted, as in Smith: a parallel R-L-C in series and a series R-L-C
+in shunt. The circuit follows the connection: switching an R-L-C from series to shunt turns it into a
+series R-L-C, and back. The other two combinations need no macro-component: a series R-L-C in series is
+R, L and C in series one after the other, and a parallel R-L-C in shunt is R, L and C in shunt one after
+the other. A project saved by an earlier version with one of them opens with these equivalent R, L and C
+elements.
+
+The point an R-L-C moves to depends on the frequency, as for L and C: on one side of resonance L
+dominates, on the other side C. At resonance L and C cancel out and the point lies on the real axis, set
+by R.
 
 ## Zero and infinite values
 

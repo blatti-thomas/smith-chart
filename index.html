@@ -990,9 +990,6 @@ SmithI18n.register('fr', {
   'Load points': 'Points de la charge',
   'Value': 'Valeur',
   'Normalize': 'Normaliser',
-  'Circuit': 'Circuit',
-  'Series R-L-C': 'R-L-C série',
-  'Parallel R-L-C': 'R-L-C parallèle',
   'End': 'Extrémité',
   'Open': 'Ouverte',
   'Short circuit': 'Court-circuit',
@@ -1503,9 +1500,6 @@ SmithI18n.register('de', {
   'Load points': 'Lastpunkte',
   'Value': 'Wert',
   'Normalize': 'Auf Normwert',
-  'Circuit': 'Schaltung',
-  'Series R-L-C': 'Serien-R-L-C',
-  'Parallel R-L-C': 'Parallel-R-L-C',
   'End': 'Abschluss',
   'Open': 'Offen',
   'Short circuit': 'Kurzschluss',
@@ -2016,9 +2010,6 @@ SmithI18n.register('it', {
   'Load points': 'Punti del carico',
   'Value': 'Valore',
   'Normalize': 'Normalizza',
-  'Circuit': 'Circuito',
-  'Series R-L-C': 'R-L-C serie',
-  'Parallel R-L-C': 'R-L-C parallelo',
   'End': 'Terminazione',
   'Open': 'Aperta',
   'Short circuit': 'Cortocircuito',
@@ -2529,9 +2520,6 @@ SmithI18n.register('es', {
   'Load points': 'Puntos de la carga',
   'Value': 'Valor',
   'Normalize': 'Normalizar',
-  'Circuit': 'Circuito',
-  'Series R-L-C': 'R-L-C serie',
-  'Parallel R-L-C': 'R-L-C paralelo',
   'End': 'Terminación',
   'Open': 'Abierta',
   'Short circuit': 'Cortocircuito',
@@ -3795,6 +3783,22 @@ const SmithCore = (() => {
 
   /* --- Editing helpers ----------------------------------------------------------------- */
 
+  /** Topology of the R-L-C macro-component for a connection, as in Smith: a parallel
+   *  R-L-C goes in series, a series R-L-C in shunt. The other two combinations are
+   *  plain R, L and C elements in a row (see splitRLC). */
+  const rlcTopology = (conn) => (conn === 'shunt' ? 'series' : 'parallel');
+
+  /** An R-L-C element whose topology does not match its connection (series R-L-C in
+   *  series, parallel R-L-C in shunt: from older files) as the equivalent R, L and C
+   *  elements in a row, with the same connection. A missing part is left out. Any
+   *  other element is returned alone. */
+  const splitRLC = (el) => {
+    if (!el || el.kind !== 'RLC' || el.topology === rlcTopology(el.conn)) return [el];
+    return [['R', el.r], ['L', el.l], ['C', el.c]]
+      .filter(([, value]) => value != null)
+      .map(([kind, value]) => ({ kind, conn: el.conn, value, ...(el.off ? { off: true } : {}) }));
+  };
+
   /** A new element with values that mean something at the project's f0 and z0:
    *  reactances of ±z0, a 45° line or stub of impedance z0.
    *  `variant` is the connection ('series' | 'shunt') or, for a stub, its end. */
@@ -3805,7 +3809,7 @@ const SmithCore = (() => {
       case 'R': return { kind, conn: variant, value: z0 };
       case 'L': return { kind, conn: variant, value: z0 / w };
       case 'C': return { kind, conn: variant, value: 1 / (w * z0) };
-      case 'RLC': return { kind, conn: variant, topology: variant === 'shunt' ? 'series' : 'parallel', r: z0, l: z0 / w, c: 1 / (w * z0) };
+      case 'RLC': return { kind, conn: variant, topology: rlcTopology(variant), r: z0, l: z0 / w, c: 1 / (w * z0) };
       case 'TL': return { kind, zc: z0, deg: 45, fref: f0, er: 1, alpha: 0, alphaLaw: 'sqrt' };
       case 'STUB': return { kind, term: variant === 'short' ? 'short' : 'open', zc: z0, deg: 45, fref: f0, er: 1, alpha: 0, alphaLaw: 'sqrt' };
       case 'XFMR': return { kind, n: 2 };
@@ -5171,7 +5175,7 @@ const SmithCore = (() => {
       load: cleanLoad(src.load, z0, f0),
       dps: rawDps.filter(Boolean),
       dp,
-      elements: (Array.isArray(src.elements) ? src.elements.slice(0, 200) : []).map(cleanElement).filter(Boolean),
+      elements: (Array.isArray(src.elements) ? src.elements.slice(0, 200) : []).map(cleanElement).filter(Boolean).flatMap(splitRLC).slice(0, 200),
       markers: (Array.isArray(src.markers) ? src.markers.slice(0, 50) : [])
         .map((m) => (m && cxOf(m.z, null) ? { label: String(m.label == null ? '' : m.label).slice(0, 60), z: cxOf(m.z) } : null)).filter(Boolean),
       circles: {
@@ -5257,7 +5261,7 @@ const SmithCore = (() => {
       lineLengths, rereferenceLine,
     },
     eng: { parse: parseEng, format: formatEng, formatCx },
-    net: { applyElement, branchOf, loadState, loadCovers, evaluate, solve, inputAt, frequencyList, sweep, groupDelay, trajectory, stepInfo, defaultElement, primaryKey, tuneToward, MAX_DPS, dataPointAt, loadImpedance, syncDataPoints, activateDataPoint, addDataPoint, removeDataPoint, bandFrequencies, bandReport, optParams, optimize },
+    net: { applyElement, branchOf, loadState, loadCovers, evaluate, solve, inputAt, frequencyList, sweep, groupDelay, trajectory, stepInfo, defaultElement, rlcTopology, splitRLC, primaryKey, tuneToward, MAX_DPS, dataPointAt, loadImpedance, syncDataPoints, activateDataPoint, addDataPoint, removeDataPoint, bandFrequencies, bandReport, optParams, optimize },
     match: { synthesize, assess, character, throughLine, stubLength },
     eseries: { values: (name) => E_SERIES[name], snap: snapValue, snapElements },
     amp: { figures: ampFigures, stabilityCircle, gainCircle, noiseCircle, noiseFigure, conjugateMatch, powerGains, deviceAt, table: ampTable },
@@ -5654,6 +5658,8 @@ const SmithChart = (() => {
   const fmtZ = (z) => (K.isFinite(z) ? `${fmtCx(z, 5)} Ω` : '∞');
   const fmtY = (y) => (K.isFinite(y) ? `${fmtCx(K.scale(y, 1e3), 5)} mS` : '∞');
   const fmtDb = (v) => (v == null ? '-' : `${sig(v)} dB`);
+  /** |Γ| in dB, 20·log10|Γ| (negative for a passive load): 0 -> −∞ dB. */
+  const fmtGammaDb = (mag) => (mag == null || Number.isNaN(mag) || mag === Infinity ? '-' : fmtDb(20 * Math.log10(mag)));
   const fmtJ = (x, unit) => `${x < 0 ? '−' : '+'}j${eng.format(Math.abs(x), unit)}`;
 
   const degAt = (el, f0) => (el.fref > 0 ? el.deg * f0 / el.fref : el.deg);
@@ -6316,7 +6322,12 @@ const SmithChart = (() => {
     const p = state.project;
     const count = p.elements.length;
     let out = '';
-    const connRow = () => segRow('conn', tr('Connection'), [['series', tr('Series')], ['shunt', tr('Shunt')]], el.conn, (value) => change(() => { E().conn = value; }));
+    // An R-L-C macro-component follows its connection, as in Smith: parallel R-L-C in series,
+    // series R-L-C in shunt (the other two are plain R, L and C elements in a row).
+    const connRow = () => segRow('conn', tr('Connection'), [['series', tr('Series')], ['shunt', tr('Shunt')]], el.conn, (value) => change(() => {
+      E().conn = value;
+      if (E().kind === 'RLC') E().topology = net.rlcTopology(value);
+    }));
 
     if (el.kind === 'R' || el.kind === 'L' || el.kind === 'C') {
       const unit = { R: 'Ω', L: 'H', C: 'F' }[el.kind];
@@ -6326,7 +6337,6 @@ const SmithChart = (() => {
       if (el.kind !== 'R') out += lossRows(E, el.kind);
     } else if (el.kind === 'RLC') {
       out += connRow();
-      out += segRow('topo', tr('Circuit'), [['series', tr('Series R-L-C')], ['parallel', tr('Parallel R-L-C')]], el.topology, (value) => change(() => { E().topology = value; }));
       out += rlcRows(E, 'rlc', (fn) => change(fn));
     } else if (el.kind === 'TL') {
       out += lineRows(E);
@@ -6560,7 +6570,7 @@ const SmithChart = (() => {
     const rows = [
       ['Z', fmtZ(m.z)],
       ['Y', fmtY(m.y)],
-      ['Γ', `${sig(m.mag)} ∠ ${m.ang == null ? '—' : `${m.ang.toFixed(2).replace('-', '−')}°`}`],
+      ['Γ', `${fmtGammaDb(m.mag)} ∠ ${m.ang == null ? '—' : `${m.ang.toFixed(2).replace('-', '−')}°`}`],
       ['VSWR', m.vswr == null ? '—' : sig(m.vswr)],
       [tr('Return loss'), fmtDb(m.rl)],
       [tr('Mismatch loss'), fmtDb(m.ml)],
@@ -7045,7 +7055,7 @@ const SmithChart = (() => {
       const unitOf = (ch) => { const k = p.elements[ch.index].kind; return ch.key === 'r' || k === 'R' ? 'Ω' : ch.key === 'l' || k === 'L' ? 'H' : 'F'; };
       out += '<dl class="kv">';
       for (const ch of changes) out += `<dt>${nodeName(ch.index + 1)}</dt><dd>${esc(eng.format(ch.from, unitOf(ch)))} → <b>${esc(eng.format(ch.to, unitOf(ch)))}</b></dd>`;
-      out += `<dt>${esc(tr('|Γ| at f₀'))}</dt><dd>${esc(sig(before.mag))} → <b>${esc(sig(after.mag))}</b></dd>`;
+      out += `<dt>${esc(tr('|Γ| at f₀'))}</dt><dd>${esc(fmtGammaDb(before.mag))} → <b>${esc(fmtGammaDb(after.mag))}</b></dd>`;
       out += `<dt>${esc(tr('Return loss'))}</dt><dd>${esc(fmtDb(before.rl))} → <b>${esc(fmtDb(after.rl))}</b></dd>`;
       out += `<dt>VSWR</dt><dd>${esc(before.vswr == null ? '—' : sig(before.vswr))} → <b>${esc(after.vswr == null ? '—' : sig(after.vswr))}</b></dd></dl>`;
       out += `<div class="actions">${button('e-apply', tr('Apply rounding'), () => change((q) => { q.elements = eseries.snapElements(q.elements, state.eseries).elements; }))}</div>`;
