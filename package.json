@@ -1,6 +1,6 @@
 {
   "name": "smith-chart",
-  "version": "0.3.5",
+  "version": "0.3.6",
   "description": "Smith chart tool: impedance matching, stability circles, Touchstone import.",
   "license": "MIT",
   "author": "Thomas Blatti",
