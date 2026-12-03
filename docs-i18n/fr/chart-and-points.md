@@ -38,6 +38,8 @@ déplace une charge fixe.
 
 Cliquez sur la charge ou un élément (point de l'abaque, symbole du schéma ou ligne d'un tableau) pour modifier ses valeurs dans une fenêtre à côté ; Échap la ferme. Le bouton **Conjugué** de la charge la remplace par son conjugué complexe (une charge R-L-C devient l'impédance fixe conjuguée à f0).
 
+Un élément R-L-C a trois valeurs : choisissez dans sa fenêtre, à la ligne **Glisser**, laquelle change (R, L ou C), ou appuyez sur cette touche pendant que vous glissez son point TP. La courbe en traitillés montre où le point peut aller.
+
 ### Plusieurs points de données
 
 Un double-clic dans l'abaque ajoute un point de données à cet endroit (son impédance est lue à partir de Γ,

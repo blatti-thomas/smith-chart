@@ -37,6 +37,8 @@ moves a fixed load.
 
 Click the load or an element (chart point, schematic symbol or table row) to edit its values in a window next to it; Esc closes it. The **Conjugate** button of the load replaces it by its complex conjugate (an R-L-C load becomes the fixed conjugate impedance at f0).
 
+An R-L-C element has three values: choose in its window which one **Drag** changes (R, L or C), or press that key while dragging its TP point. The dashed curve shows where the point can go.
+
 ### Several data points
 
 A double-click inside the chart adds a data point at that position (its impedance is read from Γ, at the

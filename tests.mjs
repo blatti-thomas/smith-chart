@@ -1031,6 +1031,23 @@ test('dragging off the locus: we get the locus point closest to the target', () 
   close(net.inputAt(project(50, f, c(20.365, -25.382), [L('series', best)])).zn.re, 20.365 / 50, EXACT);   // stays on its circle r
   same(net.tuneToward(project(50, f, c(50, 0), [{ kind: 'RLC', conn: 'series', topology: 'series', r: 1, l: 1e-9, c: 1e-12 }]), 0, target), null);
 });
+test('dragging an R-L-C point: only the chosen part changes and is recovered', () => {
+  const f = 869e6;
+  for (const [conn, topology] of [['series', 'parallel'], ['shunt', 'series']]) {
+    const el = { kind: 'RLC', conn, topology, r: 40, l: 8e-9, c: 3e-12 };
+    const truth = project(50, f, c(20, 35), [el]);
+    const target = net.inputAt(truth).gamma;
+    for (const part of ['r', 'l', 'c']) {
+      const start = project(50, f, c(20, 35), [{ ...el, [part]: el[part] * 7 }]);
+      close(net.tuneToward(start, 0, target, f, part) / el[part], 1, 1e-6, `${conn} ${part}`);
+      const locus = net.partLocus(start, 0, part);
+      ok(locus.every((g) => Number.isFinite(g.re) && Number.isFinite(g.im)), `${conn} ${part} locus finite`);
+    }
+  }
+  const noC = project(50, f, c(20, 35), [{ kind: 'RLC', conn: 'shunt', topology: 'series', r: 10, l: 1e-9, c: null }]);
+  same(net.tuneToward(noC, 0, c(0, 0), f, 'c'), null);
+});
+
 test('serialisation: a project with an open circuit survives the round trip', () => {
   const p = project(50, 869e6, OPEN, [L('series', 15e-9), TL(50, 90, 869e6)]);
   const back = io.parse(io.stringify(p));

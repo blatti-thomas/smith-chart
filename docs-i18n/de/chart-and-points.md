@@ -38,6 +38,8 @@ Ziehen des aktiven DP verschiebt eine feste Last.
 
 Ein Klick auf die Last oder ein Bauteil (Punkt im Diagramm, Symbol im Schaltplan oder Tabellenzeile) öffnet daneben ein Fenster zum Ändern der Werte; Esc schließt es. Die Schaltfläche **Konjugieren** ersetzt die Last durch ihren konjugiert komplexen Wert (eine R-L-C-Last wird zur festen konjugierten Impedanz bei f0).
 
+Ein R-L-C-Bauteil hat drei Werte: In seinem Fenster unter **Ziehen** wählen, welcher sich ändert (R, L oder C), oder diese Taste beim Ziehen seines TP-Punkts drücken. Die gestrichelte Kurve zeigt, wohin der Punkt gelangen kann.
+
 ### Mehrere Datenpunkte
 
 Ein Doppelklick ins Diagramm fügt an dieser Stelle einen Datenpunkt hinzu (seine Impedanz wird aus Γ bei

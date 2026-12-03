@@ -37,6 +37,8 @@ Arrastrar el DP activo desplaza una carga fija.
 
 Haga clic en la carga o en un elemento (punto de la carta, símbolo del esquema o fila de una tabla) para editar sus valores en una ventana al lado; Esc la cierra. El botón **Conjugar** sustituye la carga por su complejo conjugado (una carga R-L-C pasa a ser la impedancia fija conjugada en f0).
 
+Un elemento R-L-C tiene tres valores: elija en su ventana, en la línea **Arrastre**, cuál cambia (R, L o C), o pulse esa tecla mientras arrastra su punto TP. La curva discontinua muestra adónde puede ir el punto.
+
 ### Varios puntos de datos
 
 Un doble clic dentro de la carta añade un punto de datos en esa posición (su impedancia se lee a partir de

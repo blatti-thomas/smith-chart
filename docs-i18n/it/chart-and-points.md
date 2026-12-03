@@ -38,6 +38,8 @@ attivo sposta un carico fisso.
 
 Un clic sul carico o su un elemento (punto sulla carta, simbolo dello schema o riga di una tabella) apre accanto una finestra per modificarne i valori; Esc la chiude. Il pulsante **Coniuga** sostituisce il carico con il suo complesso coniugato (un carico R-L-C diventa l'impedenza fissa coniugata a f0).
 
+Un elemento R-L-C ha tre valori: scegli nella sua finestra, alla riga **Trascina**, quale cambia (R, L o C), oppure premi quel tasto mentre trascini il suo punto TP. La curva tratteggiata mostra dove può andare il punto.
+
 ### Più punti dati
 
 Un doppio clic all'interno della carta aggiunge un punto dati in quella posizione (la sua impedenza è letta

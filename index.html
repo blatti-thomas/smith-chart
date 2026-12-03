@@ -881,6 +881,7 @@ SmithI18n.register('fr', {
   'The <b>Panels</b> menu shows or hides the schematic, the element palette, the frequency plots, the right-hand column and each of its panels; the chart takes the space left free. The choice is kept on this computer.': 'Le menu <b>Panneaux</b> affiche ou masque le schéma, la palette des éléments, les graphes en fréquence, la colonne de droite et chacun de ses panneaux ; l\'abaque occupe la place libérée. Le choix est enregistré sur cet ordinateur.',
   'Turn on the sweep (right panel) to plot |S11|, VSWR, phase, Zin, group delay… versus frequency (format chosen on each plot).': 'Activez le sweep (panneau de droite) pour tracer en fonction de la fréquence |S11|, le VSWR, la phase, Zin, le retard de groupe… (format au choix sur chaque graphe).',
   'Inspector': 'Inspecteur',
+  'Drag': 'Glisser',
   'Conjugate': 'Conjugué',
   'Design': 'Conception',
   'Panel groups': 'Groupes de panneaux',
@@ -1393,6 +1394,7 @@ SmithI18n.register('de', {
   'The <b>Panels</b> menu shows or hides the schematic, the element palette, the frequency plots, the right-hand column and each of its panels; the chart takes the space left free. The choice is kept on this computer.': 'Das Menü <b>Felder</b> blendet den Schaltplan, die Bauteilleiste, die Frequenzdiagramme, die rechte Spalte und jedes ihrer Felder ein oder aus; das Diagramm nutzt den frei gewordenen Platz. Die Auswahl wird auf diesem Computer gespeichert.',
   'Turn on the sweep (right panel) to plot |S11|, VSWR, phase, Zin, group delay… versus frequency (format chosen on each plot).': 'Frequenzdurchlauf (rechtes Feld) einschalten, um |S11|, VSWR, Phase, Zin, Gruppenlaufzeit… über der Frequenz darzustellen (Format in jedem Diagramm wählbar).',
   'Inspector': 'Inspektor',
+  'Drag': 'Ziehen',
   'Conjugate': 'Konjugieren',
   'Design': 'Entwurf',
   'Panel groups': 'Feldgruppen',
@@ -1905,6 +1907,7 @@ SmithI18n.register('it', {
   'The <b>Panels</b> menu shows or hides the schematic, the element palette, the frequency plots, the right-hand column and each of its panels; the chart takes the space left free. The choice is kept on this computer.': 'Il menu <b>Pannelli</b> mostra o nasconde lo schema, la tavolozza degli elementi, i grafici in frequenza, la colonna di destra e ciascuno dei suoi pannelli; la carta occupa lo spazio liberato. La scelta è salvata su questo computer.',
   'Turn on the sweep (right panel) to plot |S11|, VSWR, phase, Zin, group delay… versus frequency (format chosen on each plot).': 'Attiva lo sweep (pannello di destra) per tracciare |S11|, VSWR, fase, Zin, ritardo di gruppo… in funzione della frequenza (formato a scelta su ogni grafico).',
   'Inspector': 'Ispettore',
+  'Drag': 'Trascina',
   'Conjugate': 'Coniuga',
   'Design': 'Progetto',
   'Panel groups': 'Gruppi di pannelli',
@@ -2417,6 +2420,7 @@ SmithI18n.register('es', {
   'The <b>Panels</b> menu shows or hides the schematic, the element palette, the frequency plots, the right-hand column and each of its panels; the chart takes the space left free. The choice is kept on this computer.': 'El menú <b>Paneles</b> muestra u oculta el esquema, la paleta de elementos, los gráficos en frecuencia, la columna derecha y cada uno de sus paneles; la carta ocupa el espacio liberado. La elección se guarda en este equipo.',
   'Turn on the sweep (right panel) to plot |S11|, VSWR, phase, Zin, group delay… versus frequency (format chosen on each plot).': 'Active el barrido (panel derecho) para trazar |S11|, VSWR, fase, Zin, retardo de grupo… en función de la frecuencia (formato a elegir en cada gráfico).',
   'Inspector': 'Inspector',
+  'Drag': 'Arrastre',
   'Conjugate': 'Conjugar',
   'Design': 'Diseño',
   'Panel groups': 'Grupos de paneles',
@@ -3837,14 +3841,32 @@ const SmithCore = (() => {
   const PRIMARY = { R: 'value', L: 'value', C: 'value', TL: 'deg', STUB: 'deg', XFMR: 'n' };
   const primaryKey = (el) => PRIMARY[el.kind] || null;
 
+  /** Parts present in an R-L-C element, among 'r', 'l', 'c'. */
+  const rlcPartsOf = (el) => ['r', 'l', 'c'].filter((k) => el[k] != null);
+  /** Useful range of an R ('r'), L ('l') or C ('c') value around z0 at the pulsation w. */
+  const valueRange = (part, z0, w) => {
+    const ref = part === 'r' ? z0 : part === 'l' ? z0 / w : 1 / (w * z0);
+    return [ref * 1e-4, ref * 1e4];
+  };
+
+  /** Gammas followed by the end point of the R-L-C element `index` when only `part` varies. */
+  const partLocus = (project, index, part, f = project.f0) => {
+    const el = project.elements[index];
+    let st0 = loadState(project.load, f, project.z0);
+    for (let k = 0; k < index; k += 1) st0 = applyElement(st0, project.elements[k], f);
+    const [lo, hi] = valueRange(part, project.z0, TWO_PI * f);
+    return Array.from({ length: 361 }, (_, i) => stGamma(applyElement(st0, { ...el, off: false, [part]: lo * (hi / lo) ** (i / 360) }, f), project.z0));
+  };
+
   /** Value of the primary parameter of element `index` that brings its end
    *  point closest to `target` (a gamma). A coarse scan over the whole useful
    *  range, then a golden-section refinement, so that the answer does not
    *  depend on the current value; a line or stub is searched within half a
    *  wavelength of its present length. Returns null for elements without one. */
-  const tuneToward = (project, index, target, f = project.f0) => {
+  const tuneToward = (project, index, target, f = project.f0, part = null) => {
     const el = project.elements[index];
-    const key = primaryKey(el);
+    // an R-L-C element has no primary value: the caller says which of its parts moves
+    const key = el.kind === 'RLC' ? (rlcPartsOf(el).includes(part) ? part : null) : primaryKey(el);
     if (!key) return null;
     let st0 = loadState(project.load, f, project.z0);
     for (let k = 0; k < index; k += 1) st0 = applyElement(st0, project.elements[k], f);
@@ -3863,8 +3885,7 @@ const SmithCore = (() => {
     }
     else if (key === 'n') { lo = 0.02; hi = 50; }
     else {
-      const ref = el.kind === 'R' ? project.z0 : el.kind === 'L' ? project.z0 / w : 1 / (w * project.z0);
-      lo = ref * 1e-4; hi = ref * 1e4;
+      [lo, hi] = valueRange(el.kind === 'RLC' ? key : el.kind.toLowerCase(), project.z0, w);
     }
     const at = (u) => (log ? lo * (hi / lo) ** u : lo + (hi - lo) * u);
     const N = 360;
@@ -5277,7 +5298,7 @@ const SmithCore = (() => {
       lineLengths, rereferenceLine,
     },
     eng: { parse: parseEng, format: formatEng, formatCx },
-    net: { applyElement, branchOf, loadState, loadCovers, evaluate, solve, inputAt, frequencyList, sweep, groupDelay, trajectory, stepInfo, defaultElement, rlcTopology, splitRLC, primaryKey, tuneToward, MAX_DPS, dataPointAt, loadImpedance, syncDataPoints, activateDataPoint, addDataPoint, removeDataPoint, bandFrequencies, bandReport, optParams, optimize },
+    net: { applyElement, branchOf, loadState, loadCovers, evaluate, solve, inputAt, frequencyList, sweep, groupDelay, trajectory, stepInfo, defaultElement, rlcTopology, splitRLC, primaryKey, tuneToward, rlcPartsOf, partLocus, MAX_DPS, dataPointAt, loadImpedance, syncDataPoints, activateDataPoint, addDataPoint, removeDataPoint, bandFrequencies, bandReport, optParams, optimize },
     match: { synthesize, assess, character, throughLine, stubLength },
     eseries: { values: (name) => E_SERIES[name], snap: snapValue, snapElements },
     amp: { figures: ampFigures, stabilityCircle, gainCircle, noiseCircle, noiseFigure, conjugateMatch, powerGains, deviceAt, table: ampTable },
@@ -5763,6 +5784,7 @@ const SmithChart = (() => {
     flip: false,         // schematic: load on the left
     plots: !prefs.hidden.includes('plots'),
     loadFmt: 'z',        // how a fixed load is typed in
+    rlcPart: 'r',        // part of an R-L-C element that dragging its point changes
     slider: { ratio: prefs.slider, span: 45, center: null },
     nodePx: [],
   };
@@ -5999,6 +6021,11 @@ const SmithChart = (() => {
       const at = CR.pointAlong(v, gammas, 0.55);
       if (at && at.length > 26) traj += `<path class="traj-head" d="${CR.arrowD(at)}"/>`;
     });
+    // selected R-L-C element: the curve its point follows when the chosen part is dragged
+    const rlc = state.selected > 0 ? p.elements[state.selected - 1] : null;
+    if (rlc && rlc.kind === 'RLC' && !rlc.off && net.rlcPartsOf(rlc).length) {
+      traj += `<path class="traj preview" d="${CR.polyD(v, net.partLocus(p, state.selected - 1, dragPart(rlc)))}"/>`;
+    }
     $('l-traj').innerHTML = traj;
 
     let pts = '';
@@ -6366,6 +6393,8 @@ const SmithChart = (() => {
       if (el.kind !== 'R') out += lossRows(E, el.kind);
     } else if (el.kind === 'RLC') {
       out += connRow();
+      const parts = net.rlcPartsOf(el);
+      if (parts.length) out += segRow('drag-part', tr('Drag'), parts.map((k) => [k, k.toUpperCase()]), dragPart(el), (value) => setDragPart(value));
       out += rlcRows(E, 'rlc', (fn) => change(fn));
     } else if (el.kind === 'TL') {
       out += lineRows(E);
@@ -6404,6 +6433,10 @@ const SmithChart = (() => {
     return out;
   };
 
+  /** Part moved by a drag: the chosen one, or the first present. */
+  const dragPart = (el) => { const parts = net.rlcPartsOf(el); return parts.includes(state.rlcPart) ? state.rlcPart : parts[0]; };
+  const setDragPart = (part) => { state.rlcPart = part; drawData(); drawEditor(true); };
+
   let editorKey = '';
   /** Rebuild the editor when its structure changes; otherwise only refresh the
    *  values, so that a field keeps the focus while it is being tuned. */
@@ -6423,7 +6456,7 @@ const SmithChart = (() => {
     } else closePop();
     $('editor-title').textContent = title;
     const el = node > 0 ? p.elements[node - 1] : null;
-    const key = JSON.stringify([node, el && [el.kind, el.conn, el.topology, el.term, el.alphaLaw, el.off, el.opt, el.loss && el.loss.mode, el.r == null, el.l == null, el.c == null],
+    const key = JSON.stringify([node, state.rlcPart, el && [el.kind, el.conn, el.topology, el.term, el.alphaLaw, el.off, el.opt, el.loss && el.loss.mode, el.r == null, el.l == null, el.c == null],
       node === 0 && [p.load.kind, p.load.topology, state.loadFmt, p.load.r == null, p.load.l == null, p.load.c == null, p.load.kind === 'table' && p.load.points.length],
       p.elements.length, state.slider.ratio, state.slider.span]);
     const box = $('editor');
@@ -7683,7 +7716,8 @@ const SmithChart = (() => {
   const dragKind = (node) => {
     const p = state.project;
     if (node === 0) return p.load.kind === 'z' ? 'load' : null;
-    if (node > 0 && !p.elements[node - 1].off && net.primaryKey(p.elements[node - 1])) return 'tune';
+    const el = node > 0 ? p.elements[node - 1] : null;
+    if (el && !el.off && (net.primaryKey(el) || (el.kind === 'RLC' && net.rlcPartsOf(el).length))) return 'tune';
     return null;
   };
 
@@ -7704,9 +7738,12 @@ const SmithChart = (() => {
       const g = CR.toGamma(state.view, x, y);
       if (drag.kind === 'tune') {
         const i = drag.node - 1;
-        const value = net.tuneToward(state.project, i, g);
+        const el = state.project.elements[i];
+        const part = el.kind === 'RLC' ? dragPart(el) : null;
+        const value = net.tuneToward(state.project, i, g, state.project.f0, part);
+        drag.last = { x, y };
         state.hover = { x, y, gamma: g, node: drag.node };
-        if (value != null) change((p) => { p.elements[i][net.primaryKey(p.elements[i])] = value; }, `drag:${i}`);
+        if (value != null) change((p) => { p.elements[i][part || net.primaryKey(p.elements[i])] = value; }, `drag:${i}:${part}`);
       } else if (drag.kind === 'load') {
         const z = rf.gammaToZ(g, state.project.z0);
         state.hover = { x, y, gamma: g, node: 0 };
@@ -7738,6 +7775,16 @@ const SmithChart = (() => {
     } else history.key = null;
     try { svg.releasePointerCapture(drag.id); } catch (err) { /* was not captured */ }
     drag = null;
+  });
+  /* R, L or C pressed during a drag of an R-L-C point: that part moves from now on. */
+  document.addEventListener('keydown', (ev) => {
+    if (!drag || drag.kind !== 'tune' || ev.ctrlKey || ev.metaKey) return;
+    const el = state.project.elements[drag.node - 1];
+    const part = ev.key.toLowerCase();
+    if (!el || el.kind !== 'RLC' || !net.rlcPartsOf(el).includes(part)) return;
+    ev.preventDefault();
+    setDragPart(part);
+    if (drag.last) pointerMoved(drag.last.x, drag.last.y);
   });
   svg.addEventListener('pointercancel', () => { pointerMoved.flush(); drag = null; });
   svg.addEventListener('pointerleave', () => {
