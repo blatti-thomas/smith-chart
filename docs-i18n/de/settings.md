@@ -19,6 +19,8 @@ Farbsehschwäche gut lesbaren Palette mit drei Farbtönen.
 
 ## Felder
 
+Die rechte Spalte hat drei Reiter: **Punkte**, **Entwurf** und **Datei**.
+
 Das Menü **Felder** blendet den Schaltplan, die Bauteilleiste, die Diagramme, die rechte Spalte und jedes
 Feld des Inspektors ein oder aus. Das Diagramm nimmt den Platz ein, den ausgeblendete Felder freigeben.
 „Alle Felder anzeigen“ blendet alles wieder ein. Ausgeblendete Felder werden zusammen mit den übrigen

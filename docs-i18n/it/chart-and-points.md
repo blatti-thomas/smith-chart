@@ -36,6 +36,8 @@ Lo strumento usa gli stessi nomi di Smith:
 Trascinare un punto TP regola l'elemento che termina in quel punto, lungo il suo luogo. Trascinare il DP
 attivo sposta un carico fisso.
 
+Un clic sul carico o su un elemento (punto sulla carta, simbolo dello schema o riga di una tabella) apre accanto una finestra per modificarne i valori; Esc la chiude. Il pulsante **Coniuga** sostituisce il carico con il suo complesso coniugato (un carico R-L-C diventa l'impedenza fissa coniugata a f0).
+
 ### Più punti dati
 
 Un doppio clic all'interno della carta aggiunge un punto dati in quella posizione (la sua impedenza è letta
@@ -47,8 +49,7 @@ Con un carico misurato (Z(f)) o R-L-C, un doppio clic non sostituisce mai il car
 (mostrato come «f0 / fmatch» nella barra superiore) alla frequenza di quel punto, che diventa il punto di
 partenza dell'adattamento. Altrove non fa nulla.
 
-Gli altri punti dati restano sulla carta, a inchiostro con la loro etichetta; lì non possono essere
-selezionati né trascinati. La tabella «Punti» li elenca: un clic su una riga rende quel punto il carico,
+Gli altri punti dati restano sulla carta, a inchiostro con la loro etichetta; un clic su uno di essi lo rende il carico e ne apre i valori. La tabella «Punti» li elenca: un clic su una riga rende quel punto il carico,
 oppure lo si rimuove con il suo pulsante × (l'ultimo rimane). Attivare o aggiungere un punto sostituisce un
 carico R-L-C o Z(f) con un'impedenza fissa; un messaggio lo segnala, e l'annullamento ripristina il carico.
 L'elenco è salvato nel file di progetto e nel link; un progetto meno recente si apre con un solo punto dati,

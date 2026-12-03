@@ -36,6 +36,8 @@ Das Werkzeug verwendet dieselben Bezeichnungen wie Smith:
 Das Ziehen eines TP-Punkts stimmt das Element, das an diesem Punkt endet, entlang seiner Ortskurve ab. Das
 Ziehen des aktiven DP verschiebt eine feste Last.
 
+Ein Klick auf die Last oder ein Bauteil (Punkt im Diagramm, Symbol im Schaltplan oder Tabellenzeile) öffnet daneben ein Fenster zum Ändern der Werte; Esc schließt es. Die Schaltfläche **Konjugieren** ersetzt die Last durch ihren konjugiert komplexen Wert (eine R-L-C-Last wird zur festen konjugierten Impedanz bei f0).
+
 ### Mehrere Datenpunkte
 
 Ein Doppelklick ins Diagramm fügt an dieser Stelle einen Datenpunkt hinzu (seine Impedanz wird aus Γ bei
@@ -47,8 +49,7 @@ Bei einer gemessenen (Z(f)) oder R-L-C-Last ersetzt ein Doppelklick nie die Last
 (in der oberen Leiste als „f0 / fmatch“ angezeigt) auf die Frequenz dieses Punkts, der zum Startpunkt der
 Anpassung wird. Anderswo bewirkt er nichts.
 
-Die übrigen Datenpunkte bleiben im Diagramm, in Tintenfarbe mit ihrer Beschriftung; dort können sie weder
-ausgewählt noch gezogen werden. Die Tabelle „Punkte“ listet sie auf: Ein Klick auf eine Zeile macht diesen
+Die übrigen Datenpunkte bleiben im Diagramm, in Tintenfarbe mit ihrer Beschriftung; ein Klick macht einen davon zur Last und öffnet seine Werte. Die Tabelle „Punkte“ listet sie auf: Ein Klick auf eine Zeile macht diesen
 Punkt zur Last, die Schaltfläche × entfernt ihn (der letzte bleibt erhalten). Das Aktivieren oder
 Hinzufügen eines Punkts ersetzt eine R-L-C- oder Z(f)-Last durch eine feste Impedanz; eine Meldung weist
 darauf hin, und Rückgängig stellt die Last wieder her. Die Liste wird in der Projektdatei und im Link

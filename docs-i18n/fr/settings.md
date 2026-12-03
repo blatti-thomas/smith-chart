@@ -19,6 +19,8 @@ adaptée au daltonisme.
 
 ## Panneaux
 
+La colonne de droite a trois onglets : **Points**, **Conception** et **Fichier**.
+
 Le menu **Panneaux** affiche ou masque le schéma, la palette, les graphes, la colonne de droite et chaque
 panneau de l'inspecteur. L'abaque occupe la place libérée par les panneaux masqués. « Afficher tous les
 panneaux » fait tout réapparaître. Les panneaux masqués sont mémorisés avec les autres réglages.

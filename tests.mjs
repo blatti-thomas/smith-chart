@@ -1959,7 +1959,7 @@ test('trajectory of an element pushed to an extreme value: no jump and no sharp 
 });
 test('settings: defaults, valid fields kept, doubtful values discarded', () => {
   const d = io.normalizePrefs(null);
-  same(JSON.stringify(d), JSON.stringify({ z0: 50, f0: 1e9, colors: { z: null, y: null, sweep: null, traj: null, ring: null }, widths: { grid: 1, traj: 1, ring: 1, sweep: 1 }, slider: 0, eseries: 'E24', mode: 'zy', units: 'norm', labels: { dp: true, tp: true, rings: true }, schemVertical: false, extended: false, shuntWord: null, plots: ['logmag', 'vswr', 'phase'], hidden: [], recent: [] }));
+  same(JSON.stringify(d), JSON.stringify({ z0: 50, f0: 1e9, colors: { z: null, y: null, sweep: null, traj: null, ring: null }, widths: { grid: 0.5, traj: 1, ring: 1, sweep: 1 }, slider: 0, eseries: 'E24', mode: 'zy', units: 'norm', labels: { dp: true, tp: true, rings: true }, schemVertical: false, extended: false, shuntWord: null, plots: ['logmag', 'vswr', 'phase'], hidden: [], recent: [] }));
   same(JSON.stringify(io.normalizePrefs('x')), JSON.stringify(d));
   same(JSON.stringify(io.normalizePrefs({ colors: 3, widths: null, labels: 'no' })), JSON.stringify(d));
   const good = { z0: 75, f0: 2.4e9, colors: { z: '#AA0011', y: '#0011aa', sweep: null, traj: '#123456', ring: '#abcdef' }, widths: { grid: 0.5, traj: 3, ring: 1.5, sweep: 2 }, slider: 10, eseries: 'E96', mode: 'y', units: 'abs', labels: { dp: false, tp: true, rings: false }, schemVertical: true, extended: true, shuntWord: 'shunt', plots: ['gd', 'zre', 'rl'], hidden: ['plots', 'card-amp'], recent: ['C:\\Users\\me\\Documents\\Filter', '/home/me/LNA'] };

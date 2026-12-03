@@ -19,6 +19,8 @@ para daltónicos.
 
 ## Paneles
 
+La columna derecha tiene tres pestañas: **Puntos**, **Diseño** y **Archivo**.
+
 El menú **Paneles** muestra u oculta el esquema, la paleta, los gráficos, la columna derecha y cada panel
 del inspector. La carta ocupa el espacio que liberan los paneles ocultos. «Mostrar todos los paneles»
 vuelve a mostrarlo todo. Los paneles ocultos se recuerdan junto con los demás ajustes.

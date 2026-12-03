@@ -18,6 +18,8 @@ they apply to every project you open.
 
 ## Panels
 
+The right column has three tabs: **Points**, **Design** and **File**.
+
 The **Panels** menu shows or hides the schematic, the palette, the plots, the right column and each panel
 of the inspector. The chart takes the space freed by hidden panels. "Show all panels" brings everything
 back. Hidden panels are remembered with the other settings.

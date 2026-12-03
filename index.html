@@ -413,6 +413,13 @@ body.schem-v .plots { grid-column: 1 / -1; grid-row: 3; }
   font: 12px ui-monospace, Consolas, monospace;
 }
 .sub-head { margin: 10px 0 6px; color: var(--ink-2); font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase; }
+/* ------------------------------------------------- value popover, column tabs */
+.pop { position: fixed; z-index: 15; width: 320px; max-width: calc(100vw - 16px); max-height: calc(100vh - 16px); overflow-y: auto; padding: 10px 12px 12px; background: var(--panel); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 8px 28px rgb(0 0 0 / 0.28); }
+.pop-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.pop-head h2 { font-size: 12px; color: var(--ink-2); }
+.tabs { display: flex; margin-bottom: 4px; }
+.tabs button { flex: 1; }
+.off-tab { display: none !important; }
 /* ------------------------------------------------- collapsible cards, panels */
 details.card > summary {
   display: flex;
@@ -467,7 +474,7 @@ details.card > summary small { color: var(--muted); font-weight: 400; letter-spa
 body.dropping .chart-wrap, body.dropping #chart { outline: 2px dashed var(--muted); outline-offset: -6px; }
 .check { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
 @media print {
-  .topbar, .palette, .zoom, .hint, .inspector, .plots-empty, .menu-pop, dialog, .plot-fmt { display: none; }
+  .topbar, .palette, .zoom, .hint, .pop, .inspector, .plots-empty, .menu-pop, dialog, .plot-fmt { display: none; }
   .plot .p-title { display: inline; }
   .app { display: block; height: auto; }
   body { background: #fff; }
@@ -559,16 +566,17 @@ body.dropping .chart-wrap, body.dropping #chart { outline: 2px dashed var(--mute
   </main>
 
   <aside class="inspector" aria-label="Inspector">
-    <details class="card ed" id="card-editor" open>
-      <summary><span id="editor-title" data-i18n-skip>Element</span></summary>
-      <div id="editor" data-i18n-skip></div>
-    </details>
-    <details class="card" id="card-cursor" open>
+    <div class="seg tabs" id="tabs" role="group" aria-label="Panel groups">
+      <button type="button" data-tab="points" aria-pressed="true">Points</button>
+      <button type="button" data-tab="design" aria-pressed="false">Design</button>
+      <button type="button" data-tab="file" aria-pressed="false">File</button>
+    </div>
+    <details class="card" id="card-cursor" data-tab="points" open>
       <summary><span id="cursor-title" data-i18n-skip>Cursor</span></summary>
       <dl class="kv" id="cursor-list" data-i18n-skip></dl>
       <div id="cursor-flag" data-i18n-skip></div>
     </details>
-    <details class="card" id="card-points" open>
+    <details class="card" id="card-points" data-tab="points" open>
       <summary>Points <small id="points-freq" data-i18n-skip></small></summary>
       <table>
         <thead><tr><th>Point</th><th class="num">Z (Ω)</th><th class="num">Q</th></tr></thead>
@@ -580,25 +588,25 @@ body.dropping .chart-wrap, body.dropping #chart { outline: 2px dashed var(--mute
       </table>
       <p class="info">Double-click inside the chart to add a data point. Click a row to make it the load.</p>
     </details>
-    <details class="card ed" id="card-match">
+    <details class="card ed" id="card-match" data-tab="design">
       <summary>Automatic matching</summary>
       <div id="match-form" data-i18n-skip></div>
       <div id="match-results" data-i18n-skip></div>
     </details>
-    <details class="card ed" id="card-eseries">
+    <details class="card ed" id="card-eseries" data-tab="design">
       <summary>Preferred values</summary>
       <div id="eseries-box" data-i18n-skip></div>
     </details>
-    <details class="card ed" id="card-sweep">
+    <details class="card ed" id="card-sweep" data-tab="design">
       <summary>Frequency sweep</summary>
       <div id="sweep-box" data-i18n-skip></div>
     </details>
-    <details class="card ed" id="card-bands">
+    <details class="card ed" id="card-bands" data-tab="design">
       <summary>Multi-band</summary>
       <div id="bands-box" data-i18n-skip></div>
       <div id="bands-report" data-i18n-skip></div>
     </details>
-    <details class="card" id="card-circles">
+    <details class="card" id="card-circles" data-tab="design" open>
       <summary>Circles</summary>
       <div class="row"><label for="in-vswr">VSWR</label><input class="mini-input" id="in-vswr" placeholder="2" autocomplete="off"><div class="chips" id="chips-vswr" data-i18n-skip></div></div>
       <div class="presets" id="pre-vswr" role="group" aria-label="Common VSWR circles" data-i18n-skip></div>
@@ -611,11 +619,11 @@ body.dropping .chart-wrap, body.dropping #chart { outline: 2px dashed var(--mute
       <label class="check"><input type="checkbox" id="lab-tp" checked> Transformed points (TP)</label>
       <label class="check"><input type="checkbox" id="lab-rings" checked> Circles</label>
     </details>
-    <details class="card ed" id="card-amp">
+    <details class="card ed" id="card-amp" data-tab="design">
       <summary>Amplifier (S-parameters)</summary>
       <div id="amp-box" data-i18n-skip></div>
     </details>
-    <details class="card ed" id="card-prefs">
+    <details class="card ed" id="card-prefs" data-tab="file" open>
       <summary>Settings</summary>
       <div class="sub-head">New project</div>
       <div class="row"><label for="pf-z0">Z<sub>0</sub></label><input class="mini-input" id="pf-z0" autocomplete="off"></div>
@@ -642,7 +650,7 @@ body.dropping .chart-wrap, body.dropping #chart { outline: 2px dashed var(--mute
       <p class="info">These settings, the display mode and the label choices are saved on this computer.</p>
       <div class="actions"><button type="button" class="btn sm" id="pf-reset">Reset to defaults</button></div>
     </details>
-    <details class="card ed" id="card-files">
+    <details class="card ed" id="card-files" data-tab="file" open>
       <summary>Files and exports</summary>
       <div id="files-box">
         <div class="sub-head">Project</div>
@@ -677,6 +685,11 @@ body.dropping .chart-wrap, body.dropping #chart { outline: 2px dashed var(--mute
       </div>
     </details>
   </aside>
+</div>
+
+<div class="pop ed" id="pop" role="dialog" aria-labelledby="editor-title" hidden>
+  <div class="pop-head"><h2 id="editor-title" data-i18n-skip></h2><button type="button" class="btn sm" id="pop-close">Close</button></div>
+  <div id="editor" data-i18n-skip></div>
 </div>
 
 <div class="menu-pop" id="menu-pop" role="menu" hidden></div>
@@ -868,6 +881,9 @@ SmithI18n.register('fr', {
   'The <b>Panels</b> menu shows or hides the schematic, the element palette, the frequency plots, the right-hand column and each of its panels; the chart takes the space left free. The choice is kept on this computer.': 'Le menu <b>Panneaux</b> affiche ou masque le schéma, la palette des éléments, les graphes en fréquence, la colonne de droite et chacun de ses panneaux ; l\'abaque occupe la place libérée. Le choix est enregistré sur cet ordinateur.',
   'Turn on the sweep (right panel) to plot |S11|, VSWR, phase, Zin, group delay… versus frequency (format chosen on each plot).': 'Activez le sweep (panneau de droite) pour tracer en fonction de la fréquence |S11|, le VSWR, la phase, Zin, le retard de groupe… (format au choix sur chaque graphe).',
   'Inspector': 'Inspecteur',
+  'Conjugate': 'Conjugué',
+  'Design': 'Conception',
+  'Panel groups': 'Groupes de panneaux',
   'Element': 'Élément',
   'Cursor': 'Curseur',
   'Points': 'Points',
@@ -1006,7 +1022,6 @@ SmithI18n.register('fr', {
   'Re-enable': 'Réactiver',
   'Disable': 'Désactiver',
   'Delete': 'Supprimer',
-  'Select the load or an element (schematic, chart or points table) to edit it. The "Series" and "Shunt" buttons add an element after the selection, on the source side.': 'Sélectionnez la charge ou un élément (schéma, abaque ou tableau des points) pour le modifier. Les boutons « Série » et « Parallèle » ajoutent un élément après la sélection, côté source.',
   'Sweep · {0}': 'Sweep · {0}',
   '{0} · load': '{0} · charge',
   '{0} · input': '{0} · entrée',
@@ -1378,6 +1393,9 @@ SmithI18n.register('de', {
   'The <b>Panels</b> menu shows or hides the schematic, the element palette, the frequency plots, the right-hand column and each of its panels; the chart takes the space left free. The choice is kept on this computer.': 'Das Menü <b>Felder</b> blendet den Schaltplan, die Bauteilleiste, die Frequenzdiagramme, die rechte Spalte und jedes ihrer Felder ein oder aus; das Diagramm nutzt den frei gewordenen Platz. Die Auswahl wird auf diesem Computer gespeichert.',
   'Turn on the sweep (right panel) to plot |S11|, VSWR, phase, Zin, group delay… versus frequency (format chosen on each plot).': 'Frequenzdurchlauf (rechtes Feld) einschalten, um |S11|, VSWR, Phase, Zin, Gruppenlaufzeit… über der Frequenz darzustellen (Format in jedem Diagramm wählbar).',
   'Inspector': 'Inspektor',
+  'Conjugate': 'Konjugieren',
+  'Design': 'Entwurf',
+  'Panel groups': 'Feldgruppen',
   'Element': 'Element',
   'Cursor': 'Cursor',
   'Points': 'Punkte',
@@ -1516,7 +1534,6 @@ SmithI18n.register('de', {
   'Re-enable': 'Wieder aktivieren',
   'Disable': 'Deaktivieren',
   'Delete': 'Löschen',
-  'Select the load or an element (schematic, chart or points table) to edit it. The "Series" and "Shunt" buttons add an element after the selection, on the source side.': 'Last oder ein Element (Schaltplan, Diagramm oder Punktetabelle) zum Bearbeiten auswählen. Die Schaltflächen „Reihe“ und „Parallel“ fügen ein Element hinter der Auswahl auf der Quellenseite ein.',
   'Sweep · {0}': 'Sweep · {0}',
   '{0} · load': '{0} · Last',
   '{0} · input': '{0} · Eingang',
@@ -1888,6 +1905,9 @@ SmithI18n.register('it', {
   'The <b>Panels</b> menu shows or hides the schematic, the element palette, the frequency plots, the right-hand column and each of its panels; the chart takes the space left free. The choice is kept on this computer.': 'Il menu <b>Pannelli</b> mostra o nasconde lo schema, la tavolozza degli elementi, i grafici in frequenza, la colonna di destra e ciascuno dei suoi pannelli; la carta occupa lo spazio liberato. La scelta è salvata su questo computer.',
   'Turn on the sweep (right panel) to plot |S11|, VSWR, phase, Zin, group delay… versus frequency (format chosen on each plot).': 'Attiva lo sweep (pannello di destra) per tracciare |S11|, VSWR, fase, Zin, ritardo di gruppo… in funzione della frequenza (formato a scelta su ogni grafico).',
   'Inspector': 'Ispettore',
+  'Conjugate': 'Coniuga',
+  'Design': 'Progetto',
+  'Panel groups': 'Gruppi di pannelli',
   'Element': 'Elemento',
   'Cursor': 'Cursore',
   'Points': 'Punti',
@@ -2026,7 +2046,6 @@ SmithI18n.register('it', {
   'Re-enable': 'Riattiva',
   'Disable': 'Disattiva',
   'Delete': 'Elimina',
-  'Select the load or an element (schematic, chart or points table) to edit it. The "Series" and "Shunt" buttons add an element after the selection, on the source side.': 'Seleziona il carico o un elemento (schema, carta o tabella dei punti) per modificarlo. I pulsanti «Serie» e «Parallelo» aggiungono un elemento dopo la selezione, lato sorgente.',
   'Sweep · {0}': 'Sweep · {0}',
   '{0} · load': '{0} · carico',
   '{0} · input': '{0} · ingresso',
@@ -2398,6 +2417,9 @@ SmithI18n.register('es', {
   'The <b>Panels</b> menu shows or hides the schematic, the element palette, the frequency plots, the right-hand column and each of its panels; the chart takes the space left free. The choice is kept on this computer.': 'El menú <b>Paneles</b> muestra u oculta el esquema, la paleta de elementos, los gráficos en frecuencia, la columna derecha y cada uno de sus paneles; la carta ocupa el espacio liberado. La elección se guarda en este equipo.',
   'Turn on the sweep (right panel) to plot |S11|, VSWR, phase, Zin, group delay… versus frequency (format chosen on each plot).': 'Active el barrido (panel derecho) para trazar |S11|, VSWR, fase, Zin, retardo de grupo… en función de la frecuencia (formato a elegir en cada gráfico).',
   'Inspector': 'Inspector',
+  'Conjugate': 'Conjugar',
+  'Design': 'Diseño',
+  'Panel groups': 'Grupos de paneles',
   'Element': 'Elemento',
   'Cursor': 'Cursor',
   'Points': 'Puntos',
@@ -2536,7 +2558,6 @@ SmithI18n.register('es', {
   'Re-enable': 'Reactivar',
   'Disable': 'Desactivar',
   'Delete': 'Eliminar',
-  'Select the load or an element (schematic, chart or points table) to edit it. The "Series" and "Shunt" buttons add an element after the selection, on the source side.': 'Seleccione la carga o un elemento (esquema, carta o tabla de puntos) para editarlo. Los botones «Serie» y «Paralelo» añaden un elemento después de la selección, del lado de la fuente.',
   'Sweep · {0}': 'Sweep · {0}',
   '{0} · load': '{0} · carga',
   '{0} · input': '{0} · entrada',
@@ -3027,7 +3048,6 @@ SmithI18n.registerVariant('en', 'parallel', {
   'shunt inductor': 'parallel inductor',
   'shunt capacitor': 'parallel capacitor',
   'R-L-C in shunt': 'R-L-C in parallel',
-  'Select the load or an element (schematic, chart or points table) to edit it. The "Series" and "Shunt" buttons add an element after the selection, on the source side.': 'Select the load or an element (schematic, chart or points table) to edit it. The "Series" and "Parallel" buttons add an element after the selection, on the source side.',
   'Add elements with the "Series" and "Shunt" buttons. The new element is inserted after the selected element, on the source side.': 'Add elements with the "Series" and "Parallel" buttons. The new element is inserted after the selected element, on the source side.',
   'Available elements: R, L and C in series or in shunt, transmission line (lossless or lossy), open or short-circuited stub, ideal transformer, compound R-L-C. A transformer of ratio n gives Zin = n² · Z.': 'Available elements: R, L and C in series or in parallel, transmission line (lossless or lossy), open or short-circuited stub, ideal transformer, compound R-L-C. A transformer of ratio n gives Zin = n² · Z.',
   'A series element moves the point along an r circle; a shunt element, along a g circle.': 'A series element moves the point along an r circle; a parallel element, along a g circle.',
@@ -3047,7 +3067,6 @@ SmithI18n.registerVariant('fr', 'shunt', {
   'shunt inductor': 'inductance shunt',
   'shunt capacitor': 'capacité shunt',
   'R-L-C in shunt': 'R-L-C en shunt',
-  'Select the load or an element (schematic, chart or points table) to edit it. The "Series" and "Shunt" buttons add an element after the selection, on the source side.': 'Sélectionnez la charge ou un élément (schéma, abaque ou tableau des points) pour le modifier. Les boutons « Série » et « Shunt » ajoutent un élément après la sélection, côté source.',
   'Add elements with the "Series" and "Shunt" buttons. The new element is inserted after the selected element, on the source side.': 'Ajoutez des éléments avec les boutons « Série » et « Shunt ». Le nouvel élément s\'insère après l\'élément sélectionné, côté source.',
   'Available elements: R, L and C in series or in shunt, transmission line (lossless or lossy), open or short-circuited stub, ideal transformer, compound R-L-C. A transformer of ratio n gives Zin = n² · Z.': 'Éléments disponibles : R, L et C en série ou en shunt, ligne de transmission (sans pertes ou avec pertes), stub ouvert ou court-circuité, transformateur idéal, R-L-C composé. Un transformateur de rapport n donne Zin = n² · Z.',
   'A series element moves the point along an r circle; a shunt element, along a g circle.': 'Un élément série déplace le point le long d\'un cercle r ; un élément shunt, le long d\'un cercle g.',
@@ -3067,7 +3086,6 @@ SmithI18n.registerVariant('de', 'shunt', {
   'shunt inductor': 'Shunt-Induktivität',
   'shunt capacitor': 'Shunt-Kapazität',
   'R-L-C in shunt': 'R-L-C als Shunt',
-  'Select the load or an element (schematic, chart or points table) to edit it. The "Series" and "Shunt" buttons add an element after the selection, on the source side.': 'Last oder ein Element (Schaltplan, Diagramm oder Punktetabelle) zum Bearbeiten auswählen. Die Schaltflächen „Reihe“ und „Shunt“ fügen ein Element hinter der Auswahl auf der Quellenseite ein.',
   'Add elements with the "Series" and "Shunt" buttons. The new element is inserted after the selected element, on the source side.': 'Elemente mit den Schaltflächen „Reihe“ und „Shunt“ hinzufügen. Das neue Element wird hinter dem gewählten Element auf der Quellenseite eingefügt.',
   'Available elements: R, L and C in series or in shunt, transmission line (lossless or lossy), open or short-circuited stub, ideal transformer, compound R-L-C. A transformer of ratio n gives Zin = n² · Z.': 'Verfügbare Elemente: R, L und C in Reihe oder als Shunt, Leitung (verlustfrei oder verlustbehaftet), Leerlauf- oder Kurzschluss-Stub, idealer Transformator, zusammengesetztes R-L-C. Ein Transformator mit dem Verhältnis n ergibt Zin = n² · Z.',
   'A series element moves the point along an r circle; a shunt element, along a g circle.': 'Ein Serienelement verschiebt den Punkt entlang eines r-Kreises; ein Shunt-Element entlang eines g-Kreises.',
@@ -3087,7 +3105,6 @@ SmithI18n.registerVariant('it', 'shunt', {
   'shunt inductor': 'induttanza shunt',
   'shunt capacitor': 'capacità shunt',
   'R-L-C in shunt': 'R-L-C in shunt',
-  'Select the load or an element (schematic, chart or points table) to edit it. The "Series" and "Shunt" buttons add an element after the selection, on the source side.': 'Seleziona il carico o un elemento (schema, carta o tabella dei punti) per modificarlo. I pulsanti «Serie» e «Shunt» aggiungono un elemento dopo la selezione, lato sorgente.',
   'Add elements with the "Series" and "Shunt" buttons. The new element is inserted after the selected element, on the source side.': 'Aggiungi gli elementi con i pulsanti «Serie» e «Shunt». Il nuovo elemento viene inserito dopo l\'elemento selezionato, lato sorgente.',
   'Available elements: R, L and C in series or in shunt, transmission line (lossless or lossy), open or short-circuited stub, ideal transformer, compound R-L-C. A transformer of ratio n gives Zin = n² · Z.': 'Elementi disponibili: R, L e C in serie o in shunt, linea di trasmissione (senza o con perdite), stub aperto o in cortocircuito, trasformatore ideale, R-L-C composto. Un trasformatore di rapporto n dà Zin = n² · Z.',
   'A series element moves the point along an r circle; a shunt element, along a g circle.': 'Un elemento in serie sposta il punto lungo un cerchio r; un elemento shunt, lungo un cerchio g.',
@@ -3107,7 +3124,6 @@ SmithI18n.registerVariant('es', 'shunt', {
   'shunt inductor': 'inductancia shunt',
   'shunt capacitor': 'capacidad shunt',
   'R-L-C in shunt': 'R-L-C en shunt',
-  'Select the load or an element (schematic, chart or points table) to edit it. The "Series" and "Shunt" buttons add an element after the selection, on the source side.': 'Seleccione la carga o un elemento (esquema, carta o tabla de puntos) para editarlo. Los botones «Serie» y «Shunt» añaden un elemento después de la selección, del lado de la fuente.',
   'Add elements with the "Series" and "Shunt" buttons. The new element is inserted after the selected element, on the source side.': 'Añada elementos con los botones «Serie» y «Shunt». El elemento nuevo se inserta después del elemento seleccionado, del lado de la fuente.',
   'Available elements: R, L and C in series or in shunt, transmission line (lossless or lossy), open or short-circuited stub, ideal transformer, compound R-L-C. A transformer of ratio n gives Zin = n² · Z.': 'Elementos disponibles: R, L y C en serie o en shunt, línea de transmisión (sin pérdidas o con pérdidas), stub abierto o en cortocircuito, transformador ideal, R-L-C compuesto. Un transformador de relación n da Zin = n² · Z.',
   'A series element moves the point along an r circle; a shunt element, along a g circle.': 'Un elemento en serie desplaza el punto a lo largo de un círculo r; un elemento shunt, a lo largo de un círculo g.',
@@ -5039,7 +5055,7 @@ const SmithCore = (() => {
   const PLOT_FORMATS = ['logmag', 'linmag', 'phase', 'vswr', 'rl', 'ml', 'zre', 'zim', 'zmag', 'gd'];
   const PLOT_DEFAULT = ['logmag', 'vswr', 'phase'];
   /** Panels that the Panels menu can hide: work area, right-hand column, and each card of the column. */
-  const PANELS = ['schematic', 'palette', 'plots', 'inspector', 'card-editor', 'card-cursor', 'card-points', 'card-match', 'card-eseries', 'card-sweep', 'card-bands', 'card-circles', 'card-amp', 'card-prefs', 'card-files'];
+  const PANELS = ['schematic', 'palette', 'plots', 'inspector', 'card-cursor', 'card-points', 'card-match', 'card-eseries', 'card-sweep', 'card-bands', 'card-circles', 'card-amp', 'card-prefs', 'card-files'];
   /** User preferences, kept apart from the project. `normalizePrefs` keeps
    *  only known fields with valid values, so that stored preferences written
    *  by another version (or damaged) can never break the tool. A colour of
@@ -5048,7 +5064,7 @@ const SmithCore = (() => {
     const src = raw && typeof raw === 'object' ? raw : {};
     const sub = (key) => (src[key] && typeof src[key] === 'object' ? src[key] : {});
     const color = (v) => (typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v) ? v.toLowerCase() : null);
-    const width = (v) => (typeof v === 'number' && v >= 0.4 && v <= 4 ? v : 1);
+    const width = (v, fallback = 1) => (typeof v === 'number' && v >= 0.4 && v <= 4 ? v : fallback);
     const pick = (v, allowed, fallback) => (allowed.includes(v) ? v : fallback);
     const flag = (v) => v !== false;
     const colors = sub('colors');
@@ -5058,7 +5074,7 @@ const SmithCore = (() => {
       z0: posNum(src.z0, 50),
       f0: posNum(src.f0, 1e9),
       colors: { z: color(colors.z), y: color(colors.y), sweep: color(colors.sweep), traj: color(colors.traj), ring: color(colors.ring) },
-      widths: { grid: width(widths.grid), traj: width(widths.traj), ring: width(widths.ring), sweep: width(widths.sweep) },
+      widths: { grid: width(widths.grid, 0.5), traj: width(widths.traj), ring: width(widths.ring), sweep: width(widths.sweep) },
       slider: pick(src.slider, [0, 1.2, 2, 10], 0),
       eseries: pick(src.eseries, ['E12', 'E24', 'E96'], 'E24'),
       mode: pick(src.mode, ['z', 'y', 'zy'], 'zy'),
@@ -6276,6 +6292,16 @@ const SmithChart = (() => {
       else if (value === 'rlc') p.load = { kind: 'rlc', topology: 'series', r: K.isFinite(z) && z.re > 0 ? z.re : p.z0, l: null, c: null };
       else p.load = { kind: 'table', points: [{ f: p.f0, z: K.isFinite(z) ? { re: z.re, im: z.im } : { re: p.z0, im: 0 } }] };
     }));
+    out += `<div class="actions" style="margin:0 0 6px">${button('load-conj', tr('Conjugate'), () => {
+      const z = model.nodes[0].z;
+      if (L().kind !== 'table' && !K.isFinite(z)) return;
+      const lost = L().kind === 'rlc' ? replacedLoadNote() : '';
+      change((p) => {
+        if (p.load.kind === 'table') p.load.points = p.load.points.map((pt) => ({ f: pt.f, z: { re: pt.z.re, im: -pt.z.im } }));
+        else p.load = { kind: 'z', z: { re: z.re, im: -z.im } };
+      });
+      if (lost) say(lost.trim());
+    })}</div>`;
     if (L().kind === 'z') {
       const fmt = LOAD_FORMATS[state.loadFmt];
       out += selectRow('load-fmt', tr('Input'), Object.entries(LOAD_FORMATS).map(([k, f]) => [k, f.name]), state.loadFmt, (value) => { state.loadFmt = value; drawEditor(true); });
@@ -6386,17 +6412,15 @@ const SmithChart = (() => {
     const node = state.selected;
     useReg(editorReg);
     fields.clear(); infos.clear(); actions.clear();
-    let title = tr('Element');
-    let html;
-    if (node < 0) {
-      html = `<p class="empty">${tr('Select the load or an element (schematic, chart or points table) to edit it. The "Series" and "Shunt" buttons add an element after the selection, on the source side.')}</p>`;
-    } else if (node === 0) {
+    let title = '';
+    let html = '';
+    if (node === 0) {
       title = tr('{0} · load', nodeName(0));
       html = loadEditor();
-    } else {
+    } else if (node > 0) {
       title = `${nodeName(node)} · ${kindName(p.elements[node - 1])}`;
       html = elementEditor(node - 1);
-    }
+    } else closePop();
     $('editor-title').textContent = title;
     const el = node > 0 ? p.elements[node - 1] : null;
     const key = JSON.stringify([node, el && [el.kind, el.conn, el.topology, el.term, el.alphaLaw, el.off, el.opt, el.loss && el.loss.mode, el.r == null, el.l == null, el.c == null],
@@ -6406,6 +6430,7 @@ const SmithChart = (() => {
     if (force || key !== editorKey) {
       box.innerHTML = html;
       editorKey = key;
+      placePop();
     } else {
       for (const [id, def] of fields) {
         const input = $(id);
@@ -6439,63 +6464,93 @@ const SmithChart = (() => {
   const tuneFactor = (ev) => (ev.shiftKey ? 10 : ev.altKey ? 0.1 : 1);
 
   const inspector = document.querySelector('.inspector');
-  inspector.addEventListener('input', (ev) => {
-    const t = ev.target;
-    if (t.classList.contains('vf')) { t.dataset.dirty = '1'; return; }
-    if (t.id === 'slider') {
-      const def = editorReg.fields.get('slider');
-      const s = state.slider;
-      if (s.center == null) s.center = def.get();
-      const x = Number(t.value);
-      // 'Tout le lieu' (ratio 0): the two ends of the slider are the two ends of the locus,
-      // value 0 and value infinite, with the starting value in the middle.
-      const xc = Math.max(-0.998, Math.min(0.998, x));
-      const next = def.additive ? Math.max(0, s.center + x * s.span) : s.ratio === 0 ? s.center * (1 + xc) / (1 - xc) : s.center * s.ratio ** x;
-      state.sliding = true;
-      if (next > 0 || def.additive) change(() => def.set(next), `slide:${state.selected}`);
-    }
-  });
-  inspector.addEventListener('change', (ev) => {
-    const t = ev.target;
-    if (t.id === 'slider') { state.sliding = false; history.key = null; drawEditor(); return; }
-    if (t.classList.contains('vf')) {
-      const def = getField(t.dataset.field);
-      if (!def) return;
-      const v = eng.parse(t.value, def.unit);
-      t.dataset.dirty = '';
-      if (def.ok ? def.ok(v) : v > 0 && Number.isFinite(v)) { t.removeAttribute('aria-invalid'); commit(def, v); }
-      else t.setAttribute('aria-invalid', 'true');
-      return;
-    }
-    const act = t.dataset.act && getAction(t.dataset.act);
-    if (!act) return;
-    if (t.tagName === 'TEXTAREA') { if (act(t.value) === false) t.setAttribute('aria-invalid', 'true'); else t.removeAttribute('aria-invalid'); }
-    else if (t.type === 'checkbox') act(t.value, t.checked);
-    else if (t.tagName === 'SELECT') act(t.value);
-  });
-  inspector.addEventListener('click', (ev) => {
-    const b = ev.target.closest('button[data-act]');
-    if (!b || b.disabled) return;
-    const act = getAction(b.dataset.act);
-    if (act) act(b.dataset.value);
-  });
-  inspector.addEventListener('wheel', (ev) => {
-    const t = ev.target;
-    if (!t.classList || !t.classList.contains('vf')) return;
-    ev.preventDefault();
-    tune(t.dataset.field, (ev.deltaY < 0 ? 1 : -1) * tuneFactor(ev));
-  }, { passive: false });
-  inspector.addEventListener('keydown', (ev) => {
-    const t = ev.target;
-    if (!t.classList || !t.classList.contains('vf')) return;
-    if (ev.key === 'ArrowUp' || ev.key === 'ArrowDown') {
+  const pop = $('pop');
+  for (const root of [inspector, pop]) {
+    root.addEventListener('input', (ev) => {
+      const t = ev.target;
+      if (t.classList.contains('vf')) { t.dataset.dirty = '1'; return; }
+      if (t.id === 'slider') {
+        const def = editorReg.fields.get('slider');
+        const s = state.slider;
+        if (s.center == null) s.center = def.get();
+        const x = Number(t.value);
+        // 'Tout le lieu' (ratio 0): the two ends of the slider are the two ends of the locus,
+        // value 0 and value infinite, with the starting value in the middle.
+        const xc = Math.max(-0.998, Math.min(0.998, x));
+        const next = def.additive ? Math.max(0, s.center + x * s.span) : s.ratio === 0 ? s.center * (1 + xc) / (1 - xc) : s.center * s.ratio ** x;
+        state.sliding = true;
+        if (next > 0 || def.additive) change(() => def.set(next), `slide:${state.selected}`);
+      }
+    });
+    root.addEventListener('change', (ev) => {
+      const t = ev.target;
+      if (t.id === 'slider') { state.sliding = false; history.key = null; drawEditor(); return; }
+      if (t.classList.contains('vf')) {
+        const def = getField(t.dataset.field);
+        if (!def) return;
+        const v = eng.parse(t.value, def.unit);
+        t.dataset.dirty = '';
+        if (def.ok ? def.ok(v) : v > 0 && Number.isFinite(v)) { t.removeAttribute('aria-invalid'); commit(def, v); }
+        else t.setAttribute('aria-invalid', 'true');
+        return;
+      }
+      const act = t.dataset.act && getAction(t.dataset.act);
+      if (!act) return;
+      if (t.tagName === 'TEXTAREA') { if (act(t.value) === false) t.setAttribute('aria-invalid', 'true'); else t.removeAttribute('aria-invalid'); }
+      else if (t.type === 'checkbox') act(t.value, t.checked);
+      else if (t.tagName === 'SELECT') act(t.value);
+    });
+    root.addEventListener('click', (ev) => {
+      const b = ev.target.closest('button[data-act]');
+      if (!b || b.disabled) return;
+      const act = getAction(b.dataset.act);
+      if (act) act(b.dataset.value);
+    });
+    root.addEventListener('wheel', (ev) => {
+      const t = ev.target;
+      if (!t.classList || !t.classList.contains('vf')) return;
       ev.preventDefault();
-      tune(t.dataset.field, (ev.key === 'ArrowUp' ? 1 : -1) * tuneFactor(ev));
-    } else if (ev.key === 'Escape') {
-      const def = getField(t.dataset.field);
-      if (def) { t.value = showField(def); t.dataset.dirty = ''; t.removeAttribute('aria-invalid'); }
-    }
-  });
+      tune(t.dataset.field, (ev.deltaY < 0 ? 1 : -1) * tuneFactor(ev));
+    }, { passive: false });
+    root.addEventListener('keydown', (ev) => {
+      const t = ev.target;
+      if (!t.classList || !t.classList.contains('vf')) return;
+      if (ev.key === 'ArrowUp' || ev.key === 'ArrowDown') {
+        ev.preventDefault();
+        tune(t.dataset.field, (ev.key === 'ArrowUp' ? 1 : -1) * tuneFactor(ev));
+      } else if (ev.key === 'Escape') {
+        const def = getField(t.dataset.field);
+        if (def) { t.value = showField(def); t.dataset.dirty = ''; t.removeAttribute('aria-invalid'); }
+        if (root === pop) { ev.stopPropagation(); closePop(); }
+      }
+    });
+  }
+
+  /* --- Value popover: the editor of the clicked load or element, next to the click --------- */
+
+  let popAt = null;
+  function placePop() {
+    if (pop.hidden || !popAt) return;
+    const { offsetWidth: w, offsetHeight: h } = pop;
+    const right = popAt.x + 16;
+    const left = right + w <= window.innerWidth - 8 ? right : popAt.x - 16 - w;
+    pop.style.left = `${Math.max(8, left)}px`;
+    pop.style.top = `${Math.max(8, Math.min(popAt.y + 12, window.innerHeight - h - 8))}px`;
+  }
+  function closePop() { pop.hidden = true; }
+  /** Show the editor of the selected node at (x, y), or under its schematic symbol. */
+  const openPop = (at = null) => {
+    if (state.selected < 0) return;
+    const hit = !at && $('schem').querySelector(`[data-node="${state.selected}"]`);
+    const box = hit && hit.getBoundingClientRect();
+    popAt = at ? { x: at.clientX, y: at.clientY } : box ? { x: box.left, y: box.bottom } : { x: window.innerWidth / 2, y: 80 };
+    drawEditor(true);
+    pop.hidden = false;
+    placePop();
+  };
+  const edit = (node, at) => { select(node); openPop(at); };
+  $('pop-close').addEventListener('click', closePop);
+  pop.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') { ev.stopPropagation(); closePop(); } });
 
   /* --- Network edits ---------------------------------------------------------------------- */
 
@@ -6507,6 +6562,7 @@ const SmithChart = (() => {
       state.slider.center = null;
     });
     // ready to type the value straight away
+    openPop();
     const first = $('value') || $('tl-deg') || $('xf-n') || $('rlc-r');
     if (first) { first.focus(); first.select(); }
   };
@@ -6529,13 +6585,13 @@ const SmithChart = (() => {
   const schem = $('schem');
   schem.addEventListener('click', (ev) => {
     const hit = ev.target.closest('[data-node]');
-    if (hit) select(Number(hit.dataset.node));
+    if (hit) edit(Number(hit.dataset.node), ev);
   });
   schem.addEventListener('keydown', (ev) => {
     const hit = ev.target.closest('[data-node]');
     if (!hit) return;
     const node = Number(hit.dataset.node);
-    if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); select(node); schem.querySelector(`[data-node="${node}"]`).focus(); }
+    if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); edit(node); schem.querySelector(`[data-node="${node}"]`).focus(); }
     else if ((ev.key === 'Delete' || ev.key === 'Backspace') && node > 0) { ev.preventDefault(); removeElement(node - 1); }
     else if (ev.key === 'ArrowLeft' || ev.key === 'ArrowRight') {
       ev.preventDefault();
@@ -7512,6 +7568,7 @@ const SmithChart = (() => {
       const open = /\.json$/i.test(dropped.name) ? openProjectText : importDataText;
       Promise.resolve().then(() => open(String(reader.result), dropped.name)).catch((err) => say(err.message, true));
       if (!panelShown('card-files')) setPanel('card-files', true);
+      showTab('file');
       $('card-files').open = true;
     };
     reader.onerror = () => say(tr('Could not read the file.'), true);
@@ -7596,6 +7653,20 @@ const SmithChart = (() => {
     });
     return best;
   };
+  /** Inactive data point drawn within 9 px of (x, y), or -1. */
+  const nearestDataPoint = (x, y) => state.project.dps.findIndex((z, k) => {
+    const g = rf.zToGamma(z, state.project.z0);
+    if (k === state.project.dp || !K.isFinite(g)) return false;
+    const q = CR.toPx(state.view, g);
+    return Math.hypot(q.x - x, q.y - y) <= 9;
+  });
+  /** Make data point k the load and open its editor. */
+  const activateDataPoint = (k, at) => {
+    const lost = k === state.project.dp ? '' : replacedLoadNote();
+    if (k !== state.project.dp) change((p) => { net.activateDataPoint(p, k); });
+    if (lost) say(lost.trim());
+    edit(0, at);
+  };
   const nearestSweep = (x, y) => {
     if (!model.sweep) return -1;
     let best = -1;
@@ -7660,7 +7731,10 @@ const SmithChart = (() => {
     const { x, y } = localXY(ev);
     if (!drag.moved) {
       const node = nearestNode(x, y);
-      select(node === state.selected ? -1 : node);
+      const dp = node < 0 ? nearestDataPoint(x, y) : -1;
+      if (dp >= 0) activateDataPoint(dp, ev);
+      else if (node < 0 || (node === state.selected && !pop.hidden)) select(-1);
+      else edit(node, ev);
     } else history.key = null;
     try { svg.releasePointerCapture(drag.id); } catch (err) { /* was not captured */ }
     drag = null;
@@ -7816,7 +7890,8 @@ const SmithChart = (() => {
     const row = ev.target.closest('tr');
     if (!row) return;
     const i = Number(row.dataset.node);
-    select(state.selected === i ? -1 : i);
+    if (state.selected === i && !pop.hidden) select(-1);
+    else edit(i, ev);
   });
   $('tbl-dps').addEventListener('click', (ev) => {
     const del = ev.target.closest('button[data-del]');
@@ -7826,12 +7901,7 @@ const SmithChart = (() => {
       return;
     }
     const row = ev.target.closest('tr[data-dp]');
-    if (!row) return;
-    const k = Number(row.dataset.dp);
-    if (k === state.project.dp) return;
-    const lost = replacedLoadNote();
-    change((p) => { net.activateDataPoint(p, k); });
-    if (lost) say(lost.trim());
+    if (row) activateDataPoint(Number(row.dataset.dp), ev);
   });
 
   $('btn-new').addEventListener('click', () => openProjectDialog('new'));
@@ -7848,6 +7918,7 @@ const SmithChart = (() => {
     else if (mod && (ev.key === 's' || ev.key === 'S')) { ev.preventDefault(); FILE_ACTIONS['f-save'](); }
     else if (mod && (ev.key === 'o' || ev.key === 'O')) { ev.preventDefault(); FILE_ACTIONS['f-open'](); }
     else if (!typing && !t.closest('#schem') && (ev.key === 'Delete' || ev.key === 'Backspace') && state.selected > 0) { ev.preventDefault(); removeElement(state.selected - 1); }
+    else if (!typing && ev.key === 'Escape' && !pop.hidden) closePop();
     else if (!typing && ev.key === 'Escape' && state.selected >= 0) select(-1);
   });
 
@@ -7880,6 +7951,16 @@ const SmithChart = (() => {
   const sideShown = () => isShown('inspector') && CARD_PANELS.some(isShown);
   /** What the Panels menu shows as ticked: a card counts as shown only when its column is. */
   const panelShown = (id) => (id === 'inspector' ? sideShown() : isShown(id) && (!id.startsWith('card-') || isShown('inspector')));
+  let tab = 'points';
+  /** One group of cards of the column at a time; a group with every card hidden has no tab. */
+  const showTab = (name) => {
+    const cards = CARD_PANELS.map((id) => $(id));
+    const used = (t) => CARD_PANELS.some((id) => isShown(id) && $(id).dataset.tab === t);
+    tab = used(name) ? name : (['points', 'design', 'file'].find(used) || name);
+    for (const card of cards) card.classList.toggle('off-tab', card.dataset.tab !== tab);
+    for (const b of $('tabs').children) { b.hidden = !used(b.dataset.tab); b.setAttribute('aria-pressed', String(b.dataset.tab === tab)); }
+  };
+  $('tabs').addEventListener('click', (ev) => { const b = ev.target.closest('button[data-tab]'); if (b) showTab(b.dataset.tab); });
   const applyPanels = () => {
     state.plots = isShown('plots');
     for (const id of CARD_PANELS) $(id).hidden = !isShown(id);
@@ -7888,6 +7969,7 @@ const SmithChart = (() => {
     document.querySelector('.strip').hidden = !isShown('schematic') && !isShown('palette');
     // the column goes away when it is hidden or when all its cards are
     document.body.classList.toggle('no-side', !sideShown());
+    showTab(tab);
   };
   /** Show or hide one panel; showing a card also shows the column that holds it, and showing
    *  a column whose cards are all hidden shows them all again. */
@@ -7899,7 +7981,7 @@ const SmithChart = (() => {
       if (id === 'inspector' && CARD_PANELS.every((c) => off.has(c))) CARD_PANELS.forEach((c) => off.delete(c));
     } else off.add(id);
     prefs.hidden = io.PANELS.filter((p) => off.has(p));
-    applyPanels(); savePrefs(); drawPanels(); drawPlots(); drawSchematic();
+    applyPanels(); if (show && id.startsWith('card-')) showTab($(id).dataset.tab); savePrefs(); drawPanels(); drawPlots(); drawSchematic();
   };
   const showAllPanels = () => { prefs.hidden = []; applyPanels(); savePrefs(); drawPanels(); drawPlots(); drawSchematic(); };
   function savePrefs() {
@@ -8005,7 +8087,7 @@ const SmithChart = (() => {
   /* --- Menu bar, documentation and about ---------------------------------------------------- */
 
   const press = (id) => () => $(id).click();
-  const openPrefs = () => { if (!isShown('card-prefs') || !isShown('inspector')) setPanel('card-prefs', true); for (const d of document.querySelectorAll('.inspector details')) if (d.id !== 'card-prefs') d.open = false; $('card-prefs').open = true; $('card-prefs').scrollIntoView({ block: 'start' }); };
+  const openPrefs = () => { if (!isShown('card-prefs') || !isShown('inspector')) setPanel('card-prefs', true); showTab('file'); for (const d of document.querySelectorAll('.inspector details[data-tab="file"]')) if (d.id !== 'card-prefs') d.open = false; $('card-prefs').open = true; $('card-prefs').scrollIntoView({ block: 'start' }); };
   /** Scroll the documentation to a heading, inside its own pane only. */
   const goToHelp = (anchor) => { const pane = $('help-text'); pane.scrollTop = Math.max(0, $(anchor).offsetTop - 16); };
   const showSheet = (id, anchor) => {
@@ -8065,7 +8147,7 @@ const SmithChart = (() => {
       ...[['schematic', tr('Schematic')], ['palette', tr('Element palette')], ['plots', tr('Frequency plots')], ['inspector', tr('Right-hand column')]]
         .map(([id, label]) => [label, () => setPanel(id, !panelShown(id)), { on: () => panelShown(id) }]),
       null,
-      ...[['card-editor', tr('Element')], ['card-cursor', tr('Cursor')], ['card-points', tr('Points')], ['card-match', tr('Automatic matching')],
+      ...[['card-cursor', tr('Cursor')], ['card-points', tr('Points')], ['card-match', tr('Automatic matching')],
         ['card-eseries', tr('Preferred values')], ['card-sweep', tr('Frequency sweep')], ['card-bands', tr('Multi-band')], ['card-circles', tr('Circles')],
         ['card-amp', tr('Amplifier (S-parameters)')], ['card-prefs', tr('Settings')], ['card-files', tr('Files and exports')]]
         .map(([id, label]) => [label, () => setPanel(id, !panelShown(id)), { on: () => panelShown(id) }]),

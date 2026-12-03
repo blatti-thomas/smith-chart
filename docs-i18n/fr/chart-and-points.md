@@ -36,6 +36,8 @@ L'outil reprend les noms de Smith :
 Glisser un point TP règle l'élément qui se termine à ce point, le long de son lieu. Glisser le DP actif
 déplace une charge fixe.
 
+Cliquez sur la charge ou un élément (point de l'abaque, symbole du schéma ou ligne d'un tableau) pour modifier ses valeurs dans une fenêtre à côté ; Échap la ferme. Le bouton **Conjugué** de la charge la remplace par son conjugué complexe (une charge R-L-C devient l'impédance fixe conjuguée à f0).
+
 ### Plusieurs points de données
 
 Un double-clic dans l'abaque ajoute un point de données à cet endroit (son impédance est lue à partir de Γ,
@@ -47,8 +49,7 @@ Avec une charge mesurée (Z(f)) ou R-L-C, un double-clic ne remplace jamais la c
 règle f0 (affiché « f0 / fmatch » dans la barre du haut) sur la fréquence de ce point, qui devient le point
 de départ de l'adaptation. Ailleurs, il ne fait rien.
 
-Les autres points de données restent sur l'abaque, à l'encre avec leur étiquette ; on ne peut ni les y
-sélectionner ni les y glisser. Le tableau « Points » les énumère : cliquez sur une ligne pour faire de ce
+Les autres points de données restent sur l'abaque, à l'encre avec leur étiquette ; un clic sur l'un d'eux en fait la charge et ouvre ses valeurs. Le tableau « Points » les énumère : cliquez sur une ligne pour faire de ce
 point la charge, ou retirez-le avec son bouton × (le dernier reste). Activer ou ajouter un point remplace
 une charge R-L-C ou Z(f) par une impédance fixe ; un message l'indique, et Annuler rétablit la charge. La
 liste est enregistrée dans le fichier de projet et dans le lien ; un projet plus ancien s'ouvre avec un

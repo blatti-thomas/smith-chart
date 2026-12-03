@@ -19,6 +19,8 @@ anche con deficit della visione dei colori.
 
 ## Pannelli
 
+La colonna di destra ha tre schede: **Punti**, **Progetto** e **File**.
+
 Il menu **Pannelli** mostra o nasconde lo schema, la tavolozza, i grafici, la colonna di destra e ciascun
 pannello dell'ispettore. La carta occupa lo spazio liberato dai pannelli nascosti. «Mostra tutti i pannelli»
 fa riapparire tutto. I pannelli nascosti sono ricordati insieme alle altre impostazioni.

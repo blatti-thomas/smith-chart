@@ -35,6 +35,8 @@ The tool uses the same names as Smith:
 Dragging a TP point tunes the element that ends at this point, along its locus. Dragging the active DP
 moves a fixed load.
 
+Click the load or an element (chart point, schematic symbol or table row) to edit its values in a window next to it; Esc closes it. The **Conjugate** button of the load replaces it by its complex conjugate (an R-L-C load becomes the fixed conjugate impedance at f0).
+
 ### Several data points
 
 A double-click inside the chart adds a data point at that position (its impedance is read from Γ, at the
@@ -46,7 +48,7 @@ With a measured (Z(f)) or R-L-C load, a double-click never replaces the load. On
 (shown as "f0 / fmatch" in the top bar) to the frequency of that point, which becomes the starting point of
 the match. Elsewhere it does nothing.
 
-The other data points stay on the chart, in ink with their label; they cannot be selected or dragged there.
+The other data points stay on the chart, in ink with their label; a click makes one the load and opens its values.
 The "Points" table lists them: click a row to make that point the load, or remove it with its × button
 (the last one stays). Activating or adding a point replaces an R-L-C or Z(f) load by a fixed impedance; a
 message says so, and undo brings the load back. The list is saved in the project file and the link; an

@@ -35,6 +35,8 @@ La herramienta usa los mismos nombres que Smith:
 Arrastrar un punto TP ajusta el elemento que termina en ese punto, a lo largo de su lugar geométrico.
 Arrastrar el DP activo desplaza una carga fija.
 
+Haga clic en la carga o en un elemento (punto de la carta, símbolo del esquema o fila de una tabla) para editar sus valores en una ventana al lado; Esc la cierra. El botón **Conjugar** sustituye la carga por su complejo conjugado (una carga R-L-C pasa a ser la impedancia fija conjugada en f0).
+
 ### Varios puntos de datos
 
 Un doble clic dentro de la carta añade un punto de datos en esa posición (su impedancia se lee a partir de
@@ -46,8 +48,7 @@ Con una carga medida (Z(f)) o R-L-C, un doble clic nunca sustituye la carga. Sob
 (mostrado como «f0 / fmatch» en la barra superior) en la frecuencia de ese punto, que pasa a ser el punto
 de partida de la adaptación. En otro lugar no hace nada.
 
-Los demás puntos de datos permanecen en la carta, en tinta y con su etiqueta; ahí no se pueden seleccionar
-ni arrastrar. La tabla «Puntos» los enumera: haga clic en una fila para convertir ese punto en la carga, o
+Los demás puntos de datos permanecen en la carta, en tinta y con su etiqueta; un clic convierte uno de ellos en la carga y abre sus valores. La tabla «Puntos» los enumera: haga clic en una fila para convertir ese punto en la carga, o
 quítelo con su botón × (el último se conserva). Activar o añadir un punto sustituye una carga R-L-C o Z(f)
 por una impedancia fija; un mensaje lo indica, y deshacer recupera la carga. La lista se guarda en el
 archivo del proyecto y en el enlace; un proyecto más antiguo se abre con un solo punto de datos, su carga.
