@@ -82,6 +82,21 @@ Die gewählten Formate sind eine Benutzereinstellung, die von einer Sitzung zur 
 sie gehören nicht zum Projekt. Fährt man mit der Maus über ein Diagramm, bewegt sich der Cursor im
 Smith-Diagramm, und umgekehrt.
 
+## Frequenzmarker
+
+Die Marker M1 … M8 halten gewählte Frequenzen fest, zum Beispiel dort, wo ein Band angepasst werden soll.
+Ein Klick in ein Frequenzdiagramm oder Umschalt+Klick auf die Durchlauf- oder Bandkurve im Smith-Diagramm
+setzt einen Marker; das Feld „Marker“ (Reiter Design) fügt ebenfalls Marker hinzu und nimmt eine exakte
+Frequenz an. Es zeigt für jeden Marker Z, Rückflussdämpfung und VSWR am Eingang.
+
+- Ziehen im Frequenzdiagramm ändert die Frequenz; mit Umschalt rastet der Marker an einem Minimum von |S11|
+  ein. Die Schaltfläche **Minimum** macht dasselbe.
+- Ziehen im Smith-Diagramm stimmt das gewählte Element (sonst das letzte abstimmbare) bei der Markerfrequenz
+  ab. Die gestrichelte Kurve zeigt, wohin der Punkt kann; die anderen Marker folgen.
+
+f0 bleibt unverändert. Ein Marker in der Mitte passt diese Frequenz an, das Minimum kann aber etwas daneben
+liegen. Marker werden im Projekt gespeichert.
+
 ## Kreise
 
 Das Feld „Kreise“ zeichnet Kreise mit konstantem VSWR, konstantem |Γ| und konstanter Güte Q, mit

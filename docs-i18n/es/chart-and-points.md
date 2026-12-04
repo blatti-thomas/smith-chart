@@ -79,6 +79,21 @@ Cada uno de los tres gráficos en frecuencia tiene un menú de formato, como en 
 Los formatos elegidos son un ajuste del usuario, conservado de una sesión a otra; no forman parte del
 proyecto. Pasar el ratón sobre un gráfico mueve el cursor en la carta, y viceversa.
 
+## Marcadores de frecuencia
+
+Los marcadores M1 … M8 fijan frecuencias elegidas, por ejemplo donde debe adaptarse una banda. Haga clic en un
+gráfico de frecuencia, o Mayús+clic en la curva del barrido o de una banda en la carta, para colocar uno; el
+panel «Marcadores» (pestaña Design) también permite añadirlos e introducir una frecuencia exacta. Muestra Z,
+pérdida de retorno y VSWR en la entrada para cada marcador.
+
+- Arrastre un marcador en un gráfico para cambiar su frecuencia; con Mayús se ajusta a un mínimo de |S11|. El
+  botón **Mínimo** hace lo mismo.
+- Arrastre un marcador en la carta para ajustar el elemento seleccionado (si no, el último ajustable) a su
+  frecuencia. La curva discontinua muestra adónde puede ir el punto; los demás marcadores lo siguen.
+
+f0 no cambia. Llevar un marcador al centro adapta esa frecuencia, pero el fondo del mínimo puede quedar algo
+desplazado. Los marcadores se guardan en el proyecto.
+
 ## Círculos
 
 El panel «Círculos» dibuja círculos de VSWR constante, de |Γ| constante y de Q constante, con botones

@@ -81,6 +81,21 @@ Ciascuno dei tre grafici in frequenza ha un menu di formato, come su un analizza
 I formati scelti sono un'impostazione dell'utente, conservata da una sessione all'altra; non fanno parte del
 progetto. Passare il puntatore su un grafico sposta il cursore sulla carta, e viceversa.
 
+## Marcatori di frequenza
+
+I marcatori M1 … M8 fissano frequenze scelte, per esempio dove una banda deve essere adattata. Fai clic su un
+grafico in frequenza, o Maiusc+clic sulla curva dello sweep o di una banda sulla carta, per posarne uno; il
+pannello «Marcatori» (scheda Design) permette anche di aggiungerli e di inserire una frequenza esatta. Mostra
+Z, return loss e VSWR all'ingresso per ogni marcatore.
+
+- Trascina un marcatore su un grafico per cambiarne la frequenza; con Maiusc si aggancia a un minimo di
+  |S11|. Il pulsante **Minimo** fa lo stesso.
+- Trascina un marcatore sulla carta per regolare l'elemento selezionato (altrimenti l'ultimo regolabile) alla
+  sua frequenza. La curva tratteggiata mostra dove può andare il punto; gli altri marcatori seguono.
+
+f0 non cambia. Portare un marcatore al centro adatta quella frequenza, ma il fondo del minimo può trovarsi
+leggermente a lato. I marcatori sono salvati nel progetto.
+
 ## Cerchi
 
 Il pannello «Cerchi» traccia i cerchi a VSWR costante, a |Γ| costante e a Q costante, con pulsanti

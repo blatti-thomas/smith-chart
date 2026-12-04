@@ -81,6 +81,21 @@ Chacun des trois graphes en fréquence a un menu de format, comme sur un analyse
 Les formats choisis sont un réglage de l'utilisateur, conservé d'une session à l'autre ; ils ne font pas
 partie du projet. Survoler un graphe déplace le curseur sur l'abaque, et inversement.
 
+## Marqueurs de fréquence
+
+Les marqueurs M1 … M8 repèrent des fréquences choisies, par exemple là où une bande doit être adaptée.
+Cliquez sur un graphe en fréquence, ou Maj+clic sur la courbe du sweep ou d'une bande sur l'abaque, pour en
+poser un ; le panneau « Marqueurs » (onglet Design) permet aussi d'en ajouter et de saisir une fréquence
+exacte. Il donne Z, return loss et VSWR à l'entrée pour chaque marqueur.
+
+- Glissez un marqueur sur un graphe pour changer sa fréquence ; avec Maj, il s'accroche à un creux de |S11|.
+  Le bouton **Creux** fait de même depuis le panneau.
+- Glissez un marqueur sur l'abaque pour ajuster l'élément sélectionné (par défaut le dernier ajustable) à la
+  fréquence du marqueur. La courbe en pointillé montre où le point peut aller, les autres marqueurs suivent.
+
+f0 ne change pas. Amener un marqueur au centre adapte cette fréquence, mais le fond du creux peut tomber
+légèrement à côté. Les marqueurs sont enregistrés dans le projet.
+
 ## Cercles
 
 Le panneau « Cercles » trace des cercles de VSWR constant, de |Γ| constant et de Q constant, avec des

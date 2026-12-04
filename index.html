@@ -379,6 +379,8 @@ body.schem-v .plots { grid-column: 1 / -1; grid-row: 3; }
 .p-cross { stroke: var(--muted); stroke-width: 1; }
 .p-dot { fill: var(--sweep); stroke: var(--surface); stroke-width: 2; }
 .p-read { fill: var(--ink); font-size: 11px; font-variant-numeric: tabular-nums; }
+.fmark { fill: var(--surface); stroke: currentColor; stroke-width: 2; }
+.p-mark { stroke: currentColor; stroke-width: 1; stroke-dasharray: 5 3; }
 .sweep-dot { fill: var(--sweep); stroke: var(--surface); stroke-width: 2; }
 
 /* ----------------------------------------------------------------- editor */
@@ -605,6 +607,10 @@ body.dropping .chart-wrap, body.dropping #chart { outline: 2px dashed var(--mute
       <summary>Multi-band</summary>
       <div id="bands-box" data-i18n-skip></div>
       <div id="bands-report" data-i18n-skip></div>
+    </details>
+    <details class="card ed" id="card-marks" data-tab="design">
+      <summary>Markers</summary>
+      <div id="marks-box" data-i18n-skip></div>
     </details>
     <details class="card" id="card-circles" data-tab="design" open>
       <summary>Circles</summary>
@@ -1311,6 +1317,15 @@ SmithI18n.register('fr', {
   'Format of plot {0}': 'Format du graphe {0}',
   '{0} versus frequency': '{0} en fonction de la fréquence',
   'Multi-band': 'Multi-bandes',
+  'Markers': 'Marqueurs',
+  'At most {0} markers.': 'Au plus {0} marqueurs.',
+  'Move to the nearest dip of the sweep': 'Aller au creux le plus proche du sweep',
+  'Dip': 'Creux',
+  'Remove marker {0}': 'Supprimer le marqueur {0}',
+  'Add a marker': 'Ajouter un marqueur',
+  'Click a frequency plot, or Shift+click the curve on the chart, to place a marker. Drag it on a plot to change its frequency (Shift: snap to a dip), or on the chart to tune the selected element at that frequency.': 'Cliquez sur un graphe en fréquence, ou Maj+clic sur la courbe de l\'abaque, pour poser un marqueur. Glissez-le sur un graphe pour changer sa fréquence (Maj : accrocher un creux), ou sur l\'abaque pour ajuster l\'élément sélectionné à cette fréquence.',
+  'No dip inside the sweep.': 'Aucun creux dans le sweep.',
+  'Add an element to move this marker.': 'Ajoutez un élément pour déplacer ce marqueur.',
   'Up to 8 bands to cover at once: trace of each band on the chart (B1, B2…), bands shaded on the plots, worst RL and VSWR per band against the RL goal. "Optimize" tunes the elements checked "Optimize" in their editor to maximize the worst RL over all the bands; the topology stays yours.': 'Jusqu\'à 8 bandes à couvrir en même temps : trace de chaque bande sur l\'abaque (B1, B2…), bandes grisées sur les graphes, pire RL et VSWR par bande face au RL visé. « Optimiser » règle les éléments cochés « Optimiser » dans leur éditeur pour maximiser le pire RL sur toutes les bandes ; la topologie reste la vôtre.',
   'Check for updates…': 'Rechercher des mises à jour…',
   'Checking for updates…': 'Recherche de mises à jour…',
@@ -1824,6 +1839,15 @@ SmithI18n.register('de', {
   'Format of plot {0}': 'Format von Diagramm {0}',
   '{0} versus frequency': '{0} über der Frequenz',
   'Multi-band': 'Mehrband',
+  'Markers': 'Marker',
+  'At most {0} markers.': 'Höchstens {0} Marker.',
+  'Move to the nearest dip of the sweep': 'Zum nächsten Minimum des Durchlaufs springen',
+  'Dip': 'Minimum',
+  'Remove marker {0}': 'Marker {0} entfernen',
+  'Add a marker': 'Marker hinzufügen',
+  'Click a frequency plot, or Shift+click the curve on the chart, to place a marker. Drag it on a plot to change its frequency (Shift: snap to a dip), or on the chart to tune the selected element at that frequency.': 'Klicken Sie in ein Frequenzdiagramm oder Umschalt+Klick auf die Kurve im Smith-Diagramm, um einen Marker zu setzen. Ziehen Sie ihn im Frequenzdiagramm, um seine Frequenz zu ändern (Umschalt: am Minimum einrasten), oder im Smith-Diagramm, um das gewählte Element bei dieser Frequenz abzustimmen.',
+  'No dip inside the sweep.': 'Kein Minimum im Durchlauf.',
+  'Add an element to move this marker.': 'Fügen Sie ein Element hinzu, um diesen Marker zu bewegen.',
   'Up to 8 bands to cover at once: trace of each band on the chart (B1, B2…), bands shaded on the plots, worst RL and VSWR per band against the RL goal. "Optimize" tunes the elements checked "Optimize" in their editor to maximize the worst RL over all the bands; the topology stays yours.': 'Bis zu 8 gleichzeitig abzudeckende Bänder: Verlauf jedes Bands im Diagramm (B1, B2…), schattierte Bänder in den Kurven, schlechteste RL und VSWR je Band gegenüber dem RL-Ziel. „Optimieren“ stimmt die in ihrem Editor mit „Optimieren“ angekreuzten Elemente so ab, dass die schlechteste RL über alle Bänder maximal wird; die Topologie bleibt Ihre.',
   'Check for updates…': 'Nach Updates suchen…',
   'Checking for updates…': 'Suche nach Updates…',
@@ -2337,6 +2361,15 @@ SmithI18n.register('it', {
   'Format of plot {0}': 'Formato del grafico {0}',
   '{0} versus frequency': '{0} in funzione della frequenza',
   'Multi-band': 'Multibanda',
+  'Markers': 'Marcatori',
+  'At most {0} markers.': 'Al massimo {0} marcatori.',
+  'Move to the nearest dip of the sweep': 'Vai al minimo più vicino dello sweep',
+  'Dip': 'Minimo',
+  'Remove marker {0}': 'Rimuovi il marcatore {0}',
+  'Add a marker': 'Aggiungi un marcatore',
+  'Click a frequency plot, or Shift+click the curve on the chart, to place a marker. Drag it on a plot to change its frequency (Shift: snap to a dip), or on the chart to tune the selected element at that frequency.': 'Fai clic su un grafico in frequenza, o Maiusc+clic sulla curva della carta, per posare un marcatore. Trascinalo su un grafico per cambiarne la frequenza (Maiusc: aggancia un minimo), o sulla carta per regolare l\'elemento selezionato a quella frequenza.',
+  'No dip inside the sweep.': 'Nessun minimo nello sweep.',
+  'Add an element to move this marker.': 'Aggiungi un elemento per spostare questo marcatore.',
   'Up to 8 bands to cover at once: trace of each band on the chart (B1, B2…), bands shaded on the plots, worst RL and VSWR per band against the RL goal. "Optimize" tunes the elements checked "Optimize" in their editor to maximize the worst RL over all the bands; the topology stays yours.': 'Fino a 8 bande da coprire insieme: traccia di ogni banda sulla carta (B1, B2…), bande ombreggiate sui grafici, peggior RL e VSWR per banda rispetto all\'RL obiettivo. «Ottimizza» regola gli elementi spuntati «Ottimizza» nel loro editor per massimizzare il peggior RL su tutte le bande; la topologia resta la tua.',
   'Check for updates…': 'Cerca aggiornamenti…',
   'Checking for updates…': 'Ricerca aggiornamenti…',
@@ -2850,6 +2883,15 @@ SmithI18n.register('es', {
   'Format of plot {0}': 'Formato del gráfico {0}',
   '{0} versus frequency': '{0} en función de la frecuencia',
   'Multi-band': 'Multibanda',
+  'Markers': 'Marcadores',
+  'At most {0} markers.': 'Como máximo {0} marcadores.',
+  'Move to the nearest dip of the sweep': 'Ir al mínimo más cercano del barrido',
+  'Dip': 'Mínimo',
+  'Remove marker {0}': 'Eliminar el marcador {0}',
+  'Add a marker': 'Añadir un marcador',
+  'Click a frequency plot, or Shift+click the curve on the chart, to place a marker. Drag it on a plot to change its frequency (Shift: snap to a dip), or on the chart to tune the selected element at that frequency.': 'Haga clic en un gráfico de frecuencia, o Mayús+clic en la curva de la carta, para colocar un marcador. Arrástrelo en un gráfico para cambiar su frecuencia (Mayús: ajustar a un mínimo), o en la carta para ajustar el elemento seleccionado a esa frecuencia.',
+  'No dip inside the sweep.': 'Ningún mínimo en el barrido.',
+  'Add an element to move this marker.': 'Añada un elemento para mover este marcador.',
   'Up to 8 bands to cover at once: trace of each band on the chart (B1, B2…), bands shaded on the plots, worst RL and VSWR per band against the RL goal. "Optimize" tunes the elements checked "Optimize" in their editor to maximize the worst RL over all the bands; the topology stays yours.': 'Hasta 8 bandas que cubrir a la vez: traza de cada banda en la carta (B1, B2…), bandas sombreadas en los gráficos, peor RL y VSWR por banda frente al RL objetivo. «Optimizar» ajusta los elementos marcados «Optimizar» en su editor para maximizar el peor RL sobre todas las bandas; la topología sigue siendo suya.',
   'Check for updates…': 'Buscar actualizaciones…',
   'Checking for updates…': 'Buscando actualizaciones…',
@@ -3863,15 +3905,17 @@ const SmithCore = (() => {
    *  range, then a golden-section refinement, so that the answer does not
    *  depend on the current value; a line or stub is searched within half a
    *  wavelength of its present length. Returns null for elements without one. */
-  const tuneToward = (project, index, target, f = project.f0, part = null) => {
+  const tuneToward = (project, index, target, f = project.f0, part = null, through = false) => {
     const el = project.elements[index];
     // an R-L-C element has no primary value: the caller says which of its parts moves
     const key = el.kind === 'RLC' ? (rlcPartsOf(el).includes(part) ? part : null) : primaryKey(el);
     if (!key) return null;
     let st0 = loadState(project.load, f, project.z0);
     for (let k = 0; k < index; k += 1) st0 = applyElement(st0, project.elements[k], f);
+    // `through`: the target is the input of the network, behind the following elements
+    const rest = through ? project.elements.slice(index + 1) : [];
     const dist = (v) => {
-      const g = stGamma(applyElement(st0, { ...el, off: false, [key]: v }, f), project.z0);
+      const g = stGamma(rest.reduce((st, next) => applyElement(st, next, f), applyElement(st0, { ...el, off: false, [key]: v }, f)), project.z0);
       return isFiniteCx(g) ? Math.hypot(g.re - target.re, g.im - target.im) : Infinity;
     };
     const w = TWO_PI * f;
@@ -3909,6 +3953,39 @@ const SmithCore = (() => {
     return at((a + b) / 2);
   };
 
+  /** Gammas followed by the input of the network at f when only the tuned value of
+   *  element `index` varies: the curve a frequency marker can be dragged along. */
+  const inputLocus = (project, index, f, part = null) => {
+    const el = project.elements[index];
+    const key = el.kind === 'RLC' ? (rlcPartsOf(el).includes(part) ? part : null) : primaryKey(el);
+    if (!key) return [];
+    let lo;
+    let hi;
+    let log = true;
+    if (key === 'deg') {
+      const half = 90 * (el.fref > 0 && f > 0 ? el.fref / f : 1);
+      lo = Math.max(0, el.deg - half); hi = lo + 2 * half; log = false;
+    } else if (key === 'n') { lo = 0.02; hi = 50; }
+    else [lo, hi] = valueRange(el.kind === 'RLC' ? key : el.kind.toLowerCase(), project.z0, TWO_PI * f);
+    return Array.from({ length: 361 }, (_, i) => {
+      const v = log ? lo * (hi / lo) ** (i / 360) : lo + (hi - lo) * (i / 360);
+      const elements = project.elements.map((e, k) => (k === index ? { ...e, off: false, [key]: v } : e));
+      const states = evaluate({ ...project, elements }, f);
+      return stGamma(states[states.length - 1], project.z0);
+    });
+  };
+
+  /** Frequency of the local minimum of |gamma| of a sweep nearest to f (a dip of
+   *  |S11|), or NaN when the trace has none inside its range. */
+  const nearestDip = (trace, f) => {
+    let best = NaN;
+    for (let i = 1; i < trace.length - 1; i += 1) {
+      const m = abs(trace[i].gamma);
+      if (m < abs(trace[i - 1].gamma) && m <= abs(trace[i + 1].gamma) && !(Math.abs(trace[i].f - f) >= Math.abs(best - f))) best = trace[i].f;
+    }
+    return best;
+  };
+
   /* --- Data points ---------------------------------------------------------------------
    * A project holds a list of data points `dps` (impedances in ohms, DP1, DP2...)
    * and the index `dp` of the active one. The active point IS the load: the
@@ -3918,6 +3995,8 @@ const SmithCore = (() => {
    * data point, its load. */
 
   const MAX_DPS = 100;
+  /** Frequency markers of a project. */
+  const MAX_MARKS = 8;
 
   /** Impedance (ohms) of a point placed on the chart at reflection coefficient
    *  `g`, or null outside the passive disc (|g| > 1) and at g = 1 (open). */
@@ -5076,7 +5155,7 @@ const SmithCore = (() => {
   const PLOT_FORMATS = ['logmag', 'linmag', 'phase', 'vswr', 'rl', 'ml', 'zre', 'zim', 'zmag', 'gd'];
   const PLOT_DEFAULT = ['logmag', 'vswr', 'phase'];
   /** Panels that the Panels menu can hide: work area, right-hand column, and each card of the column. */
-  const PANELS = ['schematic', 'palette', 'plots', 'inspector', 'card-cursor', 'card-points', 'card-match', 'card-eseries', 'card-sweep', 'card-bands', 'card-circles', 'card-amp', 'card-prefs', 'card-files'];
+  const PANELS = ['schematic', 'palette', 'plots', 'inspector', 'card-cursor', 'card-points', 'card-match', 'card-eseries', 'card-sweep', 'card-bands', 'card-marks', 'card-circles', 'card-amp', 'card-prefs', 'card-files'];
   /** User preferences, kept apart from the project. `normalizePrefs` keeps
    *  only known fields with valid values, so that stored preferences written
    *  by another version (or damaged) can never break the tool. A colour of
@@ -5227,6 +5306,7 @@ const SmithCore = (() => {
       },
       amp: cleanAmp(src.amp),
       bands: cleanBands(src.bands),
+      fmarks: numberList(src.fmarks, (v) => v > 0).slice(0, MAX_MARKS),
     };
     return syncDataPoints(out);
   };
@@ -5298,7 +5378,7 @@ const SmithCore = (() => {
       lineLengths, rereferenceLine,
     },
     eng: { parse: parseEng, format: formatEng, formatCx },
-    net: { applyElement, branchOf, loadState, loadCovers, evaluate, solve, inputAt, frequencyList, sweep, groupDelay, trajectory, stepInfo, defaultElement, rlcTopology, splitRLC, primaryKey, tuneToward, rlcPartsOf, partLocus, MAX_DPS, dataPointAt, loadImpedance, syncDataPoints, activateDataPoint, addDataPoint, removeDataPoint, bandFrequencies, bandReport, optParams, optimize },
+    net: { applyElement, branchOf, loadState, loadCovers, evaluate, solve, inputAt, frequencyList, sweep, groupDelay, trajectory, stepInfo, defaultElement, rlcTopology, splitRLC, primaryKey, tuneToward, rlcPartsOf, partLocus, inputLocus, nearestDip, MAX_MARKS, MAX_DPS, dataPointAt, loadImpedance, syncDataPoints, activateDataPoint, addDataPoint, removeDataPoint, bandFrequencies, bandReport, optParams, optimize },
     match: { synthesize, assess, character, throughLine, stubLength },
     eseries: { values: (name) => E_SERIES[name], snap: snapValue, snapElements },
     amp: { figures: ampFigures, stabilityCircle, gainCircle, noiseCircle, noiseFigure, conjugateMatch, powerGains, deviceAt, table: ampTable },
@@ -5768,6 +5848,7 @@ const SmithChart = (() => {
     markers: [], circles: { vswr: [], gamma: [], q: [] },
     sweep: { on: false, start: 500e6, stop: 1500e6, points: 201, scale: 'lin' },
     bands: { on: false, rlGoal: 10, list: [] },
+    fmarks: [],
   });
 
   /* --- State and history ---------------------------------------------------------------- */
@@ -5791,6 +5872,7 @@ const SmithChart = (() => {
   let model = { nodes: [], paths: [], steps: [], sweep: null, bands: null };
   /** Bands of the project that are drawn and assessed, or [] when they are off. */
   const activeBands = (p) => (p.bands && p.bands.on ? p.bands.list : []);
+  const marksOf = (p) => p.fmarks || [];
   const history = { undo: [], redo: [], key: null, time: 0 };
   /** Called after every change of the project (project folder: unsaved mark, auto-save). */
   let onEdit = () => {};
@@ -6026,6 +6108,9 @@ const SmithChart = (() => {
     if (rlc && rlc.kind === 'RLC' && !rlc.off && net.rlcPartsOf(rlc).length) {
       traj += `<path class="traj preview" d="${CR.polyD(v, net.partLocus(p, state.selected - 1, dragPart(rlc)))}"/>`;
     }
+    // marker being dragged: the curve it can follow
+    const md = state.markDrag;
+    if (md) traj += `<path class="traj preview" d="${CR.polyD(v, net.inputLocus(p, md.element, marksOf(p)[md.mark], md.part))}"/>`;
     $('l-traj').innerHTML = traj;
 
     let pts = '';
@@ -6059,6 +6144,14 @@ const SmithChart = (() => {
         ? `<rect class="${cls}" x="${(q.x - 4.5).toFixed(1)}" y="${(q.y - 4.5).toFixed(1)}" width="9" height="9"/>`
         : `<circle class="${cls}" cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="4.5"/>`;
       if (i === 0 ? state.labels.dp : state.labels.tp) pts += placeLabel(boxes, q, state.course ? courseLabel(i) : nodeName(i), '');
+    });
+    state.markPx = marksOf(p).map((f) => {
+      const g = net.inputAt(p, f).gamma;
+      return K.isFinite(g) ? CR.toPx(v, g) : null;
+    });
+    state.markPx.forEach((q, k) => {
+      if (!q) return;
+      pts += `<path class="fmark" d="M${q.x.toFixed(1)} ${(q.y - 6).toFixed(1)}l6 6-6 6-6-6z"/>${placeLabel(boxes, q, `M${k + 1}`, '')}`;
     });
     $('l-points').innerHTML = pts;
     state.nodePx = nodePx;
@@ -6807,6 +6900,70 @@ const SmithChart = (() => {
     if (t.id === 'bd-opt') runOptimiser();
   });
 
+  /* --- Frequency markers ------------------------------------------------------------------ */
+
+  let marksShape = '';
+  const markText = (f) => eng.format(f, 'Hz', 5);
+  const addMark = (f) => {
+    if (marksOf(state.project).length >= net.MAX_MARKS) { say(tr('At most {0} markers.', net.MAX_MARKS), true); return -1; }
+    change((p) => { p.fmarks = [...marksOf(p), f]; });
+    return state.project.fmarks.length - 1;
+  };
+  /** Element tuned by dragging a marker: the selected one if it can be, else the last that can. */
+  const markElement = () => {
+    if (state.selected > 0 && dragKind(state.selected) === 'tune') return state.selected - 1;
+    for (let i = state.project.elements.length; i > 0; i -= 1) if (dragKind(i) === 'tune') return i - 1;
+    return -1;
+  };
+  const drawMarksBox = () => {
+    const list = marksOf(state.project);
+    const box = $('marks-box');
+    const shape = `${list.length} ${SmithI18n.lang}`;
+    if (shape !== marksShape || !box.firstChild) {
+      marksShape = shape;
+      box.innerHTML = list.map((_, k) => `<div class="row band-row"><label for="mk-f-${k}">M${k + 1}</label><input class="vf" id="mk-f-${k}" autocomplete="off" spellcheck="false">`
+          + `<button type="button" class="btn sm" data-dip="${k}" title="${esc(tr('Move to the nearest dip of the sweep'))}">${tr('Dip')}</button>`
+          + `<button type="button" class="btn sm" data-del="${k}" aria-label="${esc(tr('Remove marker {0}', k + 1))}">×</button></div>`).join('')
+        + '<div id="marks-table"></div>'
+        + `<div class="actions"><button type="button" class="btn sm" id="mk-add"${list.length >= net.MAX_MARKS ? ' disabled' : ''}>${tr('Add a marker')}</button></div>`
+        + `<p class="info">${tr('Click a frequency plot, or Shift+click the curve on the chart, to place a marker. Drag it on a plot to change its frequency (Shift: snap to a dip), or on the chart to tune the selected element at that frequency.')}</p>`;
+    }
+    list.forEach((f, k) => {
+      const input = $(`mk-f-${k}`);
+      if (document.activeElement === input && input.dataset.dirty === '1') return;
+      input.value = markText(f);
+      input.removeAttribute('aria-invalid');
+    });
+    $('marks-table').innerHTML = list.length ? `<table class="bands-table"><thead><tr><th></th><th class="num">Z (Ω)</th><th class="num">RL</th><th class="num">VSWR</th></tr></thead><tbody>`
+      + list.map((f, k) => {
+        const m = net.inputAt(state.project, f);
+        return `<tr><td>M${k + 1}</td><td class="num">${esc(eng.formatCx(m.z, 3))}</td><td class="num">${esc(fmtRl(m.rl))}</td><td class="num">${esc(fmtVswr(m.vswr))}</td></tr>`;
+      }).join('') + '</tbody></table>' : '';
+  };
+  $('marks-box').addEventListener('input', (ev) => { if (ev.target.classList.contains('vf')) ev.target.dataset.dirty = '1'; });
+  $('marks-box').addEventListener('change', (ev) => {
+    const t = ev.target;
+    const m = /^mk-f-(\d+)$/.exec(t.id);
+    if (!m) return;
+    t.dataset.dirty = '';
+    const v = eng.parse(t.value, 'Hz');
+    if (!(v > 0 && Number.isFinite(v))) { t.setAttribute('aria-invalid', 'true'); return; }
+    change((p) => { p.fmarks[Number(m[1])] = v; });
+  });
+  $('marks-box').addEventListener('click', (ev) => {
+    const t = ev.target.closest('button');
+    if (!t) return;
+    if (t.id === 'mk-add') addMark(state.project.f0);
+    else if (t.dataset.del != null) change((p) => { p.fmarks.splice(Number(t.dataset.del), 1); });
+    else if (t.dataset.dip != null) {
+      const k = Number(t.dataset.dip);
+      if (!model.sweep) { say(tr('Turn on the frequency sweep first.'), true); return; }
+      const f = net.nearestDip(model.sweep, state.project.fmarks[k]);
+      if (Number.isFinite(f)) change((p) => { p.fmarks[k] = f; });
+      else say(tr('No dip inside the sweep.'), true);
+    }
+  });
+
   const runOptimiser = () => {
     const p = state.project;
     const bands = p.bands ? p.bands.list : [];
@@ -6993,6 +7150,10 @@ const SmithChart = (() => {
       }
       const f0 = state.project.f0;
       if (f0 >= spec.start && f0 <= spec.stop) s += `<line class="p-f0" x1="${fx(f0).toFixed(1)}" x2="${fx(f0).toFixed(1)}" y1="${mg.t}" y2="${H - mg.b}"/><text class="p-tick" x="${(fx(f0) + 4).toFixed(1)}" y="${mg.t + 9}">f₀</text>`;
+      marksOf(state.project).forEach((f, k) => {
+        if (f < spec.start || f > spec.stop) return;
+        s += `<line class="p-mark" x1="${fx(f).toFixed(1)}" x2="${fx(f).toFixed(1)}" y1="${mg.t}" y2="${H - mg.b}"/><text class="p-tick" x="${(fx(f) + 4).toFixed(1)}" y="${H - mg.b - 4}">M${k + 1}</text>`;
+      });
       s += `<path class="p-line" clip-path="url(#clip-${pl.id})" d="${d}"/><text class="p-title" x="${mg.l}" y="14">${esc(fmt.title)}</text><g id="cur-${pl.id}"></g>`;
       const el = $(pl.id);
       el.setAttribute('viewBox', `0 0 ${W} ${H}`);
@@ -7034,6 +7195,35 @@ const SmithChart = (() => {
       setSweepIdx(best);
     });
     el.addEventListener('pointerleave', () => setSweepIdx(-1));
+    /* Press on a marker: move it. Press elsewhere: place a new one there. */
+    let held = -1;
+    const place = (ev) => {
+      const spec = state.project.sweep;
+      const { W, mg } = plotGeo;
+      const r = el.getBoundingClientRect();
+      const x = (ev.clientX - r.left) * (W / r.width);
+      const u = Math.max(0, Math.min(1, (x - mg.l) / (W - mg.l - mg.r)));
+      let f = spec.scale === 'log' && spec.start > 0 ? spec.start * (spec.stop / spec.start) ** u : spec.start + (spec.stop - spec.start) * u;
+      f = Number(f.toPrecision(4));
+      if (ev.shiftKey) { const dip = net.nearestDip(model.sweep, f); if (Number.isFinite(dip)) f = dip; }
+      return { x, f };
+    };
+    el.addEventListener('pointerdown', (ev) => {
+      if (ev.button !== 0 || !plotGeo || !model.sweep) return;
+      const { x, f } = place(ev);
+      held = marksOf(state.project).findIndex((m) => Math.abs(plotGeo.fx(m) - x) <= 6);
+      if (held < 0) held = addMark(f);
+      history.key = null;
+      if (held >= 0) try { el.setPointerCapture(ev.pointerId); } catch (err) { /* no capture */ }
+    });
+    el.addEventListener('pointermove', (ev) => {
+      if (held < 0 || !plotGeo || !model.sweep || !(ev.buttons & 1)) return;
+      const { f } = place(ev);
+      if (f > 0 && f !== state.project.fmarks[held]) change((p) => { p.fmarks[held] = f; }, `mark:${held}`);
+    });
+    const release = () => { held = -1; history.key = null; };
+    el.addEventListener('pointerup', release);
+    el.addEventListener('pointercancel', release);
   }
   $('btn-plots').addEventListener('click', () => setPanel('plots', !state.plots));
 
@@ -7668,7 +7858,7 @@ const SmithChart = (() => {
   /* --- Refresh ---------------------------------------------------------------------- */
 
   const drawAll = () => { drawGrid(); drawData(); drawCursor(); };
-  const refresh = () => { recompute(); drawAll(); drawSchematic(); drawPanels(); drawEditor(); drawSide(); drawPlots(); showReadout(); scheduleLink(); };
+  const refresh = () => { recompute(); drawAll(); drawSchematic(); drawPanels(); drawEditor(); drawSide(); drawMarksBox(); drawPlots(); showReadout(); scheduleLink(); };
 
   /* --- Chart interaction ------------------------------------------------------------------- */
 
@@ -7727,6 +7917,8 @@ const SmithChart = (() => {
     const { x, y } = localXY(ev);
     const node = nearestNode(x, y);
     drag = { x, y, ox: state.view.ox, oy: state.view.oy, moved: false, id: ev.pointerId, node, kind: node >= 0 ? dragKind(node) : null };
+    const mark = node < 0 ? (state.markPx || []).findIndex((q) => q && Math.hypot(q.x - x, q.y - y) <= 9) : -1;
+    if (mark >= 0) { drag.kind = 'mark'; drag.mark = mark; drag.element = markElement(); }
     try { svg.setPointerCapture(ev.pointerId); } catch (err) { /* no capture: the drag still works inside the chart */ }
     svg.focus({ preventScroll: true });
   });
@@ -7736,7 +7928,19 @@ const SmithChart = (() => {
       if (!drag.moved && drag.kind && state.selected !== drag.node) { state.selected = drag.node; state.slider.center = null; }
       drag.moved = true;
       const g = CR.toGamma(state.view, x, y);
-      if (drag.kind === 'tune') {
+      if (drag.kind === 'mark') {
+        const i = drag.element;
+        if (i < 0) { say(tr('Add an element to move this marker.'), true); return; }
+        const el = state.project.elements[i];
+        const part = el.kind === 'RLC' ? dragPart(el) : null;
+        const f = state.project.fmarks[drag.mark];
+        const value = net.tuneToward(state.project, i, g, f, part, true);
+        drag.last = { x, y };
+        state.markDrag = { element: i, mark: drag.mark, part };
+        state.selected = i + 1;
+        state.hover = { x, y, gamma: g, node: -1 };
+        if (value != null) change((p) => { p.elements[i][part || net.primaryKey(p.elements[i])] = value; }, `drag:${i}:${part}`);
+      } else if (drag.kind === 'tune') {
         const i = drag.node - 1;
         const el = state.project.elements[i];
         const part = el.kind === 'RLC' ? dragPart(el) : null;
@@ -7766,7 +7970,12 @@ const SmithChart = (() => {
     pointerMoved.flush();
     if (!drag) return;
     const { x, y } = localXY(ev);
-    if (!drag.moved) {
+    if (!drag.moved && ev.shiftKey) {
+      const f = curveFrequencyAt(x, y);
+      if (Number.isFinite(f)) addMark(f);
+    } else if (!drag.moved && drag.kind === 'mark') {
+      history.key = null;
+    } else if (!drag.moved) {
       const node = nearestNode(x, y);
       const dp = node < 0 ? nearestDataPoint(x, y) : -1;
       if (dp >= 0) activateDataPoint(dp, ev);
@@ -7775,18 +7984,19 @@ const SmithChart = (() => {
     } else history.key = null;
     try { svg.releasePointerCapture(drag.id); } catch (err) { /* was not captured */ }
     drag = null;
+    if (state.markDrag) { state.markDrag = null; drawData(); }
   });
   /* R, L or C pressed during a drag of an R-L-C point: that part moves from now on. */
   document.addEventListener('keydown', (ev) => {
-    if (!drag || drag.kind !== 'tune' || ev.ctrlKey || ev.metaKey) return;
-    const el = state.project.elements[drag.node - 1];
+    if (!drag || (drag.kind !== 'tune' && drag.kind !== 'mark') || ev.ctrlKey || ev.metaKey) return;
+    const el = state.project.elements[drag.kind === 'mark' ? drag.element : drag.node - 1];
     const part = ev.key.toLowerCase();
     if (!el || el.kind !== 'RLC' || !net.rlcPartsOf(el).includes(part)) return;
     ev.preventDefault();
     setDragPart(part);
     if (drag.last) pointerMoved(drag.last.x, drag.last.y);
   });
-  svg.addEventListener('pointercancel', () => { pointerMoved.flush(); drag = null; });
+  svg.addEventListener('pointercancel', () => { pointerMoved.flush(); drag = null; if (state.markDrag) { state.markDrag = null; drawData(); } });
   svg.addEventListener('pointerleave', () => {
     pointerMoved.flush();
     if (drag) return;
@@ -7823,6 +8033,7 @@ const SmithChart = (() => {
    * A measured or R-L-C load is never replaced: a double-click on its curve moves
    * f0 to that frequency, which is where the match starts. */
   svg.addEventListener('dblclick', (ev) => {
+    if (ev.shiftKey) return;           // Shift+click places markers
     const { x, y } = localXY(ev);
     if (state.project.load.kind !== 'z') {
       ev.preventDefault();
@@ -8195,7 +8406,7 @@ const SmithChart = (() => {
         .map(([id, label]) => [label, () => setPanel(id, !panelShown(id)), { on: () => panelShown(id) }]),
       null,
       ...[['card-cursor', tr('Cursor')], ['card-points', tr('Points')], ['card-match', tr('Automatic matching')],
-        ['card-eseries', tr('Preferred values')], ['card-sweep', tr('Frequency sweep')], ['card-bands', tr('Multi-band')], ['card-circles', tr('Circles')],
+        ['card-eseries', tr('Preferred values')], ['card-sweep', tr('Frequency sweep')], ['card-bands', tr('Multi-band')], ['card-marks', tr('Markers')], ['card-circles', tr('Circles')],
         ['card-amp', tr('Amplifier (S-parameters)')], ['card-prefs', tr('Settings')], ['card-files', tr('Files and exports')]]
         .map(([id, label]) => [label, () => setPanel(id, !panelShown(id)), { on: () => panelShown(id) }]),
       null,

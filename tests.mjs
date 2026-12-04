@@ -1048,6 +1048,26 @@ test('dragging an R-L-C point: only the chosen part changes and is recovered', (
   same(net.tuneToward(noC, 0, c(0, 0), f, 'c'), null);
 });
 
+test('dragging a frequency marker: the input at its frequency lands on the target', () => {
+  const f = 2.4e9;
+  const elements = [L('series', 5e-9), C('shunt', 2e-12), TL(50, 40, 869e6)];
+  const truth = project(50, 869e6, c(20, 35), elements);
+  const target = net.inputAt(truth, f).gamma;
+  const start = project(50, 869e6, c(20, 35), [elements[0], C('shunt', 7e-12), elements[2]]);
+  const found = net.tuneToward(start, 1, target, f, null, true);
+  close(found / 2e-12, 1, 1e-6, 'element behind a line');
+  const locus = net.inputLocus(start, 1, f);
+  ok(locus.length === 361 && locus.every((g) => Number.isFinite(g.re) && Number.isFinite(g.im)), 'locus');
+  same(net.inputLocus(start, 1, f, null).length, 361);
+});
+test('markers: nearest dip of a sweep, and the round trip of their frequencies', () => {
+  const trace = [0.9, 0.2, 0.5, 0.8, 0.1, 0.6].map((m, i) => ({ f: i + 1, gamma: c(m, 0) }));
+  same(net.nearestDip(trace, 1), 2); same(net.nearestDip(trace, 6), 5); same(net.nearestDip(trace, 3), 2);
+  ok(Number.isNaN(net.nearestDip(trace.slice(1, 4), 2)), 'no interior minimum');
+  const p = { ...project(50, 1e9, c(50, 0), []), fmarks: [869e6, -1, 'x', 2.4e9] };
+  same(JSON.stringify(Core.io.normalizeProject(p).fmarks), JSON.stringify([869e6, 2.4e9]));
+});
+
 test('serialisation: a project with an open circuit survives the round trip', () => {
   const p = project(50, 869e6, OPEN, [L('series', 15e-9), TL(50, 90, 869e6)]);
   const back = io.parse(io.stringify(p));

@@ -79,6 +79,20 @@ Each of the three frequency plots has a format menu, as on a network analyzer:
 The chosen formats are a user setting, kept from one session to the next; they are not part of the
 project. Hovering over a plot moves the cursor on the chart, and the other way round.
 
+## Frequency markers
+
+Markers M1 … M8 pin chosen frequencies, for instance where a band should be matched. Click a frequency plot, or
+Shift+click the sweep or band curve on the chart, to place one; the "Markers" panel (Design tab) also adds
+them and takes an exact frequency. The panel lists Z, return loss and VSWR at the input for each marker.
+
+- Drag a marker on a plot to change its frequency; hold Shift to snap to a dip of |S11|. The **Dip** button
+  does the same from the panel.
+- Drag a marker on the chart to tune the selected element (by default the last one that can be tuned) at the
+  marker's frequency. The dashed curve shows where the point can go, and the other markers follow.
+
+f0 is not changed. Bringing a marker to the centre matches that frequency, but the bottom of the dip may sit
+slightly aside. Markers are saved in the project.
+
 ## Circles
 
 The "Circles" panel draws constant-VSWR, constant-|Γ| and constant-Q circles, with preset buttons
