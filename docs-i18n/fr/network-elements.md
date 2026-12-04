@@ -12,6 +12,14 @@ du schéma pour le déplacer, ou hors du schéma pour le supprimer. L'élément 
 Échap annule un glisser ; Annuler (Ctrl+Z) revient sur chacune de ces actions. Un clic sur la palette insère
 toujours après l'élément sélectionné.
 
+## Crans magnétiques
+
+Avec **Magnétisme** activé (bouton à côté de la palette, actif par défaut), glisser un point ou un marqueur sur
+l'abaque, ou utiliser le slider d'un élément, avance par crans : valeurs de la série E choisie pour R, L et C,
+5° pour les lignes et stubs, 0,1 pour le rapport d'un transformateur. Sur un graphe, un marqueur est attiré par
+un creux, un bord de bande ou f0, sinon par des fréquences rondes. Maintenez Alt pour glisser librement. Les
+valeurs saisies ne sont jamais arrondies.
+
 ## Charge
 
 La charge (le point de données actif, DP1 par défaut) peut être :

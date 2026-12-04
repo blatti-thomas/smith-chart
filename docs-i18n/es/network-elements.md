@@ -12,6 +12,14 @@ del esquema para moverlo, o fuera del esquema para eliminarlo. El elemento selec
 ×. Esc cancela el arrastre; Deshacer (Ctrl+Z) revierte cualquiera de estas acciones. Un clic en la paleta
 sigue insertando después del elemento seleccionado.
 
+## Imán
+
+Con **Imán** activado (botón junto a la paleta, activo por defecto), arrastrar un punto o un marcador en la
+carta, o usar el control deslizante de un elemento, avanza por pasos: valores de la serie E elegida para R, L y
+C, 5° para líneas y stubs, 0,1 para la relación de un transformador. En un gráfico, un marcador es atraído por
+un mínimo, un borde de banda o f0, y si no por frecuencias redondas. Mantenga Alt para arrastrar libremente.
+Los valores escritos nunca se redondean.
+
 ## Carga
 
 La carga (el punto de datos activo, DP1 por defecto) puede ser:

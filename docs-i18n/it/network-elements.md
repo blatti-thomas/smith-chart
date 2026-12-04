@@ -12,6 +12,14 @@ elemento dello schema per spostarlo, o fuori dallo schema per eliminarlo. L'elem
 pulsante ×. Esc annulla il trascinamento; Annulla (Ctrl+Z) ripristina ciascuna azione. Un clic sulla
 tavolozza inserisce sempre dopo l'elemento selezionato.
 
+## Aggancio magnetico
+
+Con **Aggancio** attivo (pulsante accanto alla tavolozza, attivo per default), trascinare un punto o un
+marcatore sulla carta, o usare il cursore di un elemento, procede a scatti: valori della serie E scelta per R,
+L e C, 5° per linee e stub, 0,1 per il rapporto di un trasformatore. Su un grafico un marcatore è attratto da
+un minimo, un bordo di banda o f0, altrimenti da frequenze tonde. Tieni premuto Alt per trascinare
+liberamente. I valori digitati non vengono mai arrotondati.
+
 ## Carico
 
 Il carico (il punto dati attivo, DP1 per impostazione predefinita) può essere:

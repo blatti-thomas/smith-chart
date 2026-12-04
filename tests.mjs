@@ -1079,6 +1079,13 @@ test('schematic editing: moving and replacing elements', () => {
   same(net.replaceElement({ kind: 'STUB', term: 'open', deg: 12 }, 'STUB', 'short', p).deg, 12);
 });
 
+test('magnetic steps of hand-tuned values', () => {
+  const { eseries } = Core;
+  same(eseries.detent('value', 5.3e-9, 'E12'), 5.6e-9); same(eseries.detent('c', 2.05e-12, 'E24'), 2e-12);
+  same(eseries.detent('deg', 47, 'E24'), 45); same(eseries.detent('deg', 1, 'E24'), 0);
+  same(eseries.detent('n', 1.27, 'E24'), 1.3); same(eseries.detent('n', 0.01, 'E24'), 0.1);
+});
+
 test('serialisation: a project with an open circuit survives the round trip', () => {
   const p = project(50, 869e6, OPEN, [L('series', 15e-9), TL(50, 90, 869e6)]);
   const back = io.parse(io.stringify(p));
@@ -2007,7 +2014,7 @@ test('trajectory of an element pushed to an extreme value: no jump and no sharp 
 });
 test('settings: defaults, valid fields kept, doubtful values discarded', () => {
   const d = io.normalizePrefs(null);
-  same(JSON.stringify(d), JSON.stringify({ z0: 50, f0: 1e9, colors: { z: null, y: null, sweep: null, traj: null, ring: null }, widths: { grid: 0.5, traj: 1, ring: 1, sweep: 1 }, slider: 0, eseries: 'E24', mode: 'zy', units: 'norm', labels: { dp: true, tp: true, rings: true }, schemVertical: false, extended: false, shuntWord: null, plots: ['logmag', 'vswr', 'phase'], hidden: [], recent: [] }));
+  same(JSON.stringify(d), JSON.stringify({ z0: 50, f0: 1e9, colors: { z: null, y: null, sweep: null, traj: null, ring: null }, widths: { grid: 0.5, traj: 1, ring: 1, sweep: 1 }, slider: 0, eseries: 'E24', magnet: true, mode: 'zy', units: 'norm', labels: { dp: true, tp: true, rings: true }, schemVertical: false, extended: false, shuntWord: null, plots: ['logmag', 'vswr', 'phase'], hidden: [], recent: [] }));
   same(JSON.stringify(io.normalizePrefs('x')), JSON.stringify(d));
   same(JSON.stringify(io.normalizePrefs({ colors: 3, widths: null, labels: 'no' })), JSON.stringify(d));
   const good = { z0: 75, f0: 2.4e9, colors: { z: '#AA0011', y: '#0011aa', sweep: null, traj: '#123456', ring: '#abcdef' }, widths: { grid: 0.5, traj: 3, ring: 1.5, sweep: 2 }, slider: 10, eseries: 'E96', mode: 'y', units: 'abs', labels: { dp: false, tp: true, rings: false }, schemVertical: true, extended: true, shuntWord: 'shunt', plots: ['gd', 'zre', 'rl'], hidden: ['plots', 'card-amp'], recent: ['C:\\Users\\me\\Documents\\Filter', '/home/me/LNA'] };

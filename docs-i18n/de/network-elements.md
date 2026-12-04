@@ -12,6 +12,14 @@ Ein Element im Schaltbild lässt sich verschieben oder durch Herausziehen lösch
 auch eine ×-Schaltfläche. Esc bricht das Ziehen ab; Rückgängig (Ctrl+Z) macht jede Aktion rückgängig. Ein
 Klick auf die Palette fügt weiterhin nach dem gewählten Element ein.
 
+## Einrasten
+
+Mit **Einrasten** (Schaltfläche neben der Palette, standardmässig an) bewegen sich Punkte und Marker im
+Smith-Diagramm sowie der Schieberegler eines Elements in Stufen: Normwerte der gewählten E-Reihe für R, L und
+C, 5° für Leitungen und Stubs, 0,1 für das Übersetzungsverhältnis. Im Frequenzdiagramm rastet ein Marker an
+einem Minimum, einer Bandgrenze oder f0 ein, sonst auf runden Frequenzen. Alt halten zum freien Ziehen.
+Eingetippte Werte werden nie gerundet.
+
 ## Last
 
 Die Last (der aktive Datenpunkt, standardmässig DP1) kann sein:

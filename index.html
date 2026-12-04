@@ -546,6 +546,7 @@ body.dropping .chart-wrap, body.dropping #chart { outline: 2px dashed var(--mute
           <button type="button" class="btn sm" data-add="STUB:short" title="Shunt short-circuit stub">Short stub</button>
           <button type="button" class="btn sm" data-add="RLC:shunt" title="Series R-L-C inserted in shunt">RLC</button>
         </span>
+        <button type="button" class="btn sm" id="btn-magnet" aria-pressed="true" title="Magnetic steps while dragging: preferred values (E series), lines every 5°, transformer ratio 0.1. Hold Alt to drag freely.">Snap</button>
         <button type="button" class="btn sm" id="btn-flip" title="Load on the right or on the left (as in Smith V3.10)">Flip schematic</button>
       </div>
     </section>
@@ -1329,6 +1330,8 @@ SmithI18n.register('fr', {
   'Format of plot {0}': 'Format du graphe {0}',
   '{0} versus frequency': '{0} en fonction de la fréquence',
   'Multi-band': 'Multi-bandes',
+  'Snap': 'Magnétisme',
+  'Magnetic steps while dragging: preferred values (E series), lines every 5°, transformer ratio 0.1. Hold Alt to drag freely.': 'Crans magnétiques en glissant : valeurs normalisées (série E), lignes tous les 5°, rapport du transformateur par 0,1. Maintenir Alt pour glisser librement.',
   'Marker M{0} selected: f0 = {1}.': 'Marqueur M{0} sélectionné : f0 = {1}.',
   'Markers': 'Marqueurs',
   'At most {0} markers.': 'Au plus {0} marqueurs.',
@@ -1852,6 +1855,8 @@ SmithI18n.register('de', {
   'Format of plot {0}': 'Format von Diagramm {0}',
   '{0} versus frequency': '{0} über der Frequenz',
   'Multi-band': 'Mehrband',
+  'Snap': 'Einrasten',
+  'Magnetic steps while dragging: preferred values (E series), lines every 5°, transformer ratio 0.1. Hold Alt to drag freely.': 'Raststufen beim Ziehen: Normwerte (E-Reihe), Leitungen alle 5°, Übersetzung in 0,1-Schritten. Alt halten zum freien Ziehen.',
   'Marker M{0} selected: f0 = {1}.': 'Marker M{0} gewählt: f0 = {1}.',
   'Markers': 'Marker',
   'At most {0} markers.': 'Höchstens {0} Marker.',
@@ -2375,6 +2380,8 @@ SmithI18n.register('it', {
   'Format of plot {0}': 'Formato del grafico {0}',
   '{0} versus frequency': '{0} in funzione della frequenza',
   'Multi-band': 'Multibanda',
+  'Snap': 'Aggancio',
+  'Magnetic steps while dragging: preferred values (E series), lines every 5°, transformer ratio 0.1. Hold Alt to drag freely.': 'Scatti magnetici durante il trascinamento: valori normalizzati (serie E), linee ogni 5°, rapporto del trasformatore a passi di 0,1. Tieni premuto Alt per trascinare liberamente.',
   'Marker M{0} selected: f0 = {1}.': 'Marcatore M{0} selezionato: f0 = {1}.',
   'Markers': 'Marcatori',
   'At most {0} markers.': 'Al massimo {0} marcatori.',
@@ -2898,6 +2905,8 @@ SmithI18n.register('es', {
   'Format of plot {0}': 'Formato del gráfico {0}',
   '{0} versus frequency': '{0} en función de la frecuencia',
   'Multi-band': 'Multibanda',
+  'Snap': 'Imán',
+  'Magnetic steps while dragging: preferred values (E series), lines every 5°, transformer ratio 0.1. Hold Alt to drag freely.': 'Pasos magnéticos al arrastrar: valores normalizados (serie E), líneas cada 5°, relación del transformador en pasos de 0,1. Mantenga Alt para arrastrar libremente.',
   'Marker M{0} selected: f0 = {1}.': 'Marcador M{0} seleccionado: f0 = {1}.',
   'Markers': 'Marcadores',
   'At most {0} markers.': 'Como máximo {0} marcadores.',
@@ -4579,6 +4588,14 @@ const SmithCore = (() => {
     return Number((best * 10 ** decade).toPrecision(12));
   };
 
+  /** Magnetic step of a value tuned by hand: a preferred value for R, L and C, 5°
+   *  for a line or stub length, 0.1 for a transformer ratio. */
+  const detent = (key, value, series) => {
+    if (key === 'deg') return Math.max(0, Math.round(value / 5) * 5);
+    if (key === 'n') return Math.max(1, Math.round(value * 10)) / 10;
+    return snapValue(value, series);
+  };
+
   /** Round every R, L and C of a list of elements (lines are left alone).
    *  Returns the new list and what changed. */
   const snapElements = (elements, series) => {
@@ -5211,6 +5228,7 @@ const SmithCore = (() => {
       widths: { grid: width(widths.grid, 0.5), traj: width(widths.traj), ring: width(widths.ring), sweep: width(widths.sweep) },
       slider: pick(src.slider, [0, 1.2, 2, 10], 0),
       eseries: pick(src.eseries, ['E12', 'E24', 'E96'], 'E24'),
+      magnet: src.magnet !== false,
       mode: pick(src.mode, ['z', 'y', 'zy'], 'zy'),
       units: pick(src.units, ['norm', 'abs'], 'norm'),
       labels: { dp: flag(labels.dp), tp: flag(labels.tp), rings: flag(labels.rings) },
@@ -5414,7 +5432,7 @@ const SmithCore = (() => {
     eng: { parse: parseEng, format: formatEng, formatCx },
     net: { applyElement, branchOf, loadState, loadCovers, evaluate, solve, inputAt, frequencyList, sweep, groupDelay, trajectory, stepInfo, defaultElement, moveElement, replaceElement, rlcTopology, splitRLC, primaryKey, tuneToward, rlcPartsOf, partLocus, inputLocus, nearestDip, MAX_MARKS, MAX_DPS, dataPointAt, loadImpedance, syncDataPoints, activateDataPoint, addDataPoint, removeDataPoint, bandFrequencies, bandReport, optParams, optimize },
     match: { synthesize, assess, character, throughLine, stubLength },
-    eseries: { values: (name) => E_SERIES[name], snap: snapValue, snapElements },
+    eseries: { values: (name) => E_SERIES[name], snap: snapValue, detent, snapElements },
     amp: { figures: ampFigures, stabilityCircle, gainCircle, noiseCircle, noiseFigure, conjugateMatch, powerGains, deviceAt, table: ampTable },
     io: { stringify, parse: parseJson, parseTouchstone, parseCiti, terminated, touchstoneToTable, parseImpedanceTable, toCir, toCkt, circlesCsv, normalizeProject, normalizePrefs, PANELS, PLOT_FORMATS, exportProject, importProject, encodeLink, decodeLink, checkProjectName, NAME_MAX, RECENT_MAX, crc32, zip },
   };
@@ -6651,7 +6669,13 @@ const SmithChart = (() => {
         const xc = Math.max(-0.998, Math.min(0.998, x));
         const next = def.additive ? Math.max(0, s.center + x * s.span) : s.ratio === 0 ? s.center * (1 + xc) / (1 - xc) : s.center * s.ratio ** x;
         state.sliding = true;
-        if (next > 0 || def.additive) change(() => def.set(next), `slide:${state.selected}`);
+        if (next > 0 || def.additive) change((p) => {
+          def.set(next);
+          // the slider of an element snaps like a drag, whatever unit it is shown in
+          const el = def.local || state.selected < 1 ? null : p.elements[state.selected - 1];
+          const key = el && net.primaryKey(el);
+          if (key) el[key] = magnet(key, el[key]);
+        }, `slide:${state.selected}`);
       }
     });
     root.addEventListener('change', (ev) => {
@@ -6752,6 +6776,15 @@ const SmithChart = (() => {
     const [kind, variant] = b.dataset.add.split(':');
     addElement(kind, variant);
   });
+  const showMagnet = () => $('btn-magnet').setAttribute('aria-pressed', String(prefs.magnet));
+  showMagnet();
+  $('btn-magnet').addEventListener('click', () => { prefs.magnet = !prefs.magnet; showMagnet(); savePrefs(); });
+  /* Alt held: drags and sliders move freely. */
+  let altHeld = false;
+  for (const type of ['keydown', 'keyup', 'pointerdown', 'pointermove']) document.addEventListener(type, (ev) => { altHeld = ev.altKey; }, true);
+  window.addEventListener('blur', () => { altHeld = false; });
+  /** The value a drag or the slider gives to `key`, on its magnetic step. */
+  const magnet = (key, value) => (prefs.magnet && !altHeld ? eseries.detent(key, value, state.eseries) : value);
   $('btn-flip').addEventListener('click', () => { state.flip = !state.flip; drawSchematic(); });
 
   const schem = $('schem');
@@ -7350,9 +7383,18 @@ const SmithChart = (() => {
       const x = (ev.clientX - r.left) * (W / r.width);
       const u = Math.max(0, Math.min(1, (x - mg.l) / (W - mg.l - mg.r)));
       let f = spec.scale === 'log' && spec.start > 0 ? spec.start * (spec.stop / spec.start) ** u : spec.start + (spec.stop - spec.start) * u;
-      f = Number(f.toPrecision(4));
-      if (ev.shiftKey) { const dip = net.nearestDip(model.sweep, f); if (Number.isFinite(dip)) f = dip; }
-      return { x, f };
+      const dip = net.nearestDip(model.sweep, f);
+      if (ev.shiftKey && Number.isFinite(dip)) return { x, f: dip };
+      if (!prefs.magnet || ev.altKey) return { x, f: Number(f.toPrecision(5)) };
+      // magnetic: a dip, a band edge or f0 within 6 px, else a round frequency
+      const p = state.project;
+      const own = held >= 0 && isMarkActive(p, held);      // f0 follows this marker: no pull from it
+      const pulls = [dip, ...activeBands(p).flatMap((b) => [b.start, b.stop]), ...(own ? [] : [p.f0])]
+        .filter((v) => v >= spec.start && v <= spec.stop)
+        .map((v) => [Math.abs(plotGeo.fx(v) - x), v]).sort((a, b) => a[0] - b[0]);
+      if (pulls.length && pulls[0][0] <= 6) return { x, f: pulls[0][1] };
+      const step = 10 ** Math.floor(Math.log10((spec.stop - spec.start) / 100));
+      return { x, f: Number(Math.max(spec.start, Math.round(f / step) * step).toPrecision(12)) };
     };
     el.addEventListener('pointerdown', (ev) => {
       if (ev.button !== 0 || !plotGeo || !model.sweep) return;
@@ -8099,7 +8141,8 @@ const SmithChart = (() => {
         state.markDrag = { element: i, mark: drag.mark, part };
         state.selected = i + 1;
         state.hover = { x, y, gamma: g, node: -1 };
-        if (value != null) change((p) => { p.elements[i][part || net.primaryKey(p.elements[i])] = value; }, `drag:${i}:${part}`);
+        const key = part || net.primaryKey(el);
+        if (value != null) change((p) => { p.elements[i][key] = magnet(key, value); }, `drag:${i}:${part}`);
       } else if (drag.kind === 'tune') {
         const i = drag.node - 1;
         const el = state.project.elements[i];
@@ -8107,7 +8150,8 @@ const SmithChart = (() => {
         const value = net.tuneToward(state.project, i, g, state.project.f0, part);
         drag.last = { x, y };
         state.hover = { x, y, gamma: g, node: drag.node };
-        if (value != null) change((p) => { p.elements[i][part || net.primaryKey(p.elements[i])] = value; }, `drag:${i}:${part}`);
+        const key = part || net.primaryKey(el);
+        if (value != null) change((p) => { p.elements[i][key] = magnet(key, value); }, `drag:${i}:${part}`);
       } else if (drag.kind === 'load') {
         const z = rf.gammaToZ(g, state.project.z0);
         state.hover = { x, y, gamma: g, node: 0 };
@@ -8436,7 +8480,7 @@ const SmithChart = (() => {
   $('pf-extended').addEventListener('change', (ev) => { prefs.extended = ev.target.checked; savePrefs(); fitView(); drawAll(); });
   $('pf-reset').addEventListener('click', () => {
     Object.assign(prefs, io.normalizePrefs(null));
-    state.labels = prefs.labels; state.mode = prefs.mode; state.units = prefs.units; state.eseries = prefs.eseries; state.slider.ratio = prefs.slider;
+    state.labels = prefs.labels; state.mode = prefs.mode; state.units = prefs.units; state.eseries = prefs.eseries; state.slider.ratio = prefs.slider; $('btn-magnet').setAttribute('aria-pressed', String(prefs.magnet));
     SmithI18n.setVariant(prefs.shuntWord);
     applyPrefs(); applyPanels(); savePrefs(); showPrefs(); fitView(); relabel();
   });

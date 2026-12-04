@@ -12,6 +12,13 @@ Drag an element of the schematic to move it, or out of the schematic to delete i
 has a × button. Esc cancels a drag; Undo (Ctrl+Z) reverts any of these. A click on the palette still inserts
 after the selected element.
 
+## Magnetic steps
+
+With **Snap** on (button next to the element palette, on by default), dragging a point or a marker on the chart,
+or using an element's slider, moves in steps: preferred values of the chosen E series for R, L and C, 5° for
+lines and stubs, 0.1 for a transformer ratio. On a plot, a marker is pulled to a dip, a band edge or f0, and
+otherwise to round frequencies. Hold Alt to drag freely. Typed values are never rounded.
+
 ## Load
 
 The load (the active data point, DP1 by default) can be:
