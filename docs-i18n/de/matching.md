@@ -49,3 +49,11 @@ Zum Optimieren:
 Der Optimierer stimmt R-, L- und C-Werte, Transformatorverhältnisse sowie Länge (0 bis 360°) und Impedanz
 (Z0/5 bis 5·Z0) von Leitungen und Stubs ab. R-L-C-Schaltungen stimmt er nicht ab. Es handelt sich um eine
 numerische Suche, ohne Garantie für ein globales Optimum. Siehe die [Einschränkungen](limitations.md).
+
+Grenzen und Normwerte: In den Einstellungen legt „Grenzen des Optimierers“ Minimum und Maximum für R, L, C,
+Leitungsimpedanz und Übersetzungsverhältnis fest (leer: keine Grenze) sowie E12, E24 oder E96 für R, L und C.
+Ein zum Optimieren markiertes Element kann in seinem Editor eigene Grenzen erhalten; sie haben Vorrang. Mit
+einer Reihe nennt das Ergebnis auch die schlechteste RL vor dem Runden.
+
+Jedes Band hat eigene Farbe, Strichbreite und Linienart im Diagramm (die Farbe hinterlegt auch die Kurven);
+sie werden mit dem Projekt gespeichert.

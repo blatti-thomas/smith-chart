@@ -48,3 +48,11 @@ Pour optimiser :
 L'optimiseur règle les valeurs de R, L et C, les rapports des transformateurs, ainsi que la longueur (0 à
 360°) et l'impédance (Z0/5 à 5·Z0) des lignes et des stubs. Il ne règle pas les circuits R-L-C. C'est une
 recherche numérique, sans garantie d'optimum global. Voir les [limites](limitations.md).
+
+Limites et valeurs normalisées : dans les réglages, « Limites de l'optimiseur » donne un minimum et un maximum
+pour R, L, C, l'impédance de ligne et le rapport de transformation (vide : pas de limite), et la série E12, E24
+ou E96 pour R, L et C. Un élément coché « Optimiser » peut avoir ses propres limites dans son éditeur ; elles
+sont prioritaires. Avec une série, le résultat indique aussi le pire RL avant arrondi.
+
+Chaque bande a sa couleur, son épaisseur et son style de trait sur l'abaque (la couleur ombre aussi les graphes) ;
+ils sont enregistrés avec le projet.

@@ -48,3 +48,11 @@ Para optimizar:
 El optimizador ajusta los valores de R, L y C, las relaciones de los transformadores, y la longitud (0 a
 360°) y la impedancia (Z0/5 a 5·Z0) de líneas y stubs. No ajusta los circuitos R-L-C. Es una búsqueda
 numérica, sin garantía de óptimo global. Véanse las [limitaciones](limitations.md).
+
+Límites y valores normalizados: en los ajustes, «Límites del optimizador» fija mínimo y máximo para R, L, C,
+impedancia de línea y relación de transformación (vacío: sin límite) y la serie E12, E24 o E96 para R, L y C.
+Un elemento marcado para optimizar puede tener límites propios en su editor; tienen prioridad. Con una serie, el
+resultado indica también el peor RL antes de redondear.
+
+Cada banda tiene su color, grosor y estilo de línea en el diagrama (el color también sombrea las gráficas);
+se guardan con el proyecto.

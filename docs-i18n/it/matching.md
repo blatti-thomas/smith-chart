@@ -49,3 +49,11 @@ Per ottimizzare:
 L'ottimizzatore regola i valori di R, L e C, i rapporti dei trasformatori, e la lunghezza (da 0 a 360°) e
 l'impedenza (da Z0/5 a 5·Z0) di linee e stub. Non regola i circuiti R-L-C. Si tratta di una ricerca
 numerica, senza garanzia di ottimo globale. Vedere i [limiti](limitations.md).
+
+Limiti e valori normalizzati: nelle impostazioni, «Limiti dell'ottimizzatore» fissa minimo e massimo per R, L,
+C, impedenza di linea e rapporto di trasformazione (vuoto: nessun limite) e la serie E12, E24 o E96 per R, L e C.
+Un elemento da ottimizzare può avere limiti propri nel suo editor; hanno la precedenza. Con una serie, il
+risultato indica anche il peggior RL prima dell'arrotondamento.
+
+Ogni banda ha colore, spessore e stile di linea propri sulla carta (il colore ombreggia anche i grafici);
+sono salvati con il progetto.

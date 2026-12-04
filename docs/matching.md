@@ -48,3 +48,11 @@ To optimize:
 The optimizer tunes R, L and C values, transformer ratios, and the length (0 to 360°) and impedance
 (Z0/5 to 5·Z0) of lines and stubs. It does not tune R-L-C circuits. It is a numerical search, with no
 guarantee of a global optimum. See the [limitations](limitations.md).
+
+Limits and preferred values: in Settings, "Optimizer limits" gives a minimum and a maximum for R, L, C, line
+impedance and transformer ratio (empty: no limit), and E12, E24 or E96 for R, L and C. An element checked
+"Optimize" can have its own limits in its editor; they take precedence. With a series, the result also states
+the worst return loss before rounding.
+
+Each band has its own color, width and line style on the chart (the color also shades the plots); they are saved
+with the project.

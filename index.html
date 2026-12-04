@@ -256,6 +256,9 @@ input[aria-invalid="true"] { border-color: var(--crit); }
 .ed .row.band-row label { width: 24px; }
 .bands-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 6px; }
 .bands-table td, .bands-table th { padding: 2px 4px; text-align: left; }
+.ed .row.opt-lim label { width: 24px; }
+.ed .row.opt-lim input, .ed .row.opt-lim select, .ed .row.band-style select { flex: 1; min-width: 0; }
+.ed .row.band-style input[type="color"] { width: 36px; height: 24px; padding: 0; flex: none; }
 .bands-table .num { text-align: right; font-variant-numeric: tabular-nums; }
 .traj { fill: none; stroke: var(--traj-c, var(--ink)); stroke-width: calc(2px * var(--w-traj, 1)); stroke-linejoin: round; stroke-linecap: round; }
 .traj.sel { stroke-width: calc(3.2px * var(--w-traj, 1)); }
@@ -666,6 +669,13 @@ body.dropping .chart-wrap, body.dropping #chart { outline: 2px dashed var(--mute
       <div class="sub-head">Defaults</div>
       <div class="row"><label for="pf-slider">Slider</label><select id="pf-slider"><option value="0">Whole locus</option><option value="1.2">± 20 %</option><option value="2">÷ 2 … × 2</option><option value="10">÷ 10 … × 10</option></select></div>
       <div class="row"><label for="pf-eseries">E series</label><select id="pf-eseries"><option>E12</option><option>E24</option><option>E96</option></select></div>
+      <div class="sub-head">Optimizer limits</div>
+      <div class="row opt-lim"><label data-i18n-skip>R</label><input class="mini-input" id="pf-min-R" placeholder="min" aria-label="R min" autocomplete="off" data-i18n-skip><input class="mini-input" id="pf-max-R" placeholder="max" aria-label="R max" autocomplete="off" data-i18n-skip><select id="pf-os-R" aria-label="R series" data-i18n-skip></select></div>
+      <div class="row opt-lim"><label data-i18n-skip>L</label><input class="mini-input" id="pf-min-L" placeholder="min" aria-label="L min" autocomplete="off" data-i18n-skip><input class="mini-input" id="pf-max-L" placeholder="max" aria-label="L max" autocomplete="off" data-i18n-skip><select id="pf-os-L" aria-label="L series" data-i18n-skip></select></div>
+      <div class="row opt-lim"><label data-i18n-skip>C</label><input class="mini-input" id="pf-min-C" placeholder="min" aria-label="C min" autocomplete="off" data-i18n-skip><input class="mini-input" id="pf-max-C" placeholder="max" aria-label="C max" autocomplete="off" data-i18n-skip><select id="pf-os-C" aria-label="C series" data-i18n-skip></select></div>
+      <div class="row opt-lim"><label data-i18n-skip>Zc</label><input class="mini-input" id="pf-min-Z" placeholder="min" aria-label="Zc min" autocomplete="off" data-i18n-skip><input class="mini-input" id="pf-max-Z" placeholder="max" aria-label="Zc max" autocomplete="off" data-i18n-skip></div>
+      <div class="row opt-lim"><label data-i18n-skip>n</label><input class="mini-input" id="pf-min-N" placeholder="min" aria-label="n min" autocomplete="off" data-i18n-skip><input class="mini-input" id="pf-max-N" placeholder="max" aria-label="n max" autocomplete="off" data-i18n-skip></div>
+      <p class="info">Empty field: no limit. The series restricts the optimizer to preferred values.</p>
       <p class="info">These settings, the display mode and the label choices are saved on this computer.</p>
       <div class="actions"><button type="button" class="btn sm" id="pf-reset">Reset to defaults</button></div>
     </details>
@@ -1317,6 +1327,24 @@ SmithI18n.register('fr', {
   'Add at least one band.': 'Ajoutez au moins une bande.',
   'Check "Optimize" on at least one element (L, C, R, line, stub or transformer).': 'Cochez « Optimiser » sur au moins un élément (L, C, R, ligne, stub ou transformateur).',
   'Computing…': 'Calcul…',
+  'A minimum limit is above its maximum.': 'Une limite minimale dépasse son maximum.',
+  'Optimizer limits': 'Limites de l\'optimiseur',
+  'Empty field: no limit. The series restricts the optimizer to preferred values.': 'Champ vide : pas de limite. La série restreint l\'optimiseur aux valeurs normalisées.',
+  'Continuous': 'Continu',
+  'Optimizer min': 'Min optimiseur',
+  'Optimizer max': 'Max optimiseur',
+  'from settings': 'selon réglages',
+  'Color of band {0}': 'Couleur de la bande {0}',
+  'Width of band {0}': 'Épaisseur de la bande {0}',
+  'Line style of band {0}': 'Style de trait de la bande {0}',
+  'Default style of band {0}': 'Style par défaut de la bande {0}',
+  'Solid': 'Plein',
+  'Dashed': 'Tirets',
+  'Dotted': 'Pointillé',
+  'A starting value was outside its limits: the result respects them.': 'Une valeur de départ était hors limites : le résultat les respecte.',
+  'Before rounding to the series: worst RL {0}.': 'Avant arrondi à la série : pire RL {0}.',
+  'At a limit: {0}.': 'En butée sur une limite : {0}.',
+  'No series value within the limits, left continuous: {0}.': 'Aucune valeur de la série dans les limites, laissé continu : {0}.',
   'No improvement found (worst RL {0}, {1} s). Try another topology or check other elements.': 'Pas d\'amélioration trouvée (pire RL {0}, {1} s). Essayez une autre topologie ou cochez d\'autres éléments.',
   'Worst RL over the bands: {0} → <b>{1}</b> ({2} s, undo with Ctrl+Z).': 'Pire RL sur les bandes : {0} → <b>{1}</b> ({2} s, annulable par Ctrl+Z).',
   'Log Mag (dB)': 'Log Mag (dB)',
@@ -1842,6 +1870,24 @@ SmithI18n.register('de', {
   'Add at least one band.': 'Mindestens ein Band hinzufügen.',
   'Check "Optimize" on at least one element (L, C, R, line, stub or transformer).': '„Optimieren“ bei mindestens einem Element ankreuzen (L, C, R, Leitung, Stub oder Transformator).',
   'Computing…': 'Berechnung…',
+  'A minimum limit is above its maximum.': 'Eine Untergrenze liegt über ihrer Obergrenze.',
+  'Optimizer limits': 'Grenzen des Optimierers',
+  'Empty field: no limit. The series restricts the optimizer to preferred values.': 'Leeres Feld: keine Grenze. Die Reihe beschränkt den Optimierer auf Normwerte.',
+  'Continuous': 'Stufenlos',
+  'Optimizer min': 'Optimierer min.',
+  'Optimizer max': 'Optimierer max.',
+  'from settings': 'laut Einstellungen',
+  'Color of band {0}': 'Farbe von Band {0}',
+  'Width of band {0}': 'Strichbreite von Band {0}',
+  'Line style of band {0}': 'Linienart von Band {0}',
+  'Default style of band {0}': 'Standardstil von Band {0}',
+  'Solid': 'Durchgezogen',
+  'Dashed': 'Gestrichelt',
+  'Dotted': 'Gepunktet',
+  'A starting value was outside its limits: the result respects them.': 'Ein Startwert lag außerhalb der Grenzen: Das Ergebnis hält sie ein.',
+  'Before rounding to the series: worst RL {0}.': 'Vor dem Runden auf die Reihe: schlechteste RL {0}.',
+  'At a limit: {0}.': 'An einer Grenze: {0}.',
+  'No series value within the limits, left continuous: {0}.': 'Kein Reihenwert innerhalb der Grenzen, stufenlos belassen: {0}.',
   'No improvement found (worst RL {0}, {1} s). Try another topology or check other elements.': 'Keine Verbesserung gefunden (schlechteste RL {0}, {1} s). Eine andere Topologie versuchen oder andere Elemente ankreuzen.',
   'Worst RL over the bands: {0} → <b>{1}</b> ({2} s, undo with Ctrl+Z).': 'Schlechteste RL über die Bänder: {0} → <b>{1}</b> ({2} s, rückgängig mit Strg+Z).',
   'Log Mag (dB)': 'Log Mag (dB)',
@@ -2367,6 +2413,24 @@ SmithI18n.register('it', {
   'Add at least one band.': 'Aggiungi almeno una banda.',
   'Check "Optimize" on at least one element (L, C, R, line, stub or transformer).': 'Spunta «Ottimizza» su almeno un elemento (L, C, R, linea, stub o trasformatore).',
   'Computing…': 'Calcolo…',
+  'A minimum limit is above its maximum.': 'Un limite minimo supera il massimo.',
+  'Optimizer limits': 'Limiti dell\'ottimizzatore',
+  'Empty field: no limit. The series restricts the optimizer to preferred values.': 'Campo vuoto: nessun limite. La serie limita l\'ottimizzatore ai valori normalizzati.',
+  'Continuous': 'Continuo',
+  'Optimizer min': 'Min ottimizz.',
+  'Optimizer max': 'Max ottimizz.',
+  'from settings': 'da impostazioni',
+  'Color of band {0}': 'Colore della banda {0}',
+  'Width of band {0}': 'Spessore della banda {0}',
+  'Line style of band {0}': 'Stile di linea della banda {0}',
+  'Default style of band {0}': 'Stile predefinito della banda {0}',
+  'Solid': 'Continua',
+  'Dashed': 'Tratteggiata',
+  'Dotted': 'Punteggiata',
+  'A starting value was outside its limits: the result respects them.': 'Un valore iniziale era fuori limiti: il risultato li rispetta.',
+  'Before rounding to the series: worst RL {0}.': 'Prima dell\'arrotondamento alla serie: peggior RL {0}.',
+  'At a limit: {0}.': 'Al limite: {0}.',
+  'No series value within the limits, left continuous: {0}.': 'Nessun valore della serie entro i limiti, lasciato continuo: {0}.',
   'No improvement found (worst RL {0}, {1} s). Try another topology or check other elements.': 'Nessun miglioramento trovato (peggior RL {0}, {1} s). Prova un\'altra topologia o spunta altri elementi.',
   'Worst RL over the bands: {0} → <b>{1}</b> ({2} s, undo with Ctrl+Z).': 'Peggior RL sulle bande: {0} → <b>{1}</b> ({2} s, annullabile con Ctrl+Z).',
   'Log Mag (dB)': 'Log Mag (dB)',
@@ -2892,6 +2956,24 @@ SmithI18n.register('es', {
   'Add at least one band.': 'Añada al menos una banda.',
   'Check "Optimize" on at least one element (L, C, R, line, stub or transformer).': 'Marque «Optimizar» en al menos un elemento (L, C, R, línea, stub o transformador).',
   'Computing…': 'Calculando…',
+  'A minimum limit is above its maximum.': 'Un límite mínimo supera su máximo.',
+  'Optimizer limits': 'Límites del optimizador',
+  'Empty field: no limit. The series restricts the optimizer to preferred values.': 'Campo vacío: sin límite. La serie restringe el optimizador a valores normalizados.',
+  'Continuous': 'Continuo',
+  'Optimizer min': 'Mín. optimiz.',
+  'Optimizer max': 'Máx. optimiz.',
+  'from settings': 'según ajustes',
+  'Color of band {0}': 'Color de la banda {0}',
+  'Width of band {0}': 'Grosor de la banda {0}',
+  'Line style of band {0}': 'Estilo de línea de la banda {0}',
+  'Default style of band {0}': 'Estilo predeterminado de la banda {0}',
+  'Solid': 'Continua',
+  'Dashed': 'Discontinua',
+  'Dotted': 'Punteada',
+  'A starting value was outside its limits: the result respects them.': 'Un valor inicial estaba fuera de límites: el resultado los respeta.',
+  'Before rounding to the series: worst RL {0}.': 'Antes de redondear a la serie: peor RL {0}.',
+  'At a limit: {0}.': 'En un límite: {0}.',
+  'No series value within the limits, left continuous: {0}.': 'Ningún valor de la serie dentro de los límites, se deja continuo: {0}.',
   'No improvement found (worst RL {0}, {1} s). Try another topology or check other elements.': 'No se encontró mejora (peor RL {0}, {1} s). Pruebe otra topología o marque otros elementos.',
   'Worst RL over the bands: {0} → <b>{1}</b> ({2} s, undo with Ctrl+Z).': 'Peor RL sobre las bandas: {0} → <b>{1}</b> ({2} s, se deshace con Ctrl+Z).',
   'Log Mag (dB)': 'Log Mag (dB)',
@@ -4144,19 +4226,43 @@ const SmithCore = (() => {
   /** Values the optimiser may change on an element, each with its search range:
    *  [{ key, lo, hi, log }]. The ranges are wide because the search is global.
    *  A line or stub is free in length (0 to 360° at its fref) and in impedance. */
-  const optParams = (el, project) => {
+  const optParams = (el, project, limits = {}) => {
     if (!el || el.off) return [];
     const { z0, f0 } = project;
     const w = TWO_PI * f0;
-    const decades = (ref) => ({ key: 'value', lo: ref * 1e-3, hi: ref * 1e3, log: true });
+    /* A bound set by the user (on the element first, else for its kind) replaces the
+     * wide default one; a single bound beyond the default range moves the other. */
+    const bounded = (kind, own, p) => {
+      const common = limits[kind] || {};
+      const userLo = own && own.min > 0 ? own.min : common.min > 0 ? common.min : null;
+      const userHi = own && own.max > 0 ? own.max : common.max > 0 ? common.max : null;
+      let lo = userLo === null ? p.lo : userLo;
+      let hi = userHi === null ? p.hi : userHi;
+      if (lo > hi && userHi === null) hi = lo * 1e3;
+      if (lo > hi && userLo === null) lo = hi * 1e-3;
+      return { ...p, lo, hi, userLo, userHi, kind };
+    };
+    const decades = (ref) => bounded(el.kind, el.lim, { key: 'value', lo: ref * 1e-3, hi: ref * 1e3, log: true });
     switch (el.kind) {
       case 'R': return [decades(z0)];
       case 'L': return [decades(z0 / w)];
       case 'C': return [decades(1 / (w * z0))];
-      case 'TL': case 'STUB': return [{ key: 'deg', lo: 0, hi: 360, log: false }, { key: 'zc', lo: z0 / 5, hi: z0 * 5, log: true }];
-      case 'XFMR': return [{ key: 'n', lo: 0.05, hi: 20, log: true }];
+      case 'TL': case 'STUB': return [{ key: 'deg', lo: 0, hi: 360, log: false }, bounded('Z', el.lim, { key: 'zc', lo: z0 / 5, hi: z0 * 5, log: true })];
+      case 'XFMR': return [bounded('N', el.lim, { key: 'n', lo: 0.05, hi: 20, log: true })];
       default: return [];
     }
+  };
+
+  /** Preferred values of a series inside [lo, hi], ascending. */
+  const seriesWithin = (series, lo, hi) => {
+    const out = [];
+    for (let d = Math.floor(Math.log10(lo)) - 1; d <= Math.ceil(Math.log10(hi)); d += 1) {
+      for (const m of E_SERIES[series]) {
+        const v = Number((m * 10 ** d).toPrecision(12));
+        if (v >= lo * (1 - 1e-9) && v <= hi * (1 + 1e-9)) out.push(v);
+      }
+    }
+    return out;
   };
 
   /** Small deterministic generator (mulberry32), so that a run can be repeated. */
@@ -4217,14 +4323,16 @@ const SmithCore = (() => {
    *  variable mapped to [0, 1] over its range (log for R, L, C, Zc and n).
    *  The candidate kept is the one with the smallest true maximum.
    *  Returns { elements, changes: [{ index, key, from, to }], before, after, reason? }. */
-  const optimize = (project, { bands = [], indices = [], points = 15, starts = 12, seed = 1, iterations = 150 } = {}) => {
+  const optimize = (project, { bands = [], indices = [], points = 15, starts = 12, seed = 1, iterations = 150, limits = {}, series = {} } = {}) => {
     const params = [];
-    for (const index of indices) for (const p of optParams(project.elements[index], project)) params.push({ ...p, index });
+    for (const index of indices) for (const p of optParams(project.elements[index], project, limits)) params.push({ ...p, index });
     const usableBands = bands.filter((b) => b && b.start > 0 && b.stop >= b.start);
     const before = bandReport(project, usableBands);
     const same = { elements: project.elements, changes: [], before, after: before };
     if (!usableBands.length) return { ...same, reason: t('No band defined.') };
     if (!params.length) return { ...same, reason: t('Nothing to optimize: check "Optimize" on at least one R, L, C, line, stub or transformer.') };
+
+    if (params.some((p) => p.lo > p.hi)) return { ...same, reason: t('A minimum limit is above its maximum.') };
 
     const freqs = usableBands.flatMap((b) => bandFrequencies(b, points));
     const clamp01 = (u) => Math.min(1, Math.max(0, u));
@@ -4268,11 +4376,69 @@ const SmithCore = (() => {
       const m = worst(u);
       if (m < bestWorst) { bestWorst = m; best = u; }
     }
-    const elements = build(best);
+    let elements = build(best);
+    /* Preferred values: try the neighbours of each continuous optimum in its series,
+     * all combinations when they are few, else one element at a time. */
+    let ideal = null;
+    const noSeries = [];
+    const slots = [];
+    for (const p of params) {
+      const name = p.key === 'value' ? series[p.kind] : null;
+      if (!E_SERIES[name]) continue;
+      const list = seriesWithin(name, p.lo, p.hi);
+      if (!list.length) { noSeries.push(p.index); continue; }
+      const v = elements[p.index].value;
+      let near = 0;
+      for (let k = 1; k < list.length; k += 1) if (Math.abs(Math.log(list[k] / v)) < Math.abs(Math.log(list[near] / v))) near = k;
+      slots.push({ index: p.index, list: list.slice(Math.max(0, near - 3), near + 4), start: list[near] });
+    }
+    if (slots.length) {
+      ideal = bandReport({ ...project, elements }, usableBands);
+      const trial = elements.map((e) => ({ ...e }));
+      for (const q of slots) trial[q.index].value = q.start;
+      const score = () => {
+        let m = 0;
+        for (const f of freqs) m = Math.max(m, inputGammaMag({ ...project, elements: trial }, f));
+        return m;
+      };
+      let pick = trial.map((e) => ({ ...e }));
+      let pickScore = score();
+      const keep = () => {
+        const m = score();
+        if (m < pickScore) { pickScore = m; pick = trial.map((e) => ({ ...e })); return true; }
+        return false;
+      };
+      if (slots.reduce((n, q) => n * q.list.length, 1) <= 3000) {
+        const walk = (k) => {
+          if (k === slots.length) { keep(); return; }
+          for (const v of slots[k].list) { trial[slots[k].index].value = v; walk(k + 1); }
+        };
+        walk(0);
+      } else {
+        for (let again = true; again;) {
+          again = false;
+          for (const q of slots) {
+            for (const v of q.list) {
+              trial[q.index].value = v;
+              if (keep()) again = true;
+            }
+            trial[q.index].value = pick[q.index].value;
+          }
+        }
+      }
+      elements = pick;
+    }
+    const near = (a, b) => b !== null && Math.abs(a - b) <= 1e-3 * b;
+    const unique = (list) => [...new Set(list)];
+    const atLimit = unique(params.filter((p) => p.userLo !== undefined && (near(elements[p.index][p.key], p.userLo) || near(elements[p.index][p.key], p.userHi))).map((p) => p.index));
+    const outOfRange = params.some((p) => {
+      const v = project.elements[p.index][p.key];
+      return (p.userLo > 0 && v < p.userLo * (1 - 1e-9)) || (p.userHi > 0 && v > p.userHi * (1 + 1e-9));
+    });
     const changes = params
       .map((p) => ({ index: p.index, key: p.key, from: project.elements[p.index][p.key], to: elements[p.index][p.key] }))
       .filter((c) => c.from !== c.to);
-    return { elements, changes, before, after: bandReport({ ...project, elements }, usableBands) };
+    return { elements, changes, before, after: bandReport({ ...project, elements }, usableBands), ideal, atLimit, noSeries, outOfRange };
   };
 
   /* ==========================================================================
@@ -5159,8 +5325,18 @@ const SmithCore = (() => {
     }
     if (e.off) out.off = true;
     if (e.opt === true) out.opt = true;
+    const lim = cleanLimit(e.lim);
+    if (lim.min !== null || lim.max !== null) out.lim = lim;
     return out;
   };
+  /** Optimizer limit { min, max }; null means no limit. */
+  const cleanLimit = (l) => ({ min: l && posNum(l.min, 0) ? l.min : null, max: l && posNum(l.max, 0) ? l.max : null });
+  /** Line style of a band, only the fields that differ from the theme. */
+  const bandStyle = (x) => ({
+    ...(typeof x.color === 'string' && /^#[0-9a-f]{6}$/i.test(x.color) ? { color: x.color.toLowerCase() } : {}),
+    ...(typeof x.width === 'number' && x.width >= 0.4 && x.width <= 4 && x.width !== 1 ? { width: x.width } : {}),
+    ...(x.dash === 'dashed' || x.dash === 'dotted' ? { dash: x.dash } : {}),
+  });
   const cleanLoad = (l, z0, f0) => {
     if (l && l.kind === 'rlc') return { kind: 'rlc', topology: l.topology === 'parallel' ? 'parallel' : 'series', r: part(l.r), l: part(l.l), c: part(l.c) };
     if (l && l.kind === 'table' && Array.isArray(l.points)) {
@@ -5176,7 +5352,7 @@ const SmithCore = (() => {
   const cleanBands = (b) => {
     const src = b && typeof b === 'object' ? b : {};
     const list = (Array.isArray(src.list) ? src.list.slice(0, 8) : [])
-      .map((x) => (x && posNum(x.start, 0) && posNum(x.stop, 0) ? { start: Math.min(x.start, x.stop), stop: Math.max(x.start, x.stop) } : null))
+      .map((x) => (x && posNum(x.start, 0) && posNum(x.stop, 0) ? { start: Math.min(x.start, x.stop), stop: Math.max(x.start, x.stop), ...bandStyle(x) } : null))
       .filter(Boolean);
     return { on: Boolean(src.on) && list.length > 0, rlGoal: posNum(src.rlGoal, 10), list };
   };
@@ -5229,6 +5405,8 @@ const SmithCore = (() => {
       slider: pick(src.slider, [0, 1.2, 2, 10], 0),
       eseries: pick(src.eseries, ['E12', 'E24', 'E96'], 'E24'),
       magnet: src.magnet !== false,
+      optLimits: Object.fromEntries(['R', 'L', 'C', 'Z', 'N'].map((k) => [k, cleanLimit(sub('optLimits')[k])])),
+      optSeries: Object.fromEntries(['R', 'L', 'C'].map((k) => [k, pick(sub('optSeries')[k], ['E12', 'E24', 'E96'], null)])),
       mode: pick(src.mode, ['z', 'y', 'zy'], 'zy'),
       units: pick(src.units, ['norm', 'abs'], 'norm'),
       labels: { dp: flag(labels.dp), tp: flag(labels.tp), rings: flag(labels.rings) },
@@ -6146,7 +6324,10 @@ const SmithChart = (() => {
     if (model.bands) {
       model.bands.traces.forEach((trace, k) => {
         const gammas = trace.map((m) => m.gamma);
-        sweep += `<path class="band" d="${CR.polyD(v, gammas)}"/>`;
+        const { color, width = 1, dash } = activeBands(state.project)[k];
+        const style = [color && `stroke:${color}`, width !== 1 && `stroke-width:calc(${6 * width}px * var(--w-sweep, 1))`,
+          dash === 'dashed' && `stroke-dasharray:${12 * width} ${9 * width};stroke-linecap:butt`, dash === 'dotted' && `stroke-dasharray:0.1 ${10 * width}`].filter(Boolean).join(';');
+        sweep += `<path class="band"${style ? ` style="${style}"` : ''} d="${CR.polyD(v, gammas)}"/>`;
         const mid = CR.toPx(v, gammas[Math.floor(gammas.length / 2)]);
         if (mid && Number.isFinite(mid.x)) sweep += `<text class="band-label" x="${(mid.x + 8).toFixed(1)}" y="${(mid.y - 6).toFixed(1)}">B${k + 1}</text>`;
       });
@@ -6579,6 +6760,25 @@ const SmithChart = (() => {
       return bits.join('<br>');
     });
 
+    const tunable = net.optParams({ ...el, off: false }, p).find((q) => q.kind);
+    if (el.opt && tunable) {
+      const unit = { R: 'Ω', L: 'H', C: 'F', Z: 'Ω', N: '' }[tunable.kind];
+      for (const [side, label] of [['min', tr('Optimizer min')], ['max', tr('Optimizer max')]]) {
+        actions.set(`lim-${side}`, (value) => {
+          const text = value.trim();
+          const v = text ? eng.parse(text, unit) : null;
+          if (text && !(v > 0 && Number.isFinite(v))) return false;
+          change(() => {
+            const lim = { min: null, max: null, ...E().lim, [side]: v };
+            if (lim.min === null && lim.max === null) delete E().lim; else E().lim = lim;
+          });
+          return true;
+        });
+        const now = el.lim && el.lim[side];
+        out += `<div class="row"><label>${esc(label)}</label><input class="mini-input" data-act="lim-${side}" value="${now ? esc(eng.format(now, unit, 5)) : ''}" placeholder="${esc(tr('from settings'))}" aria-label="${esc(label)}" autocomplete="off" spellcheck="false"></div>`;
+      }
+    }
+
     out += '<div class="actions">';
     out += button('move-load', tr('Toward load'), () => change((q) => { const e = q.elements; [e[i - 1], e[i]] = [e[i], e[i - 1]]; state.selected = i; }), i === 0);
     out += button('move-src', tr('Toward source'), () => change((q) => { const e = q.elements; [e[i + 1], e[i]] = [e[i], e[i + 1]]; state.selected = i + 2; }), i === count - 1);
@@ -6613,7 +6813,7 @@ const SmithChart = (() => {
     } else closePop();
     $('editor-title').textContent = title;
     const el = node > 0 ? p.elements[node - 1] : null;
-    const key = JSON.stringify([node, state.rlcPart, el && [el.kind, el.conn, el.topology, el.term, el.alphaLaw, el.off, el.opt, el.loss && el.loss.mode, el.r == null, el.l == null, el.c == null],
+    const key = JSON.stringify([node, state.rlcPart, el && [el.kind, el.conn, el.topology, el.term, el.alphaLaw, el.off, el.opt, el.lim, el.loss && el.loss.mode, el.r == null, el.l == null, el.c == null],
       node === 0 && [p.load.kind, p.load.topology, state.loadFmt, p.load.r == null, p.load.l == null, p.load.c == null, p.load.kind === 'table' && p.load.points.length],
       p.elements.length, state.slider.ratio, state.slider.span]);
     const box = $('editor');
@@ -6692,7 +6892,7 @@ const SmithChart = (() => {
       }
       const act = t.dataset.act && getAction(t.dataset.act);
       if (!act) return;
-      if (t.tagName === 'TEXTAREA') { if (act(t.value) === false) t.setAttribute('aria-invalid', 'true'); else t.removeAttribute('aria-invalid'); }
+      if (t.tagName === 'TEXTAREA' || t.type === 'text') { if (act(t.value) === false) t.setAttribute('aria-invalid', 'true'); else t.removeAttribute('aria-invalid'); }
       else if (t.type === 'checkbox') act(t.value, t.checked);
       else if (t.tagName === 'SELECT') act(t.value);
     });
@@ -7000,7 +7200,8 @@ const SmithChart = (() => {
     if (shape !== bandsShape || !box.firstChild) {
       bandsShape = shape;
       box.innerHTML = `<div class="row"><label for="bd-on">${tr('Assess')}</label><input type="checkbox" id="bd-on"><span class="empty" style="flex:1">${tr('bands on the chart and the plots')}</span></div>`
-        + b.list.map((_, k) => `<div class="row band-row"><label>B${k + 1}</label><input class="vf" id="bd-start-${k}" aria-label="${esc(tr('Start of band {0}', k + 1))}" autocomplete="off" spellcheck="false"><span>…</span><input class="vf" id="bd-stop-${k}" aria-label="${esc(tr('Stop of band {0}', k + 1))}" autocomplete="off" spellcheck="false"><button type="button" class="btn sm" data-del="${k}" aria-label="${esc(tr('Remove band {0}', k + 1))}">×</button></div>`).join('')
+        + b.list.map((_, k) => `<div class="row band-row"><label>B${k + 1}</label><input class="vf" id="bd-start-${k}" aria-label="${esc(tr('Start of band {0}', k + 1))}" autocomplete="off" spellcheck="false"><span>…</span><input class="vf" id="bd-stop-${k}" aria-label="${esc(tr('Stop of band {0}', k + 1))}" autocomplete="off" spellcheck="false"><button type="button" class="btn sm" data-del="${k}" aria-label="${esc(tr('Remove band {0}', k + 1))}">×</button></div>`
+          + `<div class="row band-row band-style"><label></label><input type="color" id="bd-color-${k}" data-style="color" data-k="${k}" aria-label="${esc(tr('Color of band {0}', k + 1))}"><select id="bd-width-${k}" data-style="width" data-k="${k}" aria-label="${esc(tr('Width of band {0}', k + 1))}">${[0.5, 0.75, 1, 1.5, 2, 3, 4].map((w) => `<option value="${w}">× ${w}</option>`).join('')}</select><select id="bd-dash-${k}" data-style="dash" data-k="${k}" aria-label="${esc(tr('Line style of band {0}', k + 1))}"><option value="solid">${esc(tr('Solid'))}</option><option value="dashed">${esc(tr('Dashed'))}</option><option value="dotted">${esc(tr('Dotted'))}</option></select><button type="button" class="btn sm" data-reset="${k}" aria-label="${esc(tr('Default style of band {0}', k + 1))}">↺</button></div>`).join('')
         + `<div class="row"><label for="bd-goal">${tr('RL goal')}</label><input class="vf" id="bd-goal" autocomplete="off" spellcheck="false"></div>`
         + `<div class="actions"><button type="button" class="btn sm" id="bd-add"${b.list.length >= 8 ? ' disabled' : ''}>${tr('Add a band')}</button><button type="button" class="btn sm" id="bd-opt">${tr('Optimize')}</button></div>`;
     }
@@ -7014,12 +7215,17 @@ const SmithChart = (() => {
     };
     b.list.forEach((band, k) => { put(`bd-start-${k}`, eng.format(band.start, 'Hz', 5)); put(`bd-stop-${k}`, eng.format(band.stop, 'Hz', 5)); });
     put('bd-goal', `${sig(b.rlGoal, 4)} dB`);
+    b.list.forEach((band, k) => {
+      $(`bd-color-${k}`).value = band.color || themeColor('--sweep');
+      $(`bd-width-${k}`).value = String(band.width || 1);
+      $(`bd-dash-${k}`).value = band.dash || 'solid';
+    });
 
     const idx = optimisable(p);
     let out = '';
     if (model.bands) {
       out += `<table class="bands-table"><thead><tr><th>${tr('Band')}</th><th class="num">${tr('Min RL')}</th><th class="num">${tr('Max VSWR')}</th><th></th></tr></thead><tbody>`
-        + model.bands.report.map((r, k) => `<tr><td>B${k + 1}</td><td class="num">${esc(fmtRl(r.rlMin))}</td><td class="num">${esc(fmtVswr(r.vswrMax))}</td><td>${r.rlMin >= b.rlGoal ? '✓' : `✗ <span class="empty">${esc(tr('at {0}', eng.format(r.fWorst, 'Hz', 4)))}</span>`}</td></tr>`).join('')
+        + model.bands.report.map((r, k) => `<tr><td${b.list[k] && b.list[k].color ? ` style="color:${b.list[k].color}"` : ''}>B${k + 1}</td><td class="num">${esc(fmtRl(r.rlMin))}</td><td class="num">${esc(fmtVswr(r.vswrMax))}</td><td>${r.rlMin >= b.rlGoal ? '✓' : `✗ <span class="empty">${esc(tr('at {0}', eng.format(r.fWorst, 'Hz', 4)))}</span>`}</td></tr>`).join('')
         + '</tbody></table>';
     } else if (!b.list.length) out += `<p class="empty">${tr('Add the bands to cover (e.g. 863 … 870 MHz and 2.4 … 2.4835 GHz), check "Optimize" in the editor of the elements to tune, then run the optimizer: it looks for the values that maximize the worst RL over all the bands at once.')}</p>`;
     out += `<p class="info">${idx.length ? tr('Tuned by the optimizer: {0}.', idx.map((i) => esc(`${nodeName(i + 1)} (${kindName(p.elements[i])})`)).join(', ')) : tr('No element checked "Optimize" (element editor).')}</p>`;
@@ -7031,6 +7237,16 @@ const SmithChart = (() => {
   $('bands-box').addEventListener('change', (ev) => {
     const t = ev.target;
     if (t.id === 'bd-on') { change((p) => { bandsOf(p).on = t.checked; }); return; }
+    if (t.dataset.style) {
+      const key = t.dataset.style;
+      change((p) => {
+        const band = bandsOf(p).list[Number(t.dataset.k)];
+        if (!band) return;
+        const value = key === 'width' ? Number(t.value) : t.value;
+        if (value === 1 || value === 'solid') delete band[key]; else band[key] = value;
+      });
+      return;
+    }
     if (!t.classList.contains('vf')) return;
     t.dataset.dirty = '';
     if (t.id === 'bd-goal') {
@@ -7055,6 +7271,10 @@ const SmithChart = (() => {
     if (t.dataset.del != null) {
       state.optResult = null;
       change((p) => { const b = bandsOf(p); b.list.splice(Number(t.dataset.del), 1); if (!b.list.length) b.on = false; });
+      return;
+    }
+    if (t.dataset.reset != null) {
+      change((p) => { const band = bandsOf(p).list[Number(t.dataset.reset)]; if (band) { delete band.color; delete band.width; delete band.dash; } });
       return;
     }
     if (t.id === 'bd-add') {
@@ -7154,17 +7374,25 @@ const SmithChart = (() => {
     setTimeout(() => {
       const t0 = Date.now();
       let r;
-      try { r = net.optimize(state.project, { bands, indices }); } finally { btn.disabled = false; btn.textContent = tr('Optimize'); }
+      try { r = net.optimize(state.project, { bands, indices, limits: prefs.optLimits, series: prefs.optSeries }); } finally { btn.disabled = false; btn.textContent = tr('Optimize'); }
       if (r.reason) { say(r.reason, true); return; }
       const worst = (list) => Math.min(...list.map((x) => x.rlMin));
       const secs = ((Date.now() - t0) / 1000).toFixed(1);
-      if (!(worst(r.after) > worst(r.before) + 1e-9)) {
-        state.optResult = esc(tr('No improvement found (worst RL {0}, {1} s). Try another topology or check other elements.', fmtRl(worst(r.before)), secs));
+      const names = (list) => list.map((i) => esc(nodeName(i + 1))).join(', ');
+      const notes = [
+        r.outOfRange ? esc(tr('A starting value was outside its limits: the result respects them.')) : '',
+        r.ideal ? esc(tr('Before rounding to the series: worst RL {0}.', fmtRl(worst(r.ideal)))) : '',
+        r.atLimit.length ? tr('At a limit: {0}.', names(r.atLimit)) : '',
+        r.noSeries.length ? tr('No series value within the limits, left continuous: {0}.', names(r.noSeries)) : '',
+      ].filter(Boolean).map((n) => `<br>${n}`).join('');
+      const forced = (r.outOfRange || r.ideal) && r.changes.length;
+      if (!forced && !(worst(r.after) > worst(r.before) + 1e-9)) {
+        state.optResult = esc(tr('No improvement found (worst RL {0}, {1} s). Try another topology or check other elements.', fmtRl(worst(r.before)), secs)) + notes;
         drawBandsBox();
         return;
       }
       change((q) => { q.elements = r.elements; bandsOf(q).on = true; });
-      state.optResult = tr('Worst RL over the bands: {0} → <b>{1}</b> ({2} s, undo with Ctrl+Z).', esc(fmtRl(worst(r.before))), esc(fmtRl(worst(r.after))), secs);
+      state.optResult = tr('Worst RL over the bands: {0} → <b>{1}</b> ({2} s, undo with Ctrl+Z).', esc(fmtRl(worst(r.before))), esc(fmtRl(worst(r.after))), secs) + notes;
       drawBandsBox();
     }, 30);
   };
@@ -7320,7 +7548,7 @@ const SmithChart = (() => {
         if (z < a) return;
         const xa = fx(a);
         const wd = Math.max(1.5, fx(z) - xa);
-        s += `<rect class="p-band" x="${xa.toFixed(1)}" y="${mg.t}" width="${wd.toFixed(1)}" height="${H - mg.t - mg.b}"/><text class="p-tick" x="${(xa + wd / 2).toFixed(1)}" y="${mg.t + 21}" text-anchor="middle">B${k + 1}</text>`;
+        s += `<rect class="p-band"${b.color ? ` style="fill:${b.color};fill-opacity:0.14"` : ''} x="${xa.toFixed(1)}" y="${mg.t}" width="${wd.toFixed(1)}" height="${H - mg.t - mg.b}"/><text class="p-tick" x="${(xa + wd / 2).toFixed(1)}" y="${mg.t + 21}" text-anchor="middle">B${k + 1}</text>`;
       });
       if ((fmt.range === 'db' || fmt.range === 'rl') && activeBands(state.project).length) {
         const g = fmt.range === 'db' ? -state.project.bands.rlGoal : state.project.bands.rlGoal;
@@ -8398,6 +8626,7 @@ const SmithChart = (() => {
 
   const COLOR_PREFS = [['z', 'pc-z', '--z'], ['y', 'pc-y', '--y'], ['sweep', 'pc-sweep', '--sweep'], ['traj', 'pc-traj', '--ink'], ['ring', 'pc-ring', '--ink-2']];
   const WIDTH_PREFS = ['grid', 'traj', 'ring', 'sweep'];
+  const OPT_KINDS = [['R', 'Ω'], ['L', 'H'], ['C', 'F'], ['Z', 'Ω'], ['N', '']];
   /** Push the preferences to the style sheet: a custom property per colour and per width. */
   const applyPrefs = () => {
     const setVar = (name, value) => { if (value == null) root.style.removeProperty(name); else root.style.setProperty(name, value); };
@@ -8459,6 +8688,17 @@ const SmithChart = (() => {
     for (const key of WIDTH_PREFS) { $(`pw-${key}`).value = prefs.widths[key]; $(`po-${key}`).textContent = `× ${prefs.widths[key]}`; }
     $('pf-slider').value = String(prefs.slider);
     $('pf-eseries').value = prefs.eseries;
+    for (const [k, unit] of OPT_KINDS) {
+      for (const side of ['min', 'max']) {
+        const input = $(`pf-${side}-${k}`);
+        const v = prefs.optLimits[k][side];
+        input.value = v === null ? '' : eng.format(v, unit, 5);
+        input.removeAttribute('aria-invalid');
+      }
+      if (!(k in prefs.optSeries)) continue;
+      $(`pf-os-${k}`).innerHTML = [['', tr('Continuous')], ['E12', 'E12'], ['E24', 'E24'], ['E96', 'E96']].map(([v, name]) => `<option value="${v}">${esc(name)}</option>`).join('');
+      $(`pf-os-${k}`).value = prefs.optSeries[k] || '';
+    }
     $('pf-vertical').checked = prefs.schemVertical; $('pf-extended').checked = prefs.extended;
     $('lab-dp').checked = state.labels.dp; $('lab-tp').checked = state.labels.tp; $('lab-rings').checked = state.labels.rings;
   }
@@ -8476,6 +8716,17 @@ const SmithChart = (() => {
   }
   $('pf-slider').addEventListener('change', (ev) => { prefs.slider = Number(ev.target.value); state.slider.ratio = prefs.slider; savePrefs(); drawEditor(true); });
   $('pf-eseries').addEventListener('change', (ev) => { state.eseries = ev.target.value; savePrefs(); drawSide(true); });
+  for (const [k, unit] of OPT_KINDS) {
+    for (const side of ['min', 'max']) {
+      $(`pf-${side}-${k}`).addEventListener('change', (ev) => {
+        const text = ev.target.value.trim();
+        const v = text ? eng.parse(text, unit) : null;
+        if (text && !(v > 0 && Number.isFinite(v))) { ev.target.setAttribute('aria-invalid', 'true'); return; }
+        prefs.optLimits[k][side] = v; savePrefs(); showPrefs();
+      });
+    }
+    if (k in prefs.optSeries) $(`pf-os-${k}`).addEventListener('change', (ev) => { prefs.optSeries[k] = ev.target.value || null; savePrefs(); });
+  }
   $('pf-vertical').addEventListener('change', (ev) => { prefs.schemVertical = ev.target.checked; applyPrefs(); savePrefs(); drawSchematic(); });
   $('pf-extended').addEventListener('change', (ev) => { prefs.extended = ev.target.checked; savePrefs(); fitView(); drawAll(); });
   $('pf-reset').addEventListener('click', () => {

@@ -2014,10 +2014,10 @@ test('trajectory of an element pushed to an extreme value: no jump and no sharp 
 });
 test('settings: defaults, valid fields kept, doubtful values discarded', () => {
   const d = io.normalizePrefs(null);
-  same(JSON.stringify(d), JSON.stringify({ z0: 50, f0: 1e9, colors: { z: null, y: null, sweep: null, traj: null, ring: null }, widths: { grid: 0.5, traj: 1, ring: 1, sweep: 1 }, slider: 0, eseries: 'E24', magnet: true, mode: 'zy', units: 'norm', labels: { dp: true, tp: true, rings: true }, schemVertical: false, extended: false, shuntWord: null, plots: ['logmag', 'vswr', 'phase'], hidden: [], recent: [] }));
+  same(JSON.stringify(d), JSON.stringify({ z0: 50, f0: 1e9, colors: { z: null, y: null, sweep: null, traj: null, ring: null }, widths: { grid: 0.5, traj: 1, ring: 1, sweep: 1 }, slider: 0, eseries: 'E24', magnet: true, optLimits: { R: { min: null, max: null }, L: { min: null, max: null }, C: { min: null, max: null }, Z: { min: null, max: null }, N: { min: null, max: null } }, optSeries: { R: null, L: null, C: null }, mode: 'zy', units: 'norm', labels: { dp: true, tp: true, rings: true }, schemVertical: false, extended: false, shuntWord: null, plots: ['logmag', 'vswr', 'phase'], hidden: [], recent: [] }));
   same(JSON.stringify(io.normalizePrefs('x')), JSON.stringify(d));
   same(JSON.stringify(io.normalizePrefs({ colors: 3, widths: null, labels: 'no' })), JSON.stringify(d));
-  const good = { z0: 75, f0: 2.4e9, colors: { z: '#AA0011', y: '#0011aa', sweep: null, traj: '#123456', ring: '#abcdef' }, widths: { grid: 0.5, traj: 3, ring: 1.5, sweep: 2 }, slider: 10, eseries: 'E96', magnet: true, mode: 'y', units: 'abs', labels: { dp: false, tp: true, rings: false }, schemVertical: true, extended: true, shuntWord: 'shunt', plots: ['gd', 'zre', 'rl'], hidden: ['plots', 'card-amp'], recent: ['C:\\Users\\me\\Documents\\Filter', '/home/me/LNA'] };
+  const good = { z0: 75, f0: 2.4e9, colors: { z: '#AA0011', y: '#0011aa', sweep: null, traj: '#123456', ring: '#abcdef' }, widths: { grid: 0.5, traj: 3, ring: 1.5, sweep: 2 }, slider: 10, eseries: 'E96', magnet: true, optLimits: { R: { min: null, max: null }, L: { min: null, max: null }, C: { min: 5e-13, max: 1e-11 }, Z: { min: null, max: null }, N: { min: null, max: null } }, optSeries: { R: null, L: 'E12', C: 'E24' }, mode: 'y', units: 'abs', labels: { dp: false, tp: true, rings: false }, schemVertical: true, extended: true, shuntWord: 'shunt', plots: ['gd', 'zre', 'rl'], hidden: ['plots', 'card-amp'], recent: ['C:\\Users\\me\\Documents\\Filter', '/home/me/LNA'] };
   const kept = io.normalizePrefs(JSON.parse(JSON.stringify(good)));
   same(JSON.stringify(kept), JSON.stringify({ ...good, colors: { ...good.colors, z: '#aa0011' } }));
   same(JSON.stringify(io.normalizePrefs(kept)), JSON.stringify(kept));                       // idempotent
@@ -2170,6 +2170,38 @@ test('project: bands and "Optimize" flags kept, bad values dropped', () => {
   same(JSON.stringify(io.normalizeProject({ z0: 50, f0: 1e9 }).bands), JSON.stringify({ on: false, rlGoal: 10, list: [] }), 'older project');
   same(io.normalizeProject({ bands: { on: true, list: [] } }).bands.on, false, 'on without a band');
   same(JSON.stringify(io.decodeLink(io.encodeLink(n)).bands), JSON.stringify(n.bands), 'link');
+});
+
+test('optimizer limits, per kind and per element, and preferred values', () => {
+  const p = project(50, 1e9, c(10, 0), [{ kind: 'L', conn: 'series', value: 1e-9 }, { kind: 'C', conn: 'shunt', value: 1e-15 }]);
+  const bands = [{ start: 0.99e9, stop: 1.01e9 }];
+  const limits = { C: { min: 0.5e-12, max: 20e-12 }, L: { min: 1e-9, max: 10e-9 } };
+  const r = net.optimize(p, { bands, indices: [0, 1], starts: 4, limits, series: { L: 'E24', C: 'E24' } });
+  const [l, cap] = r.elements.map((e) => e.value);
+  ok(l >= 1e-9 && l <= 10e-9 && cap >= 0.5e-12 && cap <= 20e-12, `out of limits: ${l} ${cap}`);
+  const e24 = [1.0, 1.1, 1.2, 1.3, 1.5, 1.6, 1.8, 2.0, 2.2, 2.4, 2.7, 3.0, 3.3, 3.6, 3.9, 4.3, 4.7, 5.1, 5.6, 6.2, 6.8, 7.5, 8.2, 9.1, 10];
+  for (const v of [l, cap]) ok(e24.some((m) => Math.abs(v / 10 ** Math.floor(Math.log10(v)) - m) < 1e-6), `not E24: ${v}`);
+  same(r.outOfRange, true, 'the 1 fF start is outside');
+  ok(r.ideal !== null, 'continuous result reported');
+  p.elements[1].lim = { min: 10e-12, max: null };
+  const own = net.optimize(p, { bands, indices: [0, 1], starts: 4, limits });
+  ok(own.elements[1].value >= 10e-12 * (1 - 1e-9), 'the element limit wins');
+  ok(own.atLimit.includes(1), 'reported at its limit');
+  ok(net.optimize(p, { bands, indices: [1], limits: { C: { min: null, max: 1e-12 } } }).reason, 'min above max');
+});
+
+test('project and preferences: limits and band styles kept, bad values dropped', () => {
+  const n = io.normalizeProject({
+    z0: 50, f0: 1e9,
+    elements: [{ kind: 'C', conn: 'shunt', value: 1e-12, lim: { min: 1e-13, max: -1 } }],
+    bands: { on: true, list: [{ start: 1e9, stop: 2e9, color: '#AA0000', width: 2, dash: 'dotted' }, { start: 3e9, stop: 4e9, color: 'red', width: 99, dash: 'x' }] },
+  });
+  same(JSON.stringify(n.elements[0].lim), JSON.stringify({ min: 1e-13, max: null }));
+  same(JSON.stringify(n.bands.list[0]), JSON.stringify({ start: 1e9, stop: 2e9, color: '#aa0000', width: 2, dash: 'dotted' }));
+  same(JSON.stringify(n.bands.list[1]), JSON.stringify({ start: 3e9, stop: 4e9 }));
+  const d = io.normalizePrefs(null);
+  same(d.optLimits.C.min, null, 'no default limit');
+  same(d.optSeries.C, null, 'continuous by default');
 });
 
 group('19. Plot formats (group delay)');
