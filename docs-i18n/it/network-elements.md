@@ -4,6 +4,14 @@ La rete si costruisce dal carico verso la sorgente. Un elemento in serie sposta 
 a r costante; un elemento in parallelo la sposta lungo un cerchio a g costante. Ogni elemento traccia la
 propria traiettoria sulla carta, campionata da zero fino al suo valore.
 
+## Modificare lo schema
+
+Trascina un elemento dalla tavolozza sullo schema: una barra mostra dove verrà inserito. Rilasciato al centro
+di un elemento, lo sostituisce (lo stesso tipo mantiene i valori e cambia solo collegamento). Trascina un
+elemento dello schema per spostarlo, o fuori dallo schema per eliminarlo. L'elemento selezionato ha anche un
+pulsante ×. Esc annulla il trascinamento; Annulla (Ctrl+Z) ripristina ciascuna azione. Un clic sulla
+tavolozza inserisce sempre dopo l'elemento selezionato.
+
 ## Carico
 
 Il carico (il punto dati attivo, DP1 per impostazione predefinita) può essere:

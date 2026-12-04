@@ -4,6 +4,14 @@ Das Netzwerk wird von der Last zur Quelle aufgebaut. Ein Serienelement verschieb
 eines Kreises konstanten r; ein Parallelelement verschiebt sie entlang eines Kreises konstanten g. Jedes
 Element zeichnet seine Trajektorie im Diagramm, abgetastet von null bis zu seinem Wert.
 
+## Schaltbild bearbeiten
+
+Ziehen Sie ein Element aus der Palette auf das Schaltbild: ein Balken zeigt die Einfügestelle. Auf der Mitte
+eines Elements abgelegt, ersetzt es dieses (dieselbe Art behält ihre Werte und ändert nur die Schaltung).
+Ein Element im Schaltbild lässt sich verschieben oder durch Herausziehen löschen. Das gewählte Element hat
+auch eine ×-Schaltfläche. Esc bricht das Ziehen ab; Rückgängig (Ctrl+Z) macht jede Aktion rückgängig. Ein
+Klick auf die Palette fügt weiterhin nach dem gewählten Element ein.
+
 ## Last
 
 Die Last (der aktive Datenpunkt, standardmässig DP1) kann sein:

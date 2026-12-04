@@ -4,6 +4,14 @@ The network is built from the load towards the source. A series element moves th
 constant-r circle; a shunt element moves it along a constant-g circle. Each element draws its trajectory
 on the chart, sampled from zero to its value.
 
+## Editing the schematic
+
+Drag an element from the palette onto the schematic: a bar shows where it will be inserted. Dropping it on the
+middle of an element replaces that element (the same kind keeps its values and only changes connection).
+Drag an element of the schematic to move it, or out of the schematic to delete it. The selected element also
+has a × button. Esc cancels a drag; Undo (Ctrl+Z) reverts any of these. A click on the palette still inserts
+after the selected element.
+
 ## Load
 
 The load (the active data point, DP1 by default) can be:

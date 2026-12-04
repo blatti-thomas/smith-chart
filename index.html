@@ -350,6 +350,14 @@ body.schem-v .plots { grid-column: 1 / -1; grid-row: 3; }
 .s-hit:hover { fill: var(--wash); }
 .s-hit.sel { fill: var(--wash-2); stroke: var(--ink-2); stroke-width: 1; }
 .s-off { opacity: 0.4; }
+.s-hit[data-node]:not([data-node="0"]) { cursor: grab; touch-action: none; }
+.s-del { cursor: pointer; }
+.s-del circle { fill: var(--panel); stroke: var(--ink-2); }
+.s-del path { stroke: var(--ink); stroke-width: 1.5; }
+.palette button[data-add] { cursor: grab; touch-action: none; }
+.dnd-ghost { position: fixed; z-index: 60; pointer-events: none; padding: 2px 8px; font-size: 12px; background: var(--panel); border: 1px solid var(--ink-2); border-radius: 6px; }
+.dnd-bar { position: fixed; z-index: 59; pointer-events: none; background: var(--sweep); border-radius: 2px; }
+.s-hit.drop { fill: var(--wash-2); stroke: var(--sweep); stroke-width: 2; }
 .palette { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 8px; font-size: 12px; color: var(--ink-2); }
 .palette .grp { display: inline-flex; align-items: center; gap: 4px; }
 .btn.sm { height: 24px; padding: 0 8px; font-size: 12px; }
@@ -3879,6 +3887,24 @@ const SmithCore = (() => {
     }
   };
 
+  /** The list with element `from` moved to the insertion point `to` (0 … length,
+   *  counted before the move). */
+  const moveElement = (elements, from, to) => {
+    const out = elements.slice();
+    const [el] = out.splice(from, 1);
+    out.splice(to > from ? to - 1 : to, 0, el);
+    return out;
+  };
+
+  /** Element `el` replaced from the palette: the same kind keeps its values and
+   *  only changes connection (or stub end), another kind gets default values. */
+  const replaceElement = (el, kind, variant, project) => {
+    if (el.kind !== kind) return defaultElement(kind, variant, project);
+    if (kind === 'STUB') return { ...el, term: variant };
+    if (kind === 'RLC') return { ...el, conn: variant, topology: rlcTopology(variant) };
+    return kind === 'TL' || kind === 'XFMR' ? { ...el } : { ...el, conn: variant };
+  };
+
   /** The one value of an element that dragging its end point on the chart tunes. */
   const PRIMARY = { R: 'value', L: 'value', C: 'value', TL: 'deg', STUB: 'deg', XFMR: 'n' };
   const primaryKey = (el) => PRIMARY[el.kind] || null;
@@ -5378,7 +5404,7 @@ const SmithCore = (() => {
       lineLengths, rereferenceLine,
     },
     eng: { parse: parseEng, format: formatEng, formatCx },
-    net: { applyElement, branchOf, loadState, loadCovers, evaluate, solve, inputAt, frequencyList, sweep, groupDelay, trajectory, stepInfo, defaultElement, rlcTopology, splitRLC, primaryKey, tuneToward, rlcPartsOf, partLocus, inputLocus, nearestDip, MAX_MARKS, MAX_DPS, dataPointAt, loadImpedance, syncDataPoints, activateDataPoint, addDataPoint, removeDataPoint, bandFrequencies, bandReport, optParams, optimize },
+    net: { applyElement, branchOf, loadState, loadCovers, evaluate, solve, inputAt, frequencyList, sweep, groupDelay, trajectory, stepInfo, defaultElement, moveElement, replaceElement, rlcTopology, splitRLC, primaryKey, tuneToward, rlcPartsOf, partLocus, inputLocus, nearestDip, MAX_MARKS, MAX_DPS, dataPointAt, loadImpedance, syncDataPoints, activateDataPoint, addDataPoint, removeDataPoint, bandFrequencies, bandReport, optParams, optimize },
     match: { synthesize, assess, character, throughLine, stubLength },
     eseries: { values: (name) => E_SERIES[name], snap: snapValue, snapElements },
     amp: { figures: ampFigures, stabilityCircle, gainCircle, noiseCircle, noiseFigure, conjugateMatch, powerGains, deviceAt, table: ampTable },
@@ -6206,6 +6232,7 @@ const SmithChart = (() => {
 
     let hits = '';
     let body = '';
+    let dels = '';
     const gaps = [];
     const hit = (node, x0, w, label) => {
       hits += `<rect class="s-hit${state.selected === node ? ' sel' : ''}" x="${x0}" y="4" width="${w}" height="${H - 8}" rx="8" data-node="${node}" tabindex="0" role="button" aria-pressed="${state.selected === node}" aria-label="${esc(label)}"/>`;
@@ -6238,6 +6265,10 @@ const SmithChart = (() => {
         g += `<text class="s-val" x="${x}" y="${BOT + 18}" text-anchor="middle">${value}</text><text class="s-name" x="${x}" y="${TOP - 10}" text-anchor="middle">${nodeName(i + 1)}</text>`;
       }
       body += `<g class="${off.trim()}">${g}</g>`;
+      if (state.selected === i + 1) {
+        const cx = x + W / 2 - 12;
+        dels += `<g class="s-del" data-remove="${i}" role="button" aria-label="${esc(tr('Delete'))}"><circle cx="${cx}" cy="14" r="8"/><path d="M${cx - 3} 11l6 6M${cx + 3} 11l-6 6"/></g>`;
+      }
     });
 
     // load: an impedance box between the rails
@@ -6274,13 +6305,13 @@ const SmithChart = (() => {
       el.setAttribute('width', H + LEFT + RIGHT);
       el.setAttribute('height', total);
       el.setAttribute('viewBox', `0 0 ${H + LEFT + RIGHT} ${total}`);
-      el.innerHTML = `<g transform="matrix(0 1 -1 0 ${H + LEFT} 0)">${hits}<g pointer-events="none">${upright}</g></g>`;
+      el.innerHTML = `<g transform="matrix(0 1 -1 0 ${H + LEFT} 0)">${hits}<g pointer-events="none">${upright}</g>${dels}</g>`;
     } else {
       el.setAttribute('width', total);
       el.setAttribute('height', H);
       el.setAttribute('viewBox', `0 0 ${total} ${H}`);
       // the drawing sits above the hit areas but lets the pointer through to them
-      el.innerHTML = `${hits}<g pointer-events="none">${body}</g>`;
+      el.innerHTML = `${hits}<g pointer-events="none">${body}</g>${dels}`;
     }
     if (had != null) {
       const again = el.querySelector(`[data-node="${had}"]`);
@@ -6680,9 +6711,9 @@ const SmithChart = (() => {
 
   /* --- Network edits ---------------------------------------------------------------------- */
 
-  const addElement = (kind, variant) => {
+  const addElement = (kind, variant, where = null) => {
     change((p) => {
-      const at = state.selected >= 0 ? state.selected : p.elements.length;   // after the selected node
+      const at = where != null ? where : state.selected >= 0 ? state.selected : p.elements.length;   // after the selected node
       p.elements.splice(at, 0, net.defaultElement(kind, variant, p));
       state.selected = at + 1;
       state.slider.center = null;
@@ -6709,7 +6740,99 @@ const SmithChart = (() => {
   $('btn-flip').addEventListener('click', () => { state.flip = !state.flip; drawSchematic(); });
 
   const schem = $('schem');
+
+  /* Drag and drop: from the palette to insert or replace, inside the schematic to
+   * reorder, out of it to delete. Pointer events: the page already uses the HTML
+   * drag and drop for files. */
+  let dnd = null;
+  const dndEnd = () => {
+    if (!dnd) return;
+    for (const node of [dnd.ghost, dnd.bar]) if (node) node.remove();
+    for (const hit of schem.querySelectorAll('.drop')) hit.classList.remove('drop');
+    dnd = null;
+  };
+  /** What a release at (x, y) would do. */
+  const dropAt = (x, y) => {
+    const area = schem.parentElement.getBoundingClientRect();
+    if (x < area.left - 30 || x > area.right + 30 || y < area.top - 30 || y > area.bottom + 30) return dnd.from >= 0 ? { type: 'remove' } : null;
+    const vertical = prefs.schemVertical;
+    const dir = state.flip ? 1 : -1;                    // from the load towards the source
+    const cells = state.project.elements.map((_, i) => schem.querySelector(`.s-hit[data-node="${i + 1}"]`));
+    const rects = cells.map((c) => c.getBoundingClientRect());
+    const along = (r, u) => (vertical ? r.top + u * r.height : r.left + u * r.width);
+    const at = vertical ? y : x;
+    if (dnd.from < 0) {
+      // the middle half of an element: replace it
+      const over = rects.findIndex((r) => x >= r.left && x <= r.right && y >= r.top && y <= r.bottom && Math.abs(at - along(r, 0.5)) < (along(r, 1) - along(r, 0)) / 4);
+      if (over >= 0) return { type: 'replace', index: over, cell: cells[over] };
+    }
+    const to = rects.filter((r) => dir * (at - along(r, 0.5)) > 0).length;
+    const ref = to > 0 ? rects[to - 1] : rects[0] || schem.querySelector('.s-hit[data-node="0"]').getBoundingClientRect();
+    // the source-side edge of the element before the gap, or the load-side edge of the first one
+    const edge = along(ref, (to > 0 || !rects.length) === (dir > 0) ? 1 : 0);
+    return { type: 'insert', to, bar: vertical ? { left: ref.left, top: edge - 2, width: ref.width, height: 4 } : { left: edge - 2, top: ref.top, width: 4, height: ref.height } };
+  };
+  const dndMove = (ev) => {
+    if (!dnd) return;
+    if (!dnd.ghost) {
+      if (Math.hypot(ev.clientX - dnd.x, ev.clientY - dnd.y) < 5) return;
+      closePop();
+      dnd.ghost = document.body.appendChild(Object.assign(document.createElement('div'), { className: 'dnd-ghost' }));
+      dnd.bar = document.body.appendChild(Object.assign(document.createElement('div'), { className: 'dnd-bar' }));
+    }
+    for (const hit of schem.querySelectorAll('.drop')) hit.classList.remove('drop');
+    const drop = dropAt(ev.clientX, ev.clientY);
+    dnd.ghost.textContent = drop && drop.type === 'remove' ? `${tr('Delete')} ${dnd.label}` : dnd.label;
+    Object.assign(dnd.ghost.style, { left: `${ev.clientX + 12}px`, top: `${ev.clientY + 12}px` });
+    dnd.bar.hidden = !(drop && drop.type === 'insert');
+    if (drop && drop.type === 'insert') for (const [k, v] of Object.entries(drop.bar)) dnd.bar.style[k] = `${v}px`;
+    if (drop && drop.type === 'replace') drop.cell.classList.add('drop');
+  };
+  /** The click that follows a drag must not act. */
+  const swallowClick = () => {
+    const stop = (ev) => { ev.stopPropagation(); ev.preventDefault(); };
+    window.addEventListener('click', stop, { capture: true, once: true });
+    setTimeout(() => window.removeEventListener('click', stop, { capture: true }), 0);
+  };
+  const dndUp = (ev) => {
+    if (!dnd || !dnd.ghost) { dndEnd(); return; }
+    const drop = dropAt(ev.clientX, ev.clientY);
+    const { from, add } = dnd;
+    dndEnd();
+    swallowClick();
+    if (!drop) return;
+    if (drop.type === 'remove') removeElement(from);
+    else if (drop.type === 'replace') {
+      change((p) => { p.elements[drop.index] = net.replaceElement(p.elements[drop.index], add[0], add[1], p); state.selected = drop.index + 1; state.slider.center = null; });
+    } else if (from < 0) addElement(add[0], add[1], drop.to);
+    else if (drop.to !== from && drop.to !== from + 1) {
+      change((p) => { p.elements = net.moveElement(p.elements, from, drop.to); state.selected = (drop.to > from ? drop.to - 1 : drop.to) + 1; });
+    }
+  };
+  const dndStart = (ev, from, add, label) => {
+    if (ev.button !== 0) return;
+    dndEnd();
+    dnd = { x: ev.clientX, y: ev.clientY, from, add, label, ghost: null, bar: null };
+  };
+  $('palette').addEventListener('pointerdown', (ev) => {
+    const b = ev.target.closest('button[data-add]');
+    if (b) dndStart(ev, -1, b.dataset.add.split(':'), `${b.parentElement.getAttribute('aria-label').split(' ').length ? b.title || b.textContent : b.textContent}`);
+  });
+  schem.addEventListener('pointerdown', (ev) => {
+    const hit = ev.target.closest('[data-node]');
+    const node = hit ? Number(hit.dataset.node) : 0;
+    if (node > 0) { ev.preventDefault(); dndStart(ev, node - 1, null, nodeName(node)); }
+  });
+  document.addEventListener('pointermove', dndMove);
+  document.addEventListener('pointerup', dndUp);
+  document.addEventListener('pointercancel', dndEnd);
+  document.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Escape' && dnd) { ev.preventDefault(); ev.stopPropagation(); dndEnd(); swallowClick(); }
+  }, true);
+
   schem.addEventListener('click', (ev) => {
+    const del = ev.target.closest('[data-remove]');
+    if (del) { closePop(); removeElement(Number(del.dataset.remove)); return; }
     const hit = ev.target.closest('[data-node]');
     if (hit) edit(Number(hit.dataset.node), ev);
   });

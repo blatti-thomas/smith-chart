@@ -4,6 +4,14 @@ Le réseau se construit de la charge vers la source. Un élément série déplac
 cercle à r constant ; un élément parallèle la déplace le long d'un cercle à g constant. Chaque élément
 trace sa trajectoire sur l'abaque, échantillonnée de zéro à sa valeur.
 
+## Modifier le schéma
+
+Glissez un élément de la palette sur le schéma : une barre montre où il sera inséré. Déposé au milieu d'un
+élément, il le remplace (le même type garde ses valeurs et change seulement de montage). Glissez un élément
+du schéma pour le déplacer, ou hors du schéma pour le supprimer. L'élément sélectionné a aussi un bouton ×.
+Échap annule un glisser ; Annuler (Ctrl+Z) revient sur chacune de ces actions. Un clic sur la palette insère
+toujours après l'élément sélectionné.
+
 ## Charge
 
 La charge (le point de données actif, DP1 par défaut) peut être :

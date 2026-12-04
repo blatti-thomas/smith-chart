@@ -1068,6 +1068,17 @@ test('markers: nearest dip of a sweep, and the round trip of their frequencies',
   same(JSON.stringify(Core.io.normalizeProject(p).fmarks), JSON.stringify([869e6, 2.4e9]));
 });
 
+test('schematic editing: moving and replacing elements', () => {
+  const list = ['a', 'b', 'c', 'd'];
+  same(net.moveElement(list, 0, 3).join(''), 'bcad'); same(net.moveElement(list, 3, 0).join(''), 'dabc');
+  same(net.moveElement(list, 1, 4).join(''), 'acdb'); same(list.join(''), 'abcd');
+  const p = project(50, 1e9, c(50, 0), []);
+  const shunt = net.replaceElement({ kind: 'L', conn: 'series', value: 7e-9 }, 'L', 'shunt', p);
+  same(shunt.conn, 'shunt'); same(shunt.value, 7e-9);
+  same(net.replaceElement(shunt, 'C', 'series', p).kind, 'C');
+  same(net.replaceElement({ kind: 'STUB', term: 'open', deg: 12 }, 'STUB', 'short', p).deg, 12);
+});
+
 test('serialisation: a project with an open circuit survives the round trip', () => {
   const p = project(50, 869e6, OPEN, [L('series', 15e-9), TL(50, 90, 869e6)]);
   const back = io.parse(io.stringify(p));

@@ -4,6 +4,14 @@ La red se construye desde la carga hacia la fuente. Un elemento en serie desplaz
 de un círculo de r constante; un elemento en paralelo la desplaza a lo largo de un círculo de g constante.
 Cada elemento dibuja su trayectoria en la carta, muestreada de cero a su valor.
 
+## Modificar el esquema
+
+Arrastre un elemento de la paleta al esquema: una barra indica dónde se insertará. Soltado en el centro de un
+elemento, lo sustituye (el mismo tipo conserva sus valores y solo cambia de conexión). Arrastre un elemento
+del esquema para moverlo, o fuera del esquema para eliminarlo. El elemento seleccionado tiene además un botón
+×. Esc cancela el arrastre; Deshacer (Ctrl+Z) revierte cualquiera de estas acciones. Un clic en la paleta
+sigue insertando después del elemento seleccionado.
+
 ## Carga
 
 La carga (el punto de datos activo, DP1 por defecto) puede ser:
