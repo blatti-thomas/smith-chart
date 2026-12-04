@@ -387,7 +387,11 @@ body.schem-v .plots { grid-column: 1 / -1; grid-row: 3; }
 .p-cross { stroke: var(--muted); stroke-width: 1; }
 .p-dot { fill: var(--sweep); stroke: var(--surface); stroke-width: 2; }
 .p-read { fill: var(--ink); font-size: 11px; font-variant-numeric: tabular-nums; }
-.fmark { fill: var(--surface); stroke: currentColor; stroke-width: 2; }
+.fmark { fill: var(--surface); stroke: currentColor; stroke-width: 2; cursor: pointer; }
+.fmark.active { fill: var(--sweep); }
+.p-mark.active { stroke: var(--sweep); stroke-width: 2.5; stroke-dasharray: none; }
+.bands-table tr[data-mark] { cursor: pointer; }
+.bands-table tr[data-mark].active { background: var(--wash-2); }
 .p-mark { stroke: currentColor; stroke-width: 1; stroke-dasharray: 5 3; }
 .sweep-dot { fill: var(--sweep); stroke: var(--surface); stroke-width: 2; }
 
@@ -1325,6 +1329,7 @@ SmithI18n.register('fr', {
   'Format of plot {0}': 'Format du graphe {0}',
   '{0} versus frequency': '{0} en fonction de la fréquence',
   'Multi-band': 'Multi-bandes',
+  'Marker M{0} selected: f0 = {1}.': 'Marqueur M{0} sélectionné : f0 = {1}.',
   'Markers': 'Marqueurs',
   'At most {0} markers.': 'Au plus {0} marqueurs.',
   'Move to the nearest dip of the sweep': 'Aller au creux le plus proche du sweep',
@@ -1847,6 +1852,7 @@ SmithI18n.register('de', {
   'Format of plot {0}': 'Format von Diagramm {0}',
   '{0} versus frequency': '{0} über der Frequenz',
   'Multi-band': 'Mehrband',
+  'Marker M{0} selected: f0 = {1}.': 'Marker M{0} gewählt: f0 = {1}.',
   'Markers': 'Marker',
   'At most {0} markers.': 'Höchstens {0} Marker.',
   'Move to the nearest dip of the sweep': 'Zum nächsten Minimum des Durchlaufs springen',
@@ -2369,6 +2375,7 @@ SmithI18n.register('it', {
   'Format of plot {0}': 'Formato del grafico {0}',
   '{0} versus frequency': '{0} in funzione della frequenza',
   'Multi-band': 'Multibanda',
+  'Marker M{0} selected: f0 = {1}.': 'Marcatore M{0} selezionato: f0 = {1}.',
   'Markers': 'Marcatori',
   'At most {0} markers.': 'Al massimo {0} marcatori.',
   'Move to the nearest dip of the sweep': 'Vai al minimo più vicino dello sweep',
@@ -2891,6 +2898,7 @@ SmithI18n.register('es', {
   'Format of plot {0}': 'Formato del gráfico {0}',
   '{0} versus frequency': '{0} en función de la frecuencia',
   'Multi-band': 'Multibanda',
+  'Marker M{0} selected: f0 = {1}.': 'Marcador M{0} seleccionado: f0 = {1}.',
   'Markers': 'Marcadores',
   'At most {0} markers.': 'Como máximo {0} marcadores.',
   'Move to the nearest dip of the sweep': 'Ir al mínimo más cercano del barrido',
@@ -5899,6 +5907,13 @@ const SmithChart = (() => {
   /** Bands of the project that are drawn and assessed, or [] when they are off. */
   const activeBands = (p) => (p.bands && p.bands.on ? p.bands.list : []);
   const marksOf = (p) => p.fmarks || [];
+  /** The selected marker is the one at f0: the match starts from it. */
+  const isMarkActive = (p, k) => Math.abs(marksOf(p)[k] - p.f0) <= 1e-9 * p.f0;
+  /** New frequency for marker k; f0 follows the selected marker. */
+  const setMark = (p, k, f) => {
+    if (isMarkActive(p, k)) p.f0 = f;
+    p.fmarks[k] = f;
+  };
   const history = { undo: [], redo: [], key: null, time: 0 };
   /** Called after every change of the project (project folder: unsaved mark, auto-save). */
   let onEdit = () => {};
@@ -6177,7 +6192,7 @@ const SmithChart = (() => {
     });
     state.markPx.forEach((q, k) => {
       if (!q) return;
-      pts += `<path class="fmark" d="M${q.x.toFixed(1)} ${(q.y - 6).toFixed(1)}l6 6-6 6-6-6z"/>${placeLabel(boxes, q, `M${k + 1}`, '')}`;
+      pts += `<path class="fmark${isMarkActive(p, k) ? ' active' : ''}" d="M${q.x.toFixed(1)} ${(q.y - 8).toFixed(1)}l8 8-8 8-8-8z"/>${placeLabel(boxes, q, `M${k + 1}`, '')}`;
     });
     $('l-points').innerHTML = pts;
     state.nodePx = nodePx;
@@ -7032,6 +7047,11 @@ const SmithChart = (() => {
     change((p) => { p.fmarks = [...marksOf(p), f]; });
     return state.project.fmarks.length - 1;
   };
+  const selectMark = (k) => {
+    if (isMarkActive(state.project, k)) return;
+    change((p) => { p.f0 = p.fmarks[k]; });
+    say(tr('Marker M{0} selected: f0 = {1}.', k + 1, markText(state.project.f0)));
+  };
   /** Element tuned by dragging a marker: the selected one if it can be, else the last that can. */
   const markElement = () => {
     if (state.selected > 0 && dragKind(state.selected) === 'tune') return state.selected - 1;
@@ -7060,7 +7080,7 @@ const SmithChart = (() => {
     $('marks-table').innerHTML = list.length ? `<table class="bands-table"><thead><tr><th></th><th class="num">Z (Ω)</th><th class="num">RL</th><th class="num">VSWR</th></tr></thead><tbody>`
       + list.map((f, k) => {
         const m = net.inputAt(state.project, f);
-        return `<tr><td>M${k + 1}</td><td class="num">${esc(eng.formatCx(m.z, 3))}</td><td class="num">${esc(fmtRl(m.rl))}</td><td class="num">${esc(fmtVswr(m.vswr))}</td></tr>`;
+        return `<tr data-mark="${k}" class="${isMarkActive(state.project, k) ? 'active' : ''}"><td><button type="button" class="btn sm" aria-pressed="${isMarkActive(state.project, k)}">M${k + 1}</button></td><td class="num">${esc(eng.formatCx(m.z, 3))}</td><td class="num">${esc(fmtRl(m.rl))}</td><td class="num">${esc(fmtVswr(m.vswr))}</td></tr>`;
       }).join('') + '</tbody></table>' : '';
   };
   $('marks-box').addEventListener('input', (ev) => { if (ev.target.classList.contains('vf')) ev.target.dataset.dirty = '1'; });
@@ -7071,9 +7091,11 @@ const SmithChart = (() => {
     t.dataset.dirty = '';
     const v = eng.parse(t.value, 'Hz');
     if (!(v > 0 && Number.isFinite(v))) { t.setAttribute('aria-invalid', 'true'); return; }
-    change((p) => { p.fmarks[Number(m[1])] = v; });
+    change((p) => { setMark(p, Number(m[1]), v); });
   });
   $('marks-box').addEventListener('click', (ev) => {
+    const row = ev.target.closest('tr[data-mark]');
+    if (row) { selectMark(Number(row.dataset.mark)); return; }
     const t = ev.target.closest('button');
     if (!t) return;
     if (t.id === 'mk-add') addMark(state.project.f0);
@@ -7082,7 +7104,7 @@ const SmithChart = (() => {
       const k = Number(t.dataset.dip);
       if (!model.sweep) { say(tr('Turn on the frequency sweep first.'), true); return; }
       const f = net.nearestDip(model.sweep, state.project.fmarks[k]);
-      if (Number.isFinite(f)) change((p) => { p.fmarks[k] = f; });
+      if (Number.isFinite(f)) change((p) => { setMark(p, k, f); });
       else say(tr('No dip inside the sweep.'), true);
     }
   });
@@ -7275,7 +7297,7 @@ const SmithChart = (() => {
       if (f0 >= spec.start && f0 <= spec.stop) s += `<line class="p-f0" x1="${fx(f0).toFixed(1)}" x2="${fx(f0).toFixed(1)}" y1="${mg.t}" y2="${H - mg.b}"/><text class="p-tick" x="${(fx(f0) + 4).toFixed(1)}" y="${mg.t + 9}">f₀</text>`;
       marksOf(state.project).forEach((f, k) => {
         if (f < spec.start || f > spec.stop) return;
-        s += `<line class="p-mark" x1="${fx(f).toFixed(1)}" x2="${fx(f).toFixed(1)}" y1="${mg.t}" y2="${H - mg.b}"/><text class="p-tick" x="${(fx(f) + 4).toFixed(1)}" y="${H - mg.b - 4}">M${k + 1}</text>`;
+        s += `<line class="p-mark${isMarkActive(state.project, k) ? ' active' : ''}" x1="${fx(f).toFixed(1)}" x2="${fx(f).toFixed(1)}" y1="${mg.t}" y2="${H - mg.b}"/><text class="p-tick" x="${(fx(f) + 4).toFixed(1)}" y="${H - mg.b - 4}">M${k + 1}</text>`;
       });
       s += `<path class="p-line" clip-path="url(#clip-${pl.id})" d="${d}"/><text class="p-title" x="${mg.l}" y="14">${esc(fmt.title)}</text><g id="cur-${pl.id}"></g>`;
       const el = $(pl.id);
@@ -7320,6 +7342,7 @@ const SmithChart = (() => {
     el.addEventListener('pointerleave', () => setSweepIdx(-1));
     /* Press on a marker: move it. Press elsewhere: place a new one there. */
     let held = -1;
+    let pressed = null;      // x of a press on an existing marker that has not moved yet
     const place = (ev) => {
       const spec = state.project.sweep;
       const { W, mg } = plotGeo;
@@ -7334,18 +7357,23 @@ const SmithChart = (() => {
     el.addEventListener('pointerdown', (ev) => {
       if (ev.button !== 0 || !plotGeo || !model.sweep) return;
       const { x, f } = place(ev);
-      held = marksOf(state.project).findIndex((m) => Math.abs(plotGeo.fx(m) - x) <= 6);
+      // the nearest marker within 14 px is taken
+      const near = marksOf(state.project).map((m, k) => [Math.abs(plotGeo.fx(m) - x), k]).sort((a, b) => a[0] - b[0])[0];
+      held = near && near[0] <= 14 ? near[1] : -1;
+      pressed = held >= 0 ? x : null;
       if (held < 0) held = addMark(f);
       history.key = null;
       if (held >= 0) try { el.setPointerCapture(ev.pointerId); } catch (err) { /* no capture */ }
     });
     el.addEventListener('pointermove', (ev) => {
       if (held < 0 || !plotGeo || !model.sweep || !(ev.buttons & 1)) return;
-      const { f } = place(ev);
-      if (f > 0 && f !== state.project.fmarks[held]) change((p) => { p.fmarks[held] = f; }, `mark:${held}`);
+      const { x, f } = place(ev);
+      if (pressed != null && Math.abs(x - pressed) < 4) return;
+      pressed = null;
+      if (f > 0 && f !== state.project.fmarks[held]) change((p) => { setMark(p, held, f); }, `mark:${held}`);
     });
-    const release = () => { held = -1; history.key = null; };
-    el.addEventListener('pointerup', release);
+    const release = () => { held = -1; pressed = null; history.key = null; };
+    el.addEventListener('pointerup', () => { if (held >= 0 && pressed != null) selectMark(held); release(); });
     el.addEventListener('pointercancel', release);
   }
   $('btn-plots').addEventListener('click', () => setPanel('plots', !state.plots));
@@ -8040,7 +8068,16 @@ const SmithChart = (() => {
     const { x, y } = localXY(ev);
     const node = nearestNode(x, y);
     drag = { x, y, ox: state.view.ox, oy: state.view.oy, moved: false, id: ev.pointerId, node, kind: node >= 0 ? dragKind(node) : null };
-    const mark = node < 0 ? (state.markPx || []).findIndex((q) => q && Math.hypot(q.x - x, q.y - y) <= 9) : -1;
+    // a marker within 14 px wins over the curve, and over a point it is closer than,
+    // unless it is already selected (it then sits on the point at f0)
+    let mark = -1;
+    let dMark = 14;
+    (state.markPx || []).forEach((q, k) => {
+      const d = q ? Math.hypot(q.x - x, q.y - y) : Infinity;
+      if (d > dMark) return;
+      if (node >= 0 && (isMarkActive(state.project, k) || d >= Math.hypot(state.nodePx[node].x - x, state.nodePx[node].y - y))) return;
+      dMark = d; mark = k;
+    });
     if (mark >= 0) { drag.kind = 'mark'; drag.mark = mark; drag.element = markElement(); }
     try { svg.setPointerCapture(ev.pointerId); } catch (err) { /* no capture: the drag still works inside the chart */ }
     svg.focus({ preventScroll: true });
@@ -8097,6 +8134,7 @@ const SmithChart = (() => {
       const f = curveFrequencyAt(x, y);
       if (Number.isFinite(f)) addMark(f);
     } else if (!drag.moved && drag.kind === 'mark') {
+      selectMark(drag.mark);
       history.key = null;
     } else if (!drag.moved) {
       const node = nearestNode(x, y);

@@ -94,7 +94,8 @@ Frequenz an. Es zeigt für jeden Marker Z, Rückflussdämpfung und VSWR am Einga
 - Ziehen im Smith-Diagramm stimmt das gewählte Element (sonst das letzte abstimmbare) bei der Markerfrequenz
   ab. Die gestrichelte Kurve zeigt, wohin der Punkt kann; die anderen Marker folgen.
 
-f0 bleibt unverändert. Ein Marker in der Mitte passt diese Frequenz an, das Minimum kann aber etwas daneben
+Ein Klick auf einen Marker (Smith-Diagramm, Frequenzdiagramm oder Zeile im Feld) wählt ihn: f0 übernimmt seine
+Frequenz, Punkte und Anpassung arbeiten dort, und f0 folgt dem Marker. Rückgängig stellt das alte f0 her. Ein Marker in der Mitte passt diese Frequenz an, das Minimum kann aber etwas daneben
 liegen. Marker werden im Projekt gespeichert.
 
 ## Kreise

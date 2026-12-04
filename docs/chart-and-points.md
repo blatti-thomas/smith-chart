@@ -90,7 +90,8 @@ them and takes an exact frequency. The panel lists Z, return loss and VSWR at th
 - Drag a marker on the chart to tune the selected element (by default the last one that can be tuned) at the
   marker's frequency. The dashed curve shows where the point can go, and the other markers follow.
 
-f0 is not changed. Bringing a marker to the centre matches that frequency, but the bottom of the dip may sit
+Click a marker (chart, plot or its row in the panel) to select it: f0 takes its frequency, so the points and the
+matching work there, and f0 follows that marker when it moves. Undo restores the previous f0. Bringing a marker to the centre matches that frequency, but the bottom of the dip may sit
 slightly aside. Markers are saved in the project.
 
 ## Circles

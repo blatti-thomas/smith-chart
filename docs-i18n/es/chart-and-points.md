@@ -91,7 +91,8 @@ pérdida de retorno y VSWR en la entrada para cada marcador.
 - Arrastre un marcador en la carta para ajustar el elemento seleccionado (si no, el último ajustable) a su
   frecuencia. La curva discontinua muestra adónde puede ir el punto; los demás marcadores lo siguen.
 
-f0 no cambia. Llevar un marcador al centro adapta esa frecuencia, pero el fondo del mínimo puede quedar algo
+Un clic en un marcador (carta, gráfico o fila del panel) lo selecciona: f0 toma su frecuencia, los puntos y la
+adaptación trabajan ahí, y f0 lo sigue cuando se mueve. Deshacer restablece el f0 anterior. Llevar un marcador al centro adapta esa frecuencia, pero el fondo del mínimo puede quedar algo
 desplazado. Los marcadores se guardan en el proyecto.
 
 ## Círculos

@@ -93,7 +93,8 @@ Z, return loss e VSWR all'ingresso per ogni marcatore.
 - Trascina un marcatore sulla carta per regolare l'elemento selezionato (altrimenti l'ultimo regolabile) alla
   sua frequenza. La curva tratteggiata mostra dove può andare il punto; gli altri marcatori seguono.
 
-f0 non cambia. Portare un marcatore al centro adatta quella frequenza, ma il fondo del minimo può trovarsi
+Un clic su un marcatore (carta, grafico o riga del pannello) lo seleziona: f0 prende la sua frequenza, punti e
+adattamento lavorano lì, e f0 lo segue quando si sposta. Annulla ripristina il vecchio f0. Portare un marcatore al centro adatta quella frequenza, ma il fondo del minimo può trovarsi
 leggermente a lato. I marcatori sono salvati nel progetto.
 
 ## Cerchi

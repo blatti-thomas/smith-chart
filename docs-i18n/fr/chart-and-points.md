@@ -93,7 +93,8 @@ exacte. Il donne Z, return loss et VSWR à l'entrée pour chaque marqueur.
 - Glissez un marqueur sur l'abaque pour ajuster l'élément sélectionné (par défaut le dernier ajustable) à la
   fréquence du marqueur. La courbe en pointillé montre où le point peut aller, les autres marqueurs suivent.
 
-f0 ne change pas. Amener un marqueur au centre adapte cette fréquence, mais le fond du creux peut tomber
+Un clic sur un marqueur (abaque, graphe ou ligne du panneau) le sélectionne : f0 prend sa fréquence, les points
+et l’adaptation y travaillent, et f0 le suit quand il bouge. Annuler rétablit l’ancien f0. Amener un marqueur au centre adapte cette fréquence, mais le fond du creux peut tomber
 légèrement à côté. Les marqueurs sont enregistrés dans le projet.
 
 ## Cercles
