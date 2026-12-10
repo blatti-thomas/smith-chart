@@ -11,6 +11,19 @@ contextBridge.exposeInMainWorld('smithDesktop', {
   onUpdateState: (callback) => {
     ipcRenderer.on('update:state', (_event, state) => callback(state));
   },
+  // MCP (mcp-host.js): settings, and the requests of an agent that the page answers.
+  mcp: {
+    get: () => ipcRenderer.invoke('mcp:get'),
+    set: (patch) => ipcRenderer.invoke('mcp:set', patch),
+    // handler(message) returns a promise of the result; a rejection is sent back as an error
+    onRequest: (handler) => {
+      ipcRenderer.on('mcp:request', (_event, reqId, message) => {
+        Promise.resolve().then(() => handler(message))
+          .then((result) => ipcRenderer.invoke('mcp:reply', reqId, { ok: true, result }))
+          .catch((err) => ipcRenderer.invoke('mcp:reply', reqId, { ok: false, error: String((err && err.message) || err) }));
+      });
+    },
+  },
   newWindow: () => ipcRenderer.invoke('window:new'),
   // Project folder (project-files.js): every call answers { ok, ... } or { ok: false, error }.
   project: {

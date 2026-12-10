@@ -2,7 +2,8 @@
 const { app, BrowserWindow, Menu, ipcMain, shell } = require('electron');
 const path = require('path');
 const { setupUpdates } = require('./updater');
-const { setupProjectFiles } = require('./project-files');
+const { setupProjectFiles, sameDocument } = require('./project-files');
+const { setupMcp } = require('./mcp-host');
 
 const INDEX = path.join(__dirname, 'index.html');
 const PRELOAD = path.join(__dirname, 'preload.js');
@@ -77,7 +78,10 @@ app.whenReady().then(() => {
   }
   createWindow();
   setupUpdates(currentWindow);
-  setupProjectFiles({ windowOf: (contents) => BrowserWindow.fromWebContents(contents), isAppWindow: (win) => windows.has(win) });
+  const windowOf = (contents) => BrowserWindow.fromWebContents(contents);
+  const isAppWindow = (win) => windows.has(win);
+  const { rootOf } = setupProjectFiles({ windowOf, isAppWindow });
+  setupMcp({ windows: () => windows, isAppWindow, windowOf, rootOf, sameDocument, indexFile: INDEX, userData: app.getPath('userData') });
   // "New window" of the File menu: only the application page may ask for it.
   ipcMain.handle('window:new', (event) => {
     const win = BrowserWindow.fromWebContents(event.sender);

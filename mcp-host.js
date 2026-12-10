@@ -1,0 +1,262 @@
+'use strict';
+// MCP access to the desktop application.
+//
+// Three parts:
+// - mcp-bridge.js: the MCP server an agent starts (stdio, no dependency). It knows no tool: it
+//   asks the application for the list and forwards every call;
+// - this module, in the main process: a server on 127.0.0.1 (random port, token) that routes a
+//   request to the window it names and, while changes are not allowed, runs only the tools the
+//   page lists as read-only (the page is our own code: it is the authority on its tools);
+// - the tool registry (MCP_TOOLS) in index.html, one entry per tool, run by the page itself.
+//
+// The application writes the port and the token to ~/.smith-chart/mcp.json (readable by the user
+// only) and copies the bridge to ~/.smith-chart/mcp-bridge.js, so the command to give to an agent
+// does not change from one version to the next.
+//
+// Wire format, one JSON object per line, both ways:
+//   request  { id, token, op: 'list' | 'call', tool?, args?, window? }
+//   response { id, ok: true, result } or { id, ok: false, error }
+//
+// createMcpHost() runs without Electron, so tests.mjs checks the routing under plain Node.
+const crypto = require('crypto');
+const fs = require('fs');
+const net = require('net');
+const os = require('os');
+const path = require('path');
+
+const HOST = '127.0.0.1';
+const MAX_LINE = 32 * 1024 * 1024;       // a PNG comes back as base64
+const CALL_TIMEOUT_MS = 120 * 1000;      // the optimizer can take a while
+const SHARED_DIR = () => path.join(os.homedir(), '.smith-chart');
+
+const WINDOW_PROP = {
+  type: 'integer',
+  description: 'Window id (see list_windows). Default: the focused window, or the only one.',
+};
+/** The tool the host answers itself: which windows (projects) are open. */
+const HOST_TOOLS = [{
+  name: 'list_windows',
+  description: 'List the open windows of Smith Chart: id, project name, project folder. One window holds one project; pass its id as "window" to any other tool.',
+  inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+  write: false,
+}];
+
+const sameToken = (a, b) => {
+  const x = Buffer.from(String(a || ''));
+  const y = Buffer.from(String(b || ''));
+  return x.length === y.length && crypto.timingSafeEqual(x, y);
+};
+
+/** Routing and rules, without sockets.
+ *  windows(): [{ id, title, project (folder or null), focused }]
+ *  callWindow(id, message): promise of the answer of that window's page
+ *  getSettings(): { enabled, allowWrite } */
+function createMcpHost({ token, windows, callWindow, getSettings }) {
+  const pick = (wanted) => {
+    const list = windows();
+    if (wanted !== undefined && wanted !== null) {
+      const found = list.find((w) => w.id === wanted);
+      if (!found) throw new Error(`No window ${wanted}: use list_windows.`);
+      return found;
+    }
+    const chosen = list.find((w) => w.focused) || list[0];
+    if (!chosen) throw new Error('No window is open.');
+    return chosen;
+  };
+  const withWindowProp = (tool) => ({
+    ...tool,
+    inputSchema: {
+      ...tool.inputSchema,
+      properties: { window: WINDOW_PROP, ...((tool.inputSchema && tool.inputSchema.properties) || {}) },
+    },
+  });
+
+  return async function handle(req) {
+    const id = req && req.id;
+    try {
+      if (!req || typeof req !== 'object' || !sameToken(req.token, token)) throw new Error('Refused: wrong token.');
+      const settings = getSettings();
+      if (!settings.enabled) throw new Error('The MCP server is turned off in the settings of Smith Chart.');
+      if (req.op === 'list') {
+        let tools = [];
+        if (windows().length) {
+          const answer = await callWindow(pick(req.window).id, { op: 'list' });
+          tools = (answer.tools || []).map(withWindowProp);
+        }
+        return { id, ok: true, result: { tools: [...HOST_TOOLS, ...tools], allowWrite: Boolean(settings.allowWrite) } };
+      }
+      if (req.op === 'call') {
+        if (typeof req.tool !== 'string') throw new Error('Missing tool name.');
+        if (req.tool === 'list_windows') return { id, ok: true, result: windows().map(({ id: wid, title, project, focused }) => ({ id: wid, title, project, focused })) };
+        const args = req.args && typeof req.args === 'object' && !Array.isArray(req.args) ? { ...req.args } : {};
+        const target = pick(args.window !== undefined ? args.window : req.window);
+        delete args.window;
+        if (!settings.allowWrite) {
+          // changes are off: only a tool the page itself lists as read-only may run
+          const known = (await callWindow(target.id, { op: 'list' })).tools || [];
+          const tool = known.find((t) => t.name === req.tool);
+          if (!tool) throw new Error(`Unknown tool: ${req.tool}`);
+          if (tool.write !== false) throw new Error('Changes by agents are not allowed: the user turns this on in the settings of Smith Chart (MCP).');
+        }
+        const result = await callWindow(target.id, { op: 'call', tool: req.tool, args, allowWrite: Boolean(settings.allowWrite) });
+        return { id, ok: true, result };
+      }
+      throw new Error('Unknown request.');
+    } catch (err) {
+      return { id, ok: false, error: String((err && err.message) || err).split('\n')[0] };
+    }
+  };
+}
+
+/** Listens on the loopback interface; every line is one request. Resolves { port, close }. */
+function listen(handle, { port = 0 } = {}) {
+  const server = net.createServer((socket) => {
+    let buffer = '';
+    socket.setEncoding('utf8');
+    socket.on('error', () => socket.destroy());
+    socket.on('data', (chunk) => {
+      buffer += chunk;
+      if (buffer.length > MAX_LINE) { socket.destroy(); return; }
+      let cut;
+      while ((cut = buffer.indexOf('\n')) >= 0) {
+        const line = buffer.slice(0, cut);
+        buffer = buffer.slice(cut + 1);
+        if (!line.trim()) continue;
+        let req = null;
+        try { req = JSON.parse(line); } catch (err) { /* answered below */ }
+        Promise.resolve(handle(req)).then((res) => { if (!socket.destroyed) socket.write(`${JSON.stringify(res)}\n`); });
+      }
+    });
+  });
+  return new Promise((resolve, reject) => {
+    server.once('error', reject);
+    server.listen(port, HOST, () => {
+      const sockets = new Set();
+      server.on('connection', (s) => { sockets.add(s); s.on('close', () => sockets.delete(s)); });
+      resolve({
+        port: server.address().port,
+        close: () => new Promise((done) => { for (const s of sockets) s.destroy(); server.close(() => done()); }),
+      });
+    });
+  });
+}
+
+/** Writes `text` to `file` for the user only. */
+const writePrivate = (file, text) => {
+  fs.mkdirSync(path.dirname(file), { recursive: true, mode: 0o700 });
+  fs.writeFileSync(file, text, { mode: 0o600 });
+  try { fs.chmodSync(file, 0o600); } catch (err) { /* not supported on this system */ }
+};
+
+/** Quotes for the configuration snippets shown to the user. */
+const snippets = (bridge) => ({
+  claude: `claude mcp add smith-chart -- node ${JSON.stringify(bridge)}`,
+  codex: `[mcp_servers.smith-chart]\ncommand = "node"\nargs = [${JSON.stringify(bridge)}]`,
+  json: JSON.stringify({ mcpServers: { 'smith-chart': { command: 'node', args: [bridge] } } }, null, 2),
+});
+
+function setupMcp({ windows, isAppWindow, rootOf, windowOf, sameDocument, indexFile, userData }) {
+  const { BrowserWindow, app, ipcMain } = require('electron');
+  const settingsFile = path.join(userData, 'mcp-settings.json');
+  const readSettings = () => {
+    try {
+      const raw = JSON.parse(fs.readFileSync(settingsFile, 'utf8'));
+      return { enabled: raw.enabled === true, allowWrite: raw.allowWrite === true };
+    } catch (err) {
+      return { enabled: false, allowWrite: false };     // off until the user turns it on
+    }
+  };
+  let settings = readSettings();
+  let running = null;                                    // { port, close }
+  let token = null;
+  const pending = new Map();                             // request id -> { resolve, reject, timer, contentsId }
+  let nextId = 1;
+  const watched = new WeakSet();
+
+  const callWindow = (winId, message) => new Promise((resolve, reject) => {
+    const win = [...windows()].find((w) => !w.isDestroyed() && w.webContents.id === winId);
+    if (!win) { reject(new Error(`No window ${winId}.`)); return; }
+    if (win.webContents.isLoading()) { reject(new Error('The window is still loading: try again.')); return; }
+    const reqId = nextId++;
+    const timer = setTimeout(() => { pending.delete(reqId); reject(new Error('The window did not answer in time.')); }, CALL_TIMEOUT_MS);
+    pending.set(reqId, { resolve, reject, timer, contentsId: winId });
+    if (!watched.has(win)) {
+      watched.add(win);
+      const drop = () => {
+        for (const [k, e] of pending) if (e.contentsId === winId) { clearTimeout(e.timer); pending.delete(k); e.reject(new Error('The window was closed or reloaded.')); }
+      };
+      win.once('closed', drop);
+      win.webContents.on('did-start-navigation', (_e, _url, _inPlace, isMainFrame) => { if (isMainFrame) drop(); });
+    }
+    win.webContents.send('mcp:request', reqId, message);
+  });
+
+  const fromApp = (event) => {
+    const win = windowOf(event.sender);
+    const frame = event.senderFrame;
+    return Boolean(win && isAppWindow(win) && frame && frame === win.webContents.mainFrame && sameDocument(frame.url, indexFile));
+  };
+  ipcMain.handle('mcp:reply', (event, reqId, answer) => {
+    const entry = pending.get(reqId);
+    if (!entry || !fromApp(event) || event.sender.id !== entry.contentsId) return;
+    clearTimeout(entry.timer);
+    pending.delete(reqId);
+    if (answer && answer.ok) entry.resolve(answer.result);
+    else entry.reject(new Error((answer && answer.error) || 'The window refused the request.'));
+  });
+
+  const listWindows = () => {
+    const focused = BrowserWindow.getFocusedWindow();
+    return [...windows()].filter((w) => !w.isDestroyed()).map((w) => ({
+      id: w.webContents.id, title: w.getTitle(), project: rootOf(w.webContents.id) || null, focused: w === focused,
+    }));
+  };
+
+  const bridgeFile = path.join(SHARED_DIR(), 'mcp-bridge.js');
+  const start = async () => {
+    if (running) return;
+    token = crypto.randomBytes(32).toString('hex');
+    const handle = createMcpHost({ token, windows: listWindows, callWindow, getSettings: () => settings });
+    running = await listen(handle);
+    // the bridge inside the application archive cannot be run by an agent: keep a copy
+    fs.mkdirSync(SHARED_DIR(), { recursive: true, mode: 0o700 });
+    fs.copyFileSync(path.join(__dirname, 'mcp-bridge.js'), bridgeFile);
+    writePrivate(path.join(SHARED_DIR(), 'mcp.json'), JSON.stringify({ host: HOST, port: running.port, token, pid: process.pid, version: app.getVersion() }));
+  };
+  const stop = async () => {
+    const current = running;
+    running = null;
+    token = null;
+    try { fs.unlinkSync(path.join(SHARED_DIR(), 'mcp.json')); } catch (err) { /* already gone */ }
+    for (const [reqId, entry] of pending) { clearTimeout(entry.timer); entry.reject(new Error('The MCP server stopped.')); pending.delete(reqId); }
+    if (current) await current.close();
+  };
+  const state = () => ({
+    ...settings, running: Boolean(running), port: running ? running.port : 0, bridge: bridgeFile, snippets: snippets(bridgeFile),
+  });
+  let queue = Promise.resolve();                         // start and stop never overlap
+  const apply = () => {
+    queue = queue.catch(() => {}).then(async () => {
+      if (settings.enabled && !running) await start();
+      else if (!settings.enabled && running) await stop();
+    });
+    return queue;
+  };
+
+  ipcMain.handle('mcp:get', (event) => (fromApp(event) ? state() : null));
+  ipcMain.handle('mcp:set', async (event, patch) => {
+    if (!fromApp(event) || !patch || typeof patch !== 'object') return null;
+    const next = { ...settings };
+    if (typeof patch.enabled === 'boolean') next.enabled = patch.enabled;
+    if (typeof patch.allowWrite === 'boolean') next.allowWrite = patch.allowWrite;
+    settings = next;
+    fs.mkdirSync(userData, { recursive: true });
+    fs.writeFileSync(settingsFile, JSON.stringify(settings));
+    try { await apply(); } catch (err) { settings = { ...settings, enabled: false }; return { ...state(), error: String((err && err.message) || err) }; }
+    return state();
+  });
+  app.on('will-quit', () => { stop(); });
+  return apply().catch(() => { settings = { ...settings, enabled: false }; });
+}
+
+module.exports = { createMcpHost, listen, setupMcp, snippets, HOST_TOOLS, SHARED_DIR };

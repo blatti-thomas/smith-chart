@@ -19,6 +19,7 @@ nav = [
   { "Archivos y exportaciones" = "files-and-exports.md" },
   { "Ajustes" = "settings.md" },
   { "Actualizaciones de la aplicación" = "updates.md" },
+  { "Servidor MCP (agentes de IA)" = "mcp.md" },
   { "Limitaciones" = "limitations.md" },
 ]
 

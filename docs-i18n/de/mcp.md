@@ -1,0 +1,42 @@
+# MCP-Server (KI-Agenten)
+
+Die Desktop-Anwendung kann von einem KI-Agenten gesteuert werden (Claude Code, Codex, Antigravity, jeder Client des
+[Model Context Protocol](https://modelcontextprotocol.io)): Der Agent liest die offenen Projekte, ändert das
+Netzwerk, startet den Optimierer und holt die Exporte.
+
+## Einschalten
+
+1. **Einstellungen → MCP-Server**: *MCP-Server aktivieren* ankreuzen. Standardmässig ist er aus.
+2. *Agenten dürfen Projekte ändern* ankreuzen, wenn der Agent ein Projekt ändern darf. Ohne dies kann er nur lesen.
+3. Die Konfiguration für Ihren Agenten mit den Schaltflächen unter den Optionen kopieren und im Agenten einfügen:
+
+| Agent | Vorgehen |
+|---|---|
+| Claude Code | Den kopierten Befehl `claude mcp add smith-chart -- node …` ausführen |
+| Codex | Den kopierten Block in `~/.codex/config.toml` einfügen |
+| Antigravity und andere Clients | Das kopierte JSON in die `mcpServers` der MCP-Konfiguration einfügen (Antigravity: `~/.gemini/config/mcp_config.json`) |
+
+Der Agent braucht [Node.js](https://nodejs.org) 18 oder neuer, um die Bridge zu starten (`~/.smith-chart/mcp-bridge.js`,
+beim Start von der Anwendung kopiert).
+
+## Was der Agent tun kann
+
+Ein Fenster enthält ein Projekt: Der Agent listet die Fenster (`list_windows`) und nennt dasjenige, mit dem er arbeitet.
+
+| Werkzeug | Ändert das Projekt | Zweck |
+|---|---|---|
+| `list_windows`, `get_schema`, `get_project`, `get_results` | nein | Offene Fenster und Projekte, Projektformat, berechnete Werte (Z, Γ, VSWR, RL, Q, Bänder, Sweep) |
+| `export_data` | nein | Punkte, Sweep und Kreise (CSV), LTspice- und Smith-Netzlisten, Diagramm und Schaltbild (SVG), Diagramm (PNG), Link |
+| `set_project`, `update_project`, `add_element`, `update_element`, `remove_element` | ja | Das Projekt bearbeiten |
+| `optimize`, `import_measurement`, `undo`, `redo`, `save_project` | ja | Optimierer, gemessene Last, Verlauf, Speichern |
+
+Jede Änderung eines Agenten ist ein einziger Rückgängig-Schritt (`Strg+Z`).
+
+## Sicherheit
+
+- Der Server hört nur auf `127.0.0.1`, mit einem zufälligen Port und einem Token, die sich bei jedem Start ändern. Sie
+  werden in `~/.smith-chart/mcp.json` geschrieben, nur für Ihren Benutzer lesbar.
+- Ein Agent erhält nie einen Dateipfad: Die Exporte werden ihm zurückgegeben, ausserhalb des Projektordners wird nichts geschrieben.
+- Um die Anwendung von einem anderen Rechner oder von WSL aus zu erreichen, wenn sie unter Windows läuft,
+  `SMITH_MCP_HOST`, `SMITH_MCP_PORT` und `SMITH_MCP_TOKEN` in der Umgebung der Bridge setzen. Der Server hört weiterhin nur auf dem lokalen
+  Rechner: Von WSL aus funktioniert das nur mit gespiegeltem Netzwerk.

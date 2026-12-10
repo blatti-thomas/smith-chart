@@ -1,0 +1,42 @@
+# MCP server (AI agents)
+
+The desktop application can be driven by an AI agent (Claude Code, Codex, Antigravity, any client of the
+[Model Context Protocol](https://modelcontextprotocol.io)): the agent reads the open projects, edits the
+network, runs the optimizer and fetches the exports.
+
+## Turn it on
+
+1. **Settings → MCP server**: tick *Turn on the MCP server*. It is off by default.
+2. Tick *Allow agents to modify projects* if the agent may change a project. Without it, the agent can only read.
+3. Copy the configuration for your agent with the buttons below the options, and paste it into the agent:
+
+| Agent | What to do |
+|---|---|
+| Claude Code | Run the copied `claude mcp add smith-chart -- node …` command |
+| Codex | Paste the copied block into `~/.codex/config.toml` |
+| Antigravity and other clients | Paste the copied JSON into the `mcpServers` of the MCP configuration (Antigravity: `~/.gemini/config/mcp_config.json`) |
+
+The agent needs [Node.js](https://nodejs.org) 18 or later to start the bridge (`~/.smith-chart/mcp-bridge.js`, copied
+by the application at startup).
+
+## What the agent can do
+
+One window holds one project: the agent lists the windows (`list_windows`) and names the one it works on.
+
+| Tool | Changes the project | Purpose |
+|---|---|---|
+| `list_windows`, `get_schema`, `get_project`, `get_results` | no | Windows and projects open, format of a project, computed values (Z, Γ, VSWR, RL, Q, bands, sweep) |
+| `export_data` | no | Points, sweep and circles (CSV), LTspice and Smith netlists, chart and schematic (SVG), chart (PNG), link |
+| `set_project`, `update_project`, `add_element`, `update_element`, `remove_element` | yes | Edit the project |
+| `optimize`, `import_measurement`, `undo`, `redo`, `save_project` | yes | Optimizer, measured load, history, save |
+
+Each change by an agent is one undo step (`Ctrl+Z`).
+
+## Security
+
+- The server listens on `127.0.0.1` only, with a random port and a token that change at every start. They are
+  written to `~/.smith-chart/mcp.json`, readable by your user only.
+- An agent never gets a file path: exports come back to it, nothing is written outside the project folder.
+- To reach the application from another machine or from WSL when the application runs on Windows, set
+  `SMITH_MCP_HOST`, `SMITH_MCP_PORT` and `SMITH_MCP_TOKEN` in the environment of the bridge. The server still listens on
+  the local machine only: from WSL this works only with mirrored networking.

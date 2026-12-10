@@ -366,6 +366,9 @@ function setupProjectFiles({ windowOf, isAppWindow }) {
     const err = await shell.openPath(store.root);
     return err ? { ok: false, error: 'io', message: err } : { ok: true };
   });
+
+  // the folder open in a window, for the MCP window list
+  return { rootOf: (id) => (stores.has(id) ? stores.get(id).store.root : null) };
 }
 
 module.exports = {

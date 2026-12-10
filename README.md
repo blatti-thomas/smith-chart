@@ -68,7 +68,7 @@ You can also skip the installer: download the repository and open `index.html` i
 | File | Role |
 |---|---|
 | `index.html` | The complete tool, documentation included: open this file in a browser |
-| `tests.mjs` | Tests of the calculation engine: `node tests.mjs` (Node ≥ 18, no dependency) |
+| `tests.mjs` | Tests of the calculation engine and of the project folder: `node tests.mjs` (Node ≥ 18, no dependency) |
 | `i18n-check.mjs` | Checks that every UI string is translated in every language: `node i18n-check.mjs` |
 | `SPEC.md` | Specification: functions taken from Smith, added, excluded, and why |
 | `docs/screenshots/` | Images shown in this README |
@@ -76,6 +76,7 @@ You can also skip the installer: download the repository and open `index.html` i
 | `zensical.toml`, `zensical.<lang>.toml` | Documentation settings, one file per language |
 | `main.js`, `package.json` | Desktop wrapper (Electron) used to build the Windows, macOS and Linux apps |
 | `preload.js`, `project-files.js` | Bridge to the page, and project-folder access of the desktop app (writes only inside the open project folder) |
+| `mcp-host.js`, `mcp-bridge.js`, `tests-mcp.mjs` | MCP access for AI agents (Claude Code, Codex, Antigravity): local server in the app, stdio bridge, tests. See `docs/mcp.md` |
 
 ## Usage
 

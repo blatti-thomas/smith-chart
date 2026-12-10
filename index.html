@@ -676,6 +676,14 @@ body.dropping .chart-wrap, body.dropping #chart { outline: 2px dashed var(--mute
       <div class="row opt-lim"><label data-i18n-skip>Zc</label><input class="mini-input" id="pf-min-Z" placeholder="min" aria-label="Zc min" autocomplete="off" data-i18n-skip><input class="mini-input" id="pf-max-Z" placeholder="max" aria-label="Zc max" autocomplete="off" data-i18n-skip></div>
       <div class="row opt-lim"><label data-i18n-skip>n</label><input class="mini-input" id="pf-min-N" placeholder="min" aria-label="n min" autocomplete="off" data-i18n-skip><input class="mini-input" id="pf-max-N" placeholder="max" aria-label="n max" autocomplete="off" data-i18n-skip></div>
       <p class="info">Empty field: no limit. The series restricts the optimizer to preferred values.</p>
+      <div id="mcp-box" hidden>
+        <div class="sub-head">MCP server (AI agents)</div>
+        <label class="check"><input type="checkbox" id="pf-mcp"> Turn on the MCP server (Claude Code, Codex, Antigravity can read the open projects)</label>
+        <label class="check"><input type="checkbox" id="pf-mcp-write"> Allow agents to modify projects</label>
+        <p class="info" id="mcp-status"></p>
+        <div class="actions"><button type="button" class="btn sm" id="mcp-claude">Copy for Claude Code</button><button type="button" class="btn sm" id="mcp-codex">Copy for Codex</button><button type="button" class="btn sm" id="mcp-json">Copy JSON config</button></div>
+        <p class="info">Local only: the server listens on 127.0.0.1 and asks for a token. An agent's change is one undo step (Ctrl+Z). Node.js must be installed for the agent to start the bridge.</p>
+      </div>
       <p class="info">These settings, the display mode and the label choices are saved on this computer.</p>
       <div class="actions"><button type="button" class="btn sm" id="pf-reset">Reset to defaults</button></div>
     </details>
@@ -3045,6 +3053,17 @@ SmithI18n.register('fr', {
   'Project properties': 'Propriétés du projet',
   'Open project folder…': 'Ouvrir un dossier de projet…',
   'Show project folder': 'Afficher le dossier du projet',
+  'MCP server listening on 127.0.0.1:{0}.': 'Serveur MCP à l\'écoute sur 127.0.0.1:{0}.',
+  'MCP server off.': 'Serveur MCP arrêté.',
+  'Configuration copied.': 'Configuration copiée.',
+  'Copy failed.': 'Échec de la copie.',
+  'MCP server (AI agents)': 'Serveur MCP (agents IA)',
+  'Turn on the MCP server (Claude Code, Codex, Antigravity can read the open projects)': 'Activer le serveur MCP (Claude Code, Codex, Antigravity peuvent lire les projets ouverts)',
+  'Allow agents to modify projects': 'Autoriser les agents à modifier les projets',
+  'Copy for Claude Code': 'Copier pour Claude Code',
+  'Copy for Codex': 'Copier pour Codex',
+  'Copy JSON config': 'Copier la config JSON',
+  'Local only: the server listens on 127.0.0.1 and asks for a token. An agent\'s change is one undo step (Ctrl+Z). Node.js must be installed for the agent to start the bridge.': 'Local uniquement : le serveur écoute sur 127.0.0.1 et exige un jeton. Une modification d\'un agent est une seule étape d\'annulation (Ctrl+Z). Node.js doit être installé pour que l\'agent lance le pont.',
   'New window': 'Nouvelle fenêtre',
   'This project is already open in another window.': 'Ce projet est déjà ouvert dans une autre fenêtre.',
   'Create': 'Créer',
@@ -3088,6 +3107,17 @@ SmithI18n.register('de', {
   'Project properties': 'Projekteigenschaften',
   'Open project folder…': 'Projektordner öffnen…',
   'Show project folder': 'Projektordner anzeigen',
+  'MCP server listening on 127.0.0.1:{0}.': 'MCP-Server hört auf 127.0.0.1:{0}.',
+  'MCP server off.': 'MCP-Server aus.',
+  'Configuration copied.': 'Konfiguration kopiert.',
+  'Copy failed.': 'Kopieren fehlgeschlagen.',
+  'MCP server (AI agents)': 'MCP-Server (KI-Agenten)',
+  'Turn on the MCP server (Claude Code, Codex, Antigravity can read the open projects)': 'MCP-Server aktivieren (Claude Code, Codex, Antigravity können die offenen Projekte lesen)',
+  'Allow agents to modify projects': 'Agenten dürfen Projekte ändern',
+  'Copy for Claude Code': 'Für Claude Code kopieren',
+  'Copy for Codex': 'Für Codex kopieren',
+  'Copy JSON config': 'JSON-Konfiguration kopieren',
+  'Local only: the server listens on 127.0.0.1 and asks for a token. An agent\'s change is one undo step (Ctrl+Z). Node.js must be installed for the agent to start the bridge.': 'Nur lokal: Der Server hört auf 127.0.0.1 und verlangt ein Token. Eine Änderung eines Agenten ist ein einziger Rückgängig-Schritt (Strg+Z). Node.js muss installiert sein, damit der Agent die Bridge starten kann.',
   'New window': 'Neues Fenster',
   'This project is already open in another window.': 'Dieses Projekt ist bereits in einem anderen Fenster geöffnet.',
   'Create': 'Anlegen',
@@ -3131,6 +3161,17 @@ SmithI18n.register('it', {
   'Project properties': 'Proprietà del progetto',
   'Open project folder…': 'Apri una cartella di progetto…',
   'Show project folder': 'Mostra la cartella del progetto',
+  'MCP server listening on 127.0.0.1:{0}.': 'Server MCP in ascolto su 127.0.0.1:{0}.',
+  'MCP server off.': 'Server MCP spento.',
+  'Configuration copied.': 'Configurazione copiata.',
+  'Copy failed.': 'Copia non riuscita.',
+  'MCP server (AI agents)': 'Server MCP (agenti IA)',
+  'Turn on the MCP server (Claude Code, Codex, Antigravity can read the open projects)': 'Attiva il server MCP (Claude Code, Codex, Antigravity possono leggere i progetti aperti)',
+  'Allow agents to modify projects': 'Consenti agli agenti di modificare i progetti',
+  'Copy for Claude Code': 'Copia per Claude Code',
+  'Copy for Codex': 'Copia per Codex',
+  'Copy JSON config': 'Copia la config JSON',
+  'Local only: the server listens on 127.0.0.1 and asks for a token. An agent\'s change is one undo step (Ctrl+Z). Node.js must be installed for the agent to start the bridge.': 'Solo in locale: il server ascolta su 127.0.0.1 e richiede un token. Una modifica di un agente è un solo passo di annullamento (Ctrl+Z). Node.js deve essere installato perché l\'agente avvii il bridge.',
   'New window': 'Nuova finestra',
   'This project is already open in another window.': 'Questo progetto è già aperto in un\'altra finestra.',
   'Create': 'Crea',
@@ -3174,6 +3215,17 @@ SmithI18n.register('es', {
   'Project properties': 'Propiedades del proyecto',
   'Open project folder…': 'Abrir una carpeta de proyecto…',
   'Show project folder': 'Mostrar la carpeta del proyecto',
+  'MCP server listening on 127.0.0.1:{0}.': 'Servidor MCP escuchando en 127.0.0.1:{0}.',
+  'MCP server off.': 'Servidor MCP apagado.',
+  'Configuration copied.': 'Configuración copiada.',
+  'Copy failed.': 'Error al copiar.',
+  'MCP server (AI agents)': 'Servidor MCP (agentes de IA)',
+  'Turn on the MCP server (Claude Code, Codex, Antigravity can read the open projects)': 'Activar el servidor MCP (Claude Code, Codex, Antigravity pueden leer los proyectos abiertos)',
+  'Allow agents to modify projects': 'Permitir que los agentes modifiquen los proyectos',
+  'Copy for Claude Code': 'Copiar para Claude Code',
+  'Copy for Codex': 'Copiar para Codex',
+  'Copy JSON config': 'Copiar la config JSON',
+  'Local only: the server listens on 127.0.0.1 and asks for a token. An agent\'s change is one undo step (Ctrl+Z). Node.js must be installed for the agent to start the bridge.': 'Solo local: el servidor escucha en 127.0.0.1 y exige un token. Un cambio de un agente es un único paso de deshacer (Ctrl+Z). Node.js debe estar instalado para que el agente inicie el puente.',
   'New window': 'Nueva ventana',
   'This project is already open in another window.': 'Este proyecto ya está abierto en otra ventana.',
   'Create': 'Crear',
@@ -9358,6 +9410,263 @@ const SmithChart = (() => {
   refreshMenus();
   // first start: no project in the link and, in the desktop application, no recent project
   if (!/^#p1\./.test(location.hash) && !(desktop && prefs.recent.length)) openProjectDialog('new');
+
+  /* --- MCP (desktop application only, see mcp-host.js and mcp-bridge.js) --------------------- */
+
+  // Every tool an agent can call is one entry of MCP_TOOLS: name, description, JSON schema of the
+  // arguments, write (true: refused unless the user allowed changes), covers (the FILE_ACTIONS
+  // entries it replaces), run(args). The bridge and the host know no tool: a new feature of the
+  // application is exposed by adding an entry here. tests.mjs fails when a FILE_ACTIONS entry is
+  // neither covered by a tool nor listed in MCP_NOT_EXPOSED with its reason.
+  const MCP_NOT_EXPOSED = {
+    'f-open': 'opens a file dialog: the user chooses what an agent may read',
+    'f-copy': 'writes to the clipboard of the user; export_data returns the image instead',
+  };
+  const MCP_SCHEMA_TEXT = [
+    'Units are SI: Hz, ohm, henry, farad, degrees. Complex numbers are { re, im }.',
+    'Project: { z0, f0, load, dps, dp, elements, markers, circles, sweep, amp, bands, fmarks, name, author, description }.',
+    'load: { kind: "z", z: {re, im} } | { kind: "rlc", topology: "series"|"parallel", r, l, c } | { kind: "table", points: [{ f, z }] }.',
+    'elements go from the load to the source, each with conn "series" or "shunt":',
+    '  { kind: "R"|"L"|"C", conn, value } (L and C may carry loss: { mode: "esr", esr } or { mode: "q", q, f });',
+    '  { kind: "RLC", conn, topology, r, l, c }; { kind: "TL", zc, deg, fref, er?, alpha?, alphaLaw? } (series line);',
+    '  { kind: "STUB", term: "open"|"short", zc, deg, fref, ... } (shunt stub); { kind: "XFMR", n } (ideal transformer).',
+    'Any element may carry off: true (bypassed) and opt: true (tuned by optimize).',
+    'sweep: { on, start, stop, points, scale: "lin"|"log" }. bands: { on, rlGoal, list: [{ start, stop }] } (return-loss goal in dB).',
+    'circles: { vswr: [..], gamma: [..], q: [..] }. fmarks: frequencies of the markers, Hz. Values the application cannot read are dropped or corrected.',
+  ].join('\n');
+  const mcpNumber = (v) => (typeof v === 'number' && !Number.isFinite(v) ? String(v) : v);
+  /** JSON-safe copy: Infinity and NaN become strings. */
+  const mcpClean = (x) => JSON.parse(JSON.stringify(x, (k, v) => mcpNumber(v)));
+  const mcpNode = (m, i) => {
+    const p = state.project;
+    return {
+      point: nodeName(i),
+      element: i === 0 ? describeLoad(p.load) : describe(p.elements[i - 1], p.f0),
+      z: m.z, y: m.y, gammaMag: m.mag, gammaAngDeg: m.ang, vswr: m.vswr, returnLossDb: m.rl, q: m.q,
+    };
+  };
+  const mcpResults = (withSweep) => {
+    const p = state.project;
+    const out = { f0: p.f0, z0: p.z0, nodes: model.nodes.map(mcpNode) };
+    if (model.bands) out.bands = { goalDb: p.bands.rlGoal, report: model.bands.report.map((r, k) => ({ band: k + 1, start: p.bands.list[k].start, stop: p.bands.list[k].stop, minReturnLossDb: r.rlMin, maxVswr: r.vswrMax, worstFrequency: r.fWorst })) };
+    if (withSweep && model.sweep) out.sweep = model.sweep.map((m) => ({ f: m.f, z: m.z, gammaMag: m.mag, gammaAngDeg: m.ang, vswr: m.vswr, returnLossDb: m.rl, q: m.q }));
+    return mcpClean(out);
+  };
+  /** Applies an edit to a copy of the project, lets the application check it, then one undo step. */
+  const mcpEdit = (mutate) => {
+    const copy = io.parse(io.stringify(state.project));
+    mutate(copy);
+    const next = io.normalizeProject(copy);
+    state.selected = -1;
+    change(() => { state.project = next; });
+    return mcpResults(false);
+  };
+  const mcpIndex = (args, max) => {
+    const i = args.index;
+    if (!Number.isInteger(i) || i < 0 || i >= max) throw new Error(`index must be an integer from 0 to ${max - 1} (elements go from the load to the source).`);
+    return i;
+  };
+  const mcpBase64 = (blob) => new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result).split(',')[1]);
+    reader.onerror = () => reject(new Error('Cannot encode the image.'));
+    reader.readAsDataURL(blob);
+  });
+  const MCP_EXPORTS = {
+    points_csv: () => pointsCsv(),
+    sweep_csv: () => { if (!model.sweep) throw new Error('The frequency sweep is off: turn it on with update_project (sweep.on).'); return sweepCsv(); },
+    circles_csv: () => io.circlesCsv(state.project),
+    cir: () => io.toCir(state.project),
+    ckt: () => io.toCkt(state.project),
+    chart_svg: () => chartSvg().text,
+    schematic_svg: () => standaloneSvg($('schem'), '.s-hit', '--panel').text,
+    link: () => { const frag = linkOf(); if (!frag) throw new Error('Project too large for a link.'); return `${location.href.split('#')[0]}#${frag}`; },
+  };
+  const MCP_OBJ = { type: 'object' };
+  const MCP_TOOLS = [
+    {
+      name: 'get_schema', write: false, covers: [],
+      description: 'Describes the project format (units, load, elements, sweep, bands). Read it before editing a project.',
+      inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+      run: () => ({ _mcp: [{ type: 'text', text: MCP_SCHEMA_TEXT }] }),
+    },
+    {
+      name: 'get_project', write: false, covers: [],
+      description: 'The whole project of the window as JSON (see get_schema), with its name and unsaved state.',
+      inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+      run: () => mcpClean({ name: projectFile.name, folder: projectFile.dir || null, unsaved: projectFile.dirty, project: state.project }),
+    },
+    {
+      name: 'get_results', write: false, covers: [],
+      description: 'Computed values: impedance, admittance, reflection coefficient, VSWR, return loss and Q at every point of the network at f0, the report of the bands, and optionally the whole frequency sweep.',
+      inputSchema: { type: 'object', properties: { sweep: { type: 'boolean', description: 'Also return the sweep samples (up to 2001).' } }, additionalProperties: false },
+      run: (args) => mcpResults(args.sweep === true),
+    },
+    {
+      name: 'set_project', write: true, covers: [],
+      description: 'Replaces the whole project (format of get_project). One undo step. Values the application cannot read are dropped or corrected: check the result.',
+      inputSchema: { type: 'object', properties: { project: { ...MCP_OBJ, description: 'The project, as in get_project.project.' } }, required: ['project'], additionalProperties: false },
+      run: (args) => {
+        const next = io.normalizeProject(args.project);
+        state.selected = -1;
+        change(() => { state.project = next; });
+        return mcpResults(false);
+      },
+    },
+    {
+      name: 'update_project', write: true, covers: [],
+      description: 'Changes top-level fields of the project (z0, f0, load, sweep, bands, circles, markers, fmarks, amp, name, author, description) by replacing each field given. One undo step.',
+      inputSchema: { type: 'object', properties: { patch: { ...MCP_OBJ, description: 'Fields to replace, e.g. { "f0": 868e6, "sweep": { "on": true, "start": 8e8, "stop": 9e8, "points": 101, "scale": "lin" } }.' } }, required: ['patch'], additionalProperties: false },
+      run: (args) => {
+        if (!args.patch || typeof args.patch !== 'object' || Array.isArray(args.patch)) throw new Error('patch must be an object.');
+        if ('elements' in args.patch) throw new Error('Use add_element, update_element, remove_element or set_project for the elements.');
+        return mcpEdit((p) => { Object.assign(p, args.patch); });
+      },
+    },
+    {
+      name: 'add_element', write: true, covers: [],
+      description: 'Adds an element with default values for the project (R, L, C, RLC, TL, STUB, XFMR), then sets the fields of "values" if given. variant: "series" or "shunt" (R, L, C, RLC); "open" or "short" (STUB); ignored for TL and XFMR. index: position from the load (default: at the end).',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          kind: { type: 'string', enum: ['R', 'L', 'C', 'RLC', 'TL', 'STUB', 'XFMR'] },
+          variant: { type: 'string', enum: ['series', 'shunt', 'open', 'short'] },
+          index: { type: 'integer', minimum: 0 },
+          values: { ...MCP_OBJ, description: 'Fields to set, e.g. { "value": 2.2e-9 }.' },
+        },
+        required: ['kind'],
+        additionalProperties: false,
+      },
+      run: (args) => mcpEdit((p) => {
+        const el = net.defaultElement(args.kind, args.variant || 'series', p);
+        if (!el) throw new Error('Unknown kind: use R, L, C, RLC, TL, STUB or XFMR.');
+        Object.assign(el, args.values && typeof args.values === 'object' ? args.values : {});
+        const at = args.index === undefined ? p.elements.length : mcpIndex({ index: args.index }, p.elements.length + 1);
+        p.elements.splice(at, 0, el);
+      }),
+    },
+    {
+      name: 'update_element', write: true, covers: [],
+      description: 'Changes fields of one element (index 0 is the element next to the load), e.g. { "value": 3.3e-12 } or { "off": true } or { "opt": true }.',
+      inputSchema: { type: 'object', properties: { index: { type: 'integer', minimum: 0 }, values: MCP_OBJ }, required: ['index', 'values'], additionalProperties: false },
+      run: (args) => mcpEdit((p) => {
+        const i = mcpIndex(args, p.elements.length);
+        if (!args.values || typeof args.values !== 'object') throw new Error('values must be an object.');
+        Object.assign(p.elements[i], args.values);
+      }),
+    },
+    {
+      name: 'remove_element', write: true, covers: [],
+      description: 'Removes one element (index 0 is the element next to the load).',
+      inputSchema: { type: 'object', properties: { index: { type: 'integer', minimum: 0 } }, required: ['index'], additionalProperties: false },
+      run: (args) => mcpEdit((p) => { p.elements.splice(mcpIndex(args, p.elements.length), 1); }),
+    },
+    {
+      name: 'optimize', write: true, covers: [],
+      description: 'Runs the optimizer: finds the values of the elements marked opt: true that maximize the worst return loss over all the bands. Needs at least one band and one such element. Applied as one undo step only if it improves; returns the worst return loss before and after.',
+      inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+      run: () => {
+        const p = state.project;
+        const bands = p.bands ? p.bands.list : [];
+        const indices = optimisable(p);
+        if (!bands.length) throw new Error('Add at least one band (update_project, bands).');
+        if (!indices.length) throw new Error('Set opt: true on at least one element (update_element).');
+        const r = net.optimize(p, { bands, indices, limits: prefs.optLimits, series: prefs.optSeries });
+        if (r.reason) throw new Error(r.reason);
+        const worst = (list) => Math.min(...list.map((x) => x.rlMin));
+        const before = worst(r.before);
+        const after = worst(r.after);
+        const forced = (r.outOfRange || r.ideal) && r.changes.length;
+        if (!forced && !(after > before + 1e-9)) return mcpClean({ applied: false, worstReturnLossDbBefore: before, note: 'No improvement found.' });
+        change((q) => { q.elements = r.elements; bandsOf(q).on = true; });
+        return mcpClean({ applied: true, worstReturnLossDbBefore: before, worstReturnLossDbAfter: after, ...mcpResults(false) });
+      },
+    },
+    {
+      name: 'undo', write: true, covers: [],
+      description: 'Undoes the last change of the window (also the changes of the user).',
+      inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+      run: () => { undo(); return mcpResults(false); },
+    },
+    {
+      name: 'redo', write: true, covers: [],
+      description: 'Redoes the last undone change.',
+      inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+      run: () => { redo(); return mcpResults(false); },
+    },
+    {
+      name: 'export_data', write: false, covers: ['f-svg', 'f-png', 'f-schem', 'f-points', 'f-sweep', 'f-circles', 'f-cir', 'f-ckt', 'f-link'],
+      description: 'An export of the project, returned to you (nothing is written to disk): points_csv, sweep_csv, circles_csv, cir (LTspice), ckt (Smith format), chart_svg, schematic_svg, chart_png (image), link (shareable address).',
+      inputSchema: { type: 'object', properties: { format: { type: 'string', enum: [...Object.keys(MCP_EXPORTS), 'chart_png'] } }, required: ['format'], additionalProperties: false },
+      run: async (args) => {
+        if (args.format === 'chart_png') return { _mcp: [{ type: 'image', data: await mcpBase64(await svgToPng(chartSvg())), mimeType: 'image/png' }] };
+        const make = MCP_EXPORTS[args.format];
+        if (!make) throw new Error(`Unknown format: ${args.format}`);
+        return { _mcp: [{ type: 'text', text: make() }] };
+      },
+    },
+    {
+      name: 'import_measurement', write: true, covers: ['f-import'],
+      description: 'Uses a measurement as the load: the text of a Touchstone file (.s1p, .s2p), a CITI file or an impedance table (CSV). name is the file name, which tells the format apart.',
+      inputSchema: { type: 'object', properties: { text: { type: 'string' }, name: { type: 'string', description: 'File name with its extension, e.g. antenna.s1p' } }, required: ['text', 'name'], additionalProperties: false },
+      run: (args) => {
+        if (typeof args.text !== 'string' || typeof args.name !== 'string') throw new Error('text and name must be strings.');
+        importDataText(args.text, args.name.slice(0, 200));
+        return mcpResults(false);
+      },
+    },
+    {
+      name: 'save_project', write: true, covers: ['f-save'],
+      description: 'Saves the project in its folder (Name.json and the exports). The project must already have a folder: the application saves by itself a moment after every change.',
+      inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+      run: async () => {
+        if (!projectFile.name || !projectFile.dir) throw new Error('This project has no folder yet: the user creates it in the application (File, New project).');
+        await saveProject();
+        return { saved: true, folder: projectFile.dir };
+      },
+    },
+  ];
+
+  if (desktop && desktop.mcp) {
+    const byName = new Map(MCP_TOOLS.map((t) => [t.name, t]));
+    desktop.mcp.onRequest(async (message) => {
+      if (message.op === 'list') {
+        return { tools: MCP_TOOLS.map(({ name, description, inputSchema, write }) => ({ name, description: write ? `${description} (changes the project)` : description, inputSchema, write })) };
+      }
+      const tool = byName.get(message.tool);
+      if (!tool) throw new Error(`Unknown tool: ${message.tool}`);
+      if (tool.write && !message.allowWrite) throw new Error('Changes by agents are not allowed: the user turns this on in the settings of Smith Chart (MCP).');
+      return tool.run(message.args || {});
+    });
+
+    /* Settings: the main process keeps them (mcp-settings.json), the page only shows them. */
+    const mcpBox = $('mcp-box');
+    mcpBox.hidden = false;
+    let mcpState = null;
+    const showMcp = (s) => {
+      if (!s) return;
+      mcpState = s;
+      $('pf-mcp').checked = s.enabled;
+      $('pf-mcp-write').checked = s.allowWrite;
+      $('pf-mcp-write').disabled = !s.enabled;
+      for (const id of ['mcp-claude', 'mcp-codex', 'mcp-json']) $(id).disabled = !s.running;
+      $('mcp-status').textContent = s.running ? tr('MCP server listening on 127.0.0.1:{0}.', s.port) : tr('MCP server off.');
+    };
+    desktop.mcp.get().then(showMcp);
+    const setMcp = async (patch) => {
+      const s = await desktop.mcp.set(patch);
+      showMcp(s);
+      if (s && s.error) say(s.error, true);
+    };
+    $('pf-mcp').addEventListener('change', (ev) => setMcp({ enabled: ev.target.checked }));
+    $('pf-mcp-write').addEventListener('change', (ev) => setMcp({ allowWrite: ev.target.checked }));
+    for (const [id, key] of [['mcp-claude', 'claude'], ['mcp-codex', 'codex'], ['mcp-json', 'json']]) {
+      $(id).addEventListener('click', async () => {
+        if (!mcpState) return;
+        say((await copyText(mcpState.snippets[key])) ? tr('Configuration copied.') : tr('Copy failed.'), false);
+      });
+    }
+  }
 
   /* --- Updates (desktop application only, see updater.js) ------------------------------------ */
 
