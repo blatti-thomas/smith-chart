@@ -9310,11 +9310,12 @@ const SmithChart = (() => {
       const { files, skipped } = await projectOutputs(name);
       if (desktop) {
         const failed = [];
+        let cause = null;                                  // why the first file was refused
         for (const f of files) {
           const res = await desktop.project.write(dir, f.path, f.data);
-          if (!res || !res.ok) failed.push(f.path);
+          if (!res || !res.ok) { failed.push(f.path); if (!cause) cause = res; }
         }
-        if (failed.includes(`${name}.json`)) { projectFile.failed = true; say(tr('Save failed: {0}', failed.join(', ')), true); return; }
+        if (failed.includes(`${name}.json`)) { projectFile.failed = true; say(tr('Save failed: {0}', `${failed.join(', ')} (${fileError(cause)})`), true); return; }
         projectFile.failed = false;
         saveSummary(`${name}/`, files.length - failed.length, [...failed, ...skipped]);
       } else {
