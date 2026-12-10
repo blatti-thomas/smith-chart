@@ -3090,6 +3090,7 @@ SmithI18n.register('fr', {
   'Open project folder…': 'Ouvrir un dossier de projet…',
   'Show project folder': 'Afficher le dossier du projet',
   'Clear recent projects': 'Vider les projets récents',
+  'Project renamed to "{0}".': 'Projet renommé en « {0} ».',
   'MCP server listening on 127.0.0.1:{0}.': 'Serveur MCP à l\'écoute sur 127.0.0.1:{0}.',
   'MCP server off.': 'Serveur MCP arrêté.',
   'Configuration copied.': 'Configuration copiée.',
@@ -3145,6 +3146,7 @@ SmithI18n.register('de', {
   'Open project folder…': 'Projektordner öffnen…',
   'Show project folder': 'Projektordner anzeigen',
   'Clear recent projects': 'Zuletzt geöffnete Projekte leeren',
+  'Project renamed to "{0}".': 'Projekt umbenannt in „{0}“.',
   'MCP server listening on 127.0.0.1:{0}.': 'MCP-Server hört auf 127.0.0.1:{0}.',
   'MCP server off.': 'MCP-Server aus.',
   'Configuration copied.': 'Konfiguration kopiert.',
@@ -3200,6 +3202,7 @@ SmithI18n.register('it', {
   'Open project folder…': 'Apri una cartella di progetto…',
   'Show project folder': 'Mostra la cartella del progetto',
   'Clear recent projects': 'Svuota i progetti recenti',
+  'Project renamed to "{0}".': 'Progetto rinominato in «{0}».',
   'MCP server listening on 127.0.0.1:{0}.': 'Server MCP in ascolto su 127.0.0.1:{0}.',
   'MCP server off.': 'Server MCP spento.',
   'Configuration copied.': 'Configurazione copiata.',
@@ -3255,6 +3258,7 @@ SmithI18n.register('es', {
   'Open project folder…': 'Abrir una carpeta de proyecto…',
   'Show project folder': 'Mostrar la carpeta del proyecto',
   'Clear recent projects': 'Vaciar proyectos recientes',
+  'Project renamed to "{0}".': 'Proyecto renombrado a «{0}».',
   'MCP server listening on 127.0.0.1:{0}.': 'Servidor MCP escuchando en 127.0.0.1:{0}.',
   'MCP server off.': 'Servidor MCP apagado.',
   'Configuration copied.': 'Configuración copiada.',
@@ -9394,7 +9398,7 @@ const SmithChart = (() => {
     pj('path').textContent = projectDir && name ? `${projectDir.replace(/[\\/]+$/, '')}${sep}${name}${sep}` : '';
   };
   const checkName = () => {
-    const msg = projectMode === 'props' ? '' : io.checkProjectName(pj('name').value);
+    const msg = projectMode === 'props' && pj('name').value === projectFile.name ? '' : io.checkProjectName(pj('name').value);
     pj('name-msg').textContent = msg;
     if (msg) pj('name').setAttribute('aria-invalid', 'true'); else pj('name').removeAttribute('aria-invalid');
     showPath();
@@ -9408,7 +9412,6 @@ const SmithChart = (() => {
     $('project-title').textContent = { new: tr('New project'), save: tr('Save project'), props: tr('Project properties') }[mode];
     pj('ok').textContent = { new: tr('Create'), save: tr('Save'), props: tr('Apply') }[mode];
     pj('name').value = mode === 'new' ? '' : projectFile.name || p.name || '';
-    pj('name').readOnly = mode === 'props';
     pj('author').value = mode === 'new' ? '' : p.author || '';
     pj('desc').value = mode === 'new' ? '' : p.description || '';
     pj('z0').value = eng.format(prefs.z0, 'Ω', 6);
@@ -9455,6 +9458,22 @@ const SmithChart = (() => {
     const author = pj('author').value;
     const description = pj('desc').value;
     if (projectMode === 'props') {
+      if (name !== projectFile.name) {
+        let dir = projectFile.dir;
+        if (desktop && dir) {
+          await flushSave();                         // the last change is written under the old name
+          const res = await desktop.project.rename(dir, projectFile.name, name);
+          if (!res || !res.ok) { pj('msg').textContent = fileError(res); return; }
+          dir = res.dir;
+        }
+        dlgProject.close();
+        prefs.recent = prefs.recent.filter((d) => d !== projectFile.dir);
+        setProjectFile(name, dir);
+        change((p) => { p.name = name; p.author = author; p.description = description; });
+        if (desktop && dir) await saveProject();      // the exports are made again under the new name
+        else say(tr('Project renamed to "{0}".', name));
+        return;
+      }
       dlgProject.close();
       change((p) => { p.author = author; p.description = description; });
       return;

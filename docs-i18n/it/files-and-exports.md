@@ -6,6 +6,7 @@
 |---|---|
 | Salva (`Ctrl+S`) | Scrive la cartella del progetto (applicazione desktop) o la scarica come `Nome.zip` (browser) |
 | Apri (`Ctrl+O`) | Legge `Nome.json`; l'applicazione desktop apre anche una cartella di progetto |
+| Rinomina (File → Proprietà del progetto) | Cambia il nome del progetto: la cartella, `Nome.json` e le netlist vengono rinominati. Rifiutato se esiste già un progetto con quel nome nella stessa posizione |
 | Nuova finestra (`Ctrl+Maiusc+N`) | Applicazione desktop: apre un'altra finestra, un progetto per finestra. Un progetto già aperto in una finestra non viene aperto due volte: quella finestra passa in primo piano |
 | Copia il link | Codifica il progetto nell'indirizzo della pagina |
 

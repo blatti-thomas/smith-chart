@@ -2670,6 +2670,24 @@ test('project folder: the recent list can be cleared, and a deleted project fold
   ok(fs.existsSync(path.join(a, 'A.json')), 'file written');
 }));
 
+test('project folder: renaming the open project renames its folder, its JSON and its netlists', () => withTemp((tmp) => {
+  const store = files.createProjectStore({ stateFile: path.join(tmp, 'ud', 'recent.json') });
+  store.addParent(tmp);
+  const a = store.create(tmp, 'A').dir;
+  ok(store.write(a, 'A.json', '{}').ok && store.write(a, 'netlists/A.cir', 'x').ok && store.write(a, 'images/chart.svg', '<svg/>').ok);
+  fs.mkdirSync(path.join(tmp, 'Taken'));
+  same(store.rename(a, 'A', 'Taken').error, 'exists', 'name already used');
+  same(store.rename(a, 'A', 'a/b').error, 'name', 'invalid name');
+  same(store.rename(tmp, 'A', 'B').error, 'root', 'wrong folder');
+  const res = store.rename(a, 'A', 'B');
+  const b = path.join(tmp, 'B');
+  ok(res.ok && res.dir === b && store.root === b, 'renamed');
+  ok(!fs.existsSync(a), 'old folder gone');
+  ok(fs.existsSync(path.join(b, 'B.json')) && fs.existsSync(path.join(b, 'netlists', 'B.cir')) && fs.existsSync(path.join(b, 'images', 'chart.svg')), 'files followed');
+  ok(!store.recent().includes(a) && store.recent().includes(b), 'recent list updated');
+  ok(store.write(b, 'B.json', '{"x":1}').ok, 'writes go to the new folder');
+}));
+
 const total = passed + failures.length;
 console.log(`\n${total} tests: ${passed} passed, ${failures.length} failed`);
 if (failures.length) {

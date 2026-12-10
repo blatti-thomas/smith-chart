@@ -7,6 +7,7 @@
 | Save (`Ctrl+S`) | Writes the project folder (desktop app) or downloads it as `Name.zip` (browser) |
 | Open (`Ctrl+O`) | Reads `Name.json`; the desktop app also opens a project folder |
 | New window (`Ctrl+Shift+N`) | Desktop app: opens another window, one project per window. A project already open in a window is not opened twice: that window comes to the front |
+| Rename (File → Project properties) | Changes the project name: the folder, `Name.json` and the netlists are renamed. Refused if a project of that name already exists in the same location |
 | Copy link | Encodes the project in the page address |
 
 Saving is automatic in the desktop app: three seconds after the last change, `Name.json` is written again

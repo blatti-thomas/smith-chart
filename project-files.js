@@ -170,6 +170,13 @@ function createRecents({ stateFile = null } = {}) {
   return {
     list: () => [...list],
     has: (dir) => list.some((d) => sameFile(d, dir)),
+    remove(dir) {
+      list = list.filter((d) => !sameFile(d, dir));
+      if (stateFile) {
+        fs.mkdirSync(path.dirname(stateFile), { recursive: true });
+        writeAtomic(stateFile, JSON.stringify({ recent: list }, null, 2));
+      }
+    },
     clear() {
       list = [];
       if (stateFile) {
@@ -257,6 +264,28 @@ function createProjectStore({ stateFile = null, recents = null, isOpenElsewhere 
       if (!full) return { ok: false, error: 'path' };
       writeAtomic(full, data);
       return { ok: true };
+    },
+    /** Renames the open project: its folder becomes `newName/`, `oldName.json` becomes `newName.json`
+     *  and the netlists named after the project follow. The rest of the folder is kept as it is. */
+    rename(expected, oldName, newName) {
+      if (!root) return { ok: false, error: 'none' };
+      if (typeof expected !== 'string' || !expected || !sameFile(path.resolve(expected), root)) return { ok: false, error: 'root' };
+      if (!validName(newName) || !validName(oldName)) return { ok: false, error: 'name' };
+      const dir = path.join(path.dirname(root), newName);
+      const same = sameFile(dir, root);
+      if (!same && fs.existsSync(dir)) return { ok: false, error: 'exists' };
+      if (!same || dir !== root) fs.renameSync(root, dir);          // also changes the case of the name
+      const from = root;
+      root = dir;
+      shared.remove(from);
+      remember(dir);
+      for (const ext of ['.json', '.cir', '.ckt']) {
+        const rel = ext === '.json' ? [''] : ['netlists/'];
+        const src = path.join(dir, `${rel[0]}${oldName}${ext}`);
+        const dst = path.join(dir, `${rel[0]}${newName}${ext}`);
+        if (src !== dst && fs.existsSync(src) && (!fs.existsSync(dst) || sameFile(src, dst))) fs.renameSync(src, dst);
+      }
+      return { ok: true, dir };
     },
     close() {
       root = null;
@@ -370,6 +399,7 @@ function setupProjectFiles({ windowOf, isAppWindow }) {
     return res;
   });
   handle('project:close', ({ store }) => store.close());
+  handle('project:rename', ({ store }, expected, oldName, newName) => store.rename(expected, oldName, newName));
   handle('project:clear-recent', ({ store }) => store.clearRecent());
 
   handle('project:reveal', async ({ store }) => {

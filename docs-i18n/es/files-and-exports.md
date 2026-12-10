@@ -6,6 +6,7 @@
 |---|---|
 | Guardar (`Ctrl+S`) | Escribe la carpeta del proyecto (aplicación de escritorio) o la descarga como `Nombre.zip` (navegador) |
 | Abrir (`Ctrl+O`) | Lee `Nombre.json`; la aplicación de escritorio también abre una carpeta de proyecto |
+| Renombrar (Archivo → Propiedades del proyecto) | Cambia el nombre del proyecto: se renombran la carpeta, `Nombre.json` y las netlists. Se rechaza si ya existe un proyecto con ese nombre en la misma ubicación |
 | Nueva ventana (`Ctrl+Mayús+N`) | Aplicación de escritorio: abre otra ventana, un proyecto por ventana. Un proyecto ya abierto en una ventana no se abre dos veces: esa ventana pasa al primer plano |
 | Copiar el enlace | Codifica el proyecto en la dirección de la página |
 
