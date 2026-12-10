@@ -106,6 +106,12 @@ h1, h2 { margin: 0; font-weight: 600; }
   border-bottom: 1px solid var(--border);
 }
 .topbar h1 { font-size: 14px; margin-right: 4px; }
+.save-state { display: inline-flex; align-items: center; gap: 6px; max-width: 280px; font-size: 12px; color: var(--ink-2); white-space: nowrap; }
+.save-state b { overflow: hidden; text-overflow: ellipsis; color: var(--ink); font-weight: 600; }
+.save-state i { width: 8px; height: 8px; flex: none; border-radius: 50%; background: #2e9e5b; }
+.save-state[data-state="dirty"] i { background: #d89b1d; }
+.save-state[data-state="saving"] i { background: #4a86d8; }
+.save-state[data-state="error"] i { background: #d43b3b; }
 /* menu bar: a full line at the top of the bar */
 .menubar { flex: 0 0 100%; display: flex; gap: 2px; margin: -4px -6px 0; }
 .menubar > button { height: 26px; padding: 0 10px; border: 0; border-radius: 6px; background: transparent; color: var(--ink); font: inherit; cursor: pointer; }
@@ -123,6 +129,10 @@ h1, h2 { margin: 0; font-weight: 600; }
 dialog.sheet { width: min(860px, 94vw); max-height: 88vh; padding: 0; overflow: hidden; background: var(--panel); color: var(--ink); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 18px 60px rgba(0, 0, 0, 0.4); }
 dialog.sheet::backdrop { background: rgba(0, 0, 0, 0.45); }
 dialog.sheet.small { width: min(460px, 94vw); }
+/* settings window: the header stays, the body scrolls */
+#dlg-prefs[open] { display: flex; flex-direction: column; }
+.prefs-body { min-height: 0; padding: 4px 18px 18px; overflow-y: auto; }
+.prefs-body .row label { width: 150px; }
 /* new project window */
 .pj-form { display: grid; gap: 8px; max-height: calc(88vh - 56px); padding: 14px 16px 16px; overflow-y: auto; }
 .pj-form > label, .pj-row { display: grid; grid-template-columns: 120px minmax(0, 1fr); align-items: center; gap: 8px; color: var(--ink-2); }
@@ -507,13 +517,9 @@ body.dropping .chart-wrap, body.dropping #chart { outline: 2px dashed var(--mute
   <header class="topbar">
     <nav class="menubar" id="menubar" role="menubar" aria-label="Application menus" data-i18n-skip></nav>
     <h1>Smith Chart</h1>
+    <span class="save-state" id="save-state" data-i18n-skip hidden aria-live="polite"></span>
     <label class="field"><span>Z<sub>0</sub></span> <input id="in-z0" autocomplete="off" spellcheck="false" aria-label="Reference impedance Z0"></label>
     <label class="field" title="Design frequency f0: a measured or R-L-C load is taken at this frequency, and the match starts from that point. Double-click on the curve to choose it."><span data-i18n-skip>f<sub>0</sub> / f<sub>match</sub></span> <input id="in-f0" autocomplete="off" spellcheck="false" aria-label="Design frequency"></label>
-    <div class="seg" id="seg-mode" role="group" aria-label="Displayed planes">
-      <button type="button" data-mode="z">Z</button>
-      <button type="button" data-mode="y">Y</button>
-      <button type="button" data-mode="zy">Z + Y</button>
-    </div>
     <div class="seg" id="seg-units" role="group" aria-label="Chart graduations">
       <button type="button" data-units="norm" title="Normalized graduations">z, y</button>
       <button type="button" data-units="abs" title="Graduations in ohms and siemens">Ω, mS</button>
@@ -645,48 +651,6 @@ body.dropping .chart-wrap, body.dropping #chart { outline: 2px dashed var(--mute
       <summary>Amplifier (S-parameters)</summary>
       <div id="amp-box" data-i18n-skip></div>
     </details>
-    <details class="card ed" id="card-prefs" data-tab="file" open>
-      <summary>Settings</summary>
-      <div class="sub-head">New project</div>
-      <div class="row"><label for="pf-z0">Z<sub>0</sub></label><input class="mini-input" id="pf-z0" autocomplete="off"></div>
-      <div class="row"><label for="pf-f0">f<sub>0</sub></label><input class="mini-input" id="pf-f0" autocomplete="off"></div>
-      <div class="sub-head">Display</div>
-      <label class="check"><input type="checkbox" id="pf-vertical"> Vertical schematic</label>
-      <label class="check"><input type="checkbox" id="pf-extended"> Extended chart (r &lt; 0, up to |Γ| = 2)</label>
-      <div class="row"><label for="pf-shunt">Shunt or parallel wording</label><select id="pf-shunt" data-i18n-skip></select></div>
-      <div class="sub-head">Colors</div>
-      <div class="row"><label for="pc-z">Z plane</label><input type="color" id="pc-z"></div>
-      <div class="row"><label for="pc-y">Y plane</label><input type="color" id="pc-y"></div>
-      <div class="row"><label for="pc-sweep">Sweep</label><input type="color" id="pc-sweep"></div>
-      <div class="row"><label for="pc-traj">Trajectories</label><input type="color" id="pc-traj"></div>
-      <div class="row"><label for="pc-ring">Circles</label><input type="color" id="pc-ring"></div>
-      <p class="info">The default colors were chosen to stay distinguishable with color-vision deficiency; "Reset to defaults" restores them.</p>
-      <div class="sub-head">Line widths</div>
-      <div class="row"><label for="pw-grid">Grid</label><input type="range" id="pw-grid" min="0.5" max="3" step="0.1"><output id="po-grid"></output></div>
-      <div class="row"><label for="pw-traj">Trajectories</label><input type="range" id="pw-traj" min="0.5" max="3" step="0.1"><output id="po-traj"></output></div>
-      <div class="row"><label for="pw-ring">Circles</label><input type="range" id="pw-ring" min="0.5" max="3" step="0.1"><output id="po-ring"></output></div>
-      <div class="row"><label for="pw-sweep">Sweep</label><input type="range" id="pw-sweep" min="0.5" max="3" step="0.1"><output id="po-sweep"></output></div>
-      <div class="sub-head">Defaults</div>
-      <div class="row"><label for="pf-slider">Slider</label><select id="pf-slider"><option value="0">Whole locus</option><option value="1.2">± 20 %</option><option value="2">÷ 2 … × 2</option><option value="10">÷ 10 … × 10</option></select></div>
-      <div class="row"><label for="pf-eseries">E series</label><select id="pf-eseries"><option>E12</option><option>E24</option><option>E96</option></select></div>
-      <div class="sub-head">Optimizer limits</div>
-      <div class="row opt-lim"><label data-i18n-skip>R</label><input class="mini-input" id="pf-min-R" placeholder="min" aria-label="R min" autocomplete="off" data-i18n-skip><input class="mini-input" id="pf-max-R" placeholder="max" aria-label="R max" autocomplete="off" data-i18n-skip><select id="pf-os-R" aria-label="R series" data-i18n-skip></select></div>
-      <div class="row opt-lim"><label data-i18n-skip>L</label><input class="mini-input" id="pf-min-L" placeholder="min" aria-label="L min" autocomplete="off" data-i18n-skip><input class="mini-input" id="pf-max-L" placeholder="max" aria-label="L max" autocomplete="off" data-i18n-skip><select id="pf-os-L" aria-label="L series" data-i18n-skip></select></div>
-      <div class="row opt-lim"><label data-i18n-skip>C</label><input class="mini-input" id="pf-min-C" placeholder="min" aria-label="C min" autocomplete="off" data-i18n-skip><input class="mini-input" id="pf-max-C" placeholder="max" aria-label="C max" autocomplete="off" data-i18n-skip><select id="pf-os-C" aria-label="C series" data-i18n-skip></select></div>
-      <div class="row opt-lim"><label data-i18n-skip>Zc</label><input class="mini-input" id="pf-min-Z" placeholder="min" aria-label="Zc min" autocomplete="off" data-i18n-skip><input class="mini-input" id="pf-max-Z" placeholder="max" aria-label="Zc max" autocomplete="off" data-i18n-skip></div>
-      <div class="row opt-lim"><label data-i18n-skip>n</label><input class="mini-input" id="pf-min-N" placeholder="min" aria-label="n min" autocomplete="off" data-i18n-skip><input class="mini-input" id="pf-max-N" placeholder="max" aria-label="n max" autocomplete="off" data-i18n-skip></div>
-      <p class="info">Empty field: no limit. The series restricts the optimizer to preferred values.</p>
-      <div id="mcp-box" hidden>
-        <div class="sub-head">MCP server (AI agents)</div>
-        <label class="check"><input type="checkbox" id="pf-mcp"> Turn on the MCP server (Claude Code, Codex, Antigravity can read the open projects)</label>
-        <label class="check"><input type="checkbox" id="pf-mcp-write"> Allow agents to modify projects</label>
-        <p class="info" id="mcp-status"></p>
-        <div class="actions"><button type="button" class="btn sm" id="mcp-claude">Copy for Claude Code</button><button type="button" class="btn sm" id="mcp-codex">Copy for Codex</button><button type="button" class="btn sm" id="mcp-json">Copy JSON config</button></div>
-        <p class="info">Local only: the server listens on 127.0.0.1 and asks for a token. An agent's change is one undo step (Ctrl+Z). Node.js must be installed for the agent to start the bridge.</p>
-      </div>
-      <p class="info">These settings, the display mode and the label choices are saved on this computer.</p>
-      <div class="actions"><button type="button" class="btn sm" id="pf-reset">Reset to defaults</button></div>
-    </details>
     <details class="card ed" id="card-files" data-tab="file" open>
       <summary>Files and exports</summary>
       <div id="files-box">
@@ -755,6 +719,58 @@ body.dropping .chart-wrap, body.dropping #chart { outline: 2px dashed var(--mute
     <p>The desktop application is built with Electron.</p>
   </div>
 </dialog>
+<dialog class="sheet small" id="dlg-prefs" aria-labelledby="prefs-title">
+  <div class="sheet-head"><h2 id="prefs-title">Settings</h2><button type="button" class="btn sm" data-close>Close</button></div>
+  <div class="prefs-body ed" id="card-prefs">
+      <div class="sub-head">New project</div>
+      <div class="row"><label for="pf-z0">Z<sub>0</sub></label><input class="mini-input" id="pf-z0" autocomplete="off"></div>
+      <div class="row"><label for="pf-f0">f<sub>0</sub></label><input class="mini-input" id="pf-f0" autocomplete="off"></div>
+      <div class="sub-head">Display</div>
+      <div class="row"><label>Displayed planes</label>
+      <div class="seg" id="seg-mode" role="group" aria-label="Displayed planes">
+        <button type="button" data-mode="z">Z</button>
+        <button type="button" data-mode="y">Y</button>
+        <button type="button" data-mode="zy">Z + Y</button>
+      </div>
+      </div>
+      <label class="check"><input type="checkbox" id="pf-vertical"> Vertical schematic</label>
+      <label class="check"><input type="checkbox" id="pf-extended"> Extended chart (r &lt; 0, up to |Γ| = 2)</label>
+      <div class="row"><label for="pf-shunt">Shunt or parallel wording</label><select id="pf-shunt" data-i18n-skip></select></div>
+      <div class="sub-head">Colors</div>
+      <div class="row"><label for="pc-z">Z plane</label><input type="color" id="pc-z"></div>
+      <div class="row"><label for="pc-y">Y plane</label><input type="color" id="pc-y"></div>
+      <div class="row"><label for="pc-sweep">Sweep</label><input type="color" id="pc-sweep"></div>
+      <div class="row"><label for="pc-traj">Trajectories</label><input type="color" id="pc-traj"></div>
+      <div class="row"><label for="pc-ring">Circles</label><input type="color" id="pc-ring"></div>
+      <p class="info">The default colors were chosen to stay distinguishable with color-vision deficiency; "Reset to defaults" restores them.</p>
+      <div class="sub-head">Line widths</div>
+      <div class="row"><label for="pw-grid">Grid</label><input type="range" id="pw-grid" min="0.5" max="3" step="0.1"><output id="po-grid"></output></div>
+      <div class="row"><label for="pw-traj">Trajectories</label><input type="range" id="pw-traj" min="0.5" max="3" step="0.1"><output id="po-traj"></output></div>
+      <div class="row"><label for="pw-ring">Circles</label><input type="range" id="pw-ring" min="0.5" max="3" step="0.1"><output id="po-ring"></output></div>
+      <div class="row"><label for="pw-sweep">Sweep</label><input type="range" id="pw-sweep" min="0.5" max="3" step="0.1"><output id="po-sweep"></output></div>
+      <div class="sub-head">Defaults</div>
+      <div class="row"><label for="pf-slider">Slider</label><select id="pf-slider"><option value="0">Whole locus</option><option value="1.2">± 20 %</option><option value="2">÷ 2 … × 2</option><option value="10">÷ 10 … × 10</option></select></div>
+      <div class="row"><label for="pf-eseries">E series</label><select id="pf-eseries"><option>E12</option><option>E24</option><option>E96</option></select></div>
+      <div class="sub-head">Optimizer limits</div>
+      <div class="row opt-lim"><label data-i18n-skip>R</label><input class="mini-input" id="pf-min-R" placeholder="min" aria-label="R min" autocomplete="off" data-i18n-skip><input class="mini-input" id="pf-max-R" placeholder="max" aria-label="R max" autocomplete="off" data-i18n-skip><select id="pf-os-R" aria-label="R series" data-i18n-skip></select></div>
+      <div class="row opt-lim"><label data-i18n-skip>L</label><input class="mini-input" id="pf-min-L" placeholder="min" aria-label="L min" autocomplete="off" data-i18n-skip><input class="mini-input" id="pf-max-L" placeholder="max" aria-label="L max" autocomplete="off" data-i18n-skip><select id="pf-os-L" aria-label="L series" data-i18n-skip></select></div>
+      <div class="row opt-lim"><label data-i18n-skip>C</label><input class="mini-input" id="pf-min-C" placeholder="min" aria-label="C min" autocomplete="off" data-i18n-skip><input class="mini-input" id="pf-max-C" placeholder="max" aria-label="C max" autocomplete="off" data-i18n-skip><select id="pf-os-C" aria-label="C series" data-i18n-skip></select></div>
+      <div class="row opt-lim"><label data-i18n-skip>Zc</label><input class="mini-input" id="pf-min-Z" placeholder="min" aria-label="Zc min" autocomplete="off" data-i18n-skip><input class="mini-input" id="pf-max-Z" placeholder="max" aria-label="Zc max" autocomplete="off" data-i18n-skip></div>
+      <div class="row opt-lim"><label data-i18n-skip>n</label><input class="mini-input" id="pf-min-N" placeholder="min" aria-label="n min" autocomplete="off" data-i18n-skip><input class="mini-input" id="pf-max-N" placeholder="max" aria-label="n max" autocomplete="off" data-i18n-skip></div>
+      <p class="info">Empty field: no limit. The series restricts the optimizer to preferred values.</p>
+      <div id="mcp-box" hidden>
+        <div class="sub-head">MCP server (AI agents)</div>
+        <label class="check"><input type="checkbox" id="pf-mcp"> Turn on the MCP server (Claude Code, Codex, Antigravity can read the open projects)</label>
+        <label class="check"><input type="checkbox" id="pf-mcp-write"> Allow agents to modify projects</label>
+        <p class="info" id="mcp-status"></p>
+        <div class="actions"><button type="button" class="btn sm" id="mcp-claude">Copy for Claude Code</button><button type="button" class="btn sm" id="mcp-codex">Copy for Codex</button><button type="button" class="btn sm" id="mcp-json">Copy JSON config</button></div>
+        <p class="info">Local only: the server listens on 127.0.0.1 and asks for a token. An agent's change is one undo step (Ctrl+Z). Node.js must be installed for the agent to start the bridge.</p>
+      </div>
+      <p class="info">These settings, the display mode and the label choices are saved on this computer.</p>
+      <div class="actions"><button type="button" class="btn sm" id="pf-reset">Reset to defaults</button></div>
+  </div>
+</dialog>
+
 <dialog class="sheet small" id="dlg-project" aria-labelledby="project-title">
   <div class="sheet-head"><h2 id="project-title" data-i18n-skip></h2><button type="button" class="btn sm" data-close>Cancel</button></div>
   <form class="pj-form" id="pj-form" novalidate>
@@ -1015,8 +1031,9 @@ SmithI18n.register('fr', {
   'Series resistance': 'Résistance série',
   'Q at one frequency': 'Q à une fréquence',
   'at frequency': 'à la fréquence',
-  'Length θ': 'Longueur θ',
   'in λ': 'en λ',
+  'Rotation arg Γ': 'Rotation de arg Γ',
+  'in λ/4': 'en λ/4',
   'electrical': 'électrique',
   'physical': 'physique',
   'Effective εr': 'εr effectif',
@@ -1145,6 +1162,10 @@ SmithI18n.register('fr', {
   'rotation of {0}°': 'rotation de {0}°',
   'symmetric: y = {0}': 'symétrique : y = {0}',
   'File "{0}" saved.': 'Fichier « {0} » enregistré.',
+  'Saved': 'Enregistré',
+  'Unsaved changes': 'Modifications non enregistrées',
+  'Saving…': 'Enregistrement…',
+  'Save failed': 'Échec de l\'enregistrement',
   'Cannot read the file.': 'Lecture du fichier impossible.',
   'Project "{0}" opened.': 'Projet « {0} » ouvert.',
   'S{0} of the file, other port terminated on {1} Ω': 'S{0} du fichier, autre port fermé sur {1} Ω',
@@ -1558,8 +1579,9 @@ SmithI18n.register('de', {
   'Series resistance': 'Serienwiderstand',
   'Q at one frequency': 'Q bei einer Frequenz',
   'at frequency': 'bei Frequenz',
-  'Length θ': 'Länge θ',
   'in λ': 'in λ',
+  'Rotation arg Γ': 'Drehung von arg Γ',
+  'in λ/4': 'in λ/4',
   'electrical': 'elektrisch',
   'physical': 'physikalisch',
   'Effective εr': 'Effektives εr',
@@ -1688,6 +1710,10 @@ SmithI18n.register('de', {
   'rotation of {0}°': 'Drehung um {0}°',
   'symmetric: y = {0}': 'symmetrisch: y = {0}',
   'File "{0}" saved.': 'Datei „{0}“ gespeichert.',
+  'Saved': 'Gespeichert',
+  'Unsaved changes': 'Nicht gespeicherte Änderungen',
+  'Saving…': 'Speichern…',
+  'Save failed': 'Speichern fehlgeschlagen',
   'Cannot read the file.': 'Die Datei kann nicht gelesen werden.',
   'Project "{0}" opened.': 'Projekt „{0}“ geöffnet.',
   'S{0} of the file, other port terminated on {1} Ω': 'S{0} der Datei, anderes Tor abgeschlossen mit {1} Ω',
@@ -2101,8 +2127,9 @@ SmithI18n.register('it', {
   'Series resistance': 'Resistenza serie',
   'Q at one frequency': 'Q a una frequenza',
   'at frequency': 'alla frequenza',
-  'Length θ': 'Lunghezza θ',
   'in λ': 'in λ',
+  'Rotation arg Γ': 'Rotazione di arg Γ',
+  'in λ/4': 'in λ/4',
   'electrical': 'elettrica',
   'physical': 'fisica',
   'Effective εr': 'εr effettivo',
@@ -2231,6 +2258,10 @@ SmithI18n.register('it', {
   'rotation of {0}°': 'rotazione di {0}°',
   'symmetric: y = {0}': 'simmetrico: y = {0}',
   'File "{0}" saved.': 'File «{0}» salvato.',
+  'Saved': 'Salvato',
+  'Unsaved changes': 'Modifiche non salvate',
+  'Saving…': 'Salvataggio…',
+  'Save failed': 'Salvataggio non riuscito',
   'Cannot read the file.': 'Impossibile leggere il file.',
   'Project "{0}" opened.': 'Progetto «{0}» aperto.',
   'S{0} of the file, other port terminated on {1} Ω': 'S{0} del file, altra porta chiusa su {1} Ω',
@@ -2644,8 +2675,9 @@ SmithI18n.register('es', {
   'Series resistance': 'Resistencia serie',
   'Q at one frequency': 'Q a una frecuencia',
   'at frequency': 'a la frecuencia',
-  'Length θ': 'Longitud θ',
   'in λ': 'en λ',
+  'Rotation arg Γ': 'Giro de arg Γ',
+  'in λ/4': 'en λ/4',
   'electrical': 'eléctrica',
   'physical': 'física',
   'Effective εr': 'εr efectivo',
@@ -2774,6 +2806,10 @@ SmithI18n.register('es', {
   'rotation of {0}°': 'rotación de {0}°',
   'symmetric: y = {0}': 'simétrico: y = {0}',
   'File "{0}" saved.': 'Archivo «{0}» guardado.',
+  'Saved': 'Guardado',
+  'Unsaved changes': 'Cambios sin guardar',
+  'Saving…': 'Guardando…',
+  'Save failed': 'Error al guardar',
   'Cannot read the file.': 'No se puede leer el archivo.',
   'Project "{0}" opened.': 'Proyecto «{0}» abierto.',
   'S{0} of the file, other port terminated on {1} Ω': 'S{0} del archivo, otro puerto cerrado sobre {1} Ω',
@@ -5442,7 +5478,7 @@ const SmithCore = (() => {
   const PLOT_FORMATS = ['logmag', 'linmag', 'phase', 'vswr', 'rl', 'ml', 'zre', 'zim', 'zmag', 'gd'];
   const PLOT_DEFAULT = ['logmag', 'vswr', 'phase'];
   /** Panels that the Panels menu can hide: work area, right-hand column, and each card of the column. */
-  const PANELS = ['schematic', 'palette', 'plots', 'inspector', 'card-cursor', 'card-points', 'card-match', 'card-eseries', 'card-sweep', 'card-bands', 'card-marks', 'card-circles', 'card-amp', 'card-prefs', 'card-files'];
+  const PANELS = ['schematic', 'palette', 'plots', 'inspector', 'card-cursor', 'card-points', 'card-match', 'card-eseries', 'card-sweep', 'card-bands', 'card-marks', 'card-circles', 'card-amp', 'card-files'];
   /** User preferences, kept apart from the project. `normalizePrefs` keeps
    *  only known fields with valid values, so that stored preferences written
    *  by another version (or damaged) can never break the tool. A colour of
@@ -6180,7 +6216,7 @@ const SmithChart = (() => {
   let closeFolder = () => {};
   /** Where the project is saved: its name (file and folder name), its folder in the desktop
    *  application ('' in a browser or before the first save), unsaved changes. */
-  const projectFile = { name: '', dir: '', dirty: false, edits: 0, timer: 0 };
+  const projectFile = { name: '', dir: '', dirty: false, edits: 0, timer: 0, busy: 0, failed: false };
   /** Entries of the File menu that depend on the project folder (set by the project section). */
   let projectMenu = () => [];
 
@@ -6669,9 +6705,12 @@ const SmithChart = (() => {
     const wave = () => rf.C0 / f0();
     const degText = (v) => `${sig(v, 5).replace('−', '-')}°`;
     let out = fieldRow('tl-zc', 'Zc', { unit: 'Ω', get: () => E().zc, set: (v) => { E().zc = v; }, scope: 'zc' });
-    const degDef = { unit: '°', get: () => at0().deg, set: setDeg, ok: (v) => v >= 0 && Number.isFinite(v), text: degText, step: stepAdd(1), scope: 'deg' };
-    out += fieldRow('tl-deg', tr('Length θ'), degDef);
+    // The length is entered as the rotation of arg Γ on the chart (a full turn = λ/2, so 180° = λ/4):
+    // length in λ/4 = rotation / 180. The electrical angle θ of the line is half of it.
+    const degDef = { unit: '°', get: () => 2 * at0().deg, set: (v) => setDeg(v / 2), ok: (v) => v >= 0 && Number.isFinite(v), text: degText, step: stepAdd(1), scope: 'deg' };
+    out += fieldRow('tl-deg', tr('Rotation arg Γ'), degDef);
     out += sliderRow(degDef, true);
+    out += fieldRow('tl-quarter', tr('in λ/4'), { unit: 'λ/4', get: () => at0().deg / 90, set: (v) => setDeg(90 * v), ok: (v) => v >= 0 && Number.isFinite(v), text: (v) => `${sig(v, 5)} λ/4`, step: stepAdd(0.05), scope: 'deg' });
     out += fieldRow('tl-lambda', tr('in λ'), { unit: 'λ', get: () => at0().deg / 360, set: (v) => setDeg(360 * v), ok: (v) => v >= 0 && Number.isFinite(v), text: (v) => `${sig(v, 5)} λ`, step: stepAdd(0.005), scope: 'deg' });
     out += fieldRow('tl-elec', tr('electrical'), { unit: 'm', get: () => at0().deg / 360 * wave(), set: (v) => setDeg(360 * v / wave()), ok: (v) => v >= 0 && Number.isFinite(v), scope: 'deg' });
     out += fieldRow('tl-phys', tr('physical'), { unit: 'm', get: () => rf.lineLengths(E()).phys, set: (v) => setDeg(360 * v * Math.sqrt(E().er || 1) / wave()), ok: (v) => v >= 0 && Number.isFinite(v), scope: 'deg' });
@@ -7006,6 +7045,11 @@ const SmithChart = (() => {
   };
   const edit = (node, at) => { select(node); openPop(at); };
   $('pop-close').addEventListener('click', closePop);
+  // A click anywhere else closes the popover; a click on a node of the schematic opens it again at that node.
+  document.addEventListener('pointerdown', (ev) => {
+    if (pop.hidden || ev.target.closest('#pop, [data-node], #menubar, #menu-pop')) return;
+    closePop();
+  }, true);
   pop.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') { ev.stopPropagation(); closePop(); } });
 
   /* --- Network edits ---------------------------------------------------------------------- */
@@ -8214,7 +8258,15 @@ const SmithChart = (() => {
   };
   /** Window title: the project name, followed by a dot while changes are not saved. */
   const showTitle = () => {
-    document.title = projectFile.name ? `${projectFile.name}${projectFile.dirty ? ' •' : ''}` : tr('Smith Chart');
+    document.title = projectFile.name ? `${projectFile.name}${projectFile.dirty ? ' •' : ''} - ${tr('Smith Chart')}` : tr('Smith Chart');
+    const box = $('save-state');
+    box.hidden = !projectFile.name;
+    if (!projectFile.name) return;
+    const state = projectFile.failed ? 'error' : projectFile.busy ? 'saving' : projectFile.dirty ? 'dirty' : 'saved';
+    const label = { error: tr('Save failed'), saving: tr('Saving…'), dirty: tr('Unsaved changes'), saved: tr('Saved') }[state];
+    box.dataset.state = state;
+    box.title = `${projectFile.dir || projectFile.name}: ${label}`;
+    box.innerHTML = `<i></i><b>${esc(projectFile.name)}</b><span>${esc(label)}</span>`;
   };
   /** Open a project read from a file (browser, or a file dropped on the window): its name
    *  becomes the project name; it has no folder until it is saved. */
@@ -8668,8 +8720,9 @@ const SmithChart = (() => {
     else if (mod && !dirty && (ev.key === 'y' || ev.key === 'Y' || ((ev.key === 'z' || ev.key === 'Z') && ev.shiftKey))) { ev.preventDefault(); redo(); }
     else if (mod && (ev.key === 's' || ev.key === 'S')) { ev.preventDefault(); FILE_ACTIONS['f-save'](); }
     else if (mod && (ev.key === 'o' || ev.key === 'O')) { ev.preventDefault(); FILE_ACTIONS['f-open'](); }
+    else if (mod && ev.key === ',') { ev.preventDefault(); openPrefs(); }
     else if (mod && ev.shiftKey && (ev.key === 'n' || ev.key === 'N') && desktop) { ev.preventDefault(); desktop.newWindow(); }
-    else if (!typing && !t.closest('#schem') && (ev.key === 'Delete' || ev.key === 'Backspace') && state.selected > 0) { ev.preventDefault(); removeElement(state.selected - 1); }
+    else if (!typing && !ev.defaultPrevented && !t.closest('#schem') && (ev.key === 'Delete' || ev.key === 'Backspace') && state.selected > 0) { ev.preventDefault(); removeElement(state.selected - 1); }
     else if (!typing && ev.key === 'Escape' && !pop.hidden) closePop();
     else if (!typing && ev.key === 'Escape' && state.selected >= 0) select(-1);
   });
@@ -8862,7 +8915,7 @@ const SmithChart = (() => {
   /* --- Menu bar, documentation and about ---------------------------------------------------- */
 
   const press = (id) => () => $(id).click();
-  const openPrefs = () => { if (!isShown('card-prefs') || !isShown('inspector')) setPanel('card-prefs', true); showTab('file'); for (const d of document.querySelectorAll('.inspector details[data-tab="file"]')) if (d.id !== 'card-prefs') d.open = false; $('card-prefs').open = true; $('card-prefs').scrollIntoView({ block: 'start' }); };
+  const openPrefs = () => { closeMenu(); const dlg = $('dlg-prefs'); if (!dlg.open) dlg.showModal(); };
   /** Scroll the documentation to a heading, inside its own pane only. */
   const goToHelp = (anchor) => { const pane = $('help-text'); pane.scrollTop = Math.max(0, $(anchor).offsetTop - 16); };
   const showSheet = (id, anchor) => {
@@ -8924,13 +8977,13 @@ const SmithChart = (() => {
       null,
       ...[['card-cursor', tr('Cursor')], ['card-points', tr('Points')], ['card-match', tr('Automatic matching')],
         ['card-eseries', tr('Preferred values')], ['card-sweep', tr('Frequency sweep')], ['card-bands', tr('Multi-band')], ['card-marks', tr('Markers')], ['card-circles', tr('Circles')],
-        ['card-amp', tr('Amplifier (S-parameters)')], ['card-prefs', tr('Settings')], ['card-files', tr('Files and exports')]]
+        ['card-amp', tr('Amplifier (S-parameters)')], ['card-files', tr('Files and exports')]]
         .map(([id, label]) => [label, () => setPanel(id, !panelShown(id)), { on: () => panelShown(id) }]),
       null,
       [tr('Show all panels'), showAllPanels, { off: () => !prefs.hidden.length }],
     ]],
     [tr('Options'), [
-      [tr('Settings…'), openPrefs],
+      [tr('Settings…'), openPrefs, { key: 'Ctrl+,' }],
       [tr('Reset to defaults'), press('pf-reset')],
     ]],
     [tr('Help'), [
@@ -9150,7 +9203,7 @@ const SmithChart = (() => {
   const setProjectFile = (name, dir) => {
     clearTimeout(projectFile.timer);
     projectFile.timer = 0;
-    Object.assign(projectFile, { name, dir: dir || '', dirty: false });
+    Object.assign(projectFile, { name, dir: dir || '', dirty: false, failed: false });
     rememberRecent(projectFile.dir);
     showTitle();
     refreshMenus();
@@ -9164,9 +9217,14 @@ const SmithChart = (() => {
     projectFile.timer = 0;
     if (!desktop || !projectFile.dir || !projectFile.dirty) return;
     const { edits, dir, name } = projectFile;
-    const res = await desktop.project.write(dir, `${name}.json`, projectJson());
-    if (!res || !res.ok) { say(tr('Automatic save failed: {0}', fileError(res)), true); return; }
-    if (projectFile.dir === dir && projectFile.edits === edits) { projectFile.dirty = false; showTitle(); }
+    projectFile.busy += 1;
+    showTitle();
+    let res;
+    try { res = await desktop.project.write(dir, `${name}.json`, projectJson()); } finally { projectFile.busy -= 1; }
+    if (!res || !res.ok) { projectFile.failed = true; showTitle(); say(tr('Automatic save failed: {0}', fileError(res)), true); return; }
+    projectFile.failed = false;
+    if (projectFile.dir === dir && projectFile.edits === edits) projectFile.dirty = false;
+    showTitle();
   };
   const scheduleSave = () => {
     clearTimeout(projectFile.timer);
@@ -9242,6 +9300,8 @@ const SmithChart = (() => {
   const saveProject = async () => {
     if (saving) return;
     saving = true;
+    projectFile.busy += 1;
+    showTitle();
     try {
       const { name, dir, edits } = projectFile;
       // a change made while the outputs are generated arms the timer again (onEdit)
@@ -9254,7 +9314,8 @@ const SmithChart = (() => {
           const res = await desktop.project.write(dir, f.path, f.data);
           if (!res || !res.ok) failed.push(f.path);
         }
-        if (failed.includes(`${name}.json`)) { say(tr('Save failed: {0}', failed.join(', ')), true); return; }
+        if (failed.includes(`${name}.json`)) { projectFile.failed = true; say(tr('Save failed: {0}', failed.join(', ')), true); return; }
+        projectFile.failed = false;
         saveSummary(`${name}/`, files.length - failed.length, [...failed, ...skipped]);
       } else {
         const bytes = io.zip(files.map((f) => ({ name: `${name}/${f.path}`, data: f.data })), new Date());
@@ -9265,6 +9326,8 @@ const SmithChart = (() => {
       else if (desktop && projectFile.dir && projectFile.dir === dir && !projectFile.timer) scheduleSave();
     } finally {
       saving = false;
+      projectFile.busy -= 1;
+      showTitle();
     }
   };
 
@@ -9353,6 +9416,14 @@ const SmithChart = (() => {
     pj(mode === 'props' ? 'author' : 'name').focus();
   }
   pj('name').addEventListener('input', checkName);
+  // Enter in a field goes to the next one: the project is created only by the Create / Save / Apply button.
+  pj('form').addEventListener('keydown', (ev) => {
+    if (ev.key !== 'Enter' || ev.isComposing || !(ev.target instanceof HTMLInputElement)) return;
+    ev.preventDefault();
+    const fields = [...pj('form').querySelectorAll('input, select, textarea')].filter((el) => !el.readOnly && el.offsetParent !== null);
+    const next = fields[fields.indexOf(ev.target) + 1];
+    if (next) { next.focus(); if (next.select) next.select(); }
+  });
   pj('template').addEventListener('change', () => { if (pj('template').value === 'amp') pj('f0').value = eng.format(2e9, 'Hz', 6); });
   pj('browse').addEventListener('click', async () => {
     const res = await desktop.project.pickDir(projectDir);

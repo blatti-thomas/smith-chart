@@ -2,7 +2,7 @@
 
 ## Plans et grille
 
-L'abaque montre le plan Z, le plan Y ou les deux superposés (menu Affichage). La densité de la grille
+L'abaque montre le plan Z, le plan Y ou les deux superposés (les deux par défaut ; le choix est dans Options → Réglages, Plans affichés). La densité de la grille
 s'adapte au niveau de zoom. Les graduations sont normalisées ou en Ω / mS.
 
 L'option « Abaque étendu » montre l'abaque jusqu'à |Γ| = 2, avec la grille de la région r < 0. Les points

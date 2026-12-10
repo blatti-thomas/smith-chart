@@ -2,7 +2,7 @@
 
 ## Planes and grid
 
-The chart shows the Z plane, the Y plane, or both superimposed (View menu). The grid density adapts to the
+The chart shows the Z plane, the Y plane, or both superimposed (both by default; the choice is in Options → Settings, Displayed planes). The grid density adapts to the
 zoom level. Labels are normalized or in Ω / mS.
 
 The "Extended chart" option shows the chart up to |Γ| = 2, with the grid of the r < 0 region. Points with

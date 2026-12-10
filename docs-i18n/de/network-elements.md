@@ -42,7 +42,8 @@ Z_L = jωL, Z_C = 1/(jωC), ω = 2πf.
 ## Leitungen
 
 Eine Leitung in Reihe hat einen Wellenwiderstand Zc, eine effektive Permittivität εr_eff und eine Länge in
-Grad, in λ oder in mm (elektrisch oder physikalisch).
+Grad als Drehung von arg Γ (eine volle Umdrehung ist λ/2, also 180° = λ/4 und die Länge in λ/4 ist arg Γ / 180),
+in λ/4, in λ oder in mm (elektrisch oder physikalisch).
 
 - Die elektrische Länge ist bei einer Bezugsfrequenz definiert. Die Leitung behält ihre physikalische
   Länge, wenn sich die Frequenz ändert.

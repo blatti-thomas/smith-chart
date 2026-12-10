@@ -2,7 +2,7 @@
 
 ## Planos y cuadrícula
 
-La carta muestra el plano Z, el plano Y o ambos superpuestos (menú «Ver»). La densidad de la cuadrícula se
+La carta muestra el plano Z, el plano Y o ambos superpuestos (ambos por defecto; la elección está en Opciones → Ajustes, Planos mostrados). La densidad de la cuadrícula se
 adapta al nivel de zoom. Las etiquetas están normalizadas o en Ω / mS.
 
 La opción «Carta extendida» muestra la carta hasta |Γ| = 2, con la cuadrícula de la región r < 0. Los

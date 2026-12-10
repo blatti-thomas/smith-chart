@@ -6,6 +6,7 @@ gespeichert, nicht im Projekt, und gelten daher für jedes Projekt, das Sie öff
 | Einstellung | Wirkung |
 |---|---|
 | Standardwerte für Z0 und Frequenz | Werte eines neuen Projekts |
+| Angezeigte Ebenen | Z, Y oder beide (Standard: beide) |
 | Vertikaler Schaltplan | Zeichnet den Schaltplan vertikal |
 | Erweitertes Diagramm | Zeigt den Bereich r < 0, bis \|Γ\| = 2 |
 | Farben | Im Diagramm verwendete Farben |

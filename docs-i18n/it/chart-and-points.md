@@ -2,7 +2,7 @@
 
 ## Piani e griglia
 
-La carta mostra il piano Z, il piano Y o entrambi sovrapposti (menu Visualizza). La densità della griglia si
+La carta mostra il piano Z, il piano Y o entrambi sovrapposti (entrambi per impostazione predefinita; la scelta è in Opzioni → Impostazioni, Piani visualizzati). La densità della griglia si
 adatta al livello di zoom. Le etichette sono normalizzate oppure in Ω / mS.
 
 L'opzione «Carta estesa» mostra la carta fino a |Γ| = 2, con la griglia della regione r < 0. I punti con

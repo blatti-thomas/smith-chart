@@ -9,6 +9,13 @@
 | Neues Fenster (`Strg+Umschalt+N`) | Desktop-Anwendung: öffnet ein weiteres Fenster, ein Projekt pro Fenster. Ein bereits geöffnetes Projekt wird nicht doppelt geöffnet: dieses Fenster kommt in den Vordergrund |
 | Link kopieren | Kodiert das Projekt in der Adresse der Seite |
 
+Im Desktop-Programm wird automatisch gespeichert: drei Sekunden nach der letzten Änderung wird `Name.json`
+neu geschrieben (die Frist beginnt bei jeder Änderung neu) und ein letztes Mal beim Schließen des Fensters.
+`Strg+S` schreibt alles: JSON, `images/`, `data/` und `netlists/`. Die obere Leiste zeigt den Projektnamen und
+den Zustand: Gespeichert, Speichern…, Nicht gespeicherte Änderungen oder Speichern fehlgeschlagen; der
+Fenstertitel trägt den Namen, mit einem Punkt, solange Änderungen nicht gespeichert sind. Der Browser speichert
+nicht automatisch: `Strg+S` lädt `Name.zip` herunter.
+
 Der Projektordner enthält:
 
 ```

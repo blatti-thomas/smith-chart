@@ -2,7 +2,7 @@
 
 ## Ebenen und Raster
 
-Das Diagramm zeigt die Z-Ebene, die Y-Ebene oder beide überlagert (Menü Ansicht). Die Rasterdichte passt
+Das Diagramm zeigt die Z-Ebene, die Y-Ebene oder beide überlagert (standardmäßig beide; die Wahl steht unter Optionen → Einstellungen, Angezeigte Ebenen). Die Rasterdichte passt
 sich der Zoomstufe an. Die Beschriftungen sind normiert oder in Ω / mS.
 
 Die Option „Erweitertes Diagramm“ zeigt das Diagramm bis |Γ| = 2, mit dem Raster des Bereichs r < 0.

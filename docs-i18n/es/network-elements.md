@@ -41,7 +41,8 @@ Z_L = jωL, Z_C = 1/(jωC), ω = 2πf.
 ## Líneas
 
 Una línea de transmisión en serie tiene una impedancia característica Zc, una permitividad efectiva εr_eff
-y una longitud en grados, en λ o en mm (eléctrica o física).
+y una longitud dada como giro de arg Γ en grados (una vuelta vale λ/2, así que 180° valen λ/4 y la longitud en λ/4
+es arg Γ / 180), en λ/4, en λ o en mm (eléctrica o física).
 
 - La longitud eléctrica se define a una frecuencia de referencia. La línea conserva su longitud física
   cuando la frecuencia varía.

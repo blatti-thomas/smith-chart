@@ -41,7 +41,8 @@ Z_L = jωL, Z_C = 1/(jωC), ω = 2πf.
 ## Linee
 
 Una linea di trasmissione in serie ha un'impedenza caratteristica Zc, una permittività efficace εr_eff e una
-lunghezza in gradi, in λ o in mm (elettrica o fisica).
+lunghezza data come rotazione di arg Γ in gradi (un giro vale λ/2, quindi 180° valgono λ/4 e la lunghezza in λ/4
+è arg Γ / 180), in λ/4, in λ o in mm (elettrica o fisica).
 
 - La lunghezza elettrica è definita a una frequenza di riferimento. La linea conserva la sua lunghezza
   fisica quando la frequenza varia.

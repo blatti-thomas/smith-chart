@@ -9,6 +9,12 @@
 | New window (`Ctrl+Shift+N`) | Desktop app: opens another window, one project per window. A project already open in a window is not opened twice: that window comes to the front |
 | Copy link | Encodes the project in the page address |
 
+Saving is automatic in the desktop app: three seconds after the last change, `Name.json` is written again
+(the delay restarts at each change), and once more when the window closes. `Ctrl+S` writes everything: the
+JSON, `images/`, `data/` and `netlists/`. The top bar shows the project name and its state: Saved,
+Saving…, Unsaved changes or Save failed; the window title shows the name, with a dot while changes are
+not saved. The browser has no automatic save: `Ctrl+S` downloads `Name.zip`.
+
 The project folder holds:
 
 ```

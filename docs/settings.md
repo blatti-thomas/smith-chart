@@ -6,6 +6,7 @@ they apply to every project you open.
 | Setting | Effect |
 |---|---|
 | Default Z0 and frequency | Values of a new project |
+| Displayed planes | Z, Y or both (default: both) |
 | Vertical schematic | Draws the schematic vertically |
 | Extended chart | Shows the r < 0 region, up to \|Γ\| = 2 |
 | Colors | Colors used on the chart |

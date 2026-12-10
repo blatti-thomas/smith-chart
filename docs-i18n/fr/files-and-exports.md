@@ -9,6 +9,13 @@
 | Nouvelle fenêtre (`Ctrl+Maj+N`) | Application de bureau : ouvre une autre fenêtre, un projet par fenêtre. Un projet déjà ouvert dans une fenêtre n'est pas ouvert deux fois : cette fenêtre passe au premier plan |
 | Copier le lien | Encode le projet dans l'adresse de la page |
 
+La sauvegarde est automatique dans l'application de bureau : trois secondes après la dernière modification,
+`Name.json` est réécrit (le délai repart à chaque modification), puis une dernière fois à la fermeture de la
+fenêtre. `Ctrl+S` écrit tout : le JSON, `images/`, `data/` et `netlists/`. La barre du haut indique le nom du
+projet et son état : Enregistré, Enregistrement…, Modifications non enregistrées ou Échec de l'enregistrement ;
+le titre de la fenêtre porte le nom, avec un point tant que les modifications ne sont pas enregistrées.
+Le navigateur n'a pas de sauvegarde automatique : `Ctrl+S` télécharge `Name.zip`.
+
 Le dossier du projet contient :
 
 ```

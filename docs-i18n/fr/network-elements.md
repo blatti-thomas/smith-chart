@@ -41,7 +41,8 @@ Z_L = jωL, Z_C = 1/(jωC), ω = 2πf.
 ## Lignes
 
 Une ligne de transmission série a une impédance caractéristique Zc, une permittivité effective εr_eff et
-une longueur en degrés, en λ ou en mm (électrique ou physique).
+une longueur donnée comme rotation de arg Γ en degrés (un tour vaut λ/2, donc 180° valent λ/4 et la longueur
+en λ/4 est arg Γ / 180), en λ/4, en λ ou en mm (électrique ou physique).
 
 - La longueur électrique est définie à une fréquence de référence. La ligne garde sa longueur physique
   quand la fréquence varie.

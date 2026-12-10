@@ -9,6 +9,13 @@
 | Nueva ventana (`Ctrl+Mayús+N`) | Aplicación de escritorio: abre otra ventana, un proyecto por ventana. Un proyecto ya abierto en una ventana no se abre dos veces: esa ventana pasa al primer plano |
 | Copiar el enlace | Codifica el proyecto en la dirección de la página |
 
+El guardado es automático en la aplicación de escritorio: tres segundos después del último cambio se vuelve a
+escribir `Nombre.json` (el plazo se reinicia con cada cambio) y una última vez al cerrar la ventana. `Ctrl+S`
+escribe todo: el JSON, `images/`, `data/` y `netlists/`. La barra superior muestra el nombre del proyecto y su
+estado: Guardado, Guardando…, Cambios sin guardar o Error al guardar; el título de la ventana lleva el nombre,
+con un punto mientras los cambios no están guardados. El navegador no guarda automáticamente: `Ctrl+S` descarga
+`Nombre.zip`.
+
 La carpeta del proyecto contiene:
 
 ```

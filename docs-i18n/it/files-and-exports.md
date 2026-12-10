@@ -9,6 +9,13 @@
 | Nuova finestra (`Ctrl+Maiusc+N`) | Applicazione desktop: apre un'altra finestra, un progetto per finestra. Un progetto già aperto in una finestra non viene aperto due volte: quella finestra passa in primo piano |
 | Copia il link | Codifica il progetto nell'indirizzo della pagina |
 
+Il salvataggio è automatico nell'applicazione desktop: tre secondi dopo l'ultima modifica `Nome.json` viene
+riscritto (il ritardo riparte a ogni modifica) e un'ultima volta alla chiusura della finestra. `Ctrl+S` scrive
+tutto: il JSON, `images/`, `data/` e `netlists/`. La barra in alto mostra il nome del progetto e il suo stato:
+Salvato, Salvataggio…, Modifiche non salvate o Salvataggio non riuscito; il titolo della finestra porta il
+nome, con un punto finché le modifiche non sono salvate. Il browser non salva automaticamente: `Ctrl+S`
+scarica `Nome.zip`.
+
 La cartella del progetto contiene:
 
 ```
