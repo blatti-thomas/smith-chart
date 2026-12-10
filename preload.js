@@ -11,6 +11,7 @@ contextBridge.exposeInMainWorld('smithDesktop', {
   onUpdateState: (callback) => {
     ipcRenderer.on('update:state', (_event, state) => callback(state));
   },
+  newWindow: () => ipcRenderer.invoke('window:new'),
   // Project folder (project-files.js): every call answers { ok, ... } or { ok: false, error }.
   project: {
     defaultDir: () => ipcRenderer.invoke('project:default-dir'),

@@ -154,12 +154,8 @@ const sameDocument = (url, file) => {
   }
 };
 
-/** Open folder, recent folders and the rules of the handlers, without Electron.
- *  stateFile: JSON file keeping the recent folders (none: kept in memory only). */
-function createProjectStore({ stateFile = null, maxWrite = MAX_WRITE } = {}) {
-  let root = null;                                   // open project folder
-  let pending = null;                                // folder read, waiting for activate()
-  const parents = new Set();                         // folders where a project may be created
+/** Recent folders, shared by the stores of every window; kept in `stateFile` (none: memory only). */
+function createRecents({ stateFile = null } = {}) {
   const load = () => {
     try {
       const list = JSON.parse(fs.readFileSync(stateFile, 'utf8')).recent;
@@ -170,15 +166,31 @@ function createProjectStore({ stateFile = null, maxWrite = MAX_WRITE } = {}) {
       return [];
     }
   };
-  let recent = stateFile ? load() : [];
-  const isRecent = (dir) => recent.some((d) => sameFile(d, dir));
-  const remember = (dir) => {
-    recent = [dir, ...recent.filter((d) => !sameFile(d, dir))].slice(0, RECENT_MAX);
-    if (stateFile) {
-      fs.mkdirSync(path.dirname(stateFile), { recursive: true });
-      writeAtomic(stateFile, JSON.stringify({ recent }, null, 2));
-    }
+  let list = stateFile ? load() : [];
+  return {
+    list: () => [...list],
+    has: (dir) => list.some((d) => sameFile(d, dir)),
+    add(dir) {
+      list = [dir, ...list.filter((d) => !sameFile(d, dir))].slice(0, RECENT_MAX);
+      if (stateFile) {
+        fs.mkdirSync(path.dirname(stateFile), { recursive: true });
+        writeAtomic(stateFile, JSON.stringify({ recent: list }, null, 2));
+      }
+    },
   };
+}
+
+/** Open folder and rules of the handlers for one window, without Electron.
+ *  stateFile: JSON file keeping the recent folders (none: kept in memory only);
+ *  recents: recent folders shared with the other windows (default: made from stateFile);
+ *  isOpenElsewhere(dir): true if another window already has this folder open. */
+function createProjectStore({ stateFile = null, recents = null, isOpenElsewhere = () => false, maxWrite = MAX_WRITE } = {}) {
+  let root = null;                                   // open project folder
+  let pending = null;                                // folder read, waiting for activate()
+  const parents = new Set();                         // folders where a project may be created
+  const shared = recents || createRecents({ stateFile });
+  const isRecent = (dir) => shared.has(dir);
+  const remember = (dir) => shared.add(dir);
   const read = (target) => {
     const project = readProject(target);
     if (!project) return { ok: false, error: 'none' };
@@ -188,7 +200,7 @@ function createProjectStore({ stateFile = null, maxWrite = MAX_WRITE } = {}) {
 
   return {
     get root() { return root; },
-    recent: () => [...recent],
+    recent: () => shared.list(),
     addParent: (dir) => { parents.add(path.resolve(dir)); },
     /** A file or folder the user picked in a native dialog. */
     read,
@@ -203,6 +215,7 @@ function createProjectStore({ stateFile = null, maxWrite = MAX_WRITE } = {}) {
     /** The page could read the project last returned by read(): its folder becomes the root. */
     activate(dir) {
       if (typeof dir !== 'string' || !pending || !sameFile(path.resolve(dir), pending)) return { ok: false, error: 'denied' };
+      if (isOpenElsewhere(pending)) return { ok: false, error: 'open' };   // one window per project
       root = pending;
       pending = null;
       remember(root);
@@ -217,6 +230,7 @@ function createProjectStore({ stateFile = null, maxWrite = MAX_WRITE } = {}) {
       if (fs.existsSync(path.join(dir, `${name}.json`))) return { ok: false, error: 'exists' };
       const st = lstatOrNull(dir, fs);
       if (st && (st.isSymbolicLink() || !st.isDirectory())) return { ok: false, error: 'path' };
+      if (isOpenElsewhere(dir)) return { ok: false, error: 'open' };
       fs.mkdirSync(dir, { recursive: true });
       root = dir;
       pending = null;
@@ -242,47 +256,68 @@ function createProjectStore({ stateFile = null, maxWrite = MAX_WRITE } = {}) {
   };
 }
 
-function setupProjectFiles(getWindow) {
+/** windowOf(webContents): the BrowserWindow of a page; isAppWindow(win): true for a window of
+ *  the application. One store per window, created on first use and dropped when it closes. */
+function setupProjectFiles({ windowOf, isAppWindow }) {
   const { app, dialog, ipcMain, shell } = require('electron');
   const INDEX = path.join(__dirname, 'index.html');
-  const store = createProjectStore({ stateFile: path.join(app.getPath('userData'), 'recent-projects.json') });
+  const recents = createRecents({ stateFile: path.join(app.getPath('userData'), 'recent-projects.json') });
+  const stores = new Map();                          // webContents id -> { store, win }
+  const holderOf = (dir, except) => {
+    for (const [id, entry] of stores) {
+      if (id !== except && entry.store.root && sameFile(entry.store.root, dir)) return entry;
+    }
+    return null;
+  };
+  const entryOf = (event) => {
+    const id = event.sender.id;
+    let entry = stores.get(id);
+    if (!entry) {
+      const win = windowOf(event.sender);
+      entry = { win, store: createProjectStore({ recents, isOpenElsewhere: (dir) => Boolean(holderOf(dir, id)) }) };
+      stores.set(id, entry);
+      if (win) win.once('closed', () => stores.delete(id));
+    }
+    return entry;
+  };
 
-  const owner = () => {
-    const win = getWindow();
+  const owner = (event) => {
+    const win = windowOf(event.sender);
     return win && !win.isDestroyed() ? win : undefined;
   };
-  // Only the application page, in the main frame of the application window, may use the disk.
+  // Only the application page, in the main frame of an application window, may use the disk.
   const fromApp = (event) => {
-    const win = owner();
+    const win = owner(event);
     const frame = event.senderFrame;
-    return Boolean(win && frame && frame === win.webContents.mainFrame && sameDocument(frame.url, INDEX));
+    return Boolean(win && isAppWindow(win) && frame && frame === win.webContents.mainFrame && sameDocument(frame.url, INDEX));
   };
+  const fail = (err) => ({ ok: false, error: 'io', message: String((err && err.message) || err).split('\n')[0] });
+  // fn(ctx, ...args) with ctx = { store, win, event }
   const guarded = (fn) => (event, ...args) => {
     if (!fromApp(event)) return { ok: false, error: 'denied' };
     try {
-      return fn(...args);
+      return fn({ store: entryOf(event).store, win: owner(event), event }, ...args);
     } catch (err) {
-      return { ok: false, error: 'io', message: String((err && err.message) || err).split('\n')[0] };
+      return fail(err);
     }
   };
   const handle = (channel, fn) => {
     const run = guarded(fn);
     ipcMain.handle(channel, async (event, ...args) => {
-      const res = run(event, ...args);
-      try { return await res; } catch (err) { return { ok: false, error: 'io', message: String((err && err.message) || err).split('\n')[0] }; }
+      try { return await run(event, ...args); } catch (err) { return fail(err); }
     });
   };
-  const documents = () => {
+  const documents = (store) => {
     const dir = app.getPath('documents');
     store.addParent(dir);
     return dir;
   };
 
-  handle('project:default-dir', () => ({ ok: true, dir: documents() }));
+  handle('project:default-dir', ({ store }) => ({ ok: true, dir: documents(store) }));
 
-  handle('project:pick-dir', async (start) => {
-    const res = await dialog.showOpenDialog(owner(), {
-      defaultPath: typeof start === 'string' && start ? start : documents(),
+  handle('project:pick-dir', async ({ store, win }, start) => {
+    const res = await dialog.showOpenDialog(win, {
+      defaultPath: typeof start === 'string' && start ? start : documents(store),
       properties: ['openDirectory', 'createDirectory'],
     });
     if (res.canceled || !res.filePaths.length) return { ok: false, error: 'cancel' };
@@ -291,31 +326,42 @@ function setupProjectFiles(getWindow) {
     return { ok: true, dir };
   });
 
-  handle('project:create', (parent, name) => {
-    documents();
+  handle('project:create', ({ store }, parent, name) => {
+    documents(store);
     return store.create(parent, name);
   });
 
-  handle('project:write', (expected, rel, data) => store.write(expected, rel, data));
+  handle('project:write', ({ store }, expected, rel, data) => store.write(expected, rel, data));
   // Last save while the window closes: synchronous, so it ends before the page goes away.
   ipcMain.on('project:write-sync', (event, expected, rel, data) => {
-    event.returnValue = guarded((e, r, d) => store.write(e, r, d))(event, expected, rel, data);
+    event.returnValue = guarded(({ store }, e, r, d) => store.write(e, r, d))(event, expected, rel, data);
   });
 
-  handle('project:open', async (folder) => {
-    const start = store.root || documents();
-    const res = await dialog.showOpenDialog(owner(), folder
+  handle('project:open', async ({ store, win }, folder) => {
+    const start = store.root || documents(store);
+    const res = await dialog.showOpenDialog(win, folder
       ? { defaultPath: start, properties: ['openDirectory'] }
       : { defaultPath: start, properties: ['openFile'], filters: [{ name: 'Smith project', extensions: ['json'] }] });
     if (res.canceled || !res.filePaths.length) return { ok: false, error: 'cancel' };
     return store.read(res.filePaths[0]);
   });
 
-  handle('project:open-path', (dir) => store.readRecent(dir));
-  handle('project:activate', (dir) => store.activate(dir));
-  handle('project:close', () => store.close());
+  handle('project:open-path', ({ store }, dir) => store.readRecent(dir));
+  handle('project:activate', ({ store, event }, dir) => {
+    const res = store.activate(dir);
+    if (!res.ok && res.error === 'open') {
+      // already open in another window: bring that one forward
+      const holder = holderOf(path.resolve(dir), event.sender.id);
+      if (holder && holder.win && !holder.win.isDestroyed()) {
+        if (holder.win.isMinimized()) holder.win.restore();
+        holder.win.focus();
+      }
+    }
+    return res;
+  });
+  handle('project:close', ({ store }) => store.close());
 
-  handle('project:reveal', async () => {
+  handle('project:reveal', async ({ store }) => {
     if (!store.root) return { ok: false, error: 'none' };
     const err = await shell.openPath(store.root);
     return err ? { ok: false, error: 'io', message: err } : { ok: true };
@@ -323,6 +369,6 @@ function setupProjectFiles(getWindow) {
 }
 
 module.exports = {
-  setupProjectFiles, createProjectStore, resolveInside, prepareTarget, writeAtomic, byteLength,
+  setupProjectFiles, createProjectStore, createRecents, resolveInside, prepareTarget, writeAtomic, byteLength,
   validName, validSegment, readProject, sameDocument,
 };

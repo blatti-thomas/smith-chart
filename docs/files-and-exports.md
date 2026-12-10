@@ -6,6 +6,7 @@
 |---|---|
 | Save (`Ctrl+S`) | Writes the project folder (desktop app) or downloads it as `Name.zip` (browser) |
 | Open (`Ctrl+O`) | Reads `Name.json`; the desktop app also opens a project folder |
+| New window (`Ctrl+Shift+N`) | Desktop app: opens another window, one project per window. A project already open in a window is not opened twice: that window comes to the front |
 | Copy link | Encodes the project in the page address |
 
 The project folder holds:

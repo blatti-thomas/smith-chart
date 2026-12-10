@@ -6,6 +6,7 @@
 |---|---|
 | Speichern (`Strg+S`) | Schreibt den Projektordner (Desktop-Anwendung) oder lädt ihn als `Name.zip` herunter (Browser) |
 | Öffnen (`Strg+O`) | Liest `Name.json`; die Desktop-Anwendung öffnet auch einen Projektordner |
+| Neues Fenster (`Strg+Umschalt+N`) | Desktop-Anwendung: öffnet ein weiteres Fenster, ein Projekt pro Fenster. Ein bereits geöffnetes Projekt wird nicht doppelt geöffnet: dieses Fenster kommt in den Vordergrund |
 | Link kopieren | Kodiert das Projekt in der Adresse der Seite |
 
 Der Projektordner enthält:

@@ -1,21 +1,34 @@
 'use strict';
-const { app, BrowserWindow, Menu, shell } = require('electron');
+const { app, BrowserWindow, Menu, ipcMain, shell } = require('electron');
 const path = require('path');
 const { setupUpdates } = require('./updater');
 const { setupProjectFiles } = require('./project-files');
 
 const INDEX = path.join(__dirname, 'index.html');
 const PRELOAD = path.join(__dirname, 'preload.js');
-let mainWindow = null;
+// One window per project: each has its own page state and its own project folder
+// (project-files.js keeps one store per window).
+const windows = new Set();
+const MAX_WINDOWS = 12;
+/** The window the user works in: focused one, else any still alive (updates, dialogs). */
+const currentWindow = () => {
+  const focused = BrowserWindow.getFocusedWindow();
+  if (focused && windows.has(focused)) return focused;
+  for (const win of windows) if (!win.isDestroyed()) return win;
+  return null;
+};
 
 function isExternal(url) {
   return /^https?:\/\//i.test(url);
 }
 
 function createWindow() {
+  const from = currentWindow();
+  const origin = from && !from.isDestroyed() && !from.isMaximized() ? from.getPosition() : null;
   const win = new BrowserWindow({
     width: 1400,
     height: 900,
+    ...(origin ? { x: origin[0] + 32, y: origin[1] + 32 } : {}),
     minWidth: 900,
     minHeight: 600,
     show: false,
@@ -44,9 +57,10 @@ function createWindow() {
     if (isExternal(url)) shell.openExternal(url);
   });
 
-  win.on('closed', () => { if (mainWindow === win) mainWindow = null; });
-  mainWindow = win;
+  windows.add(win);
+  win.on('closed', () => windows.delete(win));
   win.loadFile(INDEX);
+  return win;
 }
 
 app.whenReady().then(() => {
@@ -62,8 +76,16 @@ app.whenReady().then(() => {
     Menu.setApplicationMenu(null);
   }
   createWindow();
-  setupUpdates(() => mainWindow);
-  setupProjectFiles(() => mainWindow);
+  setupUpdates(currentWindow);
+  setupProjectFiles({ windowOf: (contents) => BrowserWindow.fromWebContents(contents), isAppWindow: (win) => windows.has(win) });
+  // "New window" of the File menu: only the application page may ask for it.
+  ipcMain.handle('window:new', (event) => {
+    const win = BrowserWindow.fromWebContents(event.sender);
+    if (!win || !windows.has(win) || windows.size >= MAX_WINDOWS) return { ok: false };
+    if (!event.senderFrame || event.senderFrame !== win.webContents.mainFrame || !event.senderFrame.url.startsWith('file:')) return { ok: false };
+    createWindow();
+    return { ok: true };
+  });
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();
   });

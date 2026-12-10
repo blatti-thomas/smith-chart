@@ -3045,6 +3045,8 @@ SmithI18n.register('fr', {
   'Project properties': 'Propriétés du projet',
   'Open project folder…': 'Ouvrir un dossier de projet…',
   'Show project folder': 'Afficher le dossier du projet',
+  'New window': 'Nouvelle fenêtre',
+  'This project is already open in another window.': 'Ce projet est déjà ouvert dans une autre fenêtre.',
   'Create': 'Créer',
   'Cancel': 'Annuler',
   'Check the values marked in red.': 'Vérifiez les valeurs marquées en rouge.',
@@ -3086,6 +3088,8 @@ SmithI18n.register('de', {
   'Project properties': 'Projekteigenschaften',
   'Open project folder…': 'Projektordner öffnen…',
   'Show project folder': 'Projektordner anzeigen',
+  'New window': 'Neues Fenster',
+  'This project is already open in another window.': 'Dieses Projekt ist bereits in einem anderen Fenster geöffnet.',
   'Create': 'Anlegen',
   'Cancel': 'Abbrechen',
   'Check the values marked in red.': 'Prüfen Sie die rot markierten Werte.',
@@ -3127,6 +3131,8 @@ SmithI18n.register('it', {
   'Project properties': 'Proprietà del progetto',
   'Open project folder…': 'Apri una cartella di progetto…',
   'Show project folder': 'Mostra la cartella del progetto',
+  'New window': 'Nuova finestra',
+  'This project is already open in another window.': 'Questo progetto è già aperto in un\'altra finestra.',
   'Create': 'Crea',
   'Cancel': 'Annulla',
   'Check the values marked in red.': 'Controlla i valori segnati in rosso.',
@@ -3168,6 +3174,8 @@ SmithI18n.register('es', {
   'Project properties': 'Propiedades del proyecto',
   'Open project folder…': 'Abrir una carpeta de proyecto…',
   'Show project folder': 'Mostrar la carpeta del proyecto',
+  'New window': 'Nueva ventana',
+  'This project is already open in another window.': 'Este proyecto ya está abierto en otra ventana.',
   'Create': 'Crear',
   'Cancel': 'Cancelar',
   'Check the values marked in red.': 'Revise los valores marcados en rojo.',
@@ -8608,6 +8616,7 @@ const SmithChart = (() => {
     else if (mod && !dirty && (ev.key === 'y' || ev.key === 'Y' || ((ev.key === 'z' || ev.key === 'Z') && ev.shiftKey))) { ev.preventDefault(); redo(); }
     else if (mod && (ev.key === 's' || ev.key === 'S')) { ev.preventDefault(); FILE_ACTIONS['f-save'](); }
     else if (mod && (ev.key === 'o' || ev.key === 'O')) { ev.preventDefault(); FILE_ACTIONS['f-open'](); }
+    else if (mod && ev.shiftKey && (ev.key === 'n' || ev.key === 'N') && desktop) { ev.preventDefault(); desktop.newWindow(); }
     else if (!typing && !t.closest('#schem') && (ev.key === 'Delete' || ev.key === 'Backspace') && state.selected > 0) { ev.preventDefault(); removeElement(state.selected - 1); }
     else if (!typing && ev.key === 'Escape' && !pop.hidden) closePop();
     else if (!typing && ev.key === 'Escape' && state.selected >= 0) select(-1);
@@ -9077,6 +9086,7 @@ const SmithChart = (() => {
     denied: tr('Access refused.'),
     root: tr('The project folder has changed: the file was not written.'),
     write: tr('The file could not be written.'),
+    open: tr('This project is already open in another window.'),
   }[res && res.error] || tr('File error: {0}', (res && res.message) || '?'));
 
   const refreshMenus = () => { closeMenu(); MENUS = buildMenus(); renderMenubar(); };
@@ -9242,6 +9252,7 @@ const SmithChart = (() => {
   projectMenu = () => [
     [tr('Project properties…'), () => openProjectDialog('props'), { off: () => !projectFile.name }],
     ...(desktop ? [
+      [tr('New window'), () => desktop.newWindow(), { key: 'Ctrl+Shift+N' }],
       [tr('Open project folder…'), () => openFromDisk(() => desktop.project.open(true))],
       [tr('Show project folder'), () => desktop.project.reveal(), { off: () => !projectFile.dir }],
       ...(prefs.recent.length ? [null, ...prefs.recent.map((dir) => [`${folderLabel(dir)}  ·  ${dir}`, () => openRecent(dir)])] : []),

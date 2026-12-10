@@ -6,6 +6,7 @@
 |---|---|
 | Enregistrer (`Ctrl+S`) | Écrit le dossier du projet (application de bureau) ou le télécharge sous `Name.zip` (navigateur) |
 | Ouvrir (`Ctrl+O`) | Lit `Name.json` ; l'application de bureau ouvre aussi un dossier de projet |
+| Nouvelle fenêtre (`Ctrl+Maj+N`) | Application de bureau : ouvre une autre fenêtre, un projet par fenêtre. Un projet déjà ouvert dans une fenêtre n'est pas ouvert deux fois : cette fenêtre passe au premier plan |
 | Copier le lien | Encode le projet dans l'adresse de la page |
 
 Le dossier du projet contient :

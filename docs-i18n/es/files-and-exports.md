@@ -6,6 +6,7 @@
 |---|---|
 | Guardar (`Ctrl+S`) | Escribe la carpeta del proyecto (aplicación de escritorio) o la descarga como `Nombre.zip` (navegador) |
 | Abrir (`Ctrl+O`) | Lee `Nombre.json`; la aplicación de escritorio también abre una carpeta de proyecto |
+| Nueva ventana (`Ctrl+Mayús+N`) | Aplicación de escritorio: abre otra ventana, un proyecto por ventana. Un proyecto ya abierto en una ventana no se abre dos veces: esa ventana pasa al primer plano |
 | Copiar el enlace | Codifica el proyecto en la dirección de la página |
 
 La carpeta del proyecto contiene:

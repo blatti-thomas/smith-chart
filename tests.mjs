@@ -2487,6 +2487,42 @@ test('project folder: only folders picked by the user, remembered by the main pr
   same(made.root, path.join(tmp, 'P9'));
 }));
 
+test('several windows: one store each, one window per project, recents shared', () => withTemp((tmp) => {
+  const recents = files.createRecents({ stateFile: path.join(tmp, 'ud', 'recent.json') });
+  const open = new Map();
+  const make = (id) => {
+    const store = files.createProjectStore({
+      recents, isOpenElsewhere: (dir) => [...open].some(([k, s]) => k !== id && s.root === dir),
+    });
+    open.set(id, store);
+    return store;
+  };
+  const w1 = make(1);
+  const w2 = make(2);
+  const a = makeProject(tmp, 'A', 'a');
+  const b = makeProject(tmp, 'B', 'b');
+  ok(w1.read(a).ok); ok(w1.activate(a).ok, 'window 1 opens A');
+  ok(w2.read(a).ok);
+  same(w2.activate(a).error, 'open', 'A is already open in window 1');
+  same(w2.root, null, 'window 2 unchanged');
+  ok(w2.read(b).ok); ok(w2.activate(b).ok, 'window 2 opens B');
+  // writes stay in the folder of their own window
+  same(w1.write(b, 'x.json', '{}').error, 'root', 'window 1 cannot write into B');
+  ok(w2.write(b, 'B.json', 'new').ok);
+  same(fs.readFileSync(path.join(b, 'B.json'), 'utf8'), 'new');
+  same(fs.readFileSync(path.join(a, 'A.json'), 'utf8'), 'a', 'A untouched');
+  // a window that closes its project frees it
+  w1.close();
+  ok(w2.read(a).ok && w2.activate(a).ok, 'A free again');
+  // recents are shared by both windows
+  same(JSON.stringify(w1.recent()), JSON.stringify(w2.recent()), 'same recents');
+  ok(w1.recent().includes(a) && w1.recent().includes(b), 'both remembered');
+  same(w1.readRecent(b).ok, true, 'window 1 can read a project opened by window 2');
+  // creating a project in a folder open elsewhere is refused
+  w1.addParent(tmp);
+  same(w1.create(tmp, 'A').error, 'exists', 'A already exists');
+}));
+
 test('project folder: a write names its folder; a late write of the previous project is refused', () => withTemp((tmp) => {
   const store = files.createProjectStore();
   store.addParent(tmp);

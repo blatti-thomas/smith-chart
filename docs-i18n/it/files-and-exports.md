@@ -6,6 +6,7 @@
 |---|---|
 | Salva (`Ctrl+S`) | Scrive la cartella del progetto (applicazione desktop) o la scarica come `Nome.zip` (browser) |
 | Apri (`Ctrl+O`) | Legge `Nome.json`; l'applicazione desktop apre anche una cartella di progetto |
+| Nuova finestra (`Ctrl+Maiusc+N`) | Applicazione desktop: apre un'altra finestra, un progetto per finestra. Un progetto già aperto in una finestra non viene aperto due volte: quella finestra passa in primo piano |
 | Copia il link | Codifica il progetto nell'indirizzo della pagina |
 
 La cartella del progetto contiene:
