@@ -2656,6 +2656,20 @@ test('project folder: only the application page itself is the page of the app', 
 if (linkNotes.length) console.log(`        note: ${linkNotes.join('; ')}`);
 
 /* ========================================================================== */
+test('project folder: the recent list can be cleared, and a deleted project folder is made again on save', () => withTemp((tmp) => {
+  const stateFile = path.join(tmp, 'userData', 'recent-projects.json');
+  const store = files.createProjectStore({ stateFile });
+  store.addParent(tmp);
+  const a = store.create(tmp, 'A').dir;
+  same(store.recent().length, 1, 'remembered');
+  ok(store.clearRecent().ok, 'cleared');
+  same(store.recent().length, 0, 'empty list');
+  same(JSON.parse(fs.readFileSync(stateFile, 'utf8')).recent.length, 0, 'empty state file');
+  fs.rmSync(a, { recursive: true });
+  ok(store.write(a, 'A.json', '{}').ok, 'write after the folder was deleted');
+  ok(fs.existsSync(path.join(a, 'A.json')), 'file written');
+}));
+
 const total = passed + failures.length;
 console.log(`\n${total} tests: ${passed} passed, ${failures.length} failed`);
 if (failures.length) {

@@ -38,6 +38,7 @@ contextBridge.exposeInMainWorld('smithDesktop', {
     openPath: (dir) => ipcRenderer.invoke('project:open-path', dir),
     activate: (dir) => ipcRenderer.invoke('project:activate', dir),
     close: () => ipcRenderer.invoke('project:close'),
+    clearRecent: () => ipcRenderer.invoke('project:clear-recent'),
     reveal: () => ipcRenderer.invoke('project:reveal'),
   },
 });

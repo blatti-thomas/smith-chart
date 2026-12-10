@@ -3089,6 +3089,7 @@ SmithI18n.register('fr', {
   'Project properties': 'Propriétés du projet',
   'Open project folder…': 'Ouvrir un dossier de projet…',
   'Show project folder': 'Afficher le dossier du projet',
+  'Clear recent projects': 'Vider les projets récents',
   'MCP server listening on 127.0.0.1:{0}.': 'Serveur MCP à l\'écoute sur 127.0.0.1:{0}.',
   'MCP server off.': 'Serveur MCP arrêté.',
   'Configuration copied.': 'Configuration copiée.',
@@ -3143,6 +3144,7 @@ SmithI18n.register('de', {
   'Project properties': 'Projekteigenschaften',
   'Open project folder…': 'Projektordner öffnen…',
   'Show project folder': 'Projektordner anzeigen',
+  'Clear recent projects': 'Zuletzt geöffnete Projekte leeren',
   'MCP server listening on 127.0.0.1:{0}.': 'MCP-Server hört auf 127.0.0.1:{0}.',
   'MCP server off.': 'MCP-Server aus.',
   'Configuration copied.': 'Konfiguration kopiert.',
@@ -3197,6 +3199,7 @@ SmithI18n.register('it', {
   'Project properties': 'Proprietà del progetto',
   'Open project folder…': 'Apri una cartella di progetto…',
   'Show project folder': 'Mostra la cartella del progetto',
+  'Clear recent projects': 'Svuota i progetti recenti',
   'MCP server listening on 127.0.0.1:{0}.': 'Server MCP in ascolto su 127.0.0.1:{0}.',
   'MCP server off.': 'Server MCP spento.',
   'Configuration copied.': 'Configurazione copiata.',
@@ -3251,6 +3254,7 @@ SmithI18n.register('es', {
   'Project properties': 'Propiedades del proyecto',
   'Open project folder…': 'Abrir una carpeta de proyecto…',
   'Show project folder': 'Mostrar la carpeta del proyecto',
+  'Clear recent projects': 'Vaciar proyectos recientes',
   'MCP server listening on 127.0.0.1:{0}.': 'Servidor MCP escuchando en 127.0.0.1:{0}.',
   'MCP server off.': 'Servidor MCP apagado.',
   'Configuration copied.': 'Configuración copiada.',
@@ -6164,7 +6168,12 @@ const SmithChart = (() => {
   /* Preferences: kept on this computer, apart from the project. */
   const PREFS_KEY = 'smith.prefs';
   const prefs = (() => {
-    try { return io.normalizePrefs(JSON.parse(localStorage.getItem(PREFS_KEY) || 'null')); } catch (err) { return io.normalizePrefs(null); }
+    try {
+      const loaded = io.normalizePrefs(JSON.parse(localStorage.getItem(PREFS_KEY) || 'null'));
+      // since 0.5.0 both planes are shown by default and the choice is hidden in the settings: an older choice of a single plane is dropped once
+      if (!localStorage.getItem('smith.planes-default')) { loaded.mode = 'zy'; localStorage.setItem('smith.planes-default', '1'); }
+      return loaded;
+    } catch (err) { return io.normalizePrefs(null); }
   })();
   SmithI18n.setVariant(prefs.shuntWord);
 
@@ -9371,7 +9380,8 @@ const SmithChart = (() => {
       [tr('New window'), () => desktop.newWindow(), { key: 'Ctrl+Shift+N' }],
       [tr('Open project folder…'), () => openFromDisk(() => desktop.project.open(true))],
       [tr('Show project folder'), () => desktop.project.reveal(), { off: () => !projectFile.dir }],
-      ...(prefs.recent.length ? [null, ...prefs.recent.map((dir) => [`${folderLabel(dir)}  ·  ${dir}`, () => openRecent(dir)])] : []),
+      ...(prefs.recent.length ? [null, ...prefs.recent.map((dir) => [`${folderLabel(dir)}  ·  ${dir}`, () => openRecent(dir)]),
+        [tr('Clear recent projects'), async () => { await desktop.project.clearRecent(); prefs.recent = []; savePrefs(); refreshMenus(); }]] : []),
       null,
     ] : []),
   ];

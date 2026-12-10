@@ -170,6 +170,13 @@ function createRecents({ stateFile = null } = {}) {
   return {
     list: () => [...list],
     has: (dir) => list.some((d) => sameFile(d, dir)),
+    clear() {
+      list = [];
+      if (stateFile) {
+        fs.mkdirSync(path.dirname(stateFile), { recursive: true });
+        writeAtomic(stateFile, JSON.stringify({ recent: list }, null, 2));
+      }
+    },
     add(dir) {
       list = [dir, ...list.filter((d) => !sameFile(d, dir))].slice(0, RECENT_MAX);
       if (stateFile) {
@@ -201,6 +208,7 @@ function createProjectStore({ stateFile = null, recents = null, isOpenElsewhere 
   return {
     get root() { return root; },
     recent: () => shared.list(),
+    clearRecent: () => { shared.clear(); return { ok: true }; },
     addParent: (dir) => { parents.add(path.resolve(dir)); },
     /** A file or folder the user picked in a native dialog. */
     read,
@@ -243,6 +251,8 @@ function createProjectStore({ stateFile = null, recents = null, isOpenElsewhere 
       if (typeof expected !== 'string' || !expected || !sameFile(path.resolve(expected), root)) return { ok: false, error: 'root' };
       const size = byteLength(data);
       if (size === null || size > maxWrite) return { ok: false, error: 'write' };
+      // the folder was deleted or moved while the project stayed open: it is made again (its parent must exist)
+      if (!fs.existsSync(root) && fs.existsSync(path.dirname(root))) fs.mkdirSync(root);
       const full = prepareTarget(root, rel);
       if (!full) return { ok: false, error: 'path' };
       writeAtomic(full, data);
@@ -360,6 +370,7 @@ function setupProjectFiles({ windowOf, isAppWindow }) {
     return res;
   });
   handle('project:close', ({ store }) => store.close());
+  handle('project:clear-recent', ({ store }) => store.clearRecent());
 
   handle('project:reveal', async ({ store }) => {
     if (!store.root) return { ok: false, error: 'none' };
