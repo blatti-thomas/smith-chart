@@ -378,7 +378,7 @@ body.schem-v .plots { grid-column: 1 / -1; grid-row: 3; }
 .s-hit.drop { fill: var(--wash-2); stroke: var(--sweep); stroke-width: 2; }
 .palette { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 8px; font-size: 12px; color: var(--ink-2); }
 .palette .ic { display: none; }
-.palette .ic svg { display: block; width: 28px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.palette .ic svg { display: block; width: 28px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1; stroke-linecap: round; stroke-linejoin: round; }
 body.sym .palette .ic { display: inline-flex; }
 body.sym .palette .lt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 body.sym .palette button[data-add] { position: relative; height: 32px; padding: 0 8px; }
@@ -8920,7 +8920,7 @@ const SmithChart = (() => {
     TL: '<path d="M1 12h4M5 12l3-4h8l3 4-3 4H8zM19 12h4"/>',
     XFMR: '<path d="M1 12h3M20 12h3"/><circle cx="9.5" cy="12" r="5"/><circle cx="14.5" cy="12" r="5"/>',
     'RLC:series': '<path d="M1 12h4M19 12h4M5 5v14M19 5v14M5 5h4M15 5h4M5 12h3.25M8.25 12a1.25 1.25 0 0 1 2.5 0 1.25 1.25 0 0 1 2.5 0 1.25 1.25 0 0 1 2.5 0M15.75 12H19M5 19h6M11 16v6M13 16v6M13 19h6"/><rect x="9" y="3.5" width="6" height="3"/>',
-    'RLC:shunt': '<path d="M1 12h1.5M8.5 12H10M10 12a1.25 1.25 0 0 1 2.5 0 1.25 1.25 0 0 1 2.5 0 1.25 1.25 0 0 1 2.5 0M17.5 12h2M19.5 8v8M21.5 8v8M21.5 12H23"/><rect x="2.5" y="10" width="6" height="4"/>',
+    'RLC:shunt': '<path d="M12 0v2M12 10v2M12 12a2.5 1.67 0 0 1 0 3.33 2.5 1.67 0 0 1 0 3.33 2.5 1.67 0 0 1 0 3.33v2M7 24h10M7 27h10M12 27v3"/><rect x="9" y="2" width="6" height="8"/>',
     'STUB:open': '<path d="M12 1v15"/><circle cx="12" cy="19" r="2.5"/>',
     'STUB:short': '<path d="M12 1v14M5 15h14M7.5 18.5h9M10 22h4"/>',
   };
@@ -8928,6 +8928,7 @@ const SmithChart = (() => {
     const [kind, conn] = add.split(':');
     const key = kind === 'RLC' || kind === 'STUB' ? add : kind;
     const body = PART_SYMBOLS[key];
+    if (key === 'RLC:shunt') return `<svg viewBox="0 0 24 30" aria-hidden="true">${body}</svg>`;    // drawn upright in a taller box
     return iconSvg(24, conn === 'shunt' && kind !== 'STUB' ? `<g transform="rotate(90 12 12)">${body}</g>` : body);
   };
   for (const b of document.querySelectorAll('.palette button[data-add]')) b.querySelector('.ic').innerHTML = partSymbol(b.dataset.add);
