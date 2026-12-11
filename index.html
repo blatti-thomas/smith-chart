@@ -1031,7 +1031,6 @@ SmithI18n.register('fr', {
   'Series resistance': 'Résistance série',
   'Q at one frequency': 'Q à une fréquence',
   'at frequency': 'à la fréquence',
-  'in λ': 'en λ',
   'Rotation arg Γ': 'Rotation de arg Γ',
   'in λ/4': 'en λ/4',
   'electrical': 'électrique',
@@ -1579,7 +1578,6 @@ SmithI18n.register('de', {
   'Series resistance': 'Serienwiderstand',
   'Q at one frequency': 'Q bei einer Frequenz',
   'at frequency': 'bei Frequenz',
-  'in λ': 'in λ',
   'Rotation arg Γ': 'Drehung von arg Γ',
   'in λ/4': 'in λ/4',
   'electrical': 'elektrisch',
@@ -2127,7 +2125,6 @@ SmithI18n.register('it', {
   'Series resistance': 'Resistenza serie',
   'Q at one frequency': 'Q a una frequenza',
   'at frequency': 'alla frequenza',
-  'in λ': 'in λ',
   'Rotation arg Γ': 'Rotazione di arg Γ',
   'in λ/4': 'in λ/4',
   'electrical': 'elettrica',
@@ -2675,7 +2672,6 @@ SmithI18n.register('es', {
   'Series resistance': 'Resistencia serie',
   'Q at one frequency': 'Q a una frecuencia',
   'at frequency': 'a la frecuencia',
-  'in λ': 'en λ',
   'Rotation arg Γ': 'Giro de arg Γ',
   'in λ/4': 'en λ/4',
   'electrical': 'eléctrica',
@@ -6724,7 +6720,6 @@ const SmithChart = (() => {
     out += fieldRow('tl-deg', tr('Rotation arg Γ'), degDef);
     out += sliderRow(degDef, true);
     out += fieldRow('tl-quarter', tr('in λ/4'), { unit: 'λ/4', get: () => at0().deg / 90, set: (v) => setDeg(90 * v), ok: (v) => v >= 0 && Number.isFinite(v), text: (v) => `${sig(v, 5)} λ/4`, step: stepAdd(0.05), scope: 'deg' });
-    out += fieldRow('tl-lambda', tr('in λ'), { unit: 'λ', get: () => at0().deg / 360, set: (v) => setDeg(360 * v), ok: (v) => v >= 0 && Number.isFinite(v), text: (v) => `${sig(v, 5)} λ`, step: stepAdd(0.005), scope: 'deg' });
     out += fieldRow('tl-elec', tr('electrical'), { unit: 'm', get: () => at0().deg / 360 * wave(), set: (v) => setDeg(360 * v / wave()), ok: (v) => v >= 0 && Number.isFinite(v), scope: 'deg' });
     out += fieldRow('tl-phys', tr('physical'), { unit: 'm', get: () => rf.lineLengths(E()).phys, set: (v) => setDeg(360 * v * Math.sqrt(E().er || 1) / wave()), ok: (v) => v >= 0 && Number.isFinite(v), scope: 'deg' });
     out += fieldRow('tl-er', tr('Effective εr'), { unit: '', get: () => E().er || 1, set: (v) => { E().er = v; }, ok: (v) => v >= 1 && Number.isFinite(v), scope: 'er' });

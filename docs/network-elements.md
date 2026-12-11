@@ -41,7 +41,7 @@ Z_L = jωL, Z_C = 1/(jωC), ω = 2πf.
 
 A series transmission line has a characteristic impedance Zc, an effective permittivity εr_eff and a
 length given as the rotation of arg Γ in degrees (a full turn is λ/2, so 180° is λ/4 and the length in λ/4 is
-arg Γ / 180), in λ/4, in λ, or in mm (electrical or physical).
+arg Γ / 180), in λ/4, or in mm (electrical or physical).
 
 - The electrical length is defined at a reference frequency. The line keeps its physical length when the
   frequency varies.
