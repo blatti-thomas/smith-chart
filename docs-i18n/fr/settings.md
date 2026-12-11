@@ -7,6 +7,7 @@ ils s'appliquent donc à tous les projets que vous ouvrez.
 |---|---|
 | Z0 et fréquence par défaut | Valeurs d'un nouveau projet |
 | Plans affichés | Z, Y ou les deux (par défaut : les deux) |
+| Symboles des composants | Symboles à la place des lettres R, L, C sur les boutons de la palette |
 | Schéma vertical | Dessine le schéma verticalement |
 | Abaque étendu | Montre la région r < 0, jusqu'à \|Γ\| = 2 |
 | Couleurs | Couleurs utilisées sur l'abaque |

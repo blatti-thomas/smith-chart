@@ -54,6 +54,8 @@ como medida.
 
 ## Exportaciones
 
+Todas las exportaciones están en un único botón **Exportar** del panel «Archivos y exportaciones» y en **Archivo, Exportar**.
+
 | Exportación | Formato |
 |---|---|
 | Carta | SVG, PNG, portapapeles |

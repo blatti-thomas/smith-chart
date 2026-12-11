@@ -7,6 +7,7 @@ que se aplican a todos los proyectos que abra.
 |---|---|
 | Z0 y frecuencia por defecto | Valores de un nuevo proyecto |
 | Planos mostrados | Z, Y o ambos (por defecto: ambos) |
+| Símbolos de los componentes | Símbolos en lugar de las letras R, L, C en los botones de la paleta |
 | Esquema vertical | Dibuja el esquema en vertical |
 | Carta extendida | Muestra la región r < 0, hasta \|Γ\| = 2 |
 | Colores | Colores usados en la carta |

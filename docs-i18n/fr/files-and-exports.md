@@ -54,6 +54,8 @@ comme mesure.
 
 ## Exports
 
+Tous les exports sont réunis dans un seul bouton **Exporter** du panneau « Fichiers et exports » et dans **Fichier, Exporter**.
+
 | Export | Format |
 |---|---|
 | Abaque | SVG, PNG, presse-papiers |

@@ -7,6 +7,7 @@ quindi si applicano a ogni progetto aperto.
 |---|---|
 | Z0 e frequenza predefiniti | Valori di un nuovo progetto |
 | Piani visualizzati | Z, Y o entrambi (predefinito: entrambi) |
+| Simboli dei componenti | Simboli al posto delle lettere R, L, C sui pulsanti della tavolozza |
 | Schema verticale | Disegna lo schema in verticale |
 | Carta estesa | Mostra la regione r < 0, fino a \|Γ\| = 2 |
 | Colori | Colori usati sulla carta |

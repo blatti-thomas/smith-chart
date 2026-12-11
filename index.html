@@ -16,6 +16,7 @@
   --ink-2: #52514e;
   --muted: #898781;
   --hair: #e1e0d9;
+  --sep: #c9c8bf;
   --axis: #c3c2b7;
   --border: rgba(11, 11, 11, 0.12);
   --wash: rgba(11, 11, 11, 0.05);
@@ -38,6 +39,7 @@
     --ink-2: #c3c2b7;
     --muted: #898781;
     --hair: #2c2c2a;
+    --sep: #45443f;
     --axis: #383835;
     --border: rgba(255, 255, 255, 0.13);
     --wash: rgba(255, 255, 255, 0.06);
@@ -60,6 +62,7 @@
   --ink-2: #c3c2b7;
   --muted: #898781;
   --hair: #2c2c2a;
+  --sep: #45443f;
   --axis: #383835;
   --border: rgba(255, 255, 255, 0.13);
   --wash: rgba(255, 255, 255, 0.06);
@@ -124,7 +127,9 @@ h1, h2 { margin: 0; font-weight: 600; }
 .menu-pop .tick { width: 14px; text-align: center; }
 .menu-pop .lbl { flex: 1; white-space: nowrap; }
 .menu-pop .key { color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
-.menu-pop hr { margin: 4px 6px; border: 0; border-top: 1px solid var(--hair); }
+.menu-pop hr { margin: 4px 6px; border: 0; border-top: 1px solid var(--sep); }
+.menu-pop .tick svg { display: block; width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.menu-pop .sub-arrow { color: var(--muted); }
 /* help and about windows */
 dialog.sheet { width: min(860px, 94vw); max-height: 88vh; padding: 0; overflow: hidden; background: var(--panel); color: var(--ink); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 18px 60px rgba(0, 0, 0, 0.4); }
 dialog.sheet::backdrop { background: rgba(0, 0, 0, 0.45); }
@@ -372,6 +377,11 @@ body.schem-v .plots { grid-column: 1 / -1; grid-row: 3; }
 .dnd-bar { position: fixed; z-index: 59; pointer-events: none; background: var(--sweep); border-radius: 2px; }
 .s-hit.drop { fill: var(--wash-2); stroke: var(--sweep); stroke-width: 2; }
 .palette { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 8px; font-size: 12px; color: var(--ink-2); }
+.palette .ic { display: none; }
+.palette .ic svg { display: block; width: 22px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+body.sym .palette .ic { display: inline-flex; }
+body.sym .palette .lt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+body.sym .palette button[data-add] { position: relative; padding: 0 6px; }
 .palette .grp { display: inline-flex; align-items: center; gap: 4px; }
 .btn.sm { height: 24px; padding: 0 8px; font-size: 12px; }
 .btn:disabled { opacity: 0.4; cursor: default; }
@@ -540,20 +550,20 @@ body.dropping .chart-wrap, body.dropping #chart { outline: 2px dashed var(--mute
       <div class="palette" id="palette">
         <span class="convention" title="The first element touches the load; the input impedance is seen after the last element. A new element is inserted after the selected element, on the source side.">Build order: load → source</span>
         <span class="grp" role="group" aria-label="Add a series element">Series
-          <button type="button" class="btn sm" data-add="R:series" title="Series resistor">R</button>
-          <button type="button" class="btn sm" data-add="L:series" title="Series inductor">L</button>
-          <button type="button" class="btn sm" data-add="C:series" title="Series capacitor">C</button>
-          <button type="button" class="btn sm" data-add="TL:series" title="Series transmission line">Line</button>
-          <button type="button" class="btn sm" data-add="XFMR:series" title="Ideal transformer">Transformer</button>
-          <button type="button" class="btn sm" data-add="RLC:series" title="Parallel R-L-C inserted in series">RLC</button>
+          <button type="button" class="btn sm" data-add="R:series" title="Series resistor"><span class="ic" aria-hidden="true"></span><span class="lt">R</span></button>
+          <button type="button" class="btn sm" data-add="L:series" title="Series inductor"><span class="ic" aria-hidden="true"></span><span class="lt">L</span></button>
+          <button type="button" class="btn sm" data-add="C:series" title="Series capacitor"><span class="ic" aria-hidden="true"></span><span class="lt">C</span></button>
+          <button type="button" class="btn sm" data-add="TL:series" title="Series transmission line"><span class="ic" aria-hidden="true"></span><span class="lt">Line</span></button>
+          <button type="button" class="btn sm" data-add="XFMR:series" title="Ideal transformer"><span class="ic" aria-hidden="true"></span><span class="lt">Transformer</span></button>
+          <button type="button" class="btn sm" data-add="RLC:series" title="Parallel R-L-C inserted in series"><span class="ic" aria-hidden="true"></span><span class="lt">RLC</span></button>
         </span>
         <span class="grp" role="group" aria-label="Add a shunt element">Shunt
-          <button type="button" class="btn sm" data-add="R:shunt" title="Shunt resistor">R</button>
-          <button type="button" class="btn sm" data-add="L:shunt" title="Shunt inductor">L</button>
-          <button type="button" class="btn sm" data-add="C:shunt" title="Shunt capacitor">C</button>
-          <button type="button" class="btn sm" data-add="STUB:open" title="Shunt open-circuit stub">Open stub</button>
-          <button type="button" class="btn sm" data-add="STUB:short" title="Shunt short-circuit stub">Short stub</button>
-          <button type="button" class="btn sm" data-add="RLC:shunt" title="Series R-L-C inserted in shunt">RLC</button>
+          <button type="button" class="btn sm" data-add="R:shunt" title="Shunt resistor"><span class="ic" aria-hidden="true"></span><span class="lt">R</span></button>
+          <button type="button" class="btn sm" data-add="L:shunt" title="Shunt inductor"><span class="ic" aria-hidden="true"></span><span class="lt">L</span></button>
+          <button type="button" class="btn sm" data-add="C:shunt" title="Shunt capacitor"><span class="ic" aria-hidden="true"></span><span class="lt">C</span></button>
+          <button type="button" class="btn sm" data-add="STUB:open" title="Shunt open-circuit stub"><span class="ic" aria-hidden="true"></span><span class="lt">Open stub</span></button>
+          <button type="button" class="btn sm" data-add="STUB:short" title="Shunt short-circuit stub"><span class="ic" aria-hidden="true"></span><span class="lt">Short stub</span></button>
+          <button type="button" class="btn sm" data-add="RLC:shunt" title="Series R-L-C inserted in shunt"><span class="ic" aria-hidden="true"></span><span class="lt">RLC</span></button>
         </span>
         <button type="button" class="btn sm" id="btn-magnet" aria-pressed="true" title="Magnetic steps while dragging: preferred values (E series), lines every 5°, transformer ratio 0.1. Hold Alt to drag freely.">Snap</button>
         <button type="button" class="btn sm" id="btn-flip" title="Load on the right or on the left (as in Smith V3.10)">Flip schematic</button>
@@ -670,15 +680,7 @@ body.dropping .chart-wrap, body.dropping #chart { outline: 2px dashed var(--mute
         </div>
         <div class="sub-head">Export</div>
         <div class="file-group">
-          <button type="button" class="btn sm" data-file="f-svg">Chart SVG</button>
-          <button type="button" class="btn sm" data-file="f-png">Chart PNG</button>
-          <button type="button" class="btn sm" data-file="f-copy">Copy image</button>
-          <button type="button" class="btn sm" data-file="f-schem">Schematic SVG</button>
-          <button type="button" class="btn sm" data-file="f-points">Points CSV</button>
-          <button type="button" class="btn sm" data-file="f-sweep">Sweep CSV</button>
-          <button type="button" class="btn sm" data-file="f-circles">Circles CSV</button>
-          <button type="button" class="btn sm" data-file="f-cir">LTspice netlist</button>
-          <button type="button" class="btn sm" data-file="f-ckt">Smith netlist</button>
+          <button type="button" class="btn sm" id="btn-export" aria-haspopup="true" aria-expanded="false">Export <span class="sub-arrow" aria-hidden="true" data-i18n-skip>▾</span></button>
         </div>
         <p id="status" data-i18n-skip class="info" role="status" aria-live="polite"></p>
         <input type="file" id="file-project" accept=".json,application/json" hidden>
@@ -694,6 +696,7 @@ body.dropping .chart-wrap, body.dropping #chart { outline: 2px dashed var(--mute
 </div>
 
 <div class="menu-pop" id="menu-pop" role="menu" hidden></div>
+<div class="menu-pop" id="menu-sub" role="menu" hidden></div>
 
 <div class="update-bar" id="update-bar" role="status" aria-live="polite" hidden data-i18n-skip>
   <span class="update-text" id="update-text"></span>
@@ -733,6 +736,7 @@ body.dropping .chart-wrap, body.dropping #chart { outline: 2px dashed var(--mute
         <button type="button" data-mode="zy">Z + Y</button>
       </div>
       </div>
+      <label class="check"><input type="checkbox" id="pf-symbols"> Component symbols in the palette</label>
       <label class="check"><input type="checkbox" id="pf-vertical"> Vertical schematic</label>
       <label class="check"><input type="checkbox" id="pf-extended"> Extended chart (r &lt; 0, up to |Γ| = 2)</label>
       <div class="row"><label for="pf-shunt">Shunt or parallel wording</label><select id="pf-shunt" data-i18n-skip></select></div>
@@ -964,14 +968,6 @@ SmithI18n.register('fr', {
   'S11 of the .s2p': 'S11 du .s2p',
   'S22 of the .s2p': 'S22 du .s2p',
   'Export': 'Exporter',
-  'Chart SVG': 'Abaque SVG',
-  'Chart PNG': 'Abaque PNG',
-  'Copy image': 'Copier l\'image',
-  'Schematic SVG': 'Schéma SVG',
-  'Points CSV': 'Points CSV',
-  'Sweep CSV': 'Sweep CSV',
-  'LTspice netlist': 'Netlist LTspice',
-  'Smith netlist': 'Netlist Smith',
   'Zero or infinite impedance: no L network.': 'Impédance nulle ou infinie : pas de réseau en L.',
   'Already matched: no element needed.': 'Déjà adapté : aucun élément nécessaire.',
   'Negative or zero real part: no lossless L network.': 'Partie réelle négative ou nulle : pas de réseau en L sans pertes.',
@@ -1224,6 +1220,7 @@ SmithI18n.register('fr', {
   'Z and Y planes': 'Plans Z et Y',
   'Extended chart': 'Abaque étendu',
   'Vertical schematic': 'Schéma vertical',
+  'Component symbols in the palette': 'Symboles des composants dans la palette',
   'Fit view': 'Ajuster la vue',
   'Dark theme': 'Thème sombre',
   'Options': 'Options',
@@ -1325,7 +1322,6 @@ SmithI18n.register('fr', {
   'E96': 'E96',
   'These settings, the display mode and the label choices are saved on this computer.': 'Ces réglages, le mode d\'affichage et le choix des étiquettes sont enregistrés sur cet ordinateur.',
   'Import .s1p, .s2p, CITI or CSV…': 'Importer .s1p, .s2p, CITI ou CSV…',
-  'Circles CSV': 'Cercles CSV',
   'Smith Chart documentation': 'Documentation de Smith Chart',
   'Close': 'Fermer',
   'About': 'À propos',
@@ -1511,14 +1507,6 @@ SmithI18n.register('de', {
   'S11 of the .s2p': 'S11 der .s2p',
   'S22 of the .s2p': 'S22 der .s2p',
   'Export': 'Exportieren',
-  'Chart SVG': 'Diagramm als SVG',
-  'Chart PNG': 'Diagramm als PNG',
-  'Copy image': 'Bild kopieren',
-  'Schematic SVG': 'Schaltplan als SVG',
-  'Points CSV': 'Punkte als CSV',
-  'Sweep CSV': 'Durchlauf als CSV',
-  'LTspice netlist': 'LTspice-Netzliste',
-  'Smith netlist': 'Smith-Netzliste',
   'Zero or infinite impedance: no L network.': 'Impedanz null oder unendlich: kein L-Netzwerk möglich.',
   'Already matched: no element needed.': 'Bereits angepasst: kein Element nötig.',
   'Negative or zero real part: no lossless L network.': 'Realteil negativ oder null: kein verlustfreies L-Netzwerk möglich.',
@@ -1771,6 +1759,7 @@ SmithI18n.register('de', {
   'Z and Y planes': 'Z- und Y-Ebene',
   'Extended chart': 'Erweitertes Diagramm',
   'Vertical schematic': 'Vertikaler Schaltplan',
+  'Component symbols in the palette': 'Bauteilsymbole in der Palette',
   'Fit view': 'Ansicht anpassen',
   'Dark theme': 'Dunkles Design',
   'Options': 'Optionen',
@@ -1872,7 +1861,6 @@ SmithI18n.register('de', {
   'E96': 'E96',
   'These settings, the display mode and the label choices are saved on this computer.': 'Diese Einstellungen, der Anzeigemodus und die Wahl der Beschriftungen werden auf diesem Computer gespeichert.',
   'Import .s1p, .s2p, CITI or CSV…': '.s1p, .s2p, CITI oder CSV importieren…',
-  'Circles CSV': 'Kreise als CSV',
   'Smith Chart documentation': 'Dokumentation Smith-Diagramm',
   'Close': 'Schließen',
   'About': 'Über',
@@ -2058,14 +2046,6 @@ SmithI18n.register('it', {
   'S11 of the .s2p': 'S11 del .s2p',
   'S22 of the .s2p': 'S22 del .s2p',
   'Export': 'Esporta',
-  'Chart SVG': 'Carta SVG',
-  'Chart PNG': 'Carta PNG',
-  'Copy image': 'Copia l\'immagine',
-  'Schematic SVG': 'Schema SVG',
-  'Points CSV': 'Punti CSV',
-  'Sweep CSV': 'Sweep CSV',
-  'LTspice netlist': 'Netlist LTspice',
-  'Smith netlist': 'Netlist Smith',
   'Zero or infinite impedance: no L network.': 'Impedenza nulla o infinita: nessuna rete ad L.',
   'Already matched: no element needed.': 'Già adattato: nessun elemento necessario.',
   'Negative or zero real part: no lossless L network.': 'Parte reale negativa o nulla: nessuna rete ad L senza perdite.',
@@ -2318,6 +2298,7 @@ SmithI18n.register('it', {
   'Z and Y planes': 'Piani Z e Y',
   'Extended chart': 'Carta estesa',
   'Vertical schematic': 'Schema verticale',
+  'Component symbols in the palette': 'Simboli dei componenti nella tavolozza',
   'Fit view': 'Adatta la vista',
   'Dark theme': 'Tema scuro',
   'Options': 'Opzioni',
@@ -2419,7 +2400,6 @@ SmithI18n.register('it', {
   'E96': 'E96',
   'These settings, the display mode and the label choices are saved on this computer.': 'Queste impostazioni, la modalità di visualizzazione e la scelta delle etichette sono salvate su questo computer.',
   'Import .s1p, .s2p, CITI or CSV…': 'Importa .s1p, .s2p, CITI o CSV…',
-  'Circles CSV': 'Cerchi CSV',
   'Smith Chart documentation': 'Documentazione di Carta di Smith',
   'Close': 'Chiudi',
   'About': 'Informazioni',
@@ -2605,14 +2585,6 @@ SmithI18n.register('es', {
   'S11 of the .s2p': 'S11 del .s2p',
   'S22 of the .s2p': 'S22 del .s2p',
   'Export': 'Exportar',
-  'Chart SVG': 'Carta SVG',
-  'Chart PNG': 'Carta PNG',
-  'Copy image': 'Copiar la imagen',
-  'Schematic SVG': 'Esquema SVG',
-  'Points CSV': 'Puntos CSV',
-  'Sweep CSV': 'Barrido CSV',
-  'LTspice netlist': 'Netlist de LTspice',
-  'Smith netlist': 'Netlist de Smith',
   'Zero or infinite impedance: no L network.': 'Impedancia nula o infinita: no hay red en L.',
   'Already matched: no element needed.': 'Ya adaptado: no se necesita ningún elemento.',
   'Negative or zero real part: no lossless L network.': 'Parte real negativa o nula: no hay red en L sin pérdidas.',
@@ -2865,6 +2837,7 @@ SmithI18n.register('es', {
   'Z and Y planes': 'Planos Z e Y',
   'Extended chart': 'Carta extendida',
   'Vertical schematic': 'Esquema vertical',
+  'Component symbols in the palette': 'Símbolos de los componentes en la paleta',
   'Fit view': 'Ajustar la vista',
   'Dark theme': 'Tema oscuro',
   'Options': 'Opciones',
@@ -2966,7 +2939,6 @@ SmithI18n.register('es', {
   'E96': 'E96',
   'These settings, the display mode and the label choices are saved on this computer.': 'Estos ajustes, el modo de visualización y la elección de etiquetas se guardan en este ordenador.',
   'Import .s1p, .s2p, CITI or CSV…': 'Importar .s1p, .s2p, CITI o CSV…',
-  'Circles CSV': 'Círculos CSV',
   'Smith Chart documentation': 'Documentación de Carta de Smith',
   'Close': 'Cerrar',
   'About': 'Acerca de',
@@ -5511,6 +5483,7 @@ const SmithCore = (() => {
       units: pick(src.units, ['norm', 'abs'], 'norm'),
       labels: { dp: flag(labels.dp), tp: flag(labels.tp), rings: flag(labels.rings) },
       schemVertical: src.schemVertical === true,
+      symbols: src.symbols !== false,   // component symbols in the palette instead of letters
       extended: src.extended === true,
       shuntWord: pick(src.shuntWord, ['parallel', 'shunt'], null),   // null: the usual word of the language
       plots: PLOT_DEFAULT.map((d, k) => pick(Array.isArray(src.plots) ? src.plots[k] : undefined, PLOT_FORMATS, d)),
@@ -8758,6 +8731,7 @@ const SmithChart = (() => {
     setVar('--sweep', c.sweep); setVar('--traj-c', c.traj); setVar('--ring-c', c.ring);
     for (const key of WIDTH_PREFS) setVar(`--w-${key}`, prefs.widths[key] === 1 ? null : String(prefs.widths[key]));
     document.body.classList.toggle('schem-v', prefs.schemVertical);
+    document.body.classList.toggle('sym', prefs.symbols);
   };
   /* Panels hidden from the Panels menu; the chart takes the space they leave. */
   const CARD_PANELS = io.PANELS.filter((id) => id.startsWith('card-'));
@@ -8821,7 +8795,7 @@ const SmithChart = (() => {
       $(`pf-os-${k}`).innerHTML = [['', tr('Continuous')], ['E12', 'E12'], ['E24', 'E24'], ['E96', 'E96']].map(([v, name]) => `<option value="${v}">${esc(name)}</option>`).join('');
       $(`pf-os-${k}`).value = prefs.optSeries[k] || '';
     }
-    $('pf-vertical').checked = prefs.schemVertical; $('pf-extended').checked = prefs.extended;
+    $('pf-vertical').checked = prefs.schemVertical; $('pf-extended').checked = prefs.extended; $('pf-symbols').checked = prefs.symbols;
     $('lab-dp').checked = state.labels.dp; $('lab-tp').checked = state.labels.tp; $('lab-rings').checked = state.labels.rings;
   }
   for (const [id, key, unit] of [['pf-z0', 'z0', 'Ω'], ['pf-f0', 'f0', 'Hz']]) {
@@ -8850,6 +8824,7 @@ const SmithChart = (() => {
     if (k in prefs.optSeries) $(`pf-os-${k}`).addEventListener('change', (ev) => { prefs.optSeries[k] = ev.target.value || null; savePrefs(); });
   }
   $('pf-vertical').addEventListener('change', (ev) => { prefs.schemVertical = ev.target.checked; applyPrefs(); savePrefs(); drawSchematic(); });
+  $('pf-symbols').addEventListener('change', (ev) => { prefs.symbols = ev.target.checked; applyPrefs(); savePrefs(); });
   $('pf-extended').addEventListener('change', (ev) => { prefs.extended = ev.target.checked; savePrefs(); fitView(); drawAll(); });
   $('pf-reset').addEventListener('click', () => {
     Object.assign(prefs, io.normalizePrefs(null));
@@ -8934,34 +8909,81 @@ const SmithChart = (() => {
   const desktop = window.smithDesktop || null;   // set by preload.js in the desktop application only
   const pickSeg = (seg, key, value) => () => document.querySelector(`#${seg} [data-${key}="${value}"]`).click();
   const isDark = () => (root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches);
-  // an entry: [label, action, { key, on: () => checked, off: () => disabled }] ; null is a separator
+  /* --- Symbols --------------------------------------------------------------------------- */
+  const iconSvg = (box, body) => `<svg viewBox="0 0 ${box} ${box}" aria-hidden="true">${body}</svg>`;
+  /** Component symbols of the palette, drawn horizontally in a 24 x 24 box (a shunt element is turned by 90°). */
+  const PART_SYMBOLS = {
+    R: '<path d="M1 12h5M18 12h5"/><rect x="6" y="9" width="12" height="6"/>',
+    L: '<path d="M1 12h3a2.5 2.5 0 0 1 5 0 2.5 2.5 0 0 1 5 0 2.5 2.5 0 0 1 5 0h4"/>',
+    C: '<path d="M1 12h8M9 6v12M15 6v12M15 12h8"/>',
+    TL: '<path d="M1 12h4M5 12l3-4h8l3 4-3 4H8zM19 12h4"/>',
+    XFMR: '<path d="M1 12h3M20 12h3"/><circle cx="9.5" cy="12" r="5"/><circle cx="14.5" cy="12" r="5"/>',
+    'RLC:series': '<path d="M1 12h3M20 12h3M4 5v14M20 5v14M4 5h4M16 5h4M4 19h7M13 19h7M11 16v6M13 16v6M4 12h3a1.5 1.5 0 0 1 3 0 1.5 1.5 0 0 1 3 0 1.5 1.5 0 0 1 3 0h4"/><rect x="8" y="3.5" width="8" height="3"/>',
+    'RLC:shunt': '<path d="M1 12h2M8 12h1M9 12a1.5 1.5 0 0 1 3 0 1.5 1.5 0 0 1 3 0h2M17 8v8M19 8v8M19 12h4"/><rect x="3" y="10" width="5" height="4"/>',
+    'STUB:open': '<path d="M12 1v15"/><circle cx="12" cy="19" r="2.5"/>',
+    'STUB:short': '<path d="M12 1v14M5 15h14M7.5 18.5h9M10 22h4"/>',
+  };
+  const partSymbol = (add) => {
+    const [kind, conn] = add.split(':');
+    const key = kind === 'RLC' || kind === 'STUB' ? add : kind;
+    const body = PART_SYMBOLS[key];
+    return iconSvg(24, conn === 'shunt' && kind !== 'STUB' ? `<g transform="rotate(90 12 12)">${body}</g>` : body);
+  };
+  for (const b of document.querySelectorAll('.palette button[data-add]')) b.querySelector('.ic').innerHTML = partSymbol(b.dataset.add);
+  /** Icons of the menu entries, drawn in a 16 x 16 box. */
+  const MENU_ICONS = {
+    new: 'M4 1.5h5.5l3 3v10H4zM9.5 1.5v3h3M8 8v4M6 10h4',
+    open: 'M1.5 4h4.5l1.5 1.5h7v8h-13z',
+    save: 'M2.5 2.5h9l2 2v9h-11zM5 2.5v3.5h5V2.5M5 13.5v-4h6v4',
+    link: 'M6.5 9.5l3-3M7.5 5l1-1a2.5 2.5 0 0 1 3.5 3.5l-1 1M8.5 11l-1 1A2.5 2.5 0 0 1 4 8.500l1-1',
+    import: 'M8 2v8M5 7l3 3 3-3M2.5 13h11',
+    export: 'M8 10V2M5 5l3-3 3 3M2.5 13h11',
+    image: 'M2 3h12v10H2zM2 11l3.5-3.5 3 3 2-2L14 12',
+    copy: 'M5.5 5.5h8v8h-8zM2.5 10.5v-8h8',
+    schematic: 'M1 8h3l1.5-3.5 2 7 2-7L10.5 8H15',
+    table: 'M2 3h12v10H2zM2 6.500h12M2 10h12M6 3v10',
+    netlist: 'M5 4L1.5 8 5 12M11 4l3.5 4-3.5 4M9 3l-2 10',
+    undo: 'M4 6h6a3.5 3.5 0 0 1 0 7H6M6.5 3.500L4 6l2.5 2.5',
+    redo: 'M12 6H6a3.5 3.5 0 0 0 0 7h4M9.5 3.500L12 6 9.5 8.5',
+    delete: 'M3 4.500h10M6 4.500V3h4v1.500M4.5 4.500l.5 9h6l.5-9',
+    deselect: 'M3 3h10v10H3z',
+    settings: 'M8 1.500v2M8 12.500v2M1.5 8h2M12.5 8h2M3.4 3.400l1.4 1.400M11.2 11.200l1.4 1.400M3.4 12.600l1.4-1.400M11.2 4.800l1.4-1.400M8 5.500a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z',
+    reset: 'M13 8a5 5 0 1 1-1.8-3.800M13 2.500v3h-3',
+  };
+  const menuIcon = (name) => `<svg viewBox="0 0 16 16" aria-hidden="true"${name === 'deselect' ? ' stroke-dasharray="2.5 2"' : ''}><path d="${MENU_ICONS[name]}"/></svg>`;
+  // an entry: [label, action, { key, icon, on: () => checked, off: () => disabled, sub: [entries] }] ; null is a separator
+  // sub: the entry opens a submenu (its action is not used)
+  const exportMenu = () => [
+    [tr('Export chart as SVG'), () => FILE_ACTIONS['f-svg'](), { icon: 'image' }],
+    [tr('Export chart as PNG'), () => FILE_ACTIONS['f-png'](), { icon: 'image' }],
+    [tr('Copy chart image'), () => FILE_ACTIONS['f-copy'](), { icon: 'copy' }],
+    [tr('Export schematic as SVG'), () => FILE_ACTIONS['f-schem'](), { icon: 'schematic' }],
+    null,
+    [tr('Export points (CSV)'), () => FILE_ACTIONS['f-points'](), { icon: 'table' }],
+    [tr('Export sweep (CSV)'), () => FILE_ACTIONS['f-sweep'](), { icon: 'table', off: () => !model.sweep }],
+    [tr('Export circles (CSV)'), () => FILE_ACTIONS['f-circles'](), { icon: 'table' }],
+    null,
+    [tr('LTspice netlist (.cir)'), () => FILE_ACTIONS['f-cir'](), { icon: 'netlist' }],
+    [tr('Smith-format netlist (.ckt)'), () => FILE_ACTIONS['f-ckt'](), { icon: 'netlist' }],
+  ];
   const buildMenus = () => [
     [tr('File'), [
-      [tr('New project'), press('btn-new')],
-      [tr('Open project…'), () => FILE_ACTIONS['f-open'](), { key: 'Ctrl+O' }],
-      [tr('Save project'), () => FILE_ACTIONS['f-save'](), { key: 'Ctrl+S' }],
+      [tr('New project'), press('btn-new'), { icon: 'new' }],
+      [tr('Open project…'), () => FILE_ACTIONS['f-open'](), { key: 'Ctrl+O', icon: 'open' }],
+      [tr('Save project'), () => FILE_ACTIONS['f-save'](), { key: 'Ctrl+S', icon: 'save' }],
       ...projectMenu(),
-      [tr('Copy project link'), () => FILE_ACTIONS['f-link']()],
+      [tr('Copy project link'), () => FILE_ACTIONS['f-link'](), { icon: 'link' }],
       null,
-      [tr('Import a measurement (.s1p, .s2p, CITI, CSV)…'), () => FILE_ACTIONS['f-import']()],
+      [tr('Import a measurement (.s1p, .s2p, CITI, CSV)…'), () => FILE_ACTIONS['f-import'](), { icon: 'import' }],
       null,
-      [tr('Export chart as SVG'), () => FILE_ACTIONS['f-svg']()],
-      [tr('Export chart as PNG'), () => FILE_ACTIONS['f-png']()],
-      [tr('Copy chart image'), () => FILE_ACTIONS['f-copy']()],
-      [tr('Export schematic as SVG'), () => FILE_ACTIONS['f-schem']()],
-      null,
-      [tr('Export points (CSV)'), () => FILE_ACTIONS['f-points']()],
-      [tr('Export sweep (CSV)'), () => FILE_ACTIONS['f-sweep'](), { off: () => !model.sweep }],
-      [tr('Export circles (CSV)'), () => FILE_ACTIONS['f-circles']()],
-      [tr('LTspice netlist (.cir)'), () => FILE_ACTIONS['f-cir']()],
-      [tr('Smith-format netlist (.ckt)'), () => FILE_ACTIONS['f-ckt']()],
+      [tr('Export'), null, { icon: 'export', sub: exportMenu() }],
     ]],
     [tr('Edit'), [
-      [tr('Undo'), undo, { key: 'Ctrl+Z', off: () => !history.undo.length }],
-      [tr('Redo'), redo, { key: 'Ctrl+Y', off: () => !history.redo.length }],
+      [tr('Undo'), undo, { key: 'Ctrl+Z', icon: 'undo', off: () => !history.undo.length }],
+      [tr('Redo'), redo, { key: 'Ctrl+Y', icon: 'redo', off: () => !history.redo.length }],
       null,
-      [tr('Delete selected element'), () => removeElement(state.selected - 1), { key: tr('Del'), off: () => !(state.selected > 0) }],
-      [tr('Deselect'), () => select(-1), { key: tr('Esc'), off: () => state.selected < 0 }],
+      [tr('Delete selected element'), () => removeElement(state.selected - 1), { key: tr('Del'), icon: 'delete', off: () => !(state.selected > 0) }],
+      [tr('Deselect'), () => select(-1), { key: tr('Esc'), icon: 'deselect', off: () => state.selected < 0 }],
     ]],
     [tr('View'), [
       [tr('Z plane'), pickSeg('seg-mode', 'mode', 'z'), { on: () => state.mode === 'z' }],
@@ -8991,8 +9013,8 @@ const SmithChart = (() => {
       [tr('Show all panels'), showAllPanels, { off: () => !prefs.hidden.length }],
     ]],
     [tr('Options'), [
-      [tr('Settings…'), openPrefs, { key: 'Ctrl+,' }],
-      [tr('Reset to defaults'), press('pf-reset')],
+      [tr('Settings…'), openPrefs, { key: 'Ctrl+,', icon: 'settings' }],
+      [tr('Reset to defaults'), press('pf-reset'), { icon: 'reset' }],
     ]],
     [tr('Help'), [
       [tr('Documentation'), () => showSheet('dlg-help', 'h-start'), { key: 'F1' }],
@@ -9007,22 +9029,62 @@ const SmithChart = (() => {
   const menubar = $('menubar');
   const menuPop = $('menu-pop');
   let menuOpen = -1;
+  const menuSub = $('menu-sub');
+  let subItems = null;      // entries shown in the submenu (an entry's sub, or the export list of the panel)
+  const itemsHtml = (items) => items.map((item, n) => {
+    if (!item) return '<hr>';
+    const [label, , opt = {}] = item;
+    const on = opt.on ? opt.on() : false;
+    const mark = on ? '✓' : (opt.icon ? menuIcon(opt.icon) : '');
+    const popup = opt.sub ? ' aria-haspopup="true" aria-expanded="false"' : '';
+    return `<button type="button" role="${opt.on ? 'menuitemcheckbox' : 'menuitem'}" data-item="${n}"${popup}${opt.on ? ` aria-checked="${on}"` : ''}${opt.off && opt.off() ? ' disabled' : ''}><span class="tick">${mark}</span><span class="lbl">${esc(label)}</span><span class="key${opt.sub ? ' sub-arrow' : ''}">${opt.sub ? '›' : esc(opt.key || '')}</span></button>`;
+  }).join('');
+  const closeSub = () => {
+    menuSub.hidden = true;
+    subItems = null;
+    for (const b of menuPop.querySelectorAll('[aria-haspopup]')) b.setAttribute('aria-expanded', 'false');
+    const owner = $('btn-export'); if (owner) owner.setAttribute('aria-expanded', 'false');
+  };
+  const placeSub = (items, left, top, focusFirst) => {
+    subItems = items;
+    menuSub.innerHTML = itemsHtml(items);
+    menuSub.style.maxHeight = `${Math.max(120, Math.round(window.innerHeight - top - 10))}px`;
+    menuSub.style.top = `${Math.round(top)}px`;
+    menuSub.style.left = '0px';
+    menuSub.hidden = false;
+    menuSub.style.left = `${Math.round(Math.max(4, Math.min(left, window.innerWidth - menuSub.offsetWidth - 4)))}px`;
+    if (focusFirst) { const first = menuSub.querySelector('button:not(:disabled)'); if (first) first.focus(); }
+  };
   const closeMenu = () => {
+    closeSub();
     if (menuOpen < 0) return;
     menubar.children[menuOpen].setAttribute('aria-expanded', 'false');
     menuPop.hidden = true;
     menuOpen = -1;
   };
+  /** Open the submenu of the entry button `b` of the open menu, to its right. */
+  const openSubOf = (b, focusFirst = false) => {
+    const entry = MENUS[menuOpen][1][Number(b.dataset.item)];
+    if (!entry || !entry[2] || !entry[2].sub) return;
+    closeSub();
+    b.setAttribute('aria-expanded', 'true');
+    const r = b.getBoundingClientRect();
+    const pr = menuPop.getBoundingClientRect();
+    placeSub(entry[2].sub, pr.right - 2, r.top - 4, focusFirst);
+  };
+  /** The "Export" button of the Files panel opens the same list under itself. */
+  const openExportPop = (focusFirst = false) => {
+    closeMenu();
+    const b = $('btn-export');
+    const r = b.getBoundingClientRect();
+    b.setAttribute('aria-expanded', 'true');
+    placeSub(exportMenu(), r.left, r.bottom + 2, focusFirst);
+  };
   const openMenu = (index, focusFirst = false) => {
     closeMenu();
     const head = menubar.children[index];
     const items = MENUS[index][1];
-    menuPop.innerHTML = items.map((item, n) => {
-      if (!item) return '<hr>';
-      const [label, , opt = {}] = item;
-      const on = opt.on ? opt.on() : false;
-      return `<button type="button" role="${opt.on ? 'menuitemcheckbox' : 'menuitem'}" data-item="${n}"${opt.on ? ` aria-checked="${on}"` : ''}${opt.off && opt.off() ? ' disabled' : ''}><span class="tick">${on ? '✓' : ''}</span><span class="lbl">${esc(label)}</span><span class="key">${esc(opt.key || '')}</span></button>`;
-    }).join('');
+    menuPop.innerHTML = itemsHtml(items);
     const r = head.getBoundingClientRect();
     menuPop.style.top = `${Math.round(r.bottom + 2)}px`;
     menuPop.style.maxHeight = `${Math.max(120, Math.round(window.innerHeight - r.bottom - 10))}px`;
@@ -9046,25 +9108,65 @@ const SmithChart = (() => {
   menuPop.addEventListener('click', (ev) => {
     const b = ev.target.closest('button[data-item]');
     if (!b || b.disabled) return;
-    const action = MENUS[menuOpen][1][Number(b.dataset.item)][1];
+    const entry = MENUS[menuOpen][1][Number(b.dataset.item)];
+    if (entry[2] && entry[2].sub) { openSubOf(b); return; }
+    closeMenu();
+    entry[1]();
+  });
+  menuPop.addEventListener('pointerover', (ev) => {
+    const b = ev.target.closest('button[data-item]');
+    if (!b || b.disabled) return;
+    const entry = MENUS[menuOpen][1][Number(b.dataset.item)];
+    if (entry[2] && entry[2].sub) { if (b.getAttribute('aria-expanded') !== 'true') openSubOf(b); } else if (!menuSub.hidden) closeSub();
+  });
+  menuSub.addEventListener('click', (ev) => {
+    const b = ev.target.closest('button[data-item]');
+    if (!b || b.disabled || !subItems) return;
+    const action = subItems[Number(b.dataset.item)][1];
     closeMenu();
     action();
   });
-  document.addEventListener('pointerdown', (ev) => { if (menuOpen >= 0 && !ev.target.closest('#menubar, #menu-pop')) closeMenu(); });
+  $('btn-export').addEventListener('click', () => { if (menuSub.hidden || menuOpen >= 0) openExportPop(); else closeMenu(); });
+  document.addEventListener('pointerdown', (ev) => { if ((menuOpen >= 0 || !menuSub.hidden) && !ev.target.closest('#menubar, #menu-pop, #menu-sub, #btn-export')) closeMenu(); });
   window.addEventListener('blur', closeMenu);
   window.addEventListener('resize', closeMenu);
   document.addEventListener('keydown', (ev) => {
     if (ev.key === 'F1') { ev.preventDefault(); closeMenu(); showSheet('dlg-help', 'h-start'); return; }
     if (menuOpen < 0) {
+      if (!menuSub.hidden) {   // the export list of the Files panel
+        const subLive = [...menuSub.querySelectorAll('button:not(:disabled)')];
+        const i = subLive.indexOf(document.activeElement);
+        if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); closeMenu(); $('btn-export').focus(); }
+        else if (ev.key === 'ArrowDown') { ev.preventDefault(); (subLive[(i + 1) % subLive.length] || subLive[0]).focus(); }
+        else if (ev.key === 'ArrowUp') { ev.preventDefault(); (subLive[(i - 1 + subLive.length) % subLive.length] || subLive[0]).focus(); }
+        return;
+      }
       if (ev.target.closest && ev.target.closest('#menubar') && (ev.key === 'ArrowDown' || ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); openMenu(Number(ev.target.dataset.menu), true); }
+      else if (ev.target.id === 'btn-export' && (ev.key === 'ArrowDown')) { ev.preventDefault(); openExportPop(true); }
       return;
+    }
+    if (!menuSub.hidden) {     // keyboard inside a submenu
+      const subLive = [...menuSub.querySelectorAll('button:not(:disabled)')];
+      const i = subLive.indexOf(document.activeElement);
+      if (i >= 0) {
+        if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); const head = menubar.children[menuOpen]; closeMenu(); head.focus(); }
+        else if (ev.key === 'ArrowDown') { ev.preventDefault(); subLive[(i + 1) % subLive.length].focus(); }
+        else if (ev.key === 'ArrowUp') { ev.preventDefault(); subLive[(i - 1 + subLive.length) % subLive.length].focus(); }
+        else if (ev.key === 'ArrowLeft') { ev.preventDefault(); const owner = menuPop.querySelector('[aria-expanded="true"]'); closeSub(); if (owner) owner.focus(); }
+        return;
+      }
     }
     const live = [...menuPop.querySelectorAll('button:not(:disabled)')];
     const at = live.indexOf(document.activeElement);
     if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); const head = menubar.children[menuOpen]; closeMenu(); head.focus(); }
     else if (ev.key === 'ArrowDown') { ev.preventDefault(); (live[(at + 1) % live.length] || live[0]).focus(); }
     else if (ev.key === 'ArrowUp') { ev.preventDefault(); (live[(at - 1 + live.length) % live.length] || live[0]).focus(); }
-    else if (ev.key === 'ArrowRight') { ev.preventDefault(); openMenu((menuOpen + 1) % MENUS.length, true); }
+    else if (ev.key === 'ArrowRight') {
+      ev.preventDefault();
+      const cur = document.activeElement;
+      if (cur && cur.hasAttribute && cur.hasAttribute('aria-haspopup') && menuPop.contains(cur)) openSubOf(cur, true);
+      else openMenu((menuOpen + 1) % MENUS.length, true);
+    }
     else if (ev.key === 'ArrowLeft') { ev.preventDefault(); openMenu((menuOpen - 1 + MENUS.length) % MENUS.length, true); }
   }, true);
 

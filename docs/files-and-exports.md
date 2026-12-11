@@ -50,6 +50,8 @@ A file dropped on the window opens directly: a `.json` file as a project, anythi
 
 ## Exports
 
+All exports are in one **Export** button of the "Files and exports" panel, and in **File, Export**.
+
 | Export | Format |
 |---|---|
 | Chart | SVG, PNG, clipboard |

@@ -54,6 +54,8 @@ come misura.
 
 ## Esportazioni
 
+Tutte le esportazioni sono in un unico pulsante **Esporta** del pannello «File ed esportazioni» e in **File, Esporta**.
+
 | Esportazione | Formato |
 |---|---|
 | Carta | SVG, PNG, appunti |

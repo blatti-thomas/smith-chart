@@ -54,6 +54,8 @@ Messung.
 
 ## Exporte
 
+Alle Exporte stehen unter einer einzigen Schaltfläche **Export** im Bereich „Dateien und Exporte“ und unter **Datei, Exportieren**.
+
 | Export | Format |
 |---|---|
 | Diagramm | SVG, PNG, Zwischenablage |
