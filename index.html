@@ -6950,6 +6950,7 @@ const SmithChart = (() => {
         // value 0 and value infinite, with the starting value in the middle.
         const xc = Math.max(-0.998, Math.min(0.998, x));
         const next = def.additive ? Math.max(0, s.center + x * s.span) : s.ratio === 0 ? s.center * (1 + xc) / (1 - xc) : s.center * s.ratio ** x;
+        freezePlots();
         state.sliding = true;
         if (next > 0 || def.additive) change((p) => {
           def.set(next);
@@ -6962,7 +6963,7 @@ const SmithChart = (() => {
     });
     root.addEventListener('change', (ev) => {
       const t = ev.target;
-      if (t.id === 'slider') { state.sliding = false; history.key = null; drawEditor(); return; }
+      if (t.id === 'slider') { state.sliding = false; history.key = null; unfreezePlots(); drawEditor(); return; }
       if (t.classList.contains('vf')) {
         const def = getField(t.dataset.field);
         if (!def) return;
@@ -7585,6 +7586,9 @@ const SmithChart = (() => {
     return { lo, hi, yt: CR.ticks(lo, hi, 4) };
   };
   let plotGeo = null;
+  let plotFreeze = null;
+  const freezePlots = () => { if (!plotFreeze && plotGeo) plotFreeze = plotGeo.ys.map(({ lo, hi }) => ({ lo, hi })); };
+  const unfreezePlots = () => { if (plotFreeze) { plotFreeze = null; drawPlots(); } };
 
   const drawPlots = () => {
     const box = $('plots');
@@ -7613,7 +7617,10 @@ const SmithChart = (() => {
       $(pl.id).setAttribute('aria-label', tr('{0} versus frequency', fmt.title));
       const vals = fmt.series ? fmt.series(sw) : sw.map(fmt.value);
       const finite = vals.filter((v) => Number.isFinite(v));
-      const { lo, hi, yt } = plotRange(fmt.range, finite);
+      let { lo, hi, yt } = plotRange(fmt.range, finite);
+      // while a point or the slider is dragged, the vertical scale only widens: the curve moves, the axis does not
+      const fz = plotFreeze && plotFreeze[n];
+      if (fz) { lo = Math.min(lo, fz.lo); hi = Math.max(hi, fz.hi); yt = CR.ticks(lo, hi, 4); }
       const fy = (v) => mg.t + (hi - v) / (hi - lo) * (H - mg.t - mg.b);
       plotGeo.ys.push({ fy, vals, lo, hi, fmt });
       const span = hi - lo;
@@ -8451,6 +8458,7 @@ const SmithChart = (() => {
     if (drag) {
       if (!drag.moved && Math.hypot(x - drag.x, y - drag.y) < 4) return;
       if (!drag.moved && drag.kind && state.selected !== drag.node) { state.selected = drag.node; state.slider.center = null; }
+      if (!drag.moved) freezePlots();
       drag.moved = true;
       const g = CR.toGamma(state.view, x, y);
       if (drag.kind === 'mark') {
@@ -8512,6 +8520,7 @@ const SmithChart = (() => {
     } else history.key = null;
     try { svg.releasePointerCapture(drag.id); } catch (err) { /* was not captured */ }
     drag = null;
+    unfreezePlots();
     if (state.markDrag) { state.markDrag = null; drawData(); }
   });
   /* R, L or C pressed during a drag of an R-L-C point: that part moves from now on. */
@@ -8524,7 +8533,7 @@ const SmithChart = (() => {
     setDragPart(part);
     if (drag.last) pointerMoved(drag.last.x, drag.last.y);
   });
-  svg.addEventListener('pointercancel', () => { pointerMoved.flush(); drag = null; if (state.markDrag) { state.markDrag = null; drawData(); } });
+  svg.addEventListener('pointercancel', () => { pointerMoved.flush(); drag = null; unfreezePlots(); if (state.markDrag) { state.markDrag = null; drawData(); } });
   svg.addEventListener('pointerleave', () => {
     pointerMoved.flush();
     if (drag) return;
