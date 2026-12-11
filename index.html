@@ -6083,7 +6083,8 @@ const SmithChart = (() => {
   const fmtGammaDb = (mag) => (mag == null || Number.isNaN(mag) || mag === Infinity ? '-' : fmtDb(20 * Math.log10(mag)));
   const fmtJ = (x, unit) => `${x < 0 ? '−' : '+'}j${eng.format(Math.abs(x), unit)}`;
 
-  const degAt = (el, f0) => (el.fref > 0 ? el.deg * f0 / el.fref : el.deg);
+  // angle shown = rotation of arg Γ on the chart (twice the electrical angle), as entered in the line editor
+  const degAt = (el, f0) => 2 * (el.fref > 0 ? el.deg * f0 / el.fref : el.deg);
   const describe = (el, f0) => {
     switch (el.kind) {
       case 'R': return el.conn === 'shunt' ? `R // ${eng.format(el.value, 'Ω')}` : tr('R series {0}', eng.format(el.value, 'Ω'));
