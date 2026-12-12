@@ -1,0 +1,57 @@
+/* -------------------------------------------------------------- schematic */
+.work { grid-template-rows: auto minmax(0, 1fr) auto; grid-template-columns: minmax(0, 1fr); }
+/* fixed rows: the chart keeps its row when the schematic and the palette are hidden */
+.strip { grid-row: 1; }
+.chart-box { grid-row: 2; }
+.plots { grid-row: 3; }
+/* right-hand column hidden: the work area takes the whole width */
+@media (min-width: 861px) {
+  body.no-side .app { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); grid-template-areas: "top" "work"; }
+}
+body.no-side .inspector { display: none; }
+.schem-scroll { overflow-x: auto; background: var(--panel); border: 1px solid var(--border); border-radius: 10px; }
+#schem { display: block; }
+/* vertical schematic: a column on the left of the chart, the palette above both */
+body.schem-v .work { grid-template-columns: auto minmax(0, 1fr); }
+body.schem-v .strip { display: contents; }
+body.schem-v .palette { grid-column: 1 / -1; grid-row: 1; margin: 10px 14px 0; }
+body.schem-v .schem-scroll { grid-column: 1; grid-row: 2; min-height: 0; margin: 10px 0 14px 14px; overflow-x: hidden; overflow-y: auto; }
+body.schem-v .chart-box { grid-column: 2; grid-row: 2; }
+body.schem-v .plots { grid-column: 1 / -1; grid-row: 3; }
+@media (max-width: 860px) {
+  body.schem-v .work { grid-template-columns: minmax(0, 1fr); }
+  body.schem-v .palette, body.schem-v .schem-scroll, body.schem-v .chart-box, body.schem-v .plots { grid-column: 1; grid-row: auto; }
+  body.schem-v .schem-scroll { margin: 10px 14px 0; max-height: 50vh; }
+}
+.s-wire { fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.s-sym { fill: var(--panel); stroke: var(--ink); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.s-sym path { fill: none; }
+.s-dot { fill: var(--ink); }
+.s-port { fill: var(--panel); stroke: var(--ink); stroke-width: 1.5; }
+.s-val { fill: var(--ink); font-size: 11.5px; font-variant-numeric: tabular-nums; }
+.s-name { fill: var(--muted); font-size: 10px; }
+.s-in { fill: var(--ink); stroke: none; font-size: 9px; }
+.s-hit { fill: transparent; stroke: transparent; cursor: pointer; }
+.s-hit:hover { fill: var(--wash); }
+.s-hit.sel { fill: var(--wash-2); stroke: var(--ink-2); stroke-width: 1; }
+.s-off { opacity: 0.4; }
+.s-hit[data-node]:not([data-node="0"]) { cursor: grab; touch-action: none; }
+.s-del { cursor: pointer; }
+.s-del circle { fill: var(--panel); stroke: var(--ink-2); }
+.s-del path { stroke: var(--ink); stroke-width: 1.5; }
+.palette button[data-add] { cursor: grab; touch-action: none; }
+.dnd-ghost { position: fixed; z-index: 60; pointer-events: none; padding: 2px 8px; font-size: 12px; background: var(--panel); border: 1px solid var(--ink-2); border-radius: 6px; }
+.dnd-bar { position: fixed; z-index: 59; pointer-events: none; background: var(--sweep); border-radius: 2px; }
+.s-hit.drop { fill: var(--wash-2); stroke: var(--sweep); stroke-width: 2; }
+.palette { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 8px; font-size: 12px; color: var(--ink-2); }
+.palette .ic { display: none; }
+.palette .ic svg { display: block; width: 28px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1; stroke-linecap: round; stroke-linejoin: round; }
+body.sym .palette .ic { display: inline-flex; }
+body.sym .palette .lt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+body.sym .palette button[data-add] { position: relative; height: 32px; padding: 0 8px; }
+body.sym .palette .grp { gap: 8px; }
+.palette .grp { display: inline-flex; align-items: center; gap: 4px; }
+.btn.sm { height: 24px; padding: 0 8px; font-size: 12px; }
+.btn:disabled { opacity: 0.4; cursor: default; }
+.btn[aria-pressed="true"] { background: var(--wash-2); }
+

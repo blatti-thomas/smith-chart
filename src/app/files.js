@@ -1,0 +1,234 @@
+  /* --- Files, exports, link (section "io") -------------------------------------------------- */
+
+  /* Activating or adding a data point turns an R-L-C or Z(f) load into a fixed
+   * impedance: the note that says so, or '' when the load is already fixed. */
+  const replacedLoadNote = () => {
+    const kind = state.project.load.kind;
+    if (kind === 'z') return '';
+    return ' ' + tr('The {0} load was replaced by a fixed impedance. Undo restores it.', kind === 'rlc' ? 'R-L-C' : 'Z(f)');
+  };
+  const say = (text, bad = false) => {
+    const el = $('status');
+    el.textContent = text;
+    el.classList.toggle('bad', bad);
+  };
+  const download = (name, data, mime) => {
+    const blob = data instanceof Blob ? data : new Blob([data], { type: mime });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    say(tr('File "{0}" saved.', name));
+  };
+  const stamp = () => {
+    const p = state.project;
+    return `smith-${eng.format(p.f0, 'Hz', 4).replace(/\s/g, '')}`;
+  };
+
+  const STYLE_PROPS = ['fill', 'fill-opacity', 'stroke', 'stroke-width', 'stroke-opacity', 'stroke-dasharray', 'stroke-linecap', 'stroke-linejoin', 'opacity', 'font-family', 'font-size', 'font-weight', 'paint-order', 'text-anchor', 'dominant-baseline'];
+  /** A self-contained copy of an on-screen SVG: computed styles written on every
+   *  element, interactive parts removed, a background added. */
+  const standaloneSvg = (source, drop, background) => {
+    const clone = source.cloneNode(true);
+    const live = source.querySelectorAll('*');
+    const copy = clone.querySelectorAll('*');
+    const remove = [];
+    live.forEach((el, i) => {
+      if (drop && el.matches(drop)) { remove.push(copy[i]); return; }
+      const cs = getComputedStyle(el);
+      let style = '';
+      for (const prop of STYLE_PROPS) { const val = cs.getPropertyValue(prop); if (val) style += `${prop}:${val};`; }
+      copy[i].setAttribute('style', style);
+      copy[i].removeAttribute('class');
+    });
+    remove.forEach((el) => el.remove());
+    const box = source.getBoundingClientRect();
+    const w = Math.round(box.width);
+    const h = Math.round(box.height);
+    for (const attr of ['tabindex', 'role', 'aria-label', 'class', 'id']) clone.removeAttribute(attr);
+    clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+    clone.setAttribute('width', w);
+    clone.setAttribute('height', h);
+    if (!clone.getAttribute('viewBox')) clone.setAttribute('viewBox', `0 0 ${w} ${h}`);
+    const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+    rect.setAttribute('width', '100%'); rect.setAttribute('height', '100%');
+    rect.setAttribute('fill', getComputedStyle(document.documentElement).getPropertyValue(background).trim() || '#ffffff');
+    clone.insertBefore(rect, clone.firstChild);
+    return { text: `<?xml version="1.0" encoding="UTF-8"?>\n${new XMLSerializer().serializeToString(clone)}`, w, h };
+  };
+  const chartSvg = () => standaloneSvg(svg, '#l-cursor *, #l-preview *', '--surface');
+  const svgToPng = ({ text, w, h }, scale = 2) => new Promise((resolve, reject) => {
+    const img = new Image();
+    const url = URL.createObjectURL(new Blob([text], { type: 'image/svg+xml' }));
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      canvas.width = w * scale;
+      canvas.height = h * scale;
+      canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+      URL.revokeObjectURL(url);
+      canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('conversion failed'))), 'image/png');
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('conversion failed')); };
+    img.src = url;
+  });
+
+  const csvCell = (v) => (v == null || Number.isNaN(v) ? '' : Number.isFinite(v) ? String(Number(v.toPrecision(9))) : (v < 0 ? '-inf' : 'inf'));
+  const csvRow = (m) => [m.z.re, m.z.im, m.y.re, m.y.im, m.mag, m.ang, m.vswr, m.rl, m.q].map(csvCell).join(';');
+  const pointsCsv = () => {
+    const p = state.project;
+    const rows = model.nodes.map((m, i) => `${nodeName(i)};${i === 0 ? describeLoad(p.load) : describe(p.elements[i - 1], p.f0)};${csvCell(p.f0)};${csvRow(m)}`);
+    return `point;element;f_Hz;R_ohm;X_ohm;G_S;B_S;gamma_module;gamma_phase_deg;VSWR;return_loss_dB;Q\n${rows.join('\n')}\n`;
+  };
+  const sweepCsv = () => `f_Hz;R_ohm;X_ohm;G_S;B_S;gamma_module;gamma_phase_deg;VSWR;return_loss_dB;Q\n${model.sweep.map((m) => `${csvCell(m.f)};${csvRow(m)}`).join('\n')}\n`;
+
+  const loadProject = (project, message) => {
+    state.selected = -1;
+    change(() => { state.project = project; });
+    say(message);
+  };
+  const readFile = (input, handler) => {
+    const file = input.files && input.files[0];
+    input.value = '';
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      Promise.resolve().then(() => handler(String(reader.result), file.name)).catch((err) => say(err.message, true));
+    };
+    reader.onerror = () => say(tr('Cannot read the file.'), true);
+    reader.readAsText(file);
+  };
+  /** Window title: the project name, followed by a dot while changes are not saved. */
+  const showTitle = () => {
+    document.title = projectFile.name ? `${projectFile.name}${projectFile.dirty ? ' •' : ''} - ${tr('Smith Chart')}` : tr('Smith Chart');
+    const box = $('save-state');
+    box.hidden = !projectFile.name;
+    if (!projectFile.name) return;
+    const state = projectFile.failed ? 'error' : projectFile.busy ? 'saving' : projectFile.dirty ? 'dirty' : 'saved';
+    const label = { error: tr('Save failed'), saving: tr('Saving…'), dirty: tr('Unsaved changes'), saved: tr('Saved') }[state];
+    box.dataset.state = state;
+    box.title = `${projectFile.dir || projectFile.name}: ${label}`;
+    box.innerHTML = `<i></i><b>${esc(projectFile.name)}</b><span>${esc(label)}</span>`;
+  };
+  /** Open a project read from a file (browser, or a file dropped on the window): its name
+   *  becomes the project name; it has no folder until it is saved. */
+  const openProjectText = async (text, name) => {
+    const project = io.importProject(text);   // a file that cannot be read changes nothing
+    await flushSave();                         // the previous project keeps its last change
+    loadProject(project, tr('Project "{0}" opened.', name));
+    clearTimeout(projectFile.timer);
+    projectFile.timer = 0;
+    const base = String(name).replace(/\.json$/i, '');
+    Object.assign(projectFile, { name: io.checkProjectName(base) ? state.project.name || '' : base, dir: '', dirty: false });
+    closeFolder();
+    showTitle();
+  };
+  $('file-project').addEventListener('change', (ev) => readFile(ev.target, openProjectText));
+  const importDataText = (text, name) => {
+    let points;
+    let note;
+    const citi = /\.c(?:i)?ti$/i.test(name) || /^\s*CITIFILE\b/m.test(text);   // tested first: a CITI file may start with '#'
+    if (citi || /\.s\dp$/i.test(name) || /^\s*[#!]/m.test(text)) {
+      const ts = citi ? io.parseCiti(text) : io.parseTouchstone(text);
+      const port = Number($('sel-port').value);
+      points = io.touchstoneToTable(ts, { port });
+      state.device = ts.ports === 2 ? ts : null;
+      note = ts.ports === 2 ? tr('S{0} of the file, other port terminated on {1} Ω', `${port}${port}`, sig(ts.z0)) : tr('one-port file');
+    } else {
+      const table = io.parseImpedanceTable(text);
+      points = table.points;
+      note = tr('frequencies read in {0}', table.unit === 1 ? 'Hz' : table.unit === 1e3 ? 'kHz' : table.unit === 1e6 ? 'MHz' : 'GHz');
+    }
+    state.selected = 0;
+    change((p) => {
+      p.load = { kind: 'table', points };
+      const lo = points[0].f;
+      const hi = points[points.length - 1].f;
+      if (p.f0 < lo || p.f0 > hi) p.f0 = points[Math.floor(points.length / 2)].f;
+      // one sweep point per measured point (equally spaced files fall exactly on them)
+      if (hi > lo) p.sweep = { ...p.sweep, on: true, start: lo, stop: hi, points: Math.min(2001, Math.max(2, points.length)), scale: 'lin' };
+    });
+    say(tr('"{0}": {1} points imported as load ({2}).', name, points.length, note));
+  };
+  $('file-data').addEventListener('change', (ev) => readFile(ev.target, importDataText));
+
+  /* A file dropped anywhere on the page: a .json is a project, anything else is measured data. */
+  const hasFiles = (ev) => Boolean(ev.dataTransfer) && Array.from(ev.dataTransfer.types || []).includes('Files');
+  document.addEventListener('dragover', (ev) => { if (hasFiles(ev)) { ev.preventDefault(); document.body.classList.add('dropping'); } });
+  document.addEventListener('dragleave', (ev) => { if (!ev.relatedTarget) document.body.classList.remove('dropping'); });
+  document.addEventListener('drop', (ev) => {
+    document.body.classList.remove('dropping');
+    const dropped = ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0];
+    if (!dropped) return;
+    ev.preventDefault();
+    const reader = new FileReader();
+    reader.onload = () => {
+      const open = /\.json$/i.test(dropped.name) ? openProjectText : importDataText;
+      Promise.resolve().then(() => open(String(reader.result), dropped.name)).catch((err) => say(err.message, true));
+      if (!panelShown('card-files')) setPanel('card-files', true);
+      showTab('file');
+      $('card-files').open = true;
+    };
+    reader.onerror = () => say(tr('Could not read the file.'), true);
+    reader.readAsText(dropped);
+  });
+
+  const copyText = async (text) => {
+    try { await navigator.clipboard.writeText(text); return true; } catch (err) { /* fall through */ }
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    let done = false;
+    try { done = document.execCommand('copy'); } catch (err) { done = false; }
+    ta.remove();
+    return done;
+  };
+  const LINK_LIMIT = 6000;
+  const linkOf = () => { const frag = io.encodeLink(state.project); return frag.length <= LINK_LIMIT ? frag : null; };
+  let linkTimer = 0;
+  /** Keep the address bar shareable: the project lives in the URL fragment. */
+  const scheduleLink = () => {
+    clearTimeout(linkTimer);
+    linkTimer = setTimeout(() => {
+      const frag = linkOf();
+      try { window.history.replaceState(null, '', frag ? `#${frag}` : location.pathname + location.search); } catch (err) { /* some hosts forbid it */ }
+    }, 400);
+  };
+
+  const FILE_ACTIONS = {
+    'f-open': () => $('file-project').click(),
+    'f-save': () => download(`${stamp()}.json`, io.exportProject(state.project), 'application/json'),
+    'f-link': async () => {
+      const frag = linkOf();
+      if (!frag) { say(tr('Project too large to fit in a link: save the file instead.'), true); return; }
+      const url = `${location.href.split('#')[0]}#${frag}`;
+      say((await copyText(url)) ? tr('Link copied to the clipboard.') : tr('Copy failed: the link is in the address bar.'), false);
+    },
+    'f-import': () => $('file-data').click(),
+    'f-svg': () => download(`${stamp()}-chart.svg`, chartSvg().text, 'image/svg+xml'),
+    'f-png': async () => { try { download(`${stamp()}-chart.png`, await svgToPng(chartSvg())); } catch (err) { say(tr('PNG export is not possible in this browser.'), true); } },
+    'f-copy': async () => {
+      try {
+        const blob = await svgToPng(chartSvg());
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+        say(tr('Chart image copied to the clipboard.'));
+      } catch (err) { say(tr('Image copy refused by the browser: use the PNG export.'), true); }
+    },
+    'f-schem': () => download(`${stamp()}-schematic.svg`, standaloneSvg($('schem'), '.s-hit', '--panel').text, 'image/svg+xml'),
+    'f-points': () => download(`${stamp()}-points.csv`, pointsCsv(), 'text/csv'),
+    'f-sweep': () => { if (model.sweep) download(`${stamp()}-sweep.csv`, sweepCsv(), 'text/csv'); else say(tr('Turn on the frequency sweep first.'), true); },
+    'f-circles': () => {
+      const text = io.circlesCsv(state.project);
+      if (text.trim().includes('\n')) download(`${stamp()}-circles.csv`, text, 'text/csv'); else say(tr('No circle to export: add a VSWR, |Γ|, Q or amplifier circle.'), true);
+    },
+    'f-cir': () => download(`${stamp()}.cir`, io.toCir(state.project), 'text/plain'),
+    'f-ckt': () => download(`${stamp()}.ckt`, io.toCkt(state.project), 'text/plain'),
+  };
+  $('files-box').addEventListener('click', (ev) => {
+    const b = ev.target.closest('button[data-file]');
+    if (b && FILE_ACTIONS[b.dataset.file]) FILE_ACTIONS[b.dataset.file]();
+  });
+

@@ -1,0 +1,89 @@
+<dialog class="sheet" id="dlg-help" aria-labelledby="help-title">
+  <div class="sheet-head"><h2 id="help-title">Smith Chart documentation</h2><button type="button" class="btn sm" data-close>Close</button></div>
+  <div class="sheet-body">
+    <div class="sheet-toc" id="help-toc" data-i18n-skip></div>
+    <div class="sheet-text" id="help-text" data-i18n-skip></div>
+  </div>
+</dialog>
+
+<dialog class="sheet small" id="dlg-about" aria-labelledby="about-title">
+  <div class="sheet-head"><h2 id="about-title">About</h2><button type="button" class="btn sm" data-close>Close</button></div>
+  <div class="about">
+    <p class="name">Smith Chart</p>
+    <p id="about-version" hidden data-i18n-skip></p>
+    <p>Interactive Smith chart and impedance matching tool, built for the SysRF course at HEIG-VD.</p>
+    <p><b>Author: Thomas Blatti</b><br>© 2026 Thomas Blatti. Released under the MIT license.</p>
+    <p>Independent rewrite, inspired by the Smith software by Fritz Dellsperger. No code from that software is used.</p>
+    <p>The desktop application is built with Electron.</p>
+  </div>
+</dialog>
+<dialog class="sheet small" id="dlg-prefs" aria-labelledby="prefs-title">
+  <div class="sheet-head"><h2 id="prefs-title">Settings</h2><button type="button" class="btn sm" data-close>Close</button></div>
+  <div class="prefs-body ed" id="card-prefs">
+      <div class="sub-head">New project</div>
+      <div class="row"><label for="pf-z0">Z<sub>0</sub></label><input class="mini-input" id="pf-z0" autocomplete="off"></div>
+      <div class="row"><label for="pf-f0">f<sub>0</sub></label><input class="mini-input" id="pf-f0" autocomplete="off"></div>
+      <div class="sub-head">Display</div>
+      <div class="row"><label>Displayed planes</label>
+      <div class="seg" id="seg-mode" role="group" aria-label="Displayed planes">
+        <button type="button" data-mode="z">Z</button>
+        <button type="button" data-mode="y">Y</button>
+        <button type="button" data-mode="zy">Z + Y</button>
+      </div>
+      </div>
+      <label class="check"><input type="checkbox" id="pf-symbols"> Component symbols in the palette</label>
+      <label class="check"><input type="checkbox" id="pf-vertical"> Vertical schematic</label>
+      <label class="check"><input type="checkbox" id="pf-extended"> Extended chart (r &lt; 0, up to |Γ| = 2)</label>
+      <div class="row"><label for="pf-shunt">Shunt or parallel wording</label><select id="pf-shunt" data-i18n-skip></select></div>
+      <div class="sub-head">Colors</div>
+      <div class="row"><label for="pc-z">Z plane</label><input type="color" id="pc-z"></div>
+      <div class="row"><label for="pc-y">Y plane</label><input type="color" id="pc-y"></div>
+      <div class="row"><label for="pc-sweep">Sweep</label><input type="color" id="pc-sweep"></div>
+      <div class="row"><label for="pc-traj">Trajectories</label><input type="color" id="pc-traj"></div>
+      <div class="row"><label for="pc-ring">Circles</label><input type="color" id="pc-ring"></div>
+      <p class="info">The default colors were chosen to stay distinguishable with color-vision deficiency; "Reset to defaults" restores them.</p>
+      <div class="sub-head">Line widths</div>
+      <div class="row"><label for="pw-grid">Grid</label><input type="range" id="pw-grid" min="0.5" max="3" step="0.1"><output id="po-grid"></output></div>
+      <div class="row"><label for="pw-traj">Trajectories</label><input type="range" id="pw-traj" min="0.5" max="3" step="0.1"><output id="po-traj"></output></div>
+      <div class="row"><label for="pw-ring">Circles</label><input type="range" id="pw-ring" min="0.5" max="3" step="0.1"><output id="po-ring"></output></div>
+      <div class="row"><label for="pw-sweep">Sweep</label><input type="range" id="pw-sweep" min="0.5" max="3" step="0.1"><output id="po-sweep"></output></div>
+      <div class="sub-head">Defaults</div>
+      <div class="row"><label for="pf-slider">Slider</label><select id="pf-slider"><option value="0">Whole locus</option><option value="1.2">± 20 %</option><option value="2">÷ 2 … × 2</option><option value="10">÷ 10 … × 10</option></select></div>
+      <div class="row"><label for="pf-eseries">E series</label><select id="pf-eseries"><option>E12</option><option>E24</option><option>E96</option></select></div>
+      <div class="sub-head">Optimizer limits</div>
+      <div class="row opt-lim"><label data-i18n-skip>R</label><input class="mini-input" id="pf-min-R" placeholder="min" aria-label="R min" autocomplete="off" data-i18n-skip><input class="mini-input" id="pf-max-R" placeholder="max" aria-label="R max" autocomplete="off" data-i18n-skip><select id="pf-os-R" aria-label="R series" data-i18n-skip></select></div>
+      <div class="row opt-lim"><label data-i18n-skip>L</label><input class="mini-input" id="pf-min-L" placeholder="min" aria-label="L min" autocomplete="off" data-i18n-skip><input class="mini-input" id="pf-max-L" placeholder="max" aria-label="L max" autocomplete="off" data-i18n-skip><select id="pf-os-L" aria-label="L series" data-i18n-skip></select></div>
+      <div class="row opt-lim"><label data-i18n-skip>C</label><input class="mini-input" id="pf-min-C" placeholder="min" aria-label="C min" autocomplete="off" data-i18n-skip><input class="mini-input" id="pf-max-C" placeholder="max" aria-label="C max" autocomplete="off" data-i18n-skip><select id="pf-os-C" aria-label="C series" data-i18n-skip></select></div>
+      <div class="row opt-lim"><label data-i18n-skip>Zc</label><input class="mini-input" id="pf-min-Z" placeholder="min" aria-label="Zc min" autocomplete="off" data-i18n-skip><input class="mini-input" id="pf-max-Z" placeholder="max" aria-label="Zc max" autocomplete="off" data-i18n-skip></div>
+      <div class="row opt-lim"><label data-i18n-skip>n</label><input class="mini-input" id="pf-min-N" placeholder="min" aria-label="n min" autocomplete="off" data-i18n-skip><input class="mini-input" id="pf-max-N" placeholder="max" aria-label="n max" autocomplete="off" data-i18n-skip></div>
+      <p class="info">Empty field: no limit. The series restricts the optimizer to preferred values.</p>
+      <div id="mcp-box" hidden>
+        <div class="sub-head">MCP server (AI agents)</div>
+        <label class="check"><input type="checkbox" id="pf-mcp"> Turn on the MCP server (Claude Code, Codex, Antigravity can read the open projects)</label>
+        <label class="check"><input type="checkbox" id="pf-mcp-write"> Allow agents to modify projects</label>
+        <p class="info" id="mcp-status"></p>
+        <div class="actions"><button type="button" class="btn sm" id="mcp-claude">Copy for Claude Code</button><button type="button" class="btn sm" id="mcp-codex">Copy for Codex</button><button type="button" class="btn sm" id="mcp-json">Copy JSON config</button></div>
+        <p class="info">Local only: the server listens on 127.0.0.1 and asks for a token. An agent's change is one undo step (Ctrl+Z). Node.js must be installed for the agent to start the bridge.</p>
+      </div>
+      <p class="info">These settings, the display mode and the label choices are saved on this computer.</p>
+      <div class="actions"><button type="button" class="btn sm" id="pf-reset">Reset to defaults</button></div>
+  </div>
+</dialog>
+
+<dialog class="sheet small" id="dlg-project" aria-labelledby="project-title">
+  <div class="sheet-head"><h2 id="project-title" data-i18n-skip></h2><button type="button" class="btn sm" data-close>Cancel</button></div>
+  <form class="pj-form" id="pj-form" novalidate>
+    <label><span>Project name</span><input id="pj-name" autocomplete="off" spellcheck="false" maxlength="100"></label>
+    <p class="pj-note bad" id="pj-name-msg" data-i18n-skip role="alert"></p>
+    <div class="pj-row desk-only loc-only"><span>Location</span><span class="pj-pair"><input id="pj-dir" readonly aria-label="Location"><button type="button" class="btn sm" id="pj-browse">Browse…</button></span></div>
+    <p class="pj-note desk-only loc-only" id="pj-path" data-i18n-skip></p>
+    <label class="new-only"><span>Z<sub>0</sub></span><input id="pj-z0" autocomplete="off" spellcheck="false" aria-label="Reference impedance Z0"></label>
+    <label class="new-only"><span>f<sub>0</sub></span><input id="pj-f0" autocomplete="off" spellcheck="false" aria-label="Design frequency"></label>
+    <div class="pj-row new-only"><span>Starting load</span><span class="pj-pair"><input id="pj-r" autocomplete="off" spellcheck="false" aria-label="Load resistance R"><span data-i18n-skip>+ j</span><input id="pj-x" autocomplete="off" spellcheck="false" aria-label="Load reactance X"><span data-i18n-skip>Ω</span></span></div>
+    <label class="new-only"><span>Template</span><select id="pj-template"><option value="empty">Empty project</option><option value="amp">Example: BFG33G at 2 GHz</option></select></label>
+    <label><span>Author</span><input id="pj-author" autocomplete="off" maxlength="100"></label>
+    <label><span>Description</span><textarea id="pj-desc" maxlength="2000"></textarea></label>
+    <p class="pj-note bad" id="pj-msg" data-i18n-skip role="alert"></p>
+    <div class="actions"><button type="button" class="btn" data-close>Cancel</button><button type="submit" class="btn" id="pj-ok" data-i18n-skip></button></div>
+  </form>
+</dialog>

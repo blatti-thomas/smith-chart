@@ -1,0 +1,31 @@
+/* ------------------------------------------------------------------ plots */
+.plots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0 14px 14px; }
+.plots[hidden] { display: none; }
+.plot { position: relative; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+.plot-fmt {
+  position: absolute; left: 6px; top: 2px; max-width: 70%;
+  font: 600 11px/1.2 inherit; color: var(--ink-2); background: transparent;
+  border: 1px solid transparent; border-radius: 5px; padding: 1px 2px; cursor: pointer;
+}
+.plot-fmt:hover, .plot-fmt:focus-visible { border-color: var(--border); color: var(--ink); }
+.plot-fmt option { background: var(--surface); color: var(--ink); }
+.plot .p-title { display: none; }
+.plot svg { display: block; width: 100%; height: 150px; cursor: crosshair; touch-action: none; }
+.plots-empty { grid-column: 1 / -1; padding: 12px 14px; border: 1px dashed var(--border); border-radius: 10px; color: var(--muted); }
+.p-grid { stroke: var(--hair); stroke-width: 1; }
+.p-axis { stroke: var(--axis); stroke-width: 1; }
+.p-tick { fill: var(--muted); font-size: 10px; font-variant-numeric: tabular-nums; }
+.p-title { fill: var(--ink-2); font-size: 11px; font-weight: 600; }
+.p-line { fill: none; stroke: var(--sweep); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.p-f0 { stroke: var(--ink-2); stroke-width: 1; stroke-dasharray: 4 3; }
+.p-cross { stroke: var(--muted); stroke-width: 1; }
+.p-dot { fill: var(--sweep); stroke: var(--surface); stroke-width: 2; }
+.p-read { fill: var(--ink); font-size: 11px; font-variant-numeric: tabular-nums; }
+.fmark { fill: var(--surface); stroke: currentColor; stroke-width: 2; cursor: pointer; }
+.fmark.active { fill: var(--sweep); }
+.p-mark.active { stroke: var(--sweep); stroke-width: 2.5; stroke-dasharray: none; }
+.bands-table tr[data-mark] { cursor: pointer; }
+.bands-table tr[data-mark].active { background: var(--wash-2); }
+.p-mark { stroke: currentColor; stroke-width: 1; stroke-dasharray: 5 3; }
+.sweep-dot { fill: var(--sweep); stroke: var(--surface); stroke-width: 2; }
+

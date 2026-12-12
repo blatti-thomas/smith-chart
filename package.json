@@ -16,7 +16,8 @@
     "dist:win": "electron-builder --win --publish never",
     "dist:mac": "electron-builder --mac --publish never",
     "dist:linux": "electron-builder --linux --publish never",
-    "test": "node tests.mjs && node tests-mcp.mjs && node i18n-check.mjs"
+    "build": "node build.mjs",
+    "test": "node build.mjs --check && node tests.mjs && node tests-mcp.mjs && node i18n-check.mjs"
   },
   "devDependencies": {
     "electron": "45.1.0",

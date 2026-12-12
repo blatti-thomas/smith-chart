@@ -1,0 +1,229 @@
+  /* --- Chart ---------------------------------------------------------------------------- */
+
+  const svg = $('chart');
+  const MARGIN = 38;
+  const EXTENT = 2;        // |gamma| shown by the extended chart
+  const reach = () => (prefs.extended ? EXTENT : 1);
+
+  const fitView = () => {
+    const w = svg.clientWidth || 600;
+    const h = svg.clientHeight || 600;
+    state.view = CR.makeView(w, h, Math.max(40, (Math.min(w, h) - 2 * MARGIN) / 2 / reach()));
+    state.fitted = true;
+  };
+  const fitScale = () => Math.max(40, (Math.min(state.view.w, state.view.h) - 2 * MARGIN) / 2 / reach());
+
+  /** Wrap fn so that it runs at most once per displayed frame, with the latest
+   *  arguments. A burst of wheel or pointer events (a mouse may send a thousand
+   *  per second) then costs one redraw. `flush` runs a pending call at once. */
+  const perFrame = (fn) => {
+    let args = null;
+    let handle = 0;
+    const run = () => { handle = 0; const a = args; args = null; if (a) fn(...a); };
+    const call = (...a) => {
+      args = a;
+      if (document.hidden) { run(); return; }       // no frame is displayed: do not wait for one
+      if (!handle) handle = requestAnimationFrame(run);
+    };
+    call.flush = () => { if (handle) { cancelAnimationFrame(handle); run(); } };
+    return call;
+  };
+
+  const zoomAt = (x, y, factor) => {
+    const v = state.view;
+    const k = Math.min(fitScale() * 600, Math.max(fitScale() * 0.3, v.k * factor));
+    const g = CR.toGamma(v, x, y);
+    state.view = { ...v, k, ox: x - g.re * k, oy: y + g.im * k };
+    state.fitted = false;
+    drawAll();
+  };
+
+  const drawGrid = () => {
+    const v = state.view;
+    const placed = [];
+    const opts = { units: state.units, z0: state.project.z0, placed };
+    const plane = (sign, cls) => {
+      const g = CR.grid(v, sign, opts);
+      const paths = ['min', 'med', 'maj'].map((w) => (g.d[w] ? `<path class="${cls} ${w}" d="${g.d[w]}"/>` : '')).join('');
+      const labels = g.labels.map((l) => `<text class="gl gl-${sign > 0 ? 'z' : 'y'}" x="${l.x.toFixed(1)}" y="${l.y.toFixed(1)}" text-anchor="${l.anchor}" dominant-baseline="central">${esc(l.text)}</text>`).join('');
+      return { paths, labels };
+    };
+    const z = state.mode !== 'y' ? plane(1, 'gz') : { paths: '', labels: '' };
+    const y = state.mode !== 'z' ? plane(-1, 'gy') : { paths: '', labels: '' };
+    let outer = '';
+    if (prefs.extended) {
+      // region of negative resistance, outside the unit disc
+      for (const [sign, target, cls] of [[1, z, 'gz'], [-1, y, 'gy']]) {
+        if (state.mode === (sign > 0 ? 'y' : 'z')) continue;
+        const g = CR.outerGrid(v, sign, { units: state.units, z0: state.project.z0, limit: EXTENT });
+        target.paths += `<path class="${cls} med" d="${g.d}"/>`;
+        target.labels += g.labels.map((l) => `<text class="gl gl-${sign > 0 ? 'z' : 'y'}" x="${l.x.toFixed(1)}" y="${l.y.toFixed(1)}" text-anchor="middle" dominant-baseline="central">${esc(l.text)}</text>`).join('');
+      }
+      const l0 = CR.toPx(v, K.make(-EXTENT, 0));
+      const l1 = CR.toPx(v, K.make(EXTENT, 0));
+      outer = `<line class="axis" x1="${l0.x}" y1="${l0.y}" x2="${l1.x}" y2="${l1.y}"/><path class="axis" fill="none" d="${CR.circleD(v, { cx: 0, cy: 0, rad: EXTENT })}"/>`;
+    }
+    $('l-grid-z').innerHTML = z.paths;
+    $('l-grid-y').innerHTML = y.paths;
+    $('l-labels').innerHTML = z.labels + y.labels;
+    const a = CR.toPx(v, K.make(-1, 0));
+    const b = CR.toPx(v, K.make(1, 0));
+    $('l-rim').innerHTML = `${outer}<line class="axis" x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}"/><path class="rim" d="${CR.circleD(v, { cx: 0, cy: 0, rad: 1 })}"/>`;
+  };
+
+  // |Γ| circles are stored as a magnitude and entered, shown and preset in dB (20·log10|Γ|)
+  const gammaDb = (g) => 20 * Math.log10(g);
+  const dbGamma = (db) => 10 ** (db / 20);
+  const RING_PRESETS = { vswr: [1.2, 1.5, 2, 3, 5, 10], gamma: [-20, -15, -10, -6, -3], q: [0.2, 0.5, 1, 2, 5, 10] };
+  /* Which labels are drawn on the chart: load, transformed points, circles. A
+   * display choice, like the Z / Y mode: it is not stored in the project. */
+  state.labels = prefs.labels;
+  const ringText = (svg) => (state.labels.rings ? svg : svg.replace(/<text class="ring-label"[^>]*>[^<]*<\/text>/g, ''));
+
+  /** Label next to a point, in the first corner that is free. */
+  const placeLabel = (boxes, p, text, cls) => {
+    const w = text.length * 6.6 + 4;
+    const corners = [[8, -9, 'start'], [8, 13, 'start'], [-8, -9, 'end'], [-8, 13, 'end']];
+    let pick = corners[0];
+    let box = null;
+    for (const c of corners) {
+      const x0 = c[2] === 'start' ? p.x + c[0] : p.x + c[0] - w;
+      const b = { x0, x1: x0 + w, y0: p.y + c[1] - 8, y1: p.y + c[1] + 6 };
+      if (!boxes.some((o) => b.x0 < o.x1 && b.x1 > o.x0 && b.y0 < o.y1 && b.y1 > o.y0)) { pick = c; box = b; break; }
+    }
+    if (box) boxes.push(box);
+    return `<text class="pt-label ${cls}" x="${(p.x + pick[0]).toFixed(1)}" y="${(p.y + pick[1]).toFixed(1)}" text-anchor="${pick[2]}">${esc(text)}</text>`;
+  };
+
+  const drawData = () => {
+    const v = state.view;
+    const p = state.project;
+
+    let rings = '';
+    for (const s of p.circles.vswr) {
+      const c = rf.vswrCircle(s);
+      const top = CR.toPx(v, K.make(0, c.rad));
+      rings += `<path class="ring" d="${CR.circleD(v, c)}"/><text class="ring-label" x="${top.x.toFixed(1)}" y="${(top.y - 5).toFixed(1)}" text-anchor="middle">VSWR ${esc(sig(s))}</text>`;
+    }
+    for (const g of p.circles.gamma) {
+      const c = rf.gammaCircle(g);
+      const bottom = CR.toPx(v, K.make(0, -c.rad));
+      rings += `<path class="ring" d="${CR.circleD(v, c)}"/><text class="ring-label" x="${bottom.x.toFixed(1)}" y="${(bottom.y + 13).toFixed(1)}" text-anchor="middle">|Γ| ${esc(sig(gammaDb(g)))} dB</text>`;
+    }
+    for (const q of p.circles.q) {
+      for (const upper of [true, false]) {
+        const c = rf.qArc(q, upper);
+        const apex = CR.toPx(v, K.make(0, upper ? c.rad - 1 / q : 1 / q - c.rad));
+        rings += `<path class="ring" d="${CR.qArcD(v, q, upper)}"/><text class="ring-label" x="${apex.x.toFixed(1)}" y="${(apex.y + (upper ? -5 : 13)).toFixed(1)}" text-anchor="middle">Q ${esc(sig(q))}</text>`;
+      }
+    }
+    $('l-rings').innerHTML = ringText(rings);
+
+    let sweep = '';
+    if (model.context) sweep += `<path class="sweep thin" d="${CR.polyD(v, model.context.map((m) => m.gamma))}"/>`;
+    if (model.sweep) {
+      const gammas = model.sweep.map((m) => m.gamma);
+      // once a band is set, what lies outside the bands is drawn at minimal width
+      sweep += `<path class="sweep${model.bands ? ' thin' : ''}" d="${CR.polyD(v, gammas)}"/>`;
+      const at = CR.pointAlong(v, gammas, 0.8);
+      if (at && at.length > 30) {
+        sweep += `<path class="sweep-head" d="${CR.arrowD(at, 11)}"/><text class="ring-label" x="${(at.x + 10).toFixed(1)}" y="${(at.y - 8).toFixed(1)}">${tr('f increasing')}</text>`;
+      }
+    }
+    if (model.bands) {
+      model.bands.traces.forEach((trace, k) => {
+        const gammas = trace.map((m) => m.gamma);
+        const { color, width = 1, dash } = activeBands(state.project)[k];
+        const style = [color && `stroke:${color}`, width !== 1 && `stroke-width:calc(${6 * width}px * var(--w-sweep, 1))`,
+          dash === 'dashed' && `stroke-dasharray:${12 * width} ${9 * width};stroke-linecap:butt`, dash === 'dotted' && `stroke-dasharray:0.1 ${10 * width}`].filter(Boolean).join(';');
+        sweep += `<path class="band"${style ? ` style="${style}"` : ''} d="${CR.polyD(v, gammas)}"/>`;
+        const mid = CR.toPx(v, gammas[Math.floor(gammas.length / 2)]);
+        if (mid && Number.isFinite(mid.x)) sweep += `<text class="band-label" x="${(mid.x + 8).toFixed(1)}" y="${(mid.y - 6).toFixed(1)}">B${k + 1}</text>`;
+      });
+    }
+    $('l-sweep').innerHTML = sweep;
+
+    let traj = '';
+    model.paths.forEach((path, i) => {
+      if (p.elements[i].off) return;
+      const gammas = path.map((s) => s.gamma);
+      const sel = state.selected === i + 1 ? ' sel' : '';
+      traj += `<path class="traj${sel}" d="${CR.polyD(v, gammas)}"/>`;
+      const at = CR.pointAlong(v, gammas, 0.55);
+      if (at && at.length > 26) traj += `<path class="traj-head" d="${CR.arrowD(at)}"/>`;
+    });
+    // selected R-L-C element: the curve its point follows when the chosen part is dragged
+    const rlc = state.selected > 0 ? p.elements[state.selected - 1] : null;
+    if (rlc && rlc.kind === 'RLC' && !rlc.off && net.rlcPartsOf(rlc).length) {
+      traj += `<path class="traj preview" d="${CR.polyD(v, net.partLocus(p, state.selected - 1, dragPart(rlc)))}"/>`;
+    }
+    // marker being dragged: the curve it can follow
+    const md = state.markDrag;
+    if (md) traj += `<path class="traj preview" d="${CR.polyD(v, net.inputLocus(p, md.element, marksOf(p)[md.mark], md.part))}"/>`;
+    $('l-traj').innerHTML = traj;
+
+    let pts = '';
+    const boxes = [];
+    const reserve = (q) => boxes.push({ x0: q.x - 6, x1: q.x + 6, y0: q.y - 6, y1: q.y + 6 });
+    const nodePx = model.nodes.map((m) => (K.isFinite(m.gamma) ? CR.toPx(v, m.gamma) : null));
+    nodePx.forEach((q) => q && reserve(q));
+    const markerPx = p.markers.map((mk) => CR.toPx(v, rf.zToGamma(mk.z, p.z0)));
+    markerPx.forEach(reserve);
+    p.markers.forEach((mk, i) => {
+      const q = markerPx[i];
+      pts += `<circle class="pt-mark" cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="4"/>${placeLabel(boxes, q, mk.label, 'dim')}`;
+    });
+    // data points other than the active one: hollow squares in ink, labelled DPk
+    const dpPx = p.dps.map((z, k) => {
+      if (k === p.dp) return null;
+      const g = rf.zToGamma(z, p.z0);
+      return K.isFinite(g) ? CR.toPx(v, g) : null;
+    });
+    dpPx.forEach((q) => q && reserve(q));
+    dpPx.forEach((q, k) => {
+      if (!q) return;
+      pts += `<rect class="pt-mark" x="${(q.x - 4).toFixed(1)}" y="${(q.y - 4).toFixed(1)}" width="8" height="8"/>`;
+      if (state.labels.dp) pts += placeLabel(boxes, q, `DP${k + 1}`, 'dim');
+    });
+    model.nodes.forEach((m, i) => {
+      const q = nodePx[i];
+      if (!q) return;
+      const cls = `pt${m.active ? ' active' : ''}${state.selected === i ? ' sel' : ''}`;
+      pts += i === 0
+        ? `<rect class="${cls}" x="${(q.x - 4.5).toFixed(1)}" y="${(q.y - 4.5).toFixed(1)}" width="9" height="9"/>`
+        : `<circle class="${cls}" cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="4.5"/>`;
+      if (i === 0 ? state.labels.dp : state.labels.tp) pts += placeLabel(boxes, q, state.course ? courseLabel(i) : nodeName(i), '');
+    });
+    state.markPx = marksOf(p).map((f) => {
+      const g = net.inputAt(p, f).gamma;
+      return K.isFinite(g) ? CR.toPx(v, g) : null;
+    });
+    state.markPx.forEach((q, k) => {
+      if (!q) return;
+      pts += `<path class="fmark${isMarkActive(p, k) ? ' active' : ''}" d="M${q.x.toFixed(1)} ${(q.y - 8).toFixed(1)}l8 8-8 8-8-8z"/>${placeLabel(boxes, q, `M${k + 1}`, '')}`;
+    });
+    $('l-points').innerHTML = pts;
+    state.nodePx = nodePx;
+    drawCourse();
+    drawAmpLayer();
+    drawPreview();
+  };
+
+  const drawCursor = () => {
+    const h = state.hover;
+    const v = state.view;
+    let out = '';
+    if (state.sweepIdx >= 0 && model.sweep) {
+      const g = model.sweep[state.sweepIdx].gamma;
+      if (K.isFinite(g)) {
+        const q = CR.toPx(v, g);
+        out += `<circle class="sweep-dot" cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="5"/>`;
+      }
+    }
+    if (h) {
+      const q = h.node >= 0 && state.nodePx[h.node] ? state.nodePx[h.node] : { x: h.x, y: h.y };
+      out += `<line class="cross" x1="0" y1="${q.y.toFixed(1)}" x2="${v.w}" y2="${q.y.toFixed(1)}"/><line class="cross" x1="${q.x.toFixed(1)}" y1="0" x2="${q.x.toFixed(1)}" y2="${v.h}"/><circle class="cross-dot" cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="${h.node >= 0 ? 8 : 3}"/>`;
+    }
+    $('l-cursor').innerHTML = out;
+  };
+

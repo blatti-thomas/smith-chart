@@ -2,8 +2,16 @@
 
 Electron app, whole UI in `index.html` (blocks `smith-core`, `smith-chart`, `smith-app`). Tests: `npm test`.
 
+## Sources: edit `src/`, never `index.html`
+`index.html` is generated but committed (app, tests, docs and downloads use it). Edit the files in `src/`, run
+`node build.mjs`, commit both. `node build.mjs --check` (in `npm test` and CI) fails if they differ.
+- `src/index.html`: skeleton of the page, one `@@include <path>` line per part, in order. A new file needs its line.
+- `src/styles/`, `src/html/`: CSS and static HTML. `src/i18n/`: translation layer and dictionaries.
+- `src/core/`, `src/chart/`, `src/app/`: blocks `smith-core`, `smith-chart`, `smith-app`, one file per theme. The
+  files of a block are consecutive slices of one script (no import / export; order matters).
+
 ## MCP: keep it in step with the app
-The MCP tools live in one registry, `MCP_TOOLS` in the `smith-app` block of `index.html` (section "MCP").
+The MCP tools live in one registry, `MCP_TOOLS` in `src/app/mcp.js` (block `smith-app`).
 `mcp-bridge.js` and `mcp-host.js` know no tool and need no change for a new feature.
 - New or changed feature with a project field: `get_project`, `set_project` and `update_project` are generic, so only
   update `MCP_SCHEMA_TEXT` (the text `get_schema` returns) and the checks of `io.normalizeProject`.

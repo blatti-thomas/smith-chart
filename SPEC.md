@@ -242,6 +242,9 @@ actual execution of the netlist in LTspice (not available here).
 
 ## 8. Architecture of `index.html`
 
+`index.html` is a single self-contained file, assembled from `src/` by `build.mjs` (plain concatenation, no
+transformation). The tree below is the logical view of the page; the sources are split by theme.
+
 ```
 index.html
 ├─ <style>                 theme tokens (light / dark), layout grid, print

@@ -67,7 +67,8 @@ You can also skip the installer: download the repository and open `index.html` i
 
 | File | Role |
 |---|---|
-| `index.html` | The complete tool, documentation included: open this file in a browser |
+| `index.html` | The complete tool, documentation included: open this file in a browser. Generated from `src/`, do not edit it |
+| `src/`, `build.mjs` | Sources of the page (HTML, CSS, scripts by theme) and the script that assembles them: see [Development](#development) |
 | `tests.mjs` | Tests of the calculation engine and of the project folder: `node tests.mjs` (Node ≥ 18, no dependency) |
 | `i18n-check.mjs` | Checks that every UI string is translated in every language: `node i18n-check.mjs` |
 | `SPEC.md` | Specification: functions taken from Smith, added, excluded, and why |
@@ -267,14 +268,20 @@ Interface
 
 ## Development
 
+The page is written in `src/` and assembled into `index.html`, which stays committed. Edit the sources, never
+`index.html`, then assemble and test (Node ≥ 18, no dependency for these two steps):
+
 ```bash
-node tests.mjs          # engine tests
-node i18n-check.mjs     # every UI string translated in every language
+node build.mjs            # writes index.html from src/
+npm test                  # checks that index.html matches src/, then runs all the tests
 npm install && npm start  # run the desktop wrapper locally (optional)
 ```
 
+`src/index.html` is the skeleton of the page; each `@@include <path>` line is replaced by that file, byte for byte.
+Commit `src/` and `index.html` together: the CI fails if they differ.
+
 User-visible strings are written in English in the code and looked up in the dictionaries of the
-`smith-i18n-data` script: a new string needs a translation in each language, which `i18n-check.mjs`
+`smith-i18n-data` script (`src/i18n/`): a new string needs a translation in each language, which `i18n-check.mjs`
 verifies.
 
 ### Releasing

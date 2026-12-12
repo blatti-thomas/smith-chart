@@ -16,5 +16,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - run: node build.mjs --check
       - run: node tests.mjs
       - run: node i18n-check.mjs

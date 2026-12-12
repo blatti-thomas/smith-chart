@@ -1,0 +1,167 @@
+<div class="app">
+  <header class="topbar">
+    <nav class="menubar" id="menubar" role="menubar" aria-label="Application menus" data-i18n-skip></nav>
+    <h1>Smith Chart</h1>
+    <span class="save-state" id="save-state" data-i18n-skip hidden aria-live="polite"></span>
+    <label class="field"><span>Z<sub>0</sub></span> <input id="in-z0" autocomplete="off" spellcheck="false" aria-label="Reference impedance Z0"></label>
+    <label class="field" title="Design frequency f0: a measured or R-L-C load is taken at this frequency, and the match starts from that point. Double-click on the curve to choose it."><span data-i18n-skip>f<sub>0</sub> / f<sub>match</sub></span> <input id="in-f0" autocomplete="off" spellcheck="false" aria-label="Design frequency"></label>
+    <div class="seg" id="seg-units" role="group" aria-label="Chart graduations">
+      <button type="button" data-units="norm" title="Normalized graduations">z, y</button>
+      <button type="button" data-units="abs" title="Graduations in ohms and siemens">Ω, mS</button>
+    </div>
+    <button type="button" class="btn" id="btn-new" title="Create a new project: name, Z0, f0, starting load and template">New project</button>
+    <label class="field">Language <select id="sel-lang" aria-label="Language"></select></label>
+    <span class="spacer"></span>
+    <button type="button" class="btn" id="btn-course" aria-pressed="false" title="Shows the r or g circle followed by each element, its Δx or Δb, and the impedance / admittance symmetry">Course mode</button>
+    <button type="button" class="btn" id="btn-undo" title="Undo (Ctrl+Z)">Undo</button>
+    <button type="button" class="btn" id="btn-redo" title="Redo (Ctrl+Y)">Redo</button>
+    <button type="button" class="btn" id="btn-plots" aria-pressed="true" title="Show or hide the frequency plots">Plots</button>
+    <button type="button" class="btn" id="btn-theme" aria-label="Switch between light and dark theme">Theme</button>
+  </header>
+
+  <main class="work">
+    <section class="strip" aria-label="Network">
+      <div class="schem-scroll"><svg id="schem" data-i18n-skip role="group" aria-label="Network schematic"></svg></div>
+      <div class="palette" id="palette">
+        <span class="convention" title="The first element touches the load; the input impedance is seen after the last element. A new element is inserted after the selected element, on the source side.">Build order: load → source</span>
+        <span class="grp" role="group" aria-label="Add a series element">Series
+          <button type="button" class="btn sm" data-add="R:series" title="Series resistor"><span class="ic" aria-hidden="true"></span><span class="lt">R</span></button>
+          <button type="button" class="btn sm" data-add="L:series" title="Series inductor"><span class="ic" aria-hidden="true"></span><span class="lt">L</span></button>
+          <button type="button" class="btn sm" data-add="C:series" title="Series capacitor"><span class="ic" aria-hidden="true"></span><span class="lt">C</span></button>
+          <button type="button" class="btn sm" data-add="TL:series" title="Series transmission line"><span class="ic" aria-hidden="true"></span><span class="lt">Line</span></button>
+          <button type="button" class="btn sm" data-add="XFMR:series" title="Ideal transformer"><span class="ic" aria-hidden="true"></span><span class="lt">Transformer</span></button>
+          <button type="button" class="btn sm" data-add="RLC:series" title="Parallel R-L-C inserted in series"><span class="ic" aria-hidden="true"></span><span class="lt">RLC</span></button>
+        </span>
+        <span class="grp" role="group" aria-label="Add a shunt element">Shunt
+          <button type="button" class="btn sm" data-add="R:shunt" title="Shunt resistor"><span class="ic" aria-hidden="true"></span><span class="lt">R</span></button>
+          <button type="button" class="btn sm" data-add="L:shunt" title="Shunt inductor"><span class="ic" aria-hidden="true"></span><span class="lt">L</span></button>
+          <button type="button" class="btn sm" data-add="C:shunt" title="Shunt capacitor"><span class="ic" aria-hidden="true"></span><span class="lt">C</span></button>
+          <button type="button" class="btn sm" data-add="STUB:open" title="Shunt open-circuit stub"><span class="ic" aria-hidden="true"></span><span class="lt">Open stub</span></button>
+          <button type="button" class="btn sm" data-add="STUB:short" title="Shunt short-circuit stub"><span class="ic" aria-hidden="true"></span><span class="lt">Short stub</span></button>
+          <button type="button" class="btn sm" data-add="RLC:shunt" title="Series R-L-C inserted in shunt"><span class="ic" aria-hidden="true"></span><span class="lt">RLC</span></button>
+        </span>
+        <button type="button" class="btn sm" id="btn-magnet" aria-pressed="true" title="Magnetic steps while dragging: preferred values (E series), lines every 5°, transformer ratio 0.1. Hold Alt to drag freely.">Snap</button>
+        <button type="button" class="btn sm" id="btn-flip" title="Load on the right or on the left (as in Smith V3.10)">Flip schematic</button>
+      </div>
+    </section>
+    <section class="chart-box">
+      <svg id="chart" tabindex="0" role="application" aria-label="Smith chart. Mouse wheel to zoom, drag the background to pan, drag a point to tune its element, keys plus, minus, zero and arrows.">
+        <g id="l-grid-z" data-i18n-skip></g>
+        <g id="l-grid-y" data-i18n-skip></g>
+        <g id="l-rim" data-i18n-skip></g>
+        <g id="l-labels" data-i18n-skip></g>
+        <g id="l-rings" data-i18n-skip></g>
+        <g id="l-course" data-i18n-skip></g>
+        <g id="l-amp" data-i18n-skip></g>
+        <g id="l-sweep" data-i18n-skip></g>
+        <g id="l-traj" data-i18n-skip></g>
+        <g id="l-preview" data-i18n-skip></g>
+        <g id="l-points" data-i18n-skip></g>
+        <g id="l-cursor" data-i18n-skip></g>
+      </svg>
+      <div class="zoom" role="group" aria-label="Zoom">
+        <button type="button" class="btn" id="btn-zin" aria-label="Zoom in">+</button>
+        <button type="button" class="btn" id="btn-zout" aria-label="Zoom out">−</button>
+        <button type="button" class="btn" id="btn-zfit">Fit</button>
+      </div>
+      <div class="hint">Wheel: zoom · drag background: pan · drag a point: tune · double-click: add a data point</div>
+    </section>
+    <section class="plots" id="plots" aria-label="Frequency plots">
+      <div class="plot"><select class="plot-fmt" id="fmt-0" data-i18n-skip aria-label="Format of plot 1"></select><svg id="plot-s11" data-i18n-skip role="img" aria-label="Plot 1 versus frequency"></svg></div>
+      <div class="plot"><select class="plot-fmt" id="fmt-1" data-i18n-skip aria-label="Format of plot 2"></select><svg id="plot-vswr" data-i18n-skip role="img" aria-label="Plot 2 versus frequency"></svg></div>
+      <div class="plot"><select class="plot-fmt" id="fmt-2" data-i18n-skip aria-label="Format of plot 3"></select><svg id="plot-phase" data-i18n-skip role="img" aria-label="Plot 3 versus frequency"></svg></div>
+      <div class="plots-empty" id="plots-empty">Turn on the sweep (right panel) to plot |S11|, VSWR, phase, Zin, group delay… versus frequency (format chosen on each plot).</div>
+    </section>
+  </main>
+
+  <aside class="inspector" aria-label="Inspector">
+    <div class="seg tabs" id="tabs" role="group" aria-label="Panel groups">
+      <button type="button" data-tab="points" aria-pressed="true">Points</button>
+      <button type="button" data-tab="design" aria-pressed="false">Design</button>
+      <button type="button" data-tab="file" aria-pressed="false">File</button>
+    </div>
+    <details class="card" id="card-cursor" data-tab="points" open>
+      <summary><span id="cursor-title" data-i18n-skip>Cursor</span></summary>
+      <dl class="kv" id="cursor-list" data-i18n-skip></dl>
+      <div id="cursor-flag" data-i18n-skip></div>
+    </details>
+    <details class="card" id="card-points" data-tab="points" open>
+      <summary>Points <small id="points-freq" data-i18n-skip></small></summary>
+      <table>
+        <thead><tr><th>Point</th><th class="num">Z (Ω)</th><th class="num">Q</th></tr></thead>
+        <tbody id="tbl-points" data-i18n-skip></tbody>
+      </table>
+      <table class="dps">
+        <thead><tr><th>Data point</th><th class="num">Z (Ω)</th><th></th></tr></thead>
+        <tbody id="tbl-dps" data-i18n-skip></tbody>
+      </table>
+      <p class="info">Double-click inside the chart to add a data point. Click a row to make it the load.</p>
+    </details>
+    <details class="card ed" id="card-match" data-tab="design">
+      <summary>Automatic matching</summary>
+      <div id="match-form" data-i18n-skip></div>
+      <div id="match-results" data-i18n-skip></div>
+    </details>
+    <details class="card ed" id="card-eseries" data-tab="design">
+      <summary>Preferred values</summary>
+      <div id="eseries-box" data-i18n-skip></div>
+    </details>
+    <details class="card ed" id="card-sweep" data-tab="design">
+      <summary>Frequency sweep</summary>
+      <div id="sweep-box" data-i18n-skip></div>
+    </details>
+    <details class="card ed" id="card-bands" data-tab="design">
+      <summary>Multi-band</summary>
+      <div id="bands-box" data-i18n-skip></div>
+      <div id="bands-report" data-i18n-skip></div>
+    </details>
+    <details class="card ed" id="card-marks" data-tab="design">
+      <summary>Markers</summary>
+      <div id="marks-box" data-i18n-skip></div>
+    </details>
+    <details class="card" id="card-circles" data-tab="design" open>
+      <summary>Circles</summary>
+      <div class="row"><label for="in-vswr">VSWR</label><input class="mini-input" id="in-vswr" placeholder="2" autocomplete="off"><div class="chips" id="chips-vswr" data-i18n-skip></div></div>
+      <div class="presets" id="pre-vswr" role="group" aria-label="Common VSWR circles" data-i18n-skip></div>
+      <div class="row"><label for="in-gamma">|Γ| (dB)</label><input class="mini-input" id="in-gamma" placeholder="-10" autocomplete="off"><div class="chips" id="chips-gamma" data-i18n-skip></div></div>
+      <div class="presets" id="pre-gamma" role="group" aria-label="Common reflection coefficient circles" data-i18n-skip></div>
+      <div class="row"><label for="in-q">Q</label><input class="mini-input" id="in-q" placeholder="1" autocomplete="off"><div class="chips" id="chips-q" data-i18n-skip></div></div>
+      <div class="presets" id="pre-q" role="group" aria-label="Common Q loci" data-i18n-skip></div>
+      <div class="sub-head">Labels on the chart</div>
+      <label class="check"><input type="checkbox" id="lab-dp" checked> Load (DP)</label>
+      <label class="check"><input type="checkbox" id="lab-tp" checked> Transformed points (TP)</label>
+      <label class="check"><input type="checkbox" id="lab-rings" checked> Circles</label>
+    </details>
+    <details class="card ed" id="card-amp" data-tab="design">
+      <summary>Amplifier (S-parameters)</summary>
+      <div id="amp-box" data-i18n-skip></div>
+    </details>
+    <details class="card ed" id="card-files" data-tab="file" open>
+      <summary>Files and exports</summary>
+      <div id="files-box">
+        <div class="sub-head">Project</div>
+        <div class="file-group">
+          <button type="button" class="btn sm" data-file="f-open">Open…</button>
+          <button type="button" class="btn sm" data-file="f-save">Save</button>
+          <button type="button" class="btn sm" data-file="f-link">Copy link</button>
+        </div>
+        <div class="sub-head">Measured load</div>
+        <div class="file-group">
+          <button type="button" class="btn sm" data-file="f-import">Import .s1p, .s2p, CITI or CSV…</button>
+          <select id="sel-port" class="narrow" aria-label="Parameter used for a two-port file">
+            <option value="1">S11 of the .s2p</option>
+            <option value="2">S22 of the .s2p</option>
+          </select>
+        </div>
+        <div class="sub-head">Export</div>
+        <div class="file-group">
+          <button type="button" class="btn sm" id="btn-export" aria-haspopup="true" aria-expanded="false">Export <span class="sub-arrow" aria-hidden="true" data-i18n-skip>▾</span></button>
+        </div>
+        <p id="status" data-i18n-skip class="info" role="status" aria-live="polite"></p>
+        <input type="file" id="file-project" accept=".json,application/json" hidden>
+        <input type="file" id="file-data" accept=".s1p,.s2p,.cti,.citi,.csv,.txt" hidden>
+      </div>
+    </details>
+  </aside>
+</div>
+

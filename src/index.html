@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smith Chart</title>
+<meta name="author" content="Thomas Blatti">
+<style>
+@@include styles/base.css
+@@include styles/topbar.css
+@@include styles/chart.css
+@@include styles/inspector.css
+@@include styles/schematic.css
+@@include styles/plots.css
+@@include styles/editor.css
+@@include styles/panels.css
+</style>
+</head>
+<body>
+@@include html/app.html
+@@include html/popups.html
+@@include html/dialogs.html
+<script id="smith-i18n">
+@@include i18n/engine.js
+</script>
+
+<script id="smith-i18n-data">
+@@include i18n/fr.js
+@@include i18n/de.js
+@@include i18n/it.js
+@@include i18n/es.js
+@@include i18n/project-folder.js
+@@include i18n/variants.js
+</script>
+
+<script id="smith-core">
+@@include core/complex.js
+@@include core/rf-math.js
+@@include core/network.js
+@@include core/synthesis.js
+@@include core/io.js
+@@include core/amplifier.js
+@@include core/netlist.js
+@@include core/project-files.js
+@@include core/public.js
+</script>
+
+<script id="smith-chart">
+@@include chart/geometry.js
+@@include chart/grid.js
+</script>
+
+<script id="smith-app">
+@@include app/state.js
+@@include app/chart.js
+@@include app/schematic.js
+@@include app/editor.js
+@@include app/inspector.js
+@@include app/multiband.js
+@@include app/markers.js
+@@include app/plots.js
+@@include app/matching.js
+@@include app/amplifier.js
+@@include app/course.js
+@@include app/files.js
+@@include app/interaction.js
+@@include app/topbar.js
+@@include app/settings.js
+@@include app/menus.js
+@@include app/help.js
+@@include app/project-folder.js
+@@include app/mcp.js
+@@include app/updates.js
+</script>
+</body>
+</html>
