@@ -2,6 +2,10 @@
 
 Changes of each version, newest first.
 
+## 0.8.0 - 2026-12-15
+
+- Add a What's new window (Help menu) listing the changes of each version, shown once after an update
+
 ## 0.7.2 - 2026-12-15
 
 - Shorten the load file import button and move the detail to a help line
