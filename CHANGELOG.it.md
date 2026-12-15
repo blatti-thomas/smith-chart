@@ -2,6 +2,11 @@
 
 Modifiche di ogni versione, dalla più recente alla più vecchia.
 
+## 0.8.1 - 2026-12-15
+
+- Icone occhio e bersaglio per i pulsanti di visibilità e riferimento delle tracce di confronto
+- Note Novità tradotte nelle quattro lingue dell'interfaccia
+
 ## 0.8.0 - 2026-12-15
 
 - Aggiunta una finestra Novità (menu Aiuto) con le modifiche di ogni versione, mostrata una volta dopo un aggiornamento

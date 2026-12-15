@@ -2,6 +2,11 @@
 
 Changes of each version, newest first.
 
+## 0.8.1 - 2026-12-15
+
+- Eye and target icons for the visibility and reference buttons of the comparison traces
+- Translate the What's new notes into the four interface languages
+
 ## 0.8.0 - 2026-12-15
 
 - Add a What's new window (Help menu) listing the changes of each version, shown once after an update

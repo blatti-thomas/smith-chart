@@ -2,6 +2,11 @@
 
 Änderungen jeder Version, die neueste zuerst.
 
+## 0.8.1 - 2026-12-15
+
+- Auge- und Ziel-Symbole für die Schaltflächen Sichtbarkeit und Referenz der Vergleichskurven
+- Neuigkeiten in die vier Oberflächensprachen übersetzt
+
 ## 0.8.0 - 2026-12-15
 
 - Neues Fenster „Neuigkeiten“ (Menü Hilfe) mit den Änderungen jeder Version, einmal nach einem Update angezeigt

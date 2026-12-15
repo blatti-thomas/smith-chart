@@ -2,6 +2,11 @@
 
 Cambios de cada versión, de la más reciente a la más antigua.
 
+## 0.8.1 - 2026-12-15
+
+- Iconos de ojo y diana para los botones de visibilidad y referencia de las trazas de comparación
+- Notas de Novedades traducidas a los cuatro idiomas de la interfaz
+
 ## 0.8.0 - 2026-12-15
 
 - Añadida una ventana Novedades (menú Ayuda) con los cambios de cada versión, mostrada una vez tras una actualización

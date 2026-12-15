@@ -2,6 +2,11 @@
 
 Changements de chaque version, de la plus récente à la plus ancienne.
 
+## 0.8.1 - 2026-12-15
+
+- Icônes d'œil et de cible pour les boutons de visibilité et de référence des traces de comparaison
+- Notes Nouveautés traduites dans les quatre langues de l'interface
+
 ## 0.8.0 - 2026-12-15
 
 - Ajout d'une fenêtre Nouveautés (menu Aide) qui liste les changements de chaque version, affichée une fois après une mise à jour
