@@ -5,8 +5,8 @@
    * reference: the trace marked "Reference", else the input of the network. */
 
   const overlaysOfProject = () => state.project.overlays || [];
-  /** Add a file as a comparison trace. opts: { port (1 or 2, else the choice under "Measured
-   *  load"), ref (use it as the reference) }. The sweep is turned on over its range when off. */
+  /** Add a file as a comparison trace. opts: { port (1 or 2, else the choice under "Load from
+   *  a file"), ref (use it as the reference) }. The sweep is turned on over its range when off. */
   const addOverlayText = (text, name, opts = {}) => {
     const list = overlaysOfProject();
     if (list.length >= net.MAX_OVERLAYS) throw new Error(tr('At most {0} comparison traces: remove one first.', net.MAX_OVERLAYS));

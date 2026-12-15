@@ -57,7 +57,7 @@ Messung.
 Das Feld **Vergleich** (Registerkarte Datei) legt bis zu 4 Dateien über das Diagramm und die Plots, ohne
 die Last zu ändern, z. B. eine Messung gegen das simulierte Netzwerk oder eine gemessene Datei gegen eine
 theoretische. **Vergleichskurve hinzufügen…** (auch im Menü Datei) liest dieselben Formate wie die obigen
-Importe; bei einer `.s2p` gilt die Wahl S11 / S22 unter „Gemessene Last“. Eine auf das Feld Vergleich
+Importe; bei einer `.s2p` gilt die Wahl S11 / S22 unter „Last aus einer Datei“. Eine auf das Feld Vergleich
 gezogene Datei wird als Kurve hinzugefügt, statt zur Last zu werden. Ist der Sweep aus, wird er über den
 Bereich der Datei eingeschaltet.
 

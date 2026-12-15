@@ -57,7 +57,7 @@ como medida.
 El panel **Comparación** (pestaña Archivo) traza hasta 4 archivos sobre la carta y los gráficos sin cambiar
 la carga, por ejemplo una medida frente a la red simulada, o un archivo medido frente a uno teórico.
 **Añadir una traza de comparación…** (también en el menú Archivo) lee los mismos formatos que las
-importaciones anteriores; para un `.s2p` se aplica la elección S11 / S22 de «Carga medida». Un archivo
+importaciones anteriores; para un `.s2p` se aplica la elección S11 / S22 de «Carga desde un archivo». Un archivo
 soltado sobre el panel Comparación se añade como traza en lugar de convertirse en la carga. Si el barrido
 está apagado, se enciende sobre el rango del archivo.
 

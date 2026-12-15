@@ -57,7 +57,7 @@ comme mesure.
 Le panneau **Comparaison** (onglet Fichier) trace jusqu'à 4 fichiers sur l'abaque et les graphes sans
 changer la charge, par exemple une mesure face au réseau simulé, ou un fichier mesuré face à un fichier
 théorique. **Ajouter une trace de comparaison…** (aussi dans le menu Fichier) lit les mêmes formats que les
-imports ci-dessus ; pour un `.s2p`, le choix S11 / S22 de « Charge mesurée » s'applique. Un fichier déposé
+imports ci-dessus ; pour un `.s2p`, le choix S11 / S22 de « Charge depuis un fichier » s'applique. Un fichier déposé
 sur le panneau Comparaison est ajouté comme trace au lieu de devenir la charge. Si le balayage est arrêté,
 il est activé sur la plage du fichier.
 

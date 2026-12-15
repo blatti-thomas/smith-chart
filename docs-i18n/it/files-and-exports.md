@@ -57,7 +57,7 @@ come misura.
 Il pannello **Confronto** (scheda File) traccia fino a 4 file sulla carta e sui grafici senza cambiare il
 carico, ad esempio una misura rispetto alla rete simulata, o un file misurato rispetto a uno teorico.
 **Aggiungi una traccia di confronto…** (anche nel menu File) legge gli stessi formati delle importazioni
-qui sopra; per un `.s2p` vale la scelta S11 / S22 di «Carico misurato». Un file trascinato sul pannello
+qui sopra; per un `.s2p` vale la scelta S11 / S22 di «Carico da un file». Un file trascinato sul pannello
 Confronto viene aggiunto come traccia invece di diventare il carico. Se lo sweep è spento, viene acceso
 sull'intervallo del file.
 

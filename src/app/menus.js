@@ -78,7 +78,7 @@
       ...projectMenu(),
       [tr('Copy project link'), () => FILE_ACTIONS['f-link'](), { icon: 'link' }],
       null,
-      [tr('Import a measurement (.s1p, .s2p, CITI, CSV)…'), () => FILE_ACTIONS['f-import'](), { icon: 'import' }],
+      [tr('Import a load file (.s1p, .s2p, CITI, CSV)…'), () => FILE_ACTIONS['f-import'](), { icon: 'import' }],
       [tr('Add a comparison trace…'), () => FILE_ACTIONS['f-overlay'](), { icon: 'import' }],
       null,
       [tr('Export'), null, { icon: 'export', sub: exportMenu() }],

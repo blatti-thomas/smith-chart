@@ -53,7 +53,7 @@ A file dropped on the window opens directly: a `.json` file as a project, anythi
 The **Comparison** panel (File tab) draws up to 4 files over the chart and the plots without changing the
 load, e.g. a measurement against the simulated network, or a measured file against a theoretical one.
 **Add a comparison trace…** (also in the File menu) reads the same formats as the imports above; for an
-`.s2p`, the S11 / S22 choice of "Measured load" applies. A file dropped on the Comparison panel is added as
+`.s2p`, the S11 / S22 choice of "Load from a file" applies. A file dropped on the Comparison panel is added as
 a trace instead of becoming the load. When the sweep is off, it is turned on over the range of the file.
 
 Each trace is labelled T1, T2… on the chart, with a ring at f0, and drawn in its own colour on the three

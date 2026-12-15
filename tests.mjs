@@ -2838,6 +2838,22 @@ test('measurement files told apart by name and content: Touchstone (port 1 or 2)
   close(r4.points[0].z, c(150), EXACT, 'CITI');
 });
 
+test('every data-file button sits in a container that listens to its click', () => {
+  const bound = /\[((?:'[\w-]+',? ?)+)\]\.forEach\(\(id\) => \$\(id\)\.addEventListener\('click'/.exec(html);
+  ok(bound, 'listener list found');
+  const ids = bound[1].match(/[\w-]+/g);
+  const re = /data-file="(f-[\w-]+)"/g;
+  let m;
+  let n = 0;
+  while ((m = re.exec(html))) {
+    const before = html.slice(0, m.index);
+    const last = Math.max(...ids.map((id) => before.lastIndexOf(`id="${id}"`)));
+    ok(last >= 0, `${m[1]} is inside one of ${ids.join(', ')}`);
+    n++;
+  }
+  ok(n > 0, 'some data-file buttons');
+});
+
 const total = passed + failures.length;
 console.log(`\n${total} tests: ${passed} passed, ${failures.length} failed`);
 if (failures.length) {

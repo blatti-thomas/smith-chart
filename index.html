@@ -676,9 +676,9 @@ body.dropping .chart-wrap, body.dropping #chart { outline: 2px dashed var(--mute
           <button type="button" class="btn sm" data-file="f-save">Save</button>
           <button type="button" class="btn sm" data-file="f-link">Copy link</button>
         </div>
-        <div class="sub-head">Measured load</div>
+        <div class="sub-head">Load from a file</div>
         <div class="file-group">
-          <button type="button" class="btn sm" data-file="f-import">Import .s1p, .s2p, CITI or CSV…</button>
+          <button type="button" class="btn sm" data-file="f-import">Import a measurement or a theoretical model (.s1p, .s2p, CITI, CSV)…</button>
           <select id="sel-port" class="narrow" aria-label="Parameter used for a two-port file">
             <option value="1">S11 of the .s2p</option>
             <option value="2">S22 of the .s2p</option>
@@ -977,7 +977,7 @@ SmithI18n.register('fr', {
   'Open…': 'Ouvrir…',
   'Save': 'Enregistrer',
   'Copy link': 'Copier le lien',
-  'Measured load': 'Charge mesurée',
+  'Load from a file': 'Charge depuis un fichier',
   'Parameter used for a two-port file': 'Paramètre utilisé pour un fichier à deux ports',
   'S11 of the .s2p': 'S11 du .s2p',
   'S22 of the .s2p': 'S22 du .s2p',
@@ -1213,7 +1213,7 @@ SmithI18n.register('fr', {
   'Open project…': 'Ouvrir un projet…',
   'Save project': 'Enregistrer le projet',
   'Copy project link': 'Copier le lien du projet',
-  'Import a measurement (.s1p, .s2p, CITI, CSV)…': 'Importer une mesure (.s1p, .s2p, CITI, CSV)…',
+  'Import a load file (.s1p, .s2p, CITI, CSV)…': 'Importer un fichier de charge (.s1p, .s2p, CITI, CSV)…',
   'Export chart as SVG': 'Exporter l\'abaque en SVG',
   'Export chart as PNG': 'Exporter l\'abaque en PNG',
   'Copy chart image': 'Copier l\'image de l\'abaque',
@@ -1335,7 +1335,7 @@ SmithI18n.register('fr', {
   'E24': 'E24',
   'E96': 'E96',
   'These settings, the display mode and the label choices are saved on this computer.': 'Ces réglages, le mode d\'affichage et le choix des étiquettes sont enregistrés sur cet ordinateur.',
-  'Import .s1p, .s2p, CITI or CSV…': 'Importer .s1p, .s2p, CITI ou CSV…',
+  'Import a measurement or a theoretical model (.s1p, .s2p, CITI, CSV)…': 'Importer une mesure ou un modèle théorique (.s1p, .s2p, CITI, CSV)…',
   'Smith Chart documentation': 'Documentation de Smith Chart',
   'Close': 'Fermer',
   'About': 'À propos',
@@ -1536,7 +1536,7 @@ SmithI18n.register('de', {
   'Open…': 'Öffnen…',
   'Save': 'Speichern',
   'Copy link': 'Link kopieren',
-  'Measured load': 'Gemessene Last',
+  'Load from a file': 'Last aus einer Datei',
   'Parameter used for a two-port file': 'Für eine Zweitor-Datei verwendeter Parameter',
   'S11 of the .s2p': 'S11 der .s2p',
   'S22 of the .s2p': 'S22 der .s2p',
@@ -1772,7 +1772,7 @@ SmithI18n.register('de', {
   'Open project…': 'Projekt öffnen…',
   'Save project': 'Projekt speichern',
   'Copy project link': 'Projektlink kopieren',
-  'Import a measurement (.s1p, .s2p, CITI, CSV)…': 'Messung importieren (.s1p, .s2p, CITI, CSV)…',
+  'Import a load file (.s1p, .s2p, CITI, CSV)…': 'Lastdatei importieren (.s1p, .s2p, CITI, CSV)…',
   'Export chart as SVG': 'Diagramm als SVG exportieren',
   'Export chart as PNG': 'Diagramm als PNG exportieren',
   'Copy chart image': 'Diagrammbild kopieren',
@@ -1894,7 +1894,7 @@ SmithI18n.register('de', {
   'E24': 'E24',
   'E96': 'E96',
   'These settings, the display mode and the label choices are saved on this computer.': 'Diese Einstellungen, der Anzeigemodus und die Wahl der Beschriftungen werden auf diesem Computer gespeichert.',
-  'Import .s1p, .s2p, CITI or CSV…': '.s1p, .s2p, CITI oder CSV importieren…',
+  'Import a measurement or a theoretical model (.s1p, .s2p, CITI, CSV)…': 'Messung oder theoretisches Modell importieren (.s1p, .s2p, CITI, CSV)…',
   'Smith Chart documentation': 'Dokumentation Smith-Diagramm',
   'Close': 'Schließen',
   'About': 'Über',
@@ -2095,7 +2095,7 @@ SmithI18n.register('it', {
   'Open…': 'Apri…',
   'Save': 'Salva',
   'Copy link': 'Copia il link',
-  'Measured load': 'Carico misurato',
+  'Load from a file': 'Carico da un file',
   'Parameter used for a two-port file': 'Parametro usato per un file a due porte',
   'S11 of the .s2p': 'S11 del .s2p',
   'S22 of the .s2p': 'S22 del .s2p',
@@ -2331,7 +2331,7 @@ SmithI18n.register('it', {
   'Open project…': 'Apri progetto…',
   'Save project': 'Salva progetto',
   'Copy project link': 'Copia il link del progetto',
-  'Import a measurement (.s1p, .s2p, CITI, CSV)…': 'Importa una misura (.s1p, .s2p, CITI, CSV)…',
+  'Import a load file (.s1p, .s2p, CITI, CSV)…': 'Importa un file di carico (.s1p, .s2p, CITI, CSV)…',
   'Export chart as SVG': 'Esporta la carta in SVG',
   'Export chart as PNG': 'Esporta la carta in PNG',
   'Copy chart image': 'Copia l\'immagine della carta',
@@ -2453,7 +2453,7 @@ SmithI18n.register('it', {
   'E24': 'E24',
   'E96': 'E96',
   'These settings, the display mode and the label choices are saved on this computer.': 'Queste impostazioni, la modalità di visualizzazione e la scelta delle etichette sono salvate su questo computer.',
-  'Import .s1p, .s2p, CITI or CSV…': 'Importa .s1p, .s2p, CITI o CSV…',
+  'Import a measurement or a theoretical model (.s1p, .s2p, CITI, CSV)…': 'Importa una misura o un modello teorico (.s1p, .s2p, CITI, CSV)…',
   'Smith Chart documentation': 'Documentazione di Carta di Smith',
   'Close': 'Chiudi',
   'About': 'Informazioni',
@@ -2654,7 +2654,7 @@ SmithI18n.register('es', {
   'Open…': 'Abrir…',
   'Save': 'Guardar',
   'Copy link': 'Copiar el enlace',
-  'Measured load': 'Carga medida',
+  'Load from a file': 'Carga desde un archivo',
   'Parameter used for a two-port file': 'Parámetro usado para un archivo de dos puertos',
   'S11 of the .s2p': 'S11 del .s2p',
   'S22 of the .s2p': 'S22 del .s2p',
@@ -2890,7 +2890,7 @@ SmithI18n.register('es', {
   'Open project…': 'Abrir proyecto…',
   'Save project': 'Guardar proyecto',
   'Copy project link': 'Copiar el enlace del proyecto',
-  'Import a measurement (.s1p, .s2p, CITI, CSV)…': 'Importar una medida (.s1p, .s2p, CITI, CSV)…',
+  'Import a load file (.s1p, .s2p, CITI, CSV)…': 'Importar un archivo de carga (.s1p, .s2p, CITI, CSV)…',
   'Export chart as SVG': 'Exportar la carta como SVG',
   'Export chart as PNG': 'Exportar la carta como PNG',
   'Copy chart image': 'Copiar la imagen de la carta',
@@ -3012,7 +3012,7 @@ SmithI18n.register('es', {
   'E24': 'E24',
   'E96': 'E96',
   'These settings, the display mode and the label choices are saved on this computer.': 'Estos ajustes, el modo de visualización y la elección de etiquetas se guardan en este ordenador.',
-  'Import .s1p, .s2p, CITI or CSV…': 'Importar .s1p, .s2p, CITI o CSV…',
+  'Import a measurement or a theoretical model (.s1p, .s2p, CITI, CSV)…': 'Importar una medida o un modelo teórico (.s1p, .s2p, CITI, CSV)…',
   'Smith Chart documentation': 'Documentación de Carta de Smith',
   'Close': 'Cerrar',
   'About': 'Acerca de',
@@ -8639,10 +8639,11 @@ const SmithChart = (() => {
     'f-cir': () => download(`${stamp()}.cir`, io.toCir(state.project), 'text/plain'),
     'f-ckt': () => download(`${stamp()}.ckt`, io.toCkt(state.project), 'text/plain'),
   };
-  $('files-box').addEventListener('click', (ev) => {
+  // the Files card and the Comparison card both carry buttons with a data-file action
+  ['files-box', 'card-compare'].forEach((id) => $(id).addEventListener('click', (ev) => {
     const b = ev.target.closest('button[data-file]');
     if (b && FILE_ACTIONS[b.dataset.file]) FILE_ACTIONS[b.dataset.file]();
-  });
+  }));
 
   /* --- Comparison traces ------------------------------------------------------------------- */
 
@@ -8651,8 +8652,8 @@ const SmithChart = (() => {
    * reference: the trace marked "Reference", else the input of the network. */
 
   const overlaysOfProject = () => state.project.overlays || [];
-  /** Add a file as a comparison trace. opts: { port (1 or 2, else the choice under "Measured
-   *  load"), ref (use it as the reference) }. The sweep is turned on over its range when off. */
+  /** Add a file as a comparison trace. opts: { port (1 or 2, else the choice under "Load from
+   *  a file"), ref (use it as the reference) }. The sweep is turned on over its range when off. */
   const addOverlayText = (text, name, opts = {}) => {
     const list = overlaysOfProject();
     if (list.length >= net.MAX_OVERLAYS) throw new Error(tr('At most {0} comparison traces: remove one first.', net.MAX_OVERLAYS));
@@ -9354,7 +9355,7 @@ const SmithChart = (() => {
       ...projectMenu(),
       [tr('Copy project link'), () => FILE_ACTIONS['f-link'](), { icon: 'link' }],
       null,
-      [tr('Import a measurement (.s1p, .s2p, CITI, CSV)…'), () => FILE_ACTIONS['f-import'](), { icon: 'import' }],
+      [tr('Import a load file (.s1p, .s2p, CITI, CSV)…'), () => FILE_ACTIONS['f-import'](), { icon: 'import' }],
       [tr('Add a comparison trace…'), () => FILE_ACTIONS['f-overlay'](), { icon: 'import' }],
       null,
       [tr('Export'), null, { icon: 'export', sub: exportMenu() }],

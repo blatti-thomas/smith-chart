@@ -227,8 +227,9 @@
     'f-cir': () => download(`${stamp()}.cir`, io.toCir(state.project), 'text/plain'),
     'f-ckt': () => download(`${stamp()}.ckt`, io.toCkt(state.project), 'text/plain'),
   };
-  $('files-box').addEventListener('click', (ev) => {
+  // the Files card and the Comparison card both carry buttons with a data-file action
+  ['files-box', 'card-compare'].forEach((id) => $(id).addEventListener('click', (ev) => {
     const b = ev.target.closest('button[data-file]');
     if (b && FILE_ACTIONS[b.dataset.file]) FILE_ACTIONS[b.dataset.file]();
-  });
+  }));
 
