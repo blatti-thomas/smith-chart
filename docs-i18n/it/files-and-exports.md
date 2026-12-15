@@ -52,6 +52,34 @@ inserirlo nella barra superiore, o fare doppio clic sulla curva.
 Un file trascinato sulla finestra si apre direttamente: un file `.json` come progetto, qualsiasi altro file
 come misura.
 
+## Tracce di confronto
+
+Il pannello **Confronto** (scheda File) traccia fino a 4 file sulla carta e sui grafici senza cambiare il
+carico, ad esempio una misura rispetto alla rete simulata, o un file misurato rispetto a uno teorico.
+**Aggiungi una traccia di confronto…** (anche nel menu File) legge gli stessi formati delle importazioni
+qui sopra; per un `.s2p` vale la scelta S11 / S22 di «Carico misurato». Un file trascinato sul pannello
+Confronto viene aggiunto come traccia invece di diventare il carico. Se lo sweep è spento, viene acceso
+sull'intervallo del file.
+
+Ogni traccia è indicata T1, T2… sulla carta, con un cerchietto a f0, e disegnata nel suo colore sui tre
+grafici. Il pannello ne imposta nome e colore, la nasconde (**Visibile**) o la rimuove (×).
+
+La tabella dà lo scarto di ogni traccia rispetto al riferimento: l'ingresso della rete, o la traccia marcata
+**Riferimento** (per confrontare due file tra loro). Tra i punti di un file i valori sono interpolati su Γ,
+come per un carico misurato.
+
+| Scarto | Significato |
+|---|---|
+| \|ΔΓ\| | Distanza tra i due punti sulla carta, \|Γ_traccia − Γ_rif\| |
+| Δ\|Γ\| | 20·log10(\|Γ_traccia\| / \|Γ_rif\|), in dB (positivo: la traccia riflette di più) |
+| Δφ | arg Γ_traccia − arg Γ_rif, in gradi, tra −180° e 180° |
+
+È dato a f0, a ogni marcatore e su tutta la traccia: scarti massimi (con la frequenza del \|ΔΓ\| massimo) e
+\|ΔΓ\| RMS, sulle frequenze della traccia coperte dal riferimento. Δ\|Γ\| e Δφ non sono definiti dove uno
+dei due Γ è nullo.
+
+Le tracce sono salvate nel progetto: allungano il link, salvate il file JSON quando non ci sta più.
+
 ## Esportazioni
 
 Tutte le esportazioni sono in un unico pulsante **Esporta** del pannello «File ed esportazioni» e in **File, Esporta**.

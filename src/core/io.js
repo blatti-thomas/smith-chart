@@ -196,3 +196,18 @@
     return { points, unit };
   };
 
+  /** Read a measurement file of any supported kind, told apart by its name and its content:
+   *  Touchstone (.s1p, .s2p), CITI or a "frequency, R, X" table. opts.port (1 or 2) picks the
+   *  port of a two-port file, the other one closed on its reference impedance. Returns
+   *  { points: [{ f, z }], device (the parsed two-port file, or null), ports (0 for a table),
+   *  z0 (of the file, null for a table), unit (frequency unit of a table, else null) }. */
+  const readDataFile = (text, name, opts = {}) => {
+    const citi = /\.c(?:i)?ti$/i.test(name) || /^\s*CITIFILE\b/m.test(text);   // tested first: a CITI file may start with '#'
+    if (citi || /\.s\dp$/i.test(name) || /^\s*[#!]/m.test(text)) {
+      const ts = citi ? parseCiti(text) : parseTouchstone(text);
+      return { points: touchstoneToTable(ts, { port: opts.port }), device: ts.ports === 2 ? ts : null, ports: ts.ports, z0: ts.z0, unit: null };
+    }
+    const table = parseImpedanceTable(text);
+    return { points: table.points, device: null, ports: 0, z0: null, unit: table.unit };
+  };
+

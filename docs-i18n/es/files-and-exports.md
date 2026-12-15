@@ -52,6 +52,34 @@ introdúzcalo en la barra superior o haga doble clic en la curva.
 Un archivo soltado sobre la ventana se abre directamente: un archivo `.json` como proyecto, cualquier otro
 como medida.
 
+## Trazas de comparación
+
+El panel **Comparación** (pestaña Archivo) traza hasta 4 archivos sobre la carta y los gráficos sin cambiar
+la carga, por ejemplo una medida frente a la red simulada, o un archivo medido frente a uno teórico.
+**Añadir una traza de comparación…** (también en el menú Archivo) lee los mismos formatos que las
+importaciones anteriores; para un `.s2p` se aplica la elección S11 / S22 de «Carga medida». Un archivo
+soltado sobre el panel Comparación se añade como traza en lugar de convertirse en la carga. Si el barrido
+está apagado, se enciende sobre el rango del archivo.
+
+Cada traza se rotula T1, T2… en la carta, con un círculo en f0, y se dibuja en su color en los tres
+gráficos. El panel ajusta su nombre y su color, la oculta (**Visible**) o la elimina (×).
+
+La tabla da la diferencia de cada traza respecto a la referencia: la entrada de la red, o la traza marcada
+**Referencia** (para comparar dos archivos entre sí). Entre los puntos de un archivo, los valores se
+interpolan sobre Γ, como para una carga medida.
+
+| Diferencia | Significado |
+|---|---|
+| \|ΔΓ\| | Distancia entre los dos puntos en la carta, \|Γ_traza − Γ_ref\| |
+| Δ\|Γ\| | 20·log10(\|Γ_traza\| / \|Γ_ref\|), en dB (positivo: la traza refleja más) |
+| Δφ | arg Γ_traza − arg Γ_ref, en grados, entre −180° y 180° |
+
+Se da en f0, en cada marcador y sobre toda la traza: mayores diferencias (con la frecuencia de la mayor
+\|ΔΓ\|) y \|ΔΓ\| RMS, sobre las frecuencias de la traza que cubre la referencia. Δ\|Γ\| y Δφ no están
+definidas donde uno de los dos Γ es nulo.
+
+Las trazas se guardan en el proyecto: alargan el enlace; guarde el archivo JSON cuando ya no quepa.
+
 ## Exportaciones
 
 Todas las exportaciones están en un único botón **Exportar** del panel «Archivos y exportaciones» y en **Archivo, Exportar**.

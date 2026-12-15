@@ -2688,6 +2688,156 @@ test('project folder: renaming the open project renames its folder, its JSON and
   ok(store.write(b, 'B.json', '{"x":1}').ok, 'writes go to the new folder');
 }));
 
+/* ========================================================================== */
+group('21. Comparison traces (overlays)');
+
+// Independent path: Γ = (Z − Z0) / (Z + Z0) and the gaps computed here from the definitions.
+const gammaOf = (z, z0) => cdiv(csub(z, c(z0)), cadd(z, c(z0)));
+const gapRef = (za, zb, z0) => {
+  const a = gammaOf(za, z0);
+  const b = gammaOf(zb, z0);
+  const ma = Math.hypot(a.re, a.im);
+  const mb = Math.hypot(b.re, b.im);
+  let ph = (Math.atan2(a.im, a.re) - Math.atan2(b.im, b.re)) * 180 / Math.PI;
+  while (ph >= 180) ph -= 360;
+  while (ph < -180) ph += 360;
+  return { dGamma: Math.hypot(a.re - b.re, a.im - b.im), dDb: 20 * Math.log10(ma / mb), dPhase: ph };
+};
+// a resonant antenna-like load: series R-L-C, 30 points from 800 MHz to 1 GHz
+const rlcZ = (f) => { const w = 2 * Math.PI * f; return c(25, w * 40e-9 - 1 / (w * 0.8e-12)); };
+const freqs = Array.from({ length: 30 }, (_, i) => 800e6 + i * 200e6 / 29);
+const theory = freqs.map((f) => ({ f, z: rlcZ(f) }));
+const measured = freqs.map((f, i) => ({ f, z: cadd(rlcZ(f), c(5 + (i % 3), 2)) }));
+
+test('trace read-outs: Γ of each point, interpolated on Γ between points, null outside the range', () => {
+  const ms = net.traceMetrics(theory, 50);
+  same(ms.length, 30);
+  close(ms[7].gamma, gammaOf(theory[7].z, 50), EXACT, 'Γ of a point');
+  const f = (freqs[10] + freqs[11]) / 2;
+  const mid = cadd(gammaOf(theory[10].z, 50), gammaOf(theory[11].z, 50));
+  close(net.traceAt(theory, f, 50).gamma, c(mid.re / 2, mid.im / 2), EXACT, 'midpoint');
+  // the same as a measured load with no element
+  close(net.traceAt(theory, 905e6, 50).z, net.inputAt(project(50, 905e6, { kind: 'table', points: theory }), 905e6).z, EXACT, 'as a table load');
+  same(net.traceAt(theory, 799e6, 50), null, 'below');
+  same(net.traceAt(theory, 1.001e9, 50), null, 'above');
+});
+
+test('gap of two read-outs: |ΔΓ|, Δ|Γ| in dB, Δφ wrapped to [−180°, 180°), ΔZ', () => {
+  const m = (z) => rf.metrics(rf.stFromZ(z), 50, 1e9);
+  for (const [za, zb] of [[c(30, 40), c(75, -20)], [c(10, 5), c(10, -5)], [c(200, 300), c(20, 1)]]) {
+    const d = net.compareMetrics(m(za), m(zb));
+    const r = gapRef(za, zb, 50);
+    close(d.dGamma, r.dGamma, EXACT, '|ΔΓ|');
+    close(d.dDb, r.dDb, EXACT, 'Δ|Γ|');
+    close(d.dPhase, r.dPhase, EXACT, 'Δφ');
+    close(d.dZ, csub(za, zb), EXACT, 'ΔZ');
+  }
+  // across the negative real axis: +170° against −170° is −20°, not 340°
+  const a = { gamma: K.polar(0.5, 170), z: c(1) };
+  const b = { gamma: K.polar(0.5, -170), z: c(1) };
+  close(net.compareMetrics(a, b).dPhase, -20, 1e-9, 'wrap');
+  // matched reference: no ratio nor phase, the distance is |Γa|
+  const d = net.compareMetrics(m(c(100)), m(c(50)));
+  close(d.dGamma, 1 / 3, EXACT);
+  ok(Number.isNaN(d.dDb) && Number.isNaN(d.dPhase), 'dB and phase undefined at Γ = 0');
+});
+
+test('report: a trace equal to the measured load has no gap; another trace has the gaps computed here', () => {
+  const p = { ...project(50, 900e6, { kind: 'table', points: theory }), fmarks: [850e6, 2e9], overlays: [{ name: 'same', points: theory, color: '#e8890c' }, { name: 'meas', points: measured, color: '#8e44ad' }] };
+  const rep = net.overlayReport(p);
+  same(rep.length, 2);
+  ok(rep[0].overall.maxGamma < 1e-12, `self gap ${rep[0].overall.maxGamma}`);
+  same(rep[0].overall.count, 30);
+  // matched reference everywhere: no ratio nor phase to report
+  const flat = net.overlayReport({ ...project(50, 900e6, c(50)), overlays: [{ name: 'm', points: measured, color: '#e8890c' }] })[0].overall;
+  ok(Number.isNaN(flat.maxDb) && Number.isNaN(flat.maxPhase), 'no dB nor phase gap to Γ = 0');
+  // at f0 (between two points): both sides interpolated on Γ
+  const ga = net.traceAt(measured, 900e6, 50).gamma;
+  const gb = net.traceAt(theory, 900e6, 50).gamma;
+  close(rep[1].f0.dGamma, Math.hypot(ga.re - gb.re, ga.im - gb.im), EXACT, 'gap at f0');
+  // whole trace: max and RMS over the points of the trace
+  const gaps = freqs.map((f, i) => gapRef(measured[i].z, theory[i].z, 50).dGamma);
+  const max = Math.max(...gaps);
+  close(rep[1].overall.maxGamma, max, EXACT, 'max');
+  same(rep[1].overall.fMax, freqs[gaps.indexOf(max)], 'frequency of the max');
+  close(rep[1].overall.rmsGamma, Math.sqrt(gaps.reduce((s, g) => s + g * g, 0) / gaps.length), EXACT, 'RMS');
+  // markers: one inside the range, one outside
+  ok(rep[1].marks[0] && rep[1].marks[1] === null, 'marker outside the trace');
+});
+
+test('report: the network is the reference unless a shown trace is marked ref; hidden traces are left out', () => {
+  // network: series L on a 50 Ω load; reference trace: the theory file
+  const base = { ...project(50, 900e6, c(50), [L('series', 5e-9)]), fmarks: [] };
+  const toNet = net.overlayReport({ ...base, overlays: [{ name: 'm', points: measured, color: '#e8890c' }] });
+  const zNet = net.inputAt(base, freqs[4]).z;
+  const r = gapRef(measured[4].z, zNet, 50);
+  close(net.compareTrace(measured, 50, (f) => (f === freqs[4] ? net.inputAt(base, f) : null)).maxGamma, r.dGamma, EXACT, 'to the network');
+  same(net.compareReference({ ...base, overlays: [] }).index, -1);
+  same(toNet[0].overall.count, 30);
+  const withRef = { ...base, overlays: [{ name: 'm', points: measured, color: '#e8890c' }, { name: 't', points: theory, color: '#8e44ad', ref: true }] };
+  same(net.compareReference(withRef).index, 1, 'reference trace');
+  const rep = net.overlayReport(withRef);
+  same(rep.length, 1, 'the reference has no line of its own');
+  close(rep[0].overall.maxGamma, Math.max(...freqs.map((f, i) => gapRef(measured[i].z, theory[i].z, 50).dGamma)), EXACT, 'to the reference trace');
+  withRef.overlays[1].hidden = true;
+  same(net.compareReference(withRef).index, -1, 'hidden reference: back to the network');
+  withRef.overlays[0].hidden = true;
+  same(net.overlayReport(withRef).length, 0, 'hidden trace: no report');
+  // a measured load covers only its range: no gap outside it
+  const narrow = { ...project(50, 900e6, { kind: 'table', points: theory.slice(10, 20) }), overlays: [{ name: 'm', points: measured, color: '#e8890c' }] };
+  same(net.overlayReport(narrow)[0].overall.count, 10, 'shared range only');
+});
+
+test('project: overlays checked (at most 4, valid points, one colour each, one ref), kept by the file and the link', () => {
+  const pts = [{ f: 2e9, z: c(50, 1) }, { f: -1, z: c(1) }, { f: 1e9, z: { re: NaN, im: 0 } }, { f: 1.5e9, z: c(20, -3) }];
+  const raw = {
+    ...project(50, 1e9, c(50)),
+    overlays: [
+      { name: 'A', points: pts, color: '#8E44AD', ref: true },
+      { name: 'empty', points: [{ f: 0, z: c(1) }] },
+      'junk',
+      { name: 'B', points: pts, ref: true, hidden: true },
+      { name: 'C', points: pts, color: 'red' },
+      { name: 'D'.repeat(80), points: pts },
+      { name: 'E', points: pts },
+    ],
+  };
+  const p = io.normalizeProject(raw);
+  same(p.overlays.length, 4, 'count');
+  same(p.overlays.map((o) => o.name.length).join(), '1,1,1,60', 'names');
+  same(p.overlays[0].points.length, 2, 'invalid points dropped');
+  same(p.overlays[0].points[0].f, 1.5e9, 'sorted');
+  same(p.overlays[0].color, '#8e44ad', 'colour kept');
+  const colors = p.overlays.map((o) => o.color);
+  same(new Set(colors).size, 4, `distinct colours ${colors}`);
+  ok(colors.every((x) => /^#[0-9a-f]{6}$/.test(x)), 'valid colours');
+  same(p.overlays.filter((o) => o.ref).length, 1, 'one ref');
+  same(p.overlays[1].hidden, true, 'hidden kept');
+  same(io.normalizeProject(project(50, 1e9, c(50))).overlays.length, 0, 'none');
+  same(io.stringify(io.importProject(io.exportProject(p))), io.stringify(p), 'file');
+  same(io.stringify(io.decodeLink(io.encodeLink(p))), io.stringify(p), 'link');
+});
+
+test('measurement files told apart by name and content: Touchstone (port 1 or 2), CITI, table', () => {
+  const s1p = '# MHz S RI R 50\n100 0.2 0.1\n200 0 0.5\n';
+  const r1 = io.readDataFile(s1p, 'a.s1p');
+  same(r1.ports, 1);
+  close(r1.points[1].z, c(30, 40), EXACT, 'Z of Γ = j0.5: 50·(1 + j0.5) / (1 − j0.5)');
+  const s2p = '# GHz S RI R 50\n1 0.1 0 0.9 0 0.9 0 0.3 0.2\n';
+  const r2 = io.readDataFile(s2p, 'd.s2p', { port: 2 });
+  same(r2.ports, 2);
+  ok(r2.device && r2.device.ports === 2, 'device kept');
+  close(gammaOf(r2.points[0].z, 50), c(0.3, 0.2), 1e-12, 'S22 with port 1 matched');
+  const csv = 'f (MHz);R;X\n100;50;10\n200;40;-5\n';
+  const r3 = io.readDataFile(csv, 'z.csv');
+  same(r3.ports, 0);
+  same(r3.unit, 1e6);
+  close(r3.points[0].z, c(50, 10), EXACT);
+  const citi = 'CITIFILE A.01.00\nNAME X\nVAR FREQ MAG 1\nDATA S[1,1] RI\nVAR_LIST_BEGIN\n1e9\nVAR_LIST_END\nBEGIN\n0.5,0\nEND\n';
+  const r4 = io.readDataFile(citi, 'x.cti');
+  close(r4.points[0].z, c(150), EXACT, 'CITI');
+});
+
 const total = passed + failures.length;
 console.log(`\n${total} tests: ${passed} passed, ${failures.length} failed`);
 if (failures.length) {

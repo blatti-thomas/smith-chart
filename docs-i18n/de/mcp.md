@@ -29,6 +29,7 @@ Ein Fenster enthält ein Projekt: Der Agent listet die Fenster (`list_windows`) 
 | `export_data` | nein | Punkte, Sweep und Kreise (CSV), LTspice- und Smith-Netzlisten, Diagramm und Schaltbild (SVG), Diagramm (PNG), Link |
 | `set_project`, `update_project`, `add_element`, `update_element`, `remove_element` | ja | Das Projekt bearbeiten |
 | `optimize`, `import_measurement`, `undo`, `redo`, `save_project` | ja | Optimierer, gemessene Last, Verlauf, Speichern |
+| `add_overlay` | ja | Vergleichskurve über Diagramm und Plots; ihre Abweichungen stehen in `get_results` |
 
 Jede Änderung eines Agenten ist ein einziger Rückgängig-Schritt (`Strg+Z`).
 

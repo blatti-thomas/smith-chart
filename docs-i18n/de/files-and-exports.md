@@ -52,6 +52,35 @@ oberen Leiste eingeben oder auf die Kurve doppelklicken.
 Eine auf das Fenster gezogene Datei wird direkt geöffnet: eine `.json`-Datei als Projekt, alles andere als
 Messung.
 
+## Vergleichskurven
+
+Das Feld **Vergleich** (Registerkarte Datei) legt bis zu 4 Dateien über das Diagramm und die Plots, ohne
+die Last zu ändern, z. B. eine Messung gegen das simulierte Netzwerk oder eine gemessene Datei gegen eine
+theoretische. **Vergleichskurve hinzufügen…** (auch im Menü Datei) liest dieselben Formate wie die obigen
+Importe; bei einer `.s2p` gilt die Wahl S11 / S22 unter „Gemessene Last“. Eine auf das Feld Vergleich
+gezogene Datei wird als Kurve hinzugefügt, statt zur Last zu werden. Ist der Sweep aus, wird er über den
+Bereich der Datei eingeschaltet.
+
+Jede Kurve heißt im Diagramm T1, T2…, mit einem Kreis bei f0, und erscheint in ihrer Farbe in den drei
+Plots. Das Feld ändert Name und Farbe, blendet sie aus (**Angezeigt**) oder entfernt sie (×).
+
+Die Tabelle gibt die Abweichung jeder Kurve zur Referenz: dem Eingang des Netzwerks oder der als
+**Referenz** markierten Kurve (um zwei Dateien miteinander zu vergleichen). Zwischen den Punkten einer
+Datei wird auf Γ interpoliert, wie bei einer gemessenen Last.
+
+| Abweichung | Bedeutung |
+|---|---|
+| \|ΔΓ\| | Abstand der beiden Punkte im Diagramm, \|Γ_Kurve − Γ_Ref\| |
+| Δ\|Γ\| | 20·log10(\|Γ_Kurve\| / \|Γ_Ref\|), in dB (positiv: die Kurve reflektiert mehr) |
+| Δφ | arg Γ_Kurve − arg Γ_Ref, in Grad, zwischen −180° und 180° |
+
+Sie wird bei f0, an jedem Marker und über die ganze Kurve angegeben: größte Abweichungen (mit der Frequenz
+der größten \|ΔΓ\|) und RMS von \|ΔΓ\|, über die Frequenzen der Kurve, die die Referenz abdeckt. Δ\|Γ\|
+und Δφ sind nicht definiert, wo eines der beiden Γ null ist.
+
+Die Kurven werden im Projekt gespeichert: Sie verlängern den Link; speichern Sie die JSON-Datei, wenn er
+nicht mehr passt.
+
 ## Exporte
 
 Alle Exporte stehen unter einer einzigen Schaltfläche **Export** im Bereich „Dateien und Exporte“ und unter **Datei, Exportieren**.

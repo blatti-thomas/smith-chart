@@ -79,28 +79,38 @@
       for (let e = Math.ceil(Math.log10(spec.start) - 1e-9); 10 ** e <= spec.stop * (1 + 1e-9); e += 1) xt.push(10 ** e);
     } else xt = CR.ticks(spec.start, spec.stop, 4);
     plotGeo = { W, H, mg, fx, ys: [] };
+    // shown comparison traces, the part of each inside the sweep
+    const overs = (model.overlays ? model.overlays.traces : []).map((trace, k) => {
+      const inside = trace ? trace.filter((m) => m.f >= spec.start && m.f <= spec.stop) : [];
+      return inside.length ? { k, ms: inside, color: state.project.overlays[k].color } : null;
+    }).filter(Boolean);
 
     PLOTS.forEach((pl, n) => {
       const fmt = formatOf(n);
       $(`fmt-${n}`).value = prefs.plots[n];
       $(pl.id).setAttribute('aria-label', tr('{0} versus frequency', fmt.title));
       const vals = fmt.series ? fmt.series(sw) : sw.map(fmt.value);
-      const finite = vals.filter((v) => Number.isFinite(v));
+      const overVals = overs.map((o) => ({ ...o, vals: fmt.series ? fmt.series(o.ms) : o.ms.map(fmt.value) }));
+      const finite = [...vals, ...overVals.flatMap((o) => o.vals)].filter((v) => Number.isFinite(v));
       let { lo, hi, yt } = plotRange(fmt.range, finite);
       // while a point or the slider is dragged, the vertical scale only widens: the curve moves, the axis does not
       const fz = plotFreeze && plotFreeze[n];
       if (fz) { lo = Math.min(lo, fz.lo); hi = Math.max(hi, fz.hi); yt = CR.ticks(lo, hi, 4); }
       const fy = (v) => mg.t + (hi - v) / (hi - lo) * (H - mg.t - mg.b);
-      plotGeo.ys.push({ fy, vals, lo, hi, fmt });
+      plotGeo.ys.push({ fy, vals, lo, hi, fmt, overs: overVals });
       const span = hi - lo;
-      let d = '';
-      let pen = false;
-      vals.forEach((v, i) => {
-        if (!Number.isFinite(v) || (fmt.range === 'phase' && i > 0 && Math.abs(v - vals[i - 1]) > 180)) pen = false;
-        if (!Number.isFinite(v)) return;
-        d += `${pen ? 'L' : 'M'}${fx(sw[i].f).toFixed(1)} ${fy(Math.max(lo - 2 * span, Math.min(hi + 2 * span, v))).toFixed(1)}`;
-        pen = true;
-      });
+      const line = (ms, ys) => {
+        let path = '';
+        let pen = false;
+        ys.forEach((v, i) => {
+          if (!Number.isFinite(v) || (fmt.range === 'phase' && i > 0 && Math.abs(v - ys[i - 1]) > 180)) pen = false;
+          if (!Number.isFinite(v)) return;
+          path += `${pen ? 'L' : 'M'}${fx(ms[i].f).toFixed(1)} ${fy(Math.max(lo - 2 * span, Math.min(hi + 2 * span, v))).toFixed(1)}`;
+          pen = true;
+        });
+        return path;
+      };
+      const d = line(sw, vals);
       let s = `<defs><clipPath id="clip-${pl.id}"><rect x="${mg.l}" y="${mg.t}" width="${W - mg.l - mg.r}" height="${H - mg.t - mg.b}"/></clipPath></defs>`;
       for (const v of yt) s += `<line class="p-grid" x1="${mg.l}" x2="${W - mg.r}" y1="${fy(v).toFixed(1)}" y2="${fy(v).toFixed(1)}"/><text class="p-tick" x="${mg.l - 5}" y="${(fy(v) + 3).toFixed(1)}" text-anchor="end">${esc(sig(v, 3))}</text>`;
       for (const f of xt) if (f >= spec.start && f <= spec.stop) s += `<text class="p-tick" x="${fx(f).toFixed(1)}" y="${H - 7}" text-anchor="middle">${esc(eng.format(f, 'Hz', 3))}</text>`;
@@ -123,7 +133,9 @@
         if (f < spec.start || f > spec.stop) return;
         s += `<line class="p-mark${isMarkActive(state.project, k) ? ' active' : ''}" x1="${fx(f).toFixed(1)}" x2="${fx(f).toFixed(1)}" y1="${mg.t}" y2="${H - mg.b}"/><text class="p-tick" x="${(fx(f) + 4).toFixed(1)}" y="${H - mg.b - 4}">M${k + 1}</text>`;
       });
-      s += `<path class="p-line" clip-path="url(#clip-${pl.id})" d="${d}"/><text class="p-title" x="${mg.l}" y="14">${esc(fmt.title)}</text><g id="cur-${pl.id}"></g>`;
+      s += `<path class="p-line" clip-path="url(#clip-${pl.id})" d="${d}"/>`;
+      for (const o of overVals) s += `<path class="p-over" style="stroke:${o.color}" clip-path="url(#clip-${pl.id})" d="${line(o.ms, o.vals)}"/>`;
+      s += `<text class="p-title" x="${mg.l}" y="14">${esc(fmt.title)}</text><g id="cur-${pl.id}"></g>`;
       const el = $(pl.id);
       el.setAttribute('viewBox', `0 0 ${W} ${H}`);
       el.innerHTML = s;
@@ -143,7 +155,17 @@
       const x = fx(m.f);
       const v = ys[n].vals[i];
       const yv = Number.isFinite(v) ? Math.max(mg.t, Math.min(H - mg.b, ys[n].fy(v))) : null;
-      g.innerHTML = `<line class="p-cross" x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${mg.t}" y2="${H - mg.b}"/>${yv == null ? '' : `<circle class="p-dot" cx="${x.toFixed(1)}" cy="${yv.toFixed(1)}" r="4"/>`}<text class="p-read" x="${W - mg.r}" y="14" text-anchor="end">${esc(Number.isFinite(v) ? ys[n].fmt.text(v) : '-')} · ${esc(eng.format(m.f, 'Hz'))}</text>`;
+      // comparison traces: their sample nearest to the cursor frequency
+      const dots = ys[n].overs.map((o) => {
+        let lo = 0;
+        let hi = o.ms.length - 1;
+        while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (o.ms[mid].f <= m.f) lo = mid; else hi = mid; }
+        const j = Math.abs(o.ms[hi].f - m.f) < Math.abs(o.ms[lo].f - m.f) ? hi : lo;
+        const ov = o.vals[j];
+        if (!Number.isFinite(ov)) return '';
+        return `<circle class="p-over-dot" style="fill:${o.color}" cx="${fx(o.ms[j].f).toFixed(1)}" cy="${Math.max(mg.t, Math.min(H - mg.b, ys[n].fy(ov))).toFixed(1)}" r="3.5"/>`;
+      }).join('');
+      g.innerHTML = `<line class="p-cross" x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${mg.t}" y2="${H - mg.b}"/>${dots}${yv == null ? '' : `<circle class="p-dot" cx="${x.toFixed(1)}" cy="${yv.toFixed(1)}" r="4"/>`}<text class="p-read" x="${W - mg.r}" y="14" text-anchor="end">${esc(Number.isFinite(v) ? ys[n].fmt.text(v) : '-')} · ${esc(eng.format(m.f, 'Hz'))}</text>`;
     });
   };
 

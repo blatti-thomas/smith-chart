@@ -48,6 +48,33 @@ type it in the top bar, or double-click on the curve.
 
 A file dropped on the window opens directly: a `.json` file as a project, anything else as a measurement.
 
+## Comparison traces
+
+The **Comparison** panel (File tab) draws up to 4 files over the chart and the plots without changing the
+load, e.g. a measurement against the simulated network, or a measured file against a theoretical one.
+**Add a comparison trace…** (also in the File menu) reads the same formats as the imports above; for an
+`.s2p`, the S11 / S22 choice of "Measured load" applies. A file dropped on the Comparison panel is added as
+a trace instead of becoming the load. When the sweep is off, it is turned on over the range of the file.
+
+Each trace is labelled T1, T2… on the chart, with a ring at f0, and drawn in its own colour on the three
+plots. The panel sets its name and colour, hides it (**Shown**) or removes it (×).
+
+The table gives the gap of each trace to the reference: the input of the network, or the trace marked
+**Reference** (to compare two files with each other). Between the points of a file, the values are
+interpolated on Γ, as for a measured load.
+
+| Gap | Meaning |
+|---|---|
+| \|ΔΓ\| | Distance between the two points on the chart, \|Γ_trace − Γ_ref\| |
+| Δ\|Γ\| | 20·log10(\|Γ_trace\| / \|Γ_ref\|), in dB (positive: the trace reflects more) |
+| Δφ | arg Γ_trace − arg Γ_ref, in degrees, between −180° and 180° |
+
+It is given at f0, at each marker, and over the whole trace: largest gaps (with the frequency of the
+largest \|ΔΓ\|) and RMS \|ΔΓ\|, over the frequencies of the trace that the reference covers. Δ\|Γ\| and
+Δφ are not defined where one of the two Γ is zero.
+
+The traces are saved in the project: they make the link longer, save the JSON file when it no longer fits.
+
 ## Exports
 
 All exports are in one **Export** button of the "Files and exports" panel, and in **File, Export**.

@@ -126,21 +126,18 @@
     showTitle();
   };
   $('file-project').addEventListener('change', (ev) => readFile(ev.target, openProjectText));
+  /** How a measurement file was read, for the status line. */
+  const dataNote = (r, port) => {
+    if (r.ports === 2) return tr('S{0} of the file, other port terminated on {1} Ω', `${port}${port}`, sig(r.z0));
+    if (r.ports === 1) return tr('one-port file');
+    return tr('frequencies read in {0}', r.unit === 1 ? 'Hz' : r.unit === 1e3 ? 'kHz' : r.unit === 1e6 ? 'MHz' : 'GHz');
+  };
   const importDataText = (text, name) => {
-    let points;
-    let note;
-    const citi = /\.c(?:i)?ti$/i.test(name) || /^\s*CITIFILE\b/m.test(text);   // tested first: a CITI file may start with '#'
-    if (citi || /\.s\dp$/i.test(name) || /^\s*[#!]/m.test(text)) {
-      const ts = citi ? io.parseCiti(text) : io.parseTouchstone(text);
-      const port = Number($('sel-port').value);
-      points = io.touchstoneToTable(ts, { port });
-      state.device = ts.ports === 2 ? ts : null;
-      note = ts.ports === 2 ? tr('S{0} of the file, other port terminated on {1} Ω', `${port}${port}`, sig(ts.z0)) : tr('one-port file');
-    } else {
-      const table = io.parseImpedanceTable(text);
-      points = table.points;
-      note = tr('frequencies read in {0}', table.unit === 1 ? 'Hz' : table.unit === 1e3 ? 'kHz' : table.unit === 1e6 ? 'MHz' : 'GHz');
-    }
+    const port = Number($('sel-port').value);
+    const r = io.readDataFile(text, name, { port });
+    const points = r.points;
+    const note = dataNote(r, port);
+    if (r.ports) state.device = r.device;
     state.selected = 0;
     change((p) => {
       p.load = { kind: 'table', points };
@@ -163,9 +160,11 @@
     const dropped = ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0];
     if (!dropped) return;
     ev.preventDefault();
+    // dropped on the Comparison card: a comparison trace instead of the load
+    const onCompare = ev.target instanceof Element && Boolean(ev.target.closest('#card-compare'));
     const reader = new FileReader();
     reader.onload = () => {
-      const open = /\.json$/i.test(dropped.name) ? openProjectText : importDataText;
+      const open = /\.json$/i.test(dropped.name) ? openProjectText : onCompare ? addOverlayText : importDataText;
       Promise.resolve().then(() => open(String(reader.result), dropped.name)).catch((err) => say(err.message, true));
       if (!panelShown('card-files')) setPanel('card-files', true);
       showTab('file');
@@ -208,6 +207,7 @@
       say((await copyText(url)) ? tr('Link copied to the clipboard.') : tr('Copy failed: the link is in the address bar.'), false);
     },
     'f-import': () => $('file-data').click(),
+    'f-overlay': () => $('file-overlay').click(),
     'f-svg': () => download(`${stamp()}-chart.svg`, chartSvg().text, 'image/svg+xml'),
     'f-png': async () => { try { download(`${stamp()}-chart.png`, await svgToPng(chartSvg())); } catch (err) { say(tr('PNG export is not possible in this browser.'), true); } },
     'f-copy': async () => {

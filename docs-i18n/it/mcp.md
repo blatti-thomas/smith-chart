@@ -29,6 +29,7 @@ Una finestra contiene un progetto: l'agente elenca le finestre (`list_windows`) 
 | `export_data` | no | Punti, sweep e cerchi (CSV), netlist LTspice e Smith, grafico e schema (SVG), grafico (PNG), link |
 | `set_project`, `update_project`, `add_element`, `update_element`, `remove_element` | sì | Modificare il progetto |
 | `optimize`, `import_measurement`, `undo`, `redo`, `save_project` | sì | Ottimizzatore, carico misurato, cronologia, salvataggio |
+| `add_overlay` | sì | Traccia di confronto sulla carta e sui grafici; i suoi scarti sono in `get_results` |
 
 Ogni modifica di un agente è un solo passo di annullamento (`Ctrl+Z`).
 

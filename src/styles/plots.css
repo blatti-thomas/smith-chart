@@ -29,3 +29,5 @@
 .p-mark { stroke: currentColor; stroke-width: 1; stroke-dasharray: 5 3; }
 .sweep-dot { fill: var(--sweep); stroke: var(--surface); stroke-width: 2; }
 
+.p-over { fill: none; stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
+.p-over-dot { stroke: var(--surface); stroke-width: 2; }

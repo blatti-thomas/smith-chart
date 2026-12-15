@@ -11,7 +11,7 @@
   };
   const MCP_SCHEMA_TEXT = [
     'Units are SI: Hz, ohm, henry, farad, degrees. Complex numbers are { re, im }.',
-    'Project: { z0, f0, load, dps, dp, elements, markers, circles, sweep, amp, bands, fmarks, name, author, description }.',
+    'Project: { z0, f0, load, dps, dp, elements, markers, circles, sweep, amp, bands, fmarks, overlays, name, author, description }.',
     'load: { kind: "z", z: {re, im} } | { kind: "rlc", topology: "series"|"parallel", r, l, c } | { kind: "table", points: [{ f, z }] }.',
     'elements go from the load to the source, each with conn "series" or "shunt":',
     '  { kind: "R"|"L"|"C", conn, value } (L and C may carry loss: { mode: "esr", esr } or { mode: "q", q, f });',
@@ -19,7 +19,11 @@
     '  { kind: "STUB", term: "open"|"short", zc, deg, fref, ... } (shunt stub); { kind: "XFMR", n } (ideal transformer).',
     'Any element may carry off: true (bypassed) and opt: true (tuned by optimize).',
     'sweep: { on, start, stop, points, scale: "lin"|"log" }. bands: { on, rlGoal, list: [{ start, stop }] } (return-loss goal in dB).',
-    'circles: { vswr: [..], gamma: [..], q: [..] }. fmarks: frequencies of the markers, Hz. Values the application cannot read are dropped or corrected.',
+    'circles: { vswr: [..], gamma: [..], q: [..] }. fmarks: frequencies of the markers, Hz.',
+    'overlays: comparison traces drawn over the chart and the plots, the load is not changed (at most 4):',
+    '  [{ name, points: [{ f, z }], color: "#rrggbb", hidden?: true, ref?: true }]. Their gaps are taken to the overlay',
+    '  with ref: true, else to the input of the network; get_results returns them in "comparison".',
+    'Values the application cannot read are dropped or corrected.',
   ].join('\n');
   const mcpNumber = (v) => (typeof v === 'number' && !Number.isFinite(v) ? String(v) : v);
   /** JSON-safe copy: Infinity and NaN become strings. */
@@ -36,6 +40,20 @@
     const p = state.project;
     const out = { f0: p.f0, z0: p.z0, nodes: model.nodes.map(mcpNode) };
     if (model.bands) out.bands = { goalDb: p.bands.rlGoal, report: model.bands.report.map((r, k) => ({ band: k + 1, start: p.bands.list[k].start, stop: p.bands.list[k].stop, minReturnLossDb: r.rlMin, maxVswr: r.vswrMax, worstFrequency: r.fWorst })) };
+    if (model.overlays && model.overlays.report.length) {
+      const gap = (d) => (d ? { gammaDelta: d.dGamma, magnitudeDeltaDb: d.dDb, phaseDeltaDeg: d.dPhase, zDelta: d.dZ } : null);
+      const ref = model.overlays.ref;
+      out.comparison = {
+        reference: ref >= 0 ? { overlay: ref, name: p.overlays[ref].name } : 'network input',
+        traces: model.overlays.report.map((r) => ({
+          overlay: r.index,
+          name: p.overlays[r.index].name,
+          atF0: gap(r.f0),
+          atMarkers: r.marks.map((d, j) => ({ f: p.fmarks[j], gap: gap(d) })),
+          overall: r.overall && { frequencies: r.overall.count, maxGammaDelta: r.overall.maxGamma, frequencyOfMax: r.overall.fMax, rmsGammaDelta: r.overall.rmsGamma, maxMagnitudeDeltaDb: r.overall.maxDb, maxPhaseDeltaDeg: r.overall.maxPhase },
+        })),
+      };
+    }
     if (withSweep && model.sweep) out.sweep = model.sweep.map((m) => ({ f: m.f, z: m.z, gammaMag: m.mag, gammaAngDeg: m.ang, vswr: m.vswr, returnLossDb: m.rl, q: m.q }));
     return mcpClean(out);
   };
@@ -85,7 +103,7 @@
     },
     {
       name: 'get_results', write: false, covers: [],
-      description: 'Computed values: impedance, admittance, reflection coefficient, VSWR, return loss and Q at every point of the network at f0, the report of the bands, and optionally the whole frequency sweep.',
+      description: 'Computed values: impedance, admittance, reflection coefficient, VSWR, return loss and Q at every point of the network at f0, the report of the bands, the gaps of the comparison traces (overlays), and optionally the whole frequency sweep.',
       inputSchema: { type: 'object', properties: { sweep: { type: 'boolean', description: 'Also return the sweep samples (up to 2001).' } }, additionalProperties: false },
       run: (args) => mcpResults(args.sweep === true),
     },
@@ -102,7 +120,7 @@
     },
     {
       name: 'update_project', write: true, covers: [],
-      description: 'Changes top-level fields of the project (z0, f0, load, sweep, bands, circles, markers, fmarks, amp, name, author, description) by replacing each field given. One undo step.',
+      description: 'Changes top-level fields of the project (z0, f0, load, sweep, bands, circles, markers, fmarks, overlays, amp, name, author, description) by replacing each field given. One undo step.',
       inputSchema: { type: 'object', properties: { patch: { ...MCP_OBJ, description: 'Fields to replace, e.g. { "f0": 868e6, "sweep": { "on": true, "start": 8e8, "stop": 9e8, "points": 101, "scale": "lin" } }.' } }, required: ['patch'], additionalProperties: false },
       run: (args) => {
         if (!args.patch || typeof args.patch !== 'object' || Array.isArray(args.patch)) throw new Error('patch must be an object.');
@@ -199,6 +217,26 @@
       run: (args) => {
         if (typeof args.text !== 'string' || typeof args.name !== 'string') throw new Error('text and name must be strings.');
         importDataText(args.text, args.name.slice(0, 200));
+        return mcpResults(false);
+      },
+    },
+    {
+      name: 'add_overlay', write: true, covers: ['f-overlay'],
+      description: 'Adds a comparison trace (overlay) without changing the load: the text of a Touchstone file (.s1p, .s2p), a CITI file or an impedance table (CSV), drawn over the chart and the plots. get_results then gives its gaps to the input of the network, or to the overlay marked ref. At most 4; remove or change them with update_project (overlays). name is the file name, which tells the format apart.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          text: { type: 'string' },
+          name: { type: 'string', description: 'File name with its extension, e.g. measured.s1p' },
+          port: { type: 'integer', enum: [1, 2], description: 'Port of a two-port file (S11 or S22), the other one closed on its reference impedance. Default 1.' },
+          ref: { type: 'boolean', description: 'Take the gaps of the other overlays to this one instead of the network input.' },
+        },
+        required: ['text', 'name'],
+        additionalProperties: false,
+      },
+      run: (args) => {
+        if (typeof args.text !== 'string' || typeof args.name !== 'string') throw new Error('text and name must be strings.');
+        addOverlayText(args.text, args.name.slice(0, 200), { port: args.port === 2 ? 2 : 1, ref: args.ref === true });
         return mcpResults(false);
       },
     },

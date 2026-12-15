@@ -151,6 +151,9 @@ the project. "Reset to defaults" restores the starting palette.
 
 **Files.** Touchstone `.s1p` / `.s2p`, CITI files and CSV tables "frequency, R, X" are imported as the load;
 a file dropped on the window opens directly (`.json` as a project, anything else as a measurement).
+**Comparison.** Up to 4 of these files drawn over the chart and the plots without changing the load
+(measurement against simulation, or one file against another), with their gaps |ΔΓ|, Δ|Γ| and Δφ at f0,
+at each marker and over the whole trace.
 Exports: chart (SVG, PNG, clipboard), schematic (SVG), points, sweep and circles (CSV), LTspice netlist and
 Smith-format netlist.
 
@@ -207,6 +210,8 @@ they are: the tested code is the shipped code. 142 tests cover:
 - edge cases (short circuit, open circuit, f = 0, |Γ| = 1, r < 0, zero or infinite values);
 - the SVG geometry (arc flags, grid density, labels, the extended-chart grid, polyline thinning);
 - the readers and writers: Touchstone, CITI, CSV tables, circles CSV, project settings;
+- the comparison traces: interpolation on Γ, gaps against values computed from the definitions, choice of
+  the reference, checks of a project's traces;
 - the project folder: CRC-32 against zlib, the zip archive read back byte by byte by an independent reader,
   the project-name rule (same answer in the page and in `project-files.js`), the path rule of the desktop
   app (absolute paths, `..`, drives, UNC, device names and alternate streams refused, with Windows and

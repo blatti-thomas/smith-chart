@@ -287,6 +287,9 @@ input[aria-invalid="true"] { border-color: var(--crit); }
 .cross { stroke: var(--muted); stroke-width: 0.8; stroke-dasharray: 3 3; }
 .cross-dot { fill: none; stroke: var(--ink); stroke-width: 1.2; }
 
+.overlay { fill: none; stroke-width: calc(1.75px * var(--w-sweep, 1)); stroke-linejoin: round; stroke-linecap: round; }
+.overlay-f0 { fill: var(--surface); stroke-width: 2; }
+#compare-box .btn[data-ref][aria-pressed="true"] { background: var(--ink); color: var(--panel); }
 /* ------------------------------------------------------------- inspector */
 .inspector {
   grid-area: side;
@@ -419,6 +422,8 @@ body.sym .palette .grp { gap: 8px; }
 .p-mark { stroke: currentColor; stroke-width: 1; stroke-dasharray: 5 3; }
 .sweep-dot { fill: var(--sweep); stroke: var(--surface); stroke-width: 2; }
 
+.p-over { fill: none; stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
+.p-over-dot { stroke: var(--surface); stroke-width: 2; }
 /* ----------------------------------------------------------------- editor */
 .ed .row label { width: 104px; flex: none; }
 .vf, .ed select {
@@ -687,6 +692,14 @@ body.dropping .chart-wrap, body.dropping #chart { outline: 2px dashed var(--mute
         <input type="file" id="file-project" accept=".json,application/json" hidden>
         <input type="file" id="file-data" accept=".s1p,.s2p,.cti,.citi,.csv,.txt" hidden>
       </div>
+    </details>
+    <details class="card ed" id="card-compare" data-tab="file" open>
+      <summary>Comparison</summary>
+      <div class="file-group">
+        <button type="button" class="btn sm" data-file="f-overlay">Add a comparison trace…</button>
+      </div>
+      <div id="compare-box" data-i18n-skip></div>
+      <input type="file" id="file-overlay" accept=".s1p,.s2p,.cti,.citi,.csv,.txt" hidden>
     </details>
   </aside>
 </div>
@@ -1412,6 +1425,26 @@ SmithI18n.register('fr', {
   'Updates': 'Mises à jour',
   'The desktop application checks for a new version at startup; <b>Help, Check for updates…</b> checks on demand. With the Windows installer and the Linux AppImage, "Install" downloads the update and "Restart now" installs it. On macOS and with the portable versions, "Download" opens the download page.': 'L\'application de bureau recherche une nouvelle version au démarrage ; <b>Aide, Rechercher des mises à jour…</b> le fait à la demande. Avec l\'installateur Windows et l\'AppImage Linux, « Installer » télécharge la mise à jour et « Redémarrer maintenant » l\'installe. Sur macOS et avec les versions portables, « Télécharger » ouvre la page de téléchargement.',
   'Shunt or parallel wording': 'Nom du montage en dérivation',
+  // comparison traces
+  'At most {0} comparison traces: remove one first.': 'Au plus {0} traces de comparaison : supprimez-en une d\'abord.',
+  '"{0}": {1} points added as comparison trace T{2} ({3}).': '« {0} » : {1} points ajoutés comme trace de comparaison T{2} ({3}).',
+  'Name of trace {0}': 'Nom de la trace {0}',
+  'Remove trace {0}': 'Supprimer la trace {0}',
+  'Color of trace {0}': 'Couleur de la trace {0}',
+  'Shown': 'Affichée',
+  'Take the gaps of the other traces to this one instead of the network': 'Prendre les écarts des autres traces par rapport à celle-ci plutôt qu\'au réseau',
+  'Reference': 'Référence',
+  '|ΔΓ| is the distance between the two points on the chart, Δ|Γ| the ratio of their magnitudes in dB, Δφ the difference of their phases.': '|ΔΓ| est la distance entre les deux points sur l\'abaque, Δ|Γ| le rapport de leurs modules en dB, Δφ la différence de leurs phases.',
+  'Add a measured or theoretical file (.s1p, .s2p, CITI or CSV) to draw it over the chart and the plots and read its gap to the network, without changing the load. A file dropped on this card is added here.': 'Ajoutez un fichier mesuré ou théorique (.s1p, .s2p, CITI ou CSV) pour le tracer sur l\'abaque et les graphes et lire son écart au réseau, sans changer la charge. Un fichier déposé sur ce panneau est ajouté ici.',
+  'input of the network': 'entrée du réseau',
+  'outside the range': 'hors de la plage',
+  'max': 'max',
+  'max |ΔΓ| at {0}': '|ΔΓ| max à {0}',
+  'No frequency in common with the reference.': 'Aucune fréquence en commun avec la référence.',
+  'Gap to: {0}': 'Écart à : {0}',
+  'Add a comparison trace…': 'Ajouter une trace de comparaison…',
+  'Comparison': 'Comparaison',
+  'Up to 4 files (.s1p, .s2p, CITI, CSV) drawn over the chart (T1, T2…) and the plots without changing the load, e.g. a measurement against the simulated network or against a theoretical file. Table of the gaps |ΔΓ|, Δ|Γ| and Δφ at f0, at each marker and over the whole trace, to the input of the network or to the trace marked "Reference".': 'Jusqu\'à 4 fichiers (.s1p, .s2p, CITI, CSV) tracés sur l\'abaque (T1, T2…) et les graphes sans changer la charge, par exemple une mesure face au réseau simulé ou à un fichier théorique. Tableau des écarts |ΔΓ|, Δ|Γ| et Δφ à f0, à chaque marqueur et sur toute la trace, par rapport à l\'entrée du réseau ou à la trace marquée « Référence ».',
 });
 
 // Deutsch
@@ -1951,6 +1984,26 @@ SmithI18n.register('de', {
   'Updates': 'Updates',
   'The desktop application checks for a new version at startup; <b>Help, Check for updates…</b> checks on demand. With the Windows installer and the Linux AppImage, "Install" downloads the update and "Restart now" installs it. On macOS and with the portable versions, "Download" opens the download page.': 'Die Desktop-Anwendung sucht beim Start nach einer neuen Version; <b>Hilfe, Nach Updates suchen…</b> sucht auf Anfrage. Mit dem Windows-Installationsprogramm und dem Linux-AppImage lädt „Installieren“ das Update herunter und „Jetzt neu starten“ installiert es. Unter macOS und mit den portablen Versionen öffnet „Herunterladen“ die Download-Seite.',
   'Shunt or parallel wording': 'Bezeichnung des Querzweigs',
+  // comparison traces
+  'At most {0} comparison traces: remove one first.': 'Höchstens {0} Vergleichskurven: zuerst eine entfernen.',
+  '"{0}": {1} points added as comparison trace T{2} ({3}).': '„{0}“: {1} Punkte als Vergleichskurve T{2} hinzugefügt ({3}).',
+  'Name of trace {0}': 'Name der Kurve {0}',
+  'Remove trace {0}': 'Kurve {0} entfernen',
+  'Color of trace {0}': 'Farbe der Kurve {0}',
+  'Shown': 'Angezeigt',
+  'Take the gaps of the other traces to this one instead of the network': 'Die Abweichungen der anderen Kurven auf diese statt auf das Netzwerk beziehen',
+  'Reference': 'Referenz',
+  '|ΔΓ| is the distance between the two points on the chart, Δ|Γ| the ratio of their magnitudes in dB, Δφ the difference of their phases.': '|ΔΓ| ist der Abstand der beiden Punkte im Diagramm, Δ|Γ| das Verhältnis ihrer Beträge in dB, Δφ die Differenz ihrer Phasen.',
+  'Add a measured or theoretical file (.s1p, .s2p, CITI or CSV) to draw it over the chart and the plots and read its gap to the network, without changing the load. A file dropped on this card is added here.': 'Eine gemessene oder theoretische Datei (.s1p, .s2p, CITI oder CSV) hinzufügen, um sie über das Diagramm und die Plots zu legen und ihre Abweichung zum Netzwerk abzulesen, ohne die Last zu ändern. Eine auf dieses Feld gezogene Datei wird hier hinzugefügt.',
+  'input of the network': 'Eingang des Netzwerks',
+  'outside the range': 'außerhalb des Bereichs',
+  'max': 'max',
+  'max |ΔΓ| at {0}': '|ΔΓ| max bei {0}',
+  'No frequency in common with the reference.': 'Keine gemeinsame Frequenz mit der Referenz.',
+  'Gap to: {0}': 'Abweichung zu: {0}',
+  'Add a comparison trace…': 'Vergleichskurve hinzufügen…',
+  'Comparison': 'Vergleich',
+  'Up to 4 files (.s1p, .s2p, CITI, CSV) drawn over the chart (T1, T2…) and the plots without changing the load, e.g. a measurement against the simulated network or against a theoretical file. Table of the gaps |ΔΓ|, Δ|Γ| and Δφ at f0, at each marker and over the whole trace, to the input of the network or to the trace marked "Reference".': 'Bis zu 4 Dateien (.s1p, .s2p, CITI, CSV) über dem Diagramm (T1, T2…) und den Plots, ohne die Last zu ändern, z. B. eine Messung gegen das simulierte Netzwerk oder gegen eine theoretische Datei. Tabelle der Abweichungen |ΔΓ|, Δ|Γ| und Δφ bei f0, an jedem Marker und über die ganze Kurve, zum Eingang des Netzwerks oder zur als „Referenz“ markierten Kurve.',
 });
 
 // italiano
@@ -2490,6 +2543,26 @@ SmithI18n.register('it', {
   'Updates': 'Aggiornamenti',
   'The desktop application checks for a new version at startup; <b>Help, Check for updates…</b> checks on demand. With the Windows installer and the Linux AppImage, "Install" downloads the update and "Restart now" installs it. On macOS and with the portable versions, "Download" opens the download page.': 'L\'applicazione desktop cerca una nuova versione all\'avvio; <b>Aiuto, Cerca aggiornamenti…</b> la cerca su richiesta. Con l\'installer Windows e l\'AppImage Linux, «Installa» scarica l\'aggiornamento e «Riavvia ora» lo installa. Su macOS e con le versioni portabili, «Scarica» apre la pagina di download.',
   'Shunt or parallel wording': 'Nome del collegamento in derivazione',
+  // comparison traces
+  'At most {0} comparison traces: remove one first.': 'Al massimo {0} tracce di confronto: rimuovine prima una.',
+  '"{0}": {1} points added as comparison trace T{2} ({3}).': '«{0}»: {1} punti aggiunti come traccia di confronto T{2} ({3}).',
+  'Name of trace {0}': 'Nome della traccia {0}',
+  'Remove trace {0}': 'Rimuovi la traccia {0}',
+  'Color of trace {0}': 'Colore della traccia {0}',
+  'Shown': 'Visibile',
+  'Take the gaps of the other traces to this one instead of the network': 'Calcola gli scarti delle altre tracce rispetto a questa invece che alla rete',
+  'Reference': 'Riferimento',
+  '|ΔΓ| is the distance between the two points on the chart, Δ|Γ| the ratio of their magnitudes in dB, Δφ the difference of their phases.': '|ΔΓ| è la distanza tra i due punti sulla carta, Δ|Γ| il rapporto dei loro moduli in dB, Δφ la differenza delle loro fasi.',
+  'Add a measured or theoretical file (.s1p, .s2p, CITI or CSV) to draw it over the chart and the plots and read its gap to the network, without changing the load. A file dropped on this card is added here.': 'Aggiungi un file misurato o teorico (.s1p, .s2p, CITI o CSV) per tracciarlo sulla carta e sui grafici e leggerne lo scarto rispetto alla rete, senza cambiare il carico. Un file trascinato su questo pannello viene aggiunto qui.',
+  'input of the network': 'ingresso della rete',
+  'outside the range': 'fuori intervallo',
+  'max': 'max',
+  'max |ΔΓ| at {0}': '|ΔΓ| max a {0}',
+  'No frequency in common with the reference.': 'Nessuna frequenza in comune con il riferimento.',
+  'Gap to: {0}': 'Scarto rispetto a: {0}',
+  'Add a comparison trace…': 'Aggiungi una traccia di confronto…',
+  'Comparison': 'Confronto',
+  'Up to 4 files (.s1p, .s2p, CITI, CSV) drawn over the chart (T1, T2…) and the plots without changing the load, e.g. a measurement against the simulated network or against a theoretical file. Table of the gaps |ΔΓ|, Δ|Γ| and Δφ at f0, at each marker and over the whole trace, to the input of the network or to the trace marked "Reference".': 'Fino a 4 file (.s1p, .s2p, CITI, CSV) tracciati sulla carta (T1, T2…) e sui grafici senza cambiare il carico, ad esempio una misura rispetto alla rete simulata o a un file teorico. Tabella degli scarti |ΔΓ|, Δ|Γ| e Δφ a f0, a ogni marcatore e su tutta la traccia, rispetto all\'ingresso della rete o alla traccia marcata «Riferimento».',
 });
 
 // español
@@ -3029,6 +3102,26 @@ SmithI18n.register('es', {
   'Updates': 'Actualizaciones',
   'The desktop application checks for a new version at startup; <b>Help, Check for updates…</b> checks on demand. With the Windows installer and the Linux AppImage, "Install" downloads the update and "Restart now" installs it. On macOS and with the portable versions, "Download" opens the download page.': 'La aplicación de escritorio busca una nueva versión al iniciarse; <b>Ayuda, Buscar actualizaciones…</b> la busca a petición. Con el instalador de Windows y la AppImage de Linux, «Instalar» descarga la actualización y «Reiniciar ahora» la instala. En macOS y con las versiones portátiles, «Descargar» abre la página de descarga.',
   'Shunt or parallel wording': 'Nombre de la conexión en derivación',
+  // comparison traces
+  'At most {0} comparison traces: remove one first.': 'Como máximo {0} trazas de comparación: elimine una primero.',
+  '"{0}": {1} points added as comparison trace T{2} ({3}).': '«{0}»: {1} puntos añadidos como traza de comparación T{2} ({3}).',
+  'Name of trace {0}': 'Nombre de la traza {0}',
+  'Remove trace {0}': 'Eliminar la traza {0}',
+  'Color of trace {0}': 'Color de la traza {0}',
+  'Shown': 'Visible',
+  'Take the gaps of the other traces to this one instead of the network': 'Tomar las diferencias de las otras trazas respecto a esta en lugar de la red',
+  'Reference': 'Referencia',
+  '|ΔΓ| is the distance between the two points on the chart, Δ|Γ| the ratio of their magnitudes in dB, Δφ the difference of their phases.': '|ΔΓ| es la distancia entre los dos puntos en la carta, Δ|Γ| la relación de sus módulos en dB, Δφ la diferencia de sus fases.',
+  'Add a measured or theoretical file (.s1p, .s2p, CITI or CSV) to draw it over the chart and the plots and read its gap to the network, without changing the load. A file dropped on this card is added here.': 'Añada un archivo medido o teórico (.s1p, .s2p, CITI o CSV) para trazarlo sobre la carta y los gráficos y leer su diferencia con la red, sin cambiar la carga. Un archivo soltado sobre este panel se añade aquí.',
+  'input of the network': 'entrada de la red',
+  'outside the range': 'fuera del rango',
+  'max': 'máx',
+  'max |ΔΓ| at {0}': '|ΔΓ| máx en {0}',
+  'No frequency in common with the reference.': 'Ninguna frecuencia en común con la referencia.',
+  'Gap to: {0}': 'Diferencia respecto a: {0}',
+  'Add a comparison trace…': 'Añadir una traza de comparación…',
+  'Comparison': 'Comparación',
+  'Up to 4 files (.s1p, .s2p, CITI, CSV) drawn over the chart (T1, T2…) and the plots without changing the load, e.g. a measurement against the simulated network or against a theoretical file. Table of the gaps |ΔΓ|, Δ|Γ| and Δφ at f0, at each marker and over the whole trace, to the input of the network or to the trace marked "Reference".': 'Hasta 4 archivos (.s1p, .s2p, CITI, CSV) trazados sobre la carta (T1, T2…) y los gráficos sin cambiar la carga, por ejemplo una medida frente a la red simulada o a un archivo teórico. Tabla de las diferencias |ΔΓ|, Δ|Γ| y Δφ en f0, en cada marcador y sobre toda la traza, respecto a la entrada de la red o a la traza marcada «Referencia».',
 });
 
 // Project folder (new project dialog, full save, zip download).
@@ -3884,6 +3977,95 @@ const SmithCore = (() => {
     if (load.kind !== 'table') return true;
     const pts = load.points;
     return pts.length > 0 && f >= pts[0].f && f <= pts[pts.length - 1].f;
+  };
+
+  /* --- Comparison traces ----------------------------------------------------------------
+   * A project may hold up to MAX_OVERLAYS comparison traces `overlays`: files read like a
+   * measured load ([{ f, z }], impedances in ohms) that are only drawn and compared, the load
+   * is not changed. Their gap is taken to a reference: the overlay marked `ref`, else the
+   * input of the network. */
+
+  const MAX_OVERLAYS = 4;
+  const OVERLAY_COLORS = ['#e8890c', '#8e44ad', '#c2185b', '#00838f'];
+  const overlaysOf = (project) => project.overlays || [];
+
+  /** Read-outs of a trace at its own frequencies. */
+  const traceMetrics = (points, z0) => points.map((pt) => metrics(stFromZ(pt.z), z0, pt.f));
+  /** Read-out of a trace at f, interpolated on gamma as a measured load is; null outside its range. */
+  const traceAt = (points, f, z0) => {
+    if (!points || !points.length || !(f >= points[0].f && f <= points[points.length - 1].f)) return null;
+    return metrics(loadState({ kind: 'table', points }, f, z0), z0, f);
+  };
+  /** Gap between a read-out `a` and a reference `b` at the same frequency:
+   *  dGamma = |Γa − Γb| (distance on the chart), dDb = 20·log10(|Γa| / |Γb|),
+   *  dPhase = arg Γa − arg Γb in degrees, wrapped to [−180, 180), dZ = Za − Zb in ohms.
+   *  NaN (dZ null) where a value is not defined. */
+  const compareMetrics = (a, b) => {
+    const ga = a.gamma;
+    const gb = b.gamma;
+    const both = isFiniteCx(ga) && isFiniteCx(gb);
+    const ma = both ? abs(ga) : NaN;
+    const mb = both ? abs(gb) : NaN;
+    const angled = ma > 0 && mb > 0;
+    const turn = angled ? (arg(ga) - arg(gb)) * 180 / Math.PI : NaN;
+    return {
+      dGamma: both ? abs(sub(ga, gb)) : NaN,
+      dDb: angled ? 20 * Math.log10(ma / mb) : NaN,
+      dPhase: angled ? ((turn + 180) % 360 + 360) % 360 - 180 : NaN,
+      dZ: isFiniteCx(a.z) && isFiniteCx(b.z) ? sub(a.z, b.z) : null,
+    };
+  };
+  /** Gap of a trace to a reference over the frequencies of the trace where `refAt(f)` gives a
+   *  read-out (at most `limit` of them, evenly picked): { count, maxGamma, fMax (frequency of
+   *  maxGamma), rmsGamma, maxDb, maxPhase (the gaps of largest size, with their sign; NaN when never defined) }, or null
+   *  when no frequency is shared. */
+  const compareTrace = (points, z0, refAt, limit = 2001) => {
+    const step = Math.max(1, Math.ceil(points.length / limit));
+    let count = 0;
+    let sum2 = 0;
+    let maxGamma = -1;
+    let fMax = NaN;
+    let maxDb = NaN;
+    let maxPhase = NaN;
+    for (let i = 0; i < points.length; i += step) {
+      const pt = points[i];
+      const b = refAt(pt.f);
+      if (!b) continue;
+      const d = compareMetrics(metrics(stFromZ(pt.z), z0, pt.f), b);
+      if (!Number.isFinite(d.dGamma)) continue;
+      count += 1;
+      sum2 += d.dGamma * d.dGamma;
+      if (d.dGamma > maxGamma) { maxGamma = d.dGamma; fMax = pt.f; }
+      if (Number.isFinite(d.dDb) && !(Math.abs(maxDb) >= Math.abs(d.dDb))) maxDb = d.dDb;
+      if (Number.isFinite(d.dPhase) && !(Math.abs(maxPhase) >= Math.abs(d.dPhase))) maxPhase = d.dPhase;
+    }
+    return count ? { count, maxGamma, fMax, rmsGamma: Math.sqrt(sum2 / count), maxDb, maxPhase } : null;
+  };
+  /** Reference of the comparison: { index, at(f) } with index the shown overlay marked ref, or
+   *  -1 for the input of the network (where a measured load covers f). */
+  const compareReference = (project) => {
+    const list = overlaysOf(project);
+    const k = list.findIndex((o) => o.ref && !o.hidden);
+    if (k >= 0) return { index: k, at: (f) => traceAt(list[k].points, f, project.z0) };
+    return { index: -1, at: (f) => (loadCovers(project.load, f) ? inputAt(project, f) : null) };
+  };
+  /** One entry per shown overlay other than the reference: { index, f0, marks, overall } with
+   *  the gaps at f0 and at each frequency marker (null outside the shared range) and over the
+   *  whole trace (compareTrace). */
+  const overlayReport = (project) => {
+    const ref = compareReference(project);
+    const z0 = project.z0;
+    const gap = (o, f) => {
+      const a = traceAt(o.points, f, z0);
+      const b = a && ref.at(f);
+      return a && b ? compareMetrics(a, b) : null;
+    };
+    return overlaysOf(project).map((o, k) => (o.hidden || k === ref.index ? null : {
+      index: k,
+      f0: gap(o, project.f0),
+      marks: (project.fmarks || []).map((f) => gap(o, f)),
+      overall: compareTrace(o.points, z0, ref.at),
+    })).filter(Boolean);
   };
 
   /* --- Evaluation ---------------------------------------------------------------------- */
@@ -5050,6 +5232,21 @@ const SmithCore = (() => {
     return { points, unit };
   };
 
+  /** Read a measurement file of any supported kind, told apart by its name and its content:
+   *  Touchstone (.s1p, .s2p), CITI or a "frequency, R, X" table. opts.port (1 or 2) picks the
+   *  port of a two-port file, the other one closed on its reference impedance. Returns
+   *  { points: [{ f, z }], device (the parsed two-port file, or null), ports (0 for a table),
+   *  z0 (of the file, null for a table), unit (frequency unit of a table, else null) }. */
+  const readDataFile = (text, name, opts = {}) => {
+    const citi = /\.c(?:i)?ti$/i.test(name) || /^\s*CITIFILE\b/m.test(text);   // tested first: a CITI file may start with '#'
+    if (citi || /\.s\dp$/i.test(name) || /^\s*[#!]/m.test(text)) {
+      const ts = citi ? parseCiti(text) : parseTouchstone(text);
+      return { points: touchstoneToTable(ts, { port: opts.port }), device: ts.ports === 2 ? ts : null, ports: ts.ports, z0: ts.z0, unit: null };
+    }
+    const table = parseImpedanceTable(text);
+    return { points: table.points, device: null, ports: 0, z0: null, unit: table.unit };
+  };
+
   /* --- Amplifier design from two-port S parameters -------------------------------------
    * s = { s11, s12, s21, s22 }. Circles are returned in the gamma plane of the
    * source (gamma_S) or of the load (gamma_L). Formulas: Gonzalez, "Microwave
@@ -5410,16 +5607,37 @@ const SmithCore = (() => {
     ...(typeof x.width === 'number' && x.width >= 0.4 && x.width <= 4 && x.width !== 1 ? { width: x.width } : {}),
     ...(x.dash === 'dashed' || x.dash === 'dotted' ? { dash: x.dash } : {}),
   });
+  /** Points [{ f, z }] of a measured table: invalid ones dropped, sorted by frequency. */
+  const cleanPoints = (list) => (Array.isArray(list) ? list.slice(0, 20001) : [])
+    .map((p) => (p && posNum(p.f, 0) ? { f: p.f, z: cxOf(p.z, null) } : null))
+    .filter((p) => p && p.z)
+    .sort((a, b) => a.f - b.f);
   const cleanLoad = (l, z0, f0) => {
     if (l && l.kind === 'rlc') return { kind: 'rlc', topology: l.topology === 'parallel' ? 'parallel' : 'series', r: part(l.r), l: part(l.l), c: part(l.c) };
-    if (l && l.kind === 'table' && Array.isArray(l.points)) {
-      const points = l.points.slice(0, 20001)
-        .map((p) => (p && posNum(p.f, 0) ? { f: p.f, z: cxOf(p.z, null) } : null))
-        .filter((p) => p && p.z)
-        .sort((a, b) => a.f - b.f);
+    if (l && l.kind === 'table') {
+      const points = cleanPoints(l.points);
       if (points.length) return { kind: 'table', points };
     }
     return { kind: 'z', z: cxOf(l && l.z, { re: z0, im: 0 }) };
+  };
+  /** Comparison traces: [{ name, points, color, hidden?, ref? }], at most MAX_OVERLAYS, a colour
+   *  for each (by default the first one of OVERLAY_COLORS no other trace uses), one ref at most. */
+  const cleanOverlays = (list) => {
+    const kept = (Array.isArray(list) ? list : [])
+      .map((o) => (o && typeof o === 'object' ? { o, points: cleanPoints(o.points) } : null))
+      .filter((x) => x && x.points.length)
+      .slice(0, MAX_OVERLAYS);
+    const color = (v) => (typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v) ? v.toLowerCase() : null);
+    const used = kept.map(({ o }) => color(o.color));
+    let ref = false;
+    return kept.map(({ o, points }, k) => {
+      const own = used[k] || OVERLAY_COLORS.find((c) => !used.includes(c)) || OVERLAY_COLORS[k % OVERLAY_COLORS.length];
+      used[k] = own;
+      const out = { name: typeof o.name === 'string' ? o.name.slice(0, 60) : '', points, color: own };
+      if (o.hidden === true) out.hidden = true;
+      if (o.ref === true && !ref) { out.ref = true; ref = true; }
+      return out;
+    });
   };
   /** Bands of a multi-band match: { on, rlGoal (dB), list: [{ start, stop }] }. */
   const cleanBands = (b) => {
@@ -5455,7 +5673,7 @@ const SmithCore = (() => {
   const PLOT_FORMATS = ['logmag', 'linmag', 'phase', 'vswr', 'rl', 'ml', 'zre', 'zim', 'zmag', 'gd'];
   const PLOT_DEFAULT = ['logmag', 'vswr', 'phase'];
   /** Panels that the Panels menu can hide: work area, right-hand column, and each card of the column. */
-  const PANELS = ['schematic', 'palette', 'plots', 'inspector', 'card-cursor', 'card-points', 'card-match', 'card-eseries', 'card-sweep', 'card-bands', 'card-marks', 'card-circles', 'card-amp', 'card-files'];
+  const PANELS = ['schematic', 'palette', 'plots', 'inspector', 'card-cursor', 'card-points', 'card-match', 'card-eseries', 'card-sweep', 'card-bands', 'card-marks', 'card-circles', 'card-amp', 'card-files', 'card-compare'];
   /** User preferences, kept apart from the project. `normalizePrefs` keeps
    *  only known fields with valid values, so that stored preferences written
    *  by another version (or damaged) can never break the tool. A colour of
@@ -5611,6 +5829,7 @@ const SmithCore = (() => {
       amp: cleanAmp(src.amp),
       bands: cleanBands(src.bands),
       fmarks: numberList(src.fmarks, (v) => v > 0).slice(0, MAX_MARKS),
+      overlays: cleanOverlays(src.overlays),
     };
     return syncDataPoints(out);
   };
@@ -5682,11 +5901,11 @@ const SmithCore = (() => {
       lineLengths, rereferenceLine,
     },
     eng: { parse: parseEng, format: formatEng, formatCx },
-    net: { applyElement, branchOf, loadState, loadCovers, evaluate, solve, inputAt, frequencyList, sweep, groupDelay, trajectory, stepInfo, defaultElement, moveElement, replaceElement, rlcTopology, splitRLC, primaryKey, tuneToward, rlcPartsOf, partLocus, inputLocus, nearestDip, MAX_MARKS, MAX_DPS, dataPointAt, loadImpedance, syncDataPoints, activateDataPoint, addDataPoint, removeDataPoint, bandFrequencies, bandReport, optParams, optimize },
+    net: { applyElement, branchOf, loadState, loadCovers, evaluate, solve, inputAt, frequencyList, sweep, groupDelay, trajectory, stepInfo, defaultElement, moveElement, replaceElement, rlcTopology, splitRLC, primaryKey, tuneToward, rlcPartsOf, partLocus, inputLocus, nearestDip, MAX_MARKS, MAX_DPS, dataPointAt, loadImpedance, syncDataPoints, activateDataPoint, addDataPoint, removeDataPoint, bandFrequencies, bandReport, optParams, optimize, MAX_OVERLAYS, OVERLAY_COLORS, traceMetrics, traceAt, compareMetrics, compareTrace, compareReference, overlayReport },
     match: { synthesize, assess, character, throughLine, stubLength },
     eseries: { values: (name) => E_SERIES[name], snap: snapValue, detent, snapElements },
     amp: { figures: ampFigures, stabilityCircle, gainCircle, noiseCircle, noiseFigure, conjugateMatch, powerGains, deviceAt, table: ampTable },
-    io: { stringify, parse: parseJson, parseTouchstone, parseCiti, terminated, touchstoneToTable, parseImpedanceTable, toCir, toCkt, circlesCsv, normalizeProject, normalizePrefs, PANELS, PLOT_FORMATS, exportProject, importProject, encodeLink, decodeLink, checkProjectName, NAME_MAX, RECENT_MAX, crc32, zip },
+    io: { stringify, parse: parseJson, parseTouchstone, parseCiti, terminated, touchstoneToTable, parseImpedanceTable, readDataFile, toCir, toCkt, circlesCsv, normalizeProject, normalizePrefs, PANELS, PLOT_FORMATS, exportProject, importProject, encodeLink, decodeLink, checkProjectName, NAME_MAX, RECENT_MAX, crc32, zip },
   };
 })();
 </script>
@@ -6159,6 +6378,7 @@ const SmithChart = (() => {
     sweep: { on: false, start: 500e6, stop: 1500e6, points: 201, scale: 'lin' },
     bands: { on: false, rlGoal: 10, list: [] },
     fmarks: [],
+    overlays: [],
   });
 
   /* --- State and history ---------------------------------------------------------------- */
@@ -6179,7 +6399,7 @@ const SmithChart = (() => {
     slider: { ratio: prefs.slider, span: 45, center: null },
     nodePx: [],
   };
-  let model = { nodes: [], paths: [], steps: [], sweep: null, bands: null };
+  let model = { nodes: [], paths: [], steps: [], sweep: null, bands: null, overlays: null };
   /** Bands of the project that are drawn and assessed, or [] when they are off. */
   const activeBands = (p) => (p.bands && p.bands.on ? p.bands.list : []);
   const marksOf = (p) => p.fmarks || [];
@@ -6214,6 +6434,7 @@ const SmithChart = (() => {
       sweep: p.sweep.on && p.sweep.stop > p.sweep.start ? net.sweep(p, p.sweep) : null,
       context: null,
       bands: null,
+      overlays: null,
     };
     // a measured load: its whole range, drawn thin when the sweep does not cover it
     const table = p.load.kind === 'table' ? p.load.points : null;
@@ -6229,6 +6450,15 @@ const SmithChart = (() => {
       model.bands = {
         traces: bands.map((b) => net.sweep(p, { start: b.start, stop: b.stop, points: Math.min(2001, Math.max(61, inBand(b))) })),
         report: net.bandReport(p, bands),
+      };
+    }
+    // comparison traces: read-outs of the shown ones (null when hidden) and their gap to the reference
+    const overlays = p.overlays || [];
+    if (overlays.length) {
+      model.overlays = {
+        traces: overlays.map((o) => (o.hidden ? null : net.traceMetrics(o.points, p.z0))),
+        report: net.overlayReport(p),
+        ref: net.compareReference(p).index,
       };
     }
     if (state.selected > p.elements.length) state.selected = -1;
@@ -6410,6 +6640,20 @@ const SmithChart = (() => {
         sweep += `<path class="band"${style ? ` style="${style}"` : ''} d="${CR.polyD(v, gammas)}"/>`;
         const mid = CR.toPx(v, gammas[Math.floor(gammas.length / 2)]);
         if (mid && Number.isFinite(mid.x)) sweep += `<text class="band-label" x="${(mid.x + 8).toFixed(1)}" y="${(mid.y - 6).toFixed(1)}">B${k + 1}</text>`;
+      });
+    }
+    if (model.overlays) {
+      model.overlays.traces.forEach((trace, k) => {
+        if (!trace) return;
+        const o = p.overlays[k];
+        const gammas = trace.map((m) => m.gamma);
+        sweep += `<path class="overlay" style="stroke:${o.color}" d="${CR.polyD(v, gammas)}"/>`;
+        const end = gammas.length ? CR.toPx(v, gammas[gammas.length - 1]) : null;
+        if (end && Number.isFinite(end.x)) sweep += `<text class="band-label" style="fill:${o.color}" x="${(end.x + 6).toFixed(1)}" y="${(end.y - 6).toFixed(1)}">T${k + 1}</text>`;
+        // the point of the trace at f0, to set against the load
+        const at = net.traceAt(o.points, p.f0, p.z0);
+        const q = at && K.isFinite(at.gamma) ? CR.toPx(v, at.gamma) : null;
+        if (q) sweep += `<circle class="overlay-f0" style="stroke:${o.color}" cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="4"/>`;
       });
     }
     $('l-sweep').innerHTML = sweep;
@@ -7610,28 +7854,38 @@ const SmithChart = (() => {
       for (let e = Math.ceil(Math.log10(spec.start) - 1e-9); 10 ** e <= spec.stop * (1 + 1e-9); e += 1) xt.push(10 ** e);
     } else xt = CR.ticks(spec.start, spec.stop, 4);
     plotGeo = { W, H, mg, fx, ys: [] };
+    // shown comparison traces, the part of each inside the sweep
+    const overs = (model.overlays ? model.overlays.traces : []).map((trace, k) => {
+      const inside = trace ? trace.filter((m) => m.f >= spec.start && m.f <= spec.stop) : [];
+      return inside.length ? { k, ms: inside, color: state.project.overlays[k].color } : null;
+    }).filter(Boolean);
 
     PLOTS.forEach((pl, n) => {
       const fmt = formatOf(n);
       $(`fmt-${n}`).value = prefs.plots[n];
       $(pl.id).setAttribute('aria-label', tr('{0} versus frequency', fmt.title));
       const vals = fmt.series ? fmt.series(sw) : sw.map(fmt.value);
-      const finite = vals.filter((v) => Number.isFinite(v));
+      const overVals = overs.map((o) => ({ ...o, vals: fmt.series ? fmt.series(o.ms) : o.ms.map(fmt.value) }));
+      const finite = [...vals, ...overVals.flatMap((o) => o.vals)].filter((v) => Number.isFinite(v));
       let { lo, hi, yt } = plotRange(fmt.range, finite);
       // while a point or the slider is dragged, the vertical scale only widens: the curve moves, the axis does not
       const fz = plotFreeze && plotFreeze[n];
       if (fz) { lo = Math.min(lo, fz.lo); hi = Math.max(hi, fz.hi); yt = CR.ticks(lo, hi, 4); }
       const fy = (v) => mg.t + (hi - v) / (hi - lo) * (H - mg.t - mg.b);
-      plotGeo.ys.push({ fy, vals, lo, hi, fmt });
+      plotGeo.ys.push({ fy, vals, lo, hi, fmt, overs: overVals });
       const span = hi - lo;
-      let d = '';
-      let pen = false;
-      vals.forEach((v, i) => {
-        if (!Number.isFinite(v) || (fmt.range === 'phase' && i > 0 && Math.abs(v - vals[i - 1]) > 180)) pen = false;
-        if (!Number.isFinite(v)) return;
-        d += `${pen ? 'L' : 'M'}${fx(sw[i].f).toFixed(1)} ${fy(Math.max(lo - 2 * span, Math.min(hi + 2 * span, v))).toFixed(1)}`;
-        pen = true;
-      });
+      const line = (ms, ys) => {
+        let path = '';
+        let pen = false;
+        ys.forEach((v, i) => {
+          if (!Number.isFinite(v) || (fmt.range === 'phase' && i > 0 && Math.abs(v - ys[i - 1]) > 180)) pen = false;
+          if (!Number.isFinite(v)) return;
+          path += `${pen ? 'L' : 'M'}${fx(ms[i].f).toFixed(1)} ${fy(Math.max(lo - 2 * span, Math.min(hi + 2 * span, v))).toFixed(1)}`;
+          pen = true;
+        });
+        return path;
+      };
+      const d = line(sw, vals);
       let s = `<defs><clipPath id="clip-${pl.id}"><rect x="${mg.l}" y="${mg.t}" width="${W - mg.l - mg.r}" height="${H - mg.t - mg.b}"/></clipPath></defs>`;
       for (const v of yt) s += `<line class="p-grid" x1="${mg.l}" x2="${W - mg.r}" y1="${fy(v).toFixed(1)}" y2="${fy(v).toFixed(1)}"/><text class="p-tick" x="${mg.l - 5}" y="${(fy(v) + 3).toFixed(1)}" text-anchor="end">${esc(sig(v, 3))}</text>`;
       for (const f of xt) if (f >= spec.start && f <= spec.stop) s += `<text class="p-tick" x="${fx(f).toFixed(1)}" y="${H - 7}" text-anchor="middle">${esc(eng.format(f, 'Hz', 3))}</text>`;
@@ -7654,7 +7908,9 @@ const SmithChart = (() => {
         if (f < spec.start || f > spec.stop) return;
         s += `<line class="p-mark${isMarkActive(state.project, k) ? ' active' : ''}" x1="${fx(f).toFixed(1)}" x2="${fx(f).toFixed(1)}" y1="${mg.t}" y2="${H - mg.b}"/><text class="p-tick" x="${(fx(f) + 4).toFixed(1)}" y="${H - mg.b - 4}">M${k + 1}</text>`;
       });
-      s += `<path class="p-line" clip-path="url(#clip-${pl.id})" d="${d}"/><text class="p-title" x="${mg.l}" y="14">${esc(fmt.title)}</text><g id="cur-${pl.id}"></g>`;
+      s += `<path class="p-line" clip-path="url(#clip-${pl.id})" d="${d}"/>`;
+      for (const o of overVals) s += `<path class="p-over" style="stroke:${o.color}" clip-path="url(#clip-${pl.id})" d="${line(o.ms, o.vals)}"/>`;
+      s += `<text class="p-title" x="${mg.l}" y="14">${esc(fmt.title)}</text><g id="cur-${pl.id}"></g>`;
       const el = $(pl.id);
       el.setAttribute('viewBox', `0 0 ${W} ${H}`);
       el.innerHTML = s;
@@ -7674,7 +7930,17 @@ const SmithChart = (() => {
       const x = fx(m.f);
       const v = ys[n].vals[i];
       const yv = Number.isFinite(v) ? Math.max(mg.t, Math.min(H - mg.b, ys[n].fy(v))) : null;
-      g.innerHTML = `<line class="p-cross" x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${mg.t}" y2="${H - mg.b}"/>${yv == null ? '' : `<circle class="p-dot" cx="${x.toFixed(1)}" cy="${yv.toFixed(1)}" r="4"/>`}<text class="p-read" x="${W - mg.r}" y="14" text-anchor="end">${esc(Number.isFinite(v) ? ys[n].fmt.text(v) : '-')} · ${esc(eng.format(m.f, 'Hz'))}</text>`;
+      // comparison traces: their sample nearest to the cursor frequency
+      const dots = ys[n].overs.map((o) => {
+        let lo = 0;
+        let hi = o.ms.length - 1;
+        while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (o.ms[mid].f <= m.f) lo = mid; else hi = mid; }
+        const j = Math.abs(o.ms[hi].f - m.f) < Math.abs(o.ms[lo].f - m.f) ? hi : lo;
+        const ov = o.vals[j];
+        if (!Number.isFinite(ov)) return '';
+        return `<circle class="p-over-dot" style="fill:${o.color}" cx="${fx(o.ms[j].f).toFixed(1)}" cy="${Math.max(mg.t, Math.min(H - mg.b, ys[n].fy(ov))).toFixed(1)}" r="3.5"/>`;
+      }).join('');
+      g.innerHTML = `<line class="p-cross" x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${mg.t}" y2="${H - mg.b}"/>${dots}${yv == null ? '' : `<circle class="p-dot" cx="${x.toFixed(1)}" cy="${yv.toFixed(1)}" r="4"/>`}<text class="p-read" x="${W - mg.r}" y="14" text-anchor="end">${esc(Number.isFinite(v) ? ys[n].fmt.text(v) : '-')} · ${esc(eng.format(m.f, 'Hz'))}</text>`;
     });
   };
 
@@ -8272,21 +8538,18 @@ const SmithChart = (() => {
     showTitle();
   };
   $('file-project').addEventListener('change', (ev) => readFile(ev.target, openProjectText));
+  /** How a measurement file was read, for the status line. */
+  const dataNote = (r, port) => {
+    if (r.ports === 2) return tr('S{0} of the file, other port terminated on {1} Ω', `${port}${port}`, sig(r.z0));
+    if (r.ports === 1) return tr('one-port file');
+    return tr('frequencies read in {0}', r.unit === 1 ? 'Hz' : r.unit === 1e3 ? 'kHz' : r.unit === 1e6 ? 'MHz' : 'GHz');
+  };
   const importDataText = (text, name) => {
-    let points;
-    let note;
-    const citi = /\.c(?:i)?ti$/i.test(name) || /^\s*CITIFILE\b/m.test(text);   // tested first: a CITI file may start with '#'
-    if (citi || /\.s\dp$/i.test(name) || /^\s*[#!]/m.test(text)) {
-      const ts = citi ? io.parseCiti(text) : io.parseTouchstone(text);
-      const port = Number($('sel-port').value);
-      points = io.touchstoneToTable(ts, { port });
-      state.device = ts.ports === 2 ? ts : null;
-      note = ts.ports === 2 ? tr('S{0} of the file, other port terminated on {1} Ω', `${port}${port}`, sig(ts.z0)) : tr('one-port file');
-    } else {
-      const table = io.parseImpedanceTable(text);
-      points = table.points;
-      note = tr('frequencies read in {0}', table.unit === 1 ? 'Hz' : table.unit === 1e3 ? 'kHz' : table.unit === 1e6 ? 'MHz' : 'GHz');
-    }
+    const port = Number($('sel-port').value);
+    const r = io.readDataFile(text, name, { port });
+    const points = r.points;
+    const note = dataNote(r, port);
+    if (r.ports) state.device = r.device;
     state.selected = 0;
     change((p) => {
       p.load = { kind: 'table', points };
@@ -8309,9 +8572,11 @@ const SmithChart = (() => {
     const dropped = ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0];
     if (!dropped) return;
     ev.preventDefault();
+    // dropped on the Comparison card: a comparison trace instead of the load
+    const onCompare = ev.target instanceof Element && Boolean(ev.target.closest('#card-compare'));
     const reader = new FileReader();
     reader.onload = () => {
-      const open = /\.json$/i.test(dropped.name) ? openProjectText : importDataText;
+      const open = /\.json$/i.test(dropped.name) ? openProjectText : onCompare ? addOverlayText : importDataText;
       Promise.resolve().then(() => open(String(reader.result), dropped.name)).catch((err) => say(err.message, true));
       if (!panelShown('card-files')) setPanel('card-files', true);
       showTab('file');
@@ -8354,6 +8619,7 @@ const SmithChart = (() => {
       say((await copyText(url)) ? tr('Link copied to the clipboard.') : tr('Copy failed: the link is in the address bar.'), false);
     },
     'f-import': () => $('file-data').click(),
+    'f-overlay': () => $('file-overlay').click(),
     'f-svg': () => download(`${stamp()}-chart.svg`, chartSvg().text, 'image/svg+xml'),
     'f-png': async () => { try { download(`${stamp()}-chart.png`, await svgToPng(chartSvg())); } catch (err) { say(tr('PNG export is not possible in this browser.'), true); } },
     'f-copy': async () => {
@@ -8378,10 +8644,112 @@ const SmithChart = (() => {
     if (b && FILE_ACTIONS[b.dataset.file]) FILE_ACTIONS[b.dataset.file]();
   });
 
+  /* --- Comparison traces ------------------------------------------------------------------- */
+
+  /* Files drawn over the chart and the plots without changing the load, e.g. a measurement
+   * against the simulated network or against a theoretical file. Their gap is taken to the
+   * reference: the trace marked "Reference", else the input of the network. */
+
+  const overlaysOfProject = () => state.project.overlays || [];
+  /** Add a file as a comparison trace. opts: { port (1 or 2, else the choice under "Measured
+   *  load"), ref (use it as the reference) }. The sweep is turned on over its range when off. */
+  const addOverlayText = (text, name, opts = {}) => {
+    const list = overlaysOfProject();
+    if (list.length >= net.MAX_OVERLAYS) throw new Error(tr('At most {0} comparison traces: remove one first.', net.MAX_OVERLAYS));
+    const port = opts.port === 1 || opts.port === 2 ? opts.port : Number($('sel-port').value);
+    const r = io.readDataFile(text, name, { port });
+    const points = r.points;
+    const used = list.map((o) => o.color);
+    const color = net.OVERLAY_COLORS.find((c) => !used.includes(c)) || net.OVERLAY_COLORS[list.length % net.OVERLAY_COLORS.length];
+    const label = String(name).replace(/\.[^.]*$/, '').slice(0, 60);
+    change((p) => {
+      const next = [...(p.overlays || []), { name: label, points, color }];
+      if (opts.ref) next.forEach((o, k) => { if (k === next.length - 1) o.ref = true; else delete o.ref; });
+      p.overlays = next;
+      const lo = points[0].f;
+      const hi = points[points.length - 1].f;
+      if (!p.sweep.on && hi > lo) p.sweep = { ...p.sweep, on: true, start: lo, stop: hi, points: Math.min(2001, Math.max(2, points.length)), scale: 'lin' };
+    });
+    say(tr('"{0}": {1} points added as comparison trace T{2} ({3}).', name, points.length, list.length + 1, dataNote(r, port)));
+  };
+  $('file-overlay').addEventListener('change', (ev) => readFile(ev.target, addOverlayText));
+
+  const fmtGap = {
+    gamma: (v) => (Number.isFinite(v) ? sig(v, 3) : '-'),
+    db: (v) => (Number.isFinite(v) ? `${v > 0 ? '+' : ''}${sig(v, 3)} dB` : '-'),
+    phase: (v) => (Number.isFinite(v) ? `${v > 0 ? '+' : ''}${sig(v, 3)}°` : '-'),
+  };
+  let compareShape = '';
+  const drawCompareBox = () => {
+    const p = state.project;
+    const list = overlaysOfProject();
+    const box = $('compare-box');
+    const shape = `${list.length} ${SmithI18n.lang}`;
+    if (shape !== compareShape || !box.firstChild) {
+      compareShape = shape;
+      box.innerHTML = list.map((_, k) => `<div class="row band-row"><label for="ov-name-${k}" id="ov-tag-${k}">T${k + 1}</label><input class="vf" id="ov-name-${k}" autocomplete="off" spellcheck="false" aria-label="${esc(tr('Name of trace {0}', k + 1))}">`
+          + `<button type="button" class="btn sm" data-del="${k}" aria-label="${esc(tr('Remove trace {0}', k + 1))}">×</button></div>`
+          + `<div class="row band-row band-style"><label></label><input type="color" id="ov-color-${k}" data-k="${k}" aria-label="${esc(tr('Color of trace {0}', k + 1))}">`
+          + `<button type="button" class="btn sm" data-show="${k}">${esc(tr('Shown'))}</button>`
+          + `<button type="button" class="btn sm" data-ref="${k}" title="${esc(tr('Take the gaps of the other traces to this one instead of the network'))}">${esc(tr('Reference'))}</button></div>`).join('')
+        + '<div id="compare-table"></div>'
+        + `<p class="info">${esc(list.length
+          ? tr('|ΔΓ| is the distance between the two points on the chart, Δ|Γ| the ratio of their magnitudes in dB, Δφ the difference of their phases.')
+          : tr('Add a measured or theoretical file (.s1p, .s2p, CITI or CSV) to draw it over the chart and the plots and read its gap to the network, without changing the load. A file dropped on this card is added here.'))}</p>`;
+    }
+    list.forEach((o, k) => {
+      const name = $(`ov-name-${k}`);
+      if (!(document.activeElement === name && name.dataset.dirty === '1')) name.value = o.name;
+      $(`ov-tag-${k}`).style.color = o.color;
+      $(`ov-color-${k}`).value = o.color;
+      box.querySelector(`[data-show="${k}"]`).setAttribute('aria-pressed', String(!o.hidden));
+      box.querySelector(`[data-ref="${k}"]`).setAttribute('aria-pressed', String(Boolean(o.ref)));
+    });
+    const table = $('compare-table');
+    if (!table) return;
+    const report = model.overlays ? model.overlays.report : [];
+    if (!report.length) { table.innerHTML = ''; return; }
+    const ref = model.overlays.ref;
+    const refName = ref >= 0 ? `T${ref + 1}${list[ref].name ? ` (${list[ref].name})` : ''}` : tr('input of the network');
+    const cells = (d) => (d ? `<td class="num">${esc(fmtGap.gamma(d.dGamma))}</td><td class="num">${esc(fmtGap.db(d.dDb))}</td><td class="num">${esc(fmtGap.phase(d.dPhase))}</td>`
+      : `<td class="num empty" colspan="3">${esc(tr('outside the range'))}</td>`);
+    const rows = report.map((r) => {
+      const o = list[r.index];
+      const tag = `<td style="color:${o.color}"><b>T${r.index + 1}</b></td>`;
+      let out = `<tr>${tag}<td>f₀</td>${cells(r.f0)}</tr>`;
+      r.marks.forEach((d, j) => { if (!isMarkActive(p, j)) out += `<tr><td></td><td>M${j + 1}</td>${cells(d)}</tr>`; });
+      const all = r.overall;
+      out += all
+        ? `<tr><td></td><td>${esc(tr('max'))}</td><td class="num">${esc(fmtGap.gamma(all.maxGamma))}</td><td class="num">${esc(fmtGap.db(all.maxDb))}</td><td class="num">${esc(fmtGap.phase(all.maxPhase))}</td></tr>`
+          + `<tr><td></td><td>RMS</td><td class="num">${esc(fmtGap.gamma(all.rmsGamma))}</td><td class="empty" colspan="2">${esc(tr('max |ΔΓ| at {0}', eng.format(all.fMax, 'Hz', 4)))}</td></tr>`
+        : `<tr><td></td><td colspan="4" class="empty">${esc(tr('No frequency in common with the reference.'))}</td></tr>`;
+      return out;
+    }).join('');
+    table.innerHTML = `<p class="info">${esc(tr('Gap to: {0}', refName))}</p><table class="bands-table"><thead><tr><th></th><th></th><th class="num">|ΔΓ|</th><th class="num">Δ|Γ|</th><th class="num">Δφ</th></tr></thead><tbody>${rows}</tbody></table>`;
+  };
+  $('compare-box').addEventListener('input', (ev) => { if (ev.target.classList.contains('vf')) ev.target.dataset.dirty = '1'; });
+  $('compare-box').addEventListener('change', (ev) => {
+    const t = ev.target;
+    let m = /^ov-name-(\d+)$/.exec(t.id);
+    if (m) { t.dataset.dirty = ''; change((p) => { p.overlays[Number(m[1])].name = t.value.trim().slice(0, 60); }); return; }
+    m = /^ov-color-(\d+)$/.exec(t.id);
+    if (m && /^#[0-9a-f]{6}$/i.test(t.value)) change((p) => { p.overlays[Number(m[1])].color = t.value.toLowerCase(); });
+  });
+  $('compare-box').addEventListener('click', (ev) => {
+    const t = ev.target.closest('button');
+    if (!t) return;
+    if (t.dataset.del != null) change((p) => { p.overlays.splice(Number(t.dataset.del), 1); });
+    else if (t.dataset.show != null) change((p) => { const o = p.overlays[Number(t.dataset.show)]; if (o.hidden) delete o.hidden; else o.hidden = true; });
+    else if (t.dataset.ref != null) {
+      const k = Number(t.dataset.ref);
+      change((p) => { p.overlays.forEach((o, j) => { if (j === k && !o.ref) o.ref = true; else delete o.ref; }); });
+    }
+  });
+
   /* --- Refresh ---------------------------------------------------------------------- */
 
   const drawAll = () => { drawGrid(); drawData(); drawCursor(); };
-  const refresh = () => { recompute(); drawAll(); drawSchematic(); drawPanels(); drawEditor(); drawSide(); drawMarksBox(); drawPlots(); showReadout(); scheduleLink(); };
+  const refresh = () => { recompute(); drawAll(); drawSchematic(); drawPanels(); drawEditor(); drawSide(); drawMarksBox(); drawCompareBox(); drawPlots(); showReadout(); scheduleLink(); };
 
   /* --- Chart interaction ------------------------------------------------------------------- */
 
@@ -8987,6 +9355,7 @@ const SmithChart = (() => {
       [tr('Copy project link'), () => FILE_ACTIONS['f-link'](), { icon: 'link' }],
       null,
       [tr('Import a measurement (.s1p, .s2p, CITI, CSV)…'), () => FILE_ACTIONS['f-import'](), { icon: 'import' }],
+      [tr('Add a comparison trace…'), () => FILE_ACTIONS['f-overlay'](), { icon: 'import' }],
       null,
       [tr('Export'), null, { icon: 'export', sub: exportMenu() }],
     ]],
@@ -9019,7 +9388,7 @@ const SmithChart = (() => {
       null,
       ...[['card-cursor', tr('Cursor')], ['card-points', tr('Points')], ['card-match', tr('Automatic matching')],
         ['card-eseries', tr('Preferred values')], ['card-sweep', tr('Frequency sweep')], ['card-bands', tr('Multi-band')], ['card-marks', tr('Markers')], ['card-circles', tr('Circles')],
-        ['card-amp', tr('Amplifier (S-parameters)')], ['card-files', tr('Files and exports')]]
+        ['card-amp', tr('Amplifier (S-parameters)')], ['card-files', tr('Files and exports')], ['card-compare', tr('Comparison')]]
         .map(([id, label]) => [label, () => setPanel(id, !panelShown(id)), { on: () => panelShown(id) }]),
       null,
       [tr('Show all panels'), showAllPanels, { off: () => !prefs.hidden.length }],
@@ -9234,6 +9603,7 @@ const SmithChart = (() => {
         [tr('Amplifier (S-parameters)'), tr('Stability, gain and noise of a two-port described by its S parameters; table and per-frequency plots after importing an .s2p or CITI file.')],
         [tr('Settings'), tr('Defaults, display, colors and line widths.')],
         [tr('Files and exports'), tr('Project, imported measurements, exports.')],
+        [tr('Comparison'), tr('Up to 4 files (.s1p, .s2p, CITI, CSV) drawn over the chart (T1, T2…) and the plots without changing the load, e.g. a measurement against the simulated network or against a theoretical file. Table of the gaps |ΔΓ|, Δ|Γ| and Δφ at f0, at each marker and over the whole trace, to the input of the network or to the trace marked "Reference".')],
       ]),
       P(tr('The <b>Panels</b> menu shows or hides the schematic, the element palette, the frequency plots, the right-hand column and each of its panels; the chart takes the space left free. The choice is kept on this computer.')),
 
@@ -9634,7 +10004,7 @@ const SmithChart = (() => {
   };
   const MCP_SCHEMA_TEXT = [
     'Units are SI: Hz, ohm, henry, farad, degrees. Complex numbers are { re, im }.',
-    'Project: { z0, f0, load, dps, dp, elements, markers, circles, sweep, amp, bands, fmarks, name, author, description }.',
+    'Project: { z0, f0, load, dps, dp, elements, markers, circles, sweep, amp, bands, fmarks, overlays, name, author, description }.',
     'load: { kind: "z", z: {re, im} } | { kind: "rlc", topology: "series"|"parallel", r, l, c } | { kind: "table", points: [{ f, z }] }.',
     'elements go from the load to the source, each with conn "series" or "shunt":',
     '  { kind: "R"|"L"|"C", conn, value } (L and C may carry loss: { mode: "esr", esr } or { mode: "q", q, f });',
@@ -9642,7 +10012,11 @@ const SmithChart = (() => {
     '  { kind: "STUB", term: "open"|"short", zc, deg, fref, ... } (shunt stub); { kind: "XFMR", n } (ideal transformer).',
     'Any element may carry off: true (bypassed) and opt: true (tuned by optimize).',
     'sweep: { on, start, stop, points, scale: "lin"|"log" }. bands: { on, rlGoal, list: [{ start, stop }] } (return-loss goal in dB).',
-    'circles: { vswr: [..], gamma: [..], q: [..] }. fmarks: frequencies of the markers, Hz. Values the application cannot read are dropped or corrected.',
+    'circles: { vswr: [..], gamma: [..], q: [..] }. fmarks: frequencies of the markers, Hz.',
+    'overlays: comparison traces drawn over the chart and the plots, the load is not changed (at most 4):',
+    '  [{ name, points: [{ f, z }], color: "#rrggbb", hidden?: true, ref?: true }]. Their gaps are taken to the overlay',
+    '  with ref: true, else to the input of the network; get_results returns them in "comparison".',
+    'Values the application cannot read are dropped or corrected.',
   ].join('\n');
   const mcpNumber = (v) => (typeof v === 'number' && !Number.isFinite(v) ? String(v) : v);
   /** JSON-safe copy: Infinity and NaN become strings. */
@@ -9659,6 +10033,20 @@ const SmithChart = (() => {
     const p = state.project;
     const out = { f0: p.f0, z0: p.z0, nodes: model.nodes.map(mcpNode) };
     if (model.bands) out.bands = { goalDb: p.bands.rlGoal, report: model.bands.report.map((r, k) => ({ band: k + 1, start: p.bands.list[k].start, stop: p.bands.list[k].stop, minReturnLossDb: r.rlMin, maxVswr: r.vswrMax, worstFrequency: r.fWorst })) };
+    if (model.overlays && model.overlays.report.length) {
+      const gap = (d) => (d ? { gammaDelta: d.dGamma, magnitudeDeltaDb: d.dDb, phaseDeltaDeg: d.dPhase, zDelta: d.dZ } : null);
+      const ref = model.overlays.ref;
+      out.comparison = {
+        reference: ref >= 0 ? { overlay: ref, name: p.overlays[ref].name } : 'network input',
+        traces: model.overlays.report.map((r) => ({
+          overlay: r.index,
+          name: p.overlays[r.index].name,
+          atF0: gap(r.f0),
+          atMarkers: r.marks.map((d, j) => ({ f: p.fmarks[j], gap: gap(d) })),
+          overall: r.overall && { frequencies: r.overall.count, maxGammaDelta: r.overall.maxGamma, frequencyOfMax: r.overall.fMax, rmsGammaDelta: r.overall.rmsGamma, maxMagnitudeDeltaDb: r.overall.maxDb, maxPhaseDeltaDeg: r.overall.maxPhase },
+        })),
+      };
+    }
     if (withSweep && model.sweep) out.sweep = model.sweep.map((m) => ({ f: m.f, z: m.z, gammaMag: m.mag, gammaAngDeg: m.ang, vswr: m.vswr, returnLossDb: m.rl, q: m.q }));
     return mcpClean(out);
   };
@@ -9708,7 +10096,7 @@ const SmithChart = (() => {
     },
     {
       name: 'get_results', write: false, covers: [],
-      description: 'Computed values: impedance, admittance, reflection coefficient, VSWR, return loss and Q at every point of the network at f0, the report of the bands, and optionally the whole frequency sweep.',
+      description: 'Computed values: impedance, admittance, reflection coefficient, VSWR, return loss and Q at every point of the network at f0, the report of the bands, the gaps of the comparison traces (overlays), and optionally the whole frequency sweep.',
       inputSchema: { type: 'object', properties: { sweep: { type: 'boolean', description: 'Also return the sweep samples (up to 2001).' } }, additionalProperties: false },
       run: (args) => mcpResults(args.sweep === true),
     },
@@ -9725,7 +10113,7 @@ const SmithChart = (() => {
     },
     {
       name: 'update_project', write: true, covers: [],
-      description: 'Changes top-level fields of the project (z0, f0, load, sweep, bands, circles, markers, fmarks, amp, name, author, description) by replacing each field given. One undo step.',
+      description: 'Changes top-level fields of the project (z0, f0, load, sweep, bands, circles, markers, fmarks, overlays, amp, name, author, description) by replacing each field given. One undo step.',
       inputSchema: { type: 'object', properties: { patch: { ...MCP_OBJ, description: 'Fields to replace, e.g. { "f0": 868e6, "sweep": { "on": true, "start": 8e8, "stop": 9e8, "points": 101, "scale": "lin" } }.' } }, required: ['patch'], additionalProperties: false },
       run: (args) => {
         if (!args.patch || typeof args.patch !== 'object' || Array.isArray(args.patch)) throw new Error('patch must be an object.');
@@ -9822,6 +10210,26 @@ const SmithChart = (() => {
       run: (args) => {
         if (typeof args.text !== 'string' || typeof args.name !== 'string') throw new Error('text and name must be strings.');
         importDataText(args.text, args.name.slice(0, 200));
+        return mcpResults(false);
+      },
+    },
+    {
+      name: 'add_overlay', write: true, covers: ['f-overlay'],
+      description: 'Adds a comparison trace (overlay) without changing the load: the text of a Touchstone file (.s1p, .s2p), a CITI file or an impedance table (CSV), drawn over the chart and the plots. get_results then gives its gaps to the input of the network, or to the overlay marked ref. At most 4; remove or change them with update_project (overlays). name is the file name, which tells the format apart.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          text: { type: 'string' },
+          name: { type: 'string', description: 'File name with its extension, e.g. measured.s1p' },
+          port: { type: 'integer', enum: [1, 2], description: 'Port of a two-port file (S11 or S22), the other one closed on its reference impedance. Default 1.' },
+          ref: { type: 'boolean', description: 'Take the gaps of the other overlays to this one instead of the network input.' },
+        },
+        required: ['text', 'name'],
+        additionalProperties: false,
+      },
+      run: (args) => {
+        if (typeof args.text !== 'string' || typeof args.name !== 'string') throw new Error('text and name must be strings.');
+        addOverlayText(args.text, args.name.slice(0, 200), { port: args.port === 2 ? 2 : 1, ref: args.ref === true });
         return mcpResults(false);
       },
     },

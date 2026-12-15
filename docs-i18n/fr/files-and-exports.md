@@ -52,6 +52,35 @@ la barre du haut, ou double-cliquez sur la courbe.
 Un fichier déposé sur la fenêtre s'ouvre directement : un fichier `.json` comme projet, tout autre fichier
 comme mesure.
 
+## Traces de comparaison
+
+Le panneau **Comparaison** (onglet Fichier) trace jusqu'à 4 fichiers sur l'abaque et les graphes sans
+changer la charge, par exemple une mesure face au réseau simulé, ou un fichier mesuré face à un fichier
+théorique. **Ajouter une trace de comparaison…** (aussi dans le menu Fichier) lit les mêmes formats que les
+imports ci-dessus ; pour un `.s2p`, le choix S11 / S22 de « Charge mesurée » s'applique. Un fichier déposé
+sur le panneau Comparaison est ajouté comme trace au lieu de devenir la charge. Si le balayage est arrêté,
+il est activé sur la plage du fichier.
+
+Chaque trace est nommée T1, T2… sur l'abaque, avec un rond à f0, et tracée dans sa couleur sur les trois
+graphes. Le panneau règle son nom et sa couleur, la masque (**Affichée**) ou la supprime (×).
+
+Le tableau donne l'écart de chaque trace à la référence : l'entrée du réseau, ou la trace marquée
+**Référence** (pour comparer deux fichiers entre eux). Entre les points d'un fichier, les valeurs sont
+interpolées sur Γ, comme pour une charge mesurée.
+
+| Écart | Signification |
+|---|---|
+| \|ΔΓ\| | Distance entre les deux points sur l'abaque, \|Γ_trace − Γ_réf\| |
+| Δ\|Γ\| | 20·log10(\|Γ_trace\| / \|Γ_réf\|), en dB (positif : la trace réfléchit plus) |
+| Δφ | arg Γ_trace − arg Γ_réf, en degrés, entre −180° et 180° |
+
+Il est donné à f0, à chaque marqueur et sur toute la trace : plus grands écarts (avec la fréquence du plus
+grand \|ΔΓ\|) et \|ΔΓ\| RMS, sur les fréquences de la trace que la référence couvre. Δ\|Γ\| et Δφ ne sont
+pas définis là où l'un des deux Γ est nul.
+
+Les traces sont enregistrées dans le projet : elles allongent le lien, enregistrez le fichier JSON quand il
+ne tient plus.
+
 ## Exports
 
 Tous les exports sont réunis dans un seul bouton **Exporter** du panneau « Fichiers et exports » et dans **Fichier, Exporter**.

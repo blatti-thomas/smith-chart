@@ -141,6 +141,20 @@
         if (mid && Number.isFinite(mid.x)) sweep += `<text class="band-label" x="${(mid.x + 8).toFixed(1)}" y="${(mid.y - 6).toFixed(1)}">B${k + 1}</text>`;
       });
     }
+    if (model.overlays) {
+      model.overlays.traces.forEach((trace, k) => {
+        if (!trace) return;
+        const o = p.overlays[k];
+        const gammas = trace.map((m) => m.gamma);
+        sweep += `<path class="overlay" style="stroke:${o.color}" d="${CR.polyD(v, gammas)}"/>`;
+        const end = gammas.length ? CR.toPx(v, gammas[gammas.length - 1]) : null;
+        if (end && Number.isFinite(end.x)) sweep += `<text class="band-label" style="fill:${o.color}" x="${(end.x + 6).toFixed(1)}" y="${(end.y - 6).toFixed(1)}">T${k + 1}</text>`;
+        // the point of the trace at f0, to set against the load
+        const at = net.traceAt(o.points, p.f0, p.z0);
+        const q = at && K.isFinite(at.gamma) ? CR.toPx(v, at.gamma) : null;
+        if (q) sweep += `<circle class="overlay-f0" style="stroke:${o.color}" cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="4"/>`;
+      });
+    }
     $('l-sweep').innerHTML = sweep;
 
     let traj = '';

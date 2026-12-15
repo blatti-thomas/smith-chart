@@ -29,6 +29,7 @@ One window holds one project: the agent lists the windows (`list_windows`) and n
 | `export_data` | no | Points, sweep and circles (CSV), LTspice and Smith netlists, chart and schematic (SVG), chart (PNG), link |
 | `set_project`, `update_project`, `add_element`, `update_element`, `remove_element` | yes | Edit the project |
 | `optimize`, `import_measurement`, `undo`, `redo`, `save_project` | yes | Optimizer, measured load, history, save |
+| `add_overlay` | yes | Comparison trace over the chart and the plots; its gaps are in `get_results` |
 
 Each change by an agent is one undo step (`Ctrl+Z`).
 

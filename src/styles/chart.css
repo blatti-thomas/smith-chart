@@ -64,3 +64,6 @@
 .cross { stroke: var(--muted); stroke-width: 0.8; stroke-dasharray: 3 3; }
 .cross-dot { fill: none; stroke: var(--ink); stroke-width: 1.2; }
 
+.overlay { fill: none; stroke-width: calc(1.75px * var(--w-sweep, 1)); stroke-linejoin: round; stroke-linecap: round; }
+.overlay-f0 { fill: var(--surface); stroke-width: 2; }
+#compare-box .btn[data-ref][aria-pressed="true"] { background: var(--ink); color: var(--panel); }

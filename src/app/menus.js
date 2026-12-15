@@ -79,6 +79,7 @@
       [tr('Copy project link'), () => FILE_ACTIONS['f-link'](), { icon: 'link' }],
       null,
       [tr('Import a measurement (.s1p, .s2p, CITI, CSV)…'), () => FILE_ACTIONS['f-import'](), { icon: 'import' }],
+      [tr('Add a comparison trace…'), () => FILE_ACTIONS['f-overlay'](), { icon: 'import' }],
       null,
       [tr('Export'), null, { icon: 'export', sub: exportMenu() }],
     ]],
@@ -111,7 +112,7 @@
       null,
       ...[['card-cursor', tr('Cursor')], ['card-points', tr('Points')], ['card-match', tr('Automatic matching')],
         ['card-eseries', tr('Preferred values')], ['card-sweep', tr('Frequency sweep')], ['card-bands', tr('Multi-band')], ['card-marks', tr('Markers')], ['card-circles', tr('Circles')],
-        ['card-amp', tr('Amplifier (S-parameters)')], ['card-files', tr('Files and exports')]]
+        ['card-amp', tr('Amplifier (S-parameters)')], ['card-files', tr('Files and exports')], ['card-compare', tr('Comparison')]]
         .map(([id, label]) => [label, () => setPanel(id, !panelShown(id)), { on: () => panelShown(id) }]),
       null,
       [tr('Show all panels'), showAllPanels, { off: () => !prefs.hidden.length }],

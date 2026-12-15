@@ -29,6 +29,7 @@ Una ventana contiene un proyecto: el agente lista las ventanas (`list_windows`) 
 | `export_data` | no | Puntos, barrido y círculos (CSV), netlists LTspice y Smith, gráfico y esquema (SVG), gráfico (PNG), enlace |
 | `set_project`, `update_project`, `add_element`, `update_element`, `remove_element` | sí | Editar el proyecto |
 | `optimize`, `import_measurement`, `undo`, `redo`, `save_project` | sí | Optimizador, carga medida, historial, guardado |
+| `add_overlay` | sí | Traza de comparación sobre la carta y los gráficos; sus diferencias están en `get_results` |
 
 Cada cambio de un agente es un único paso de deshacer (`Ctrl+Z`).
 

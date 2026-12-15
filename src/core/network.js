@@ -180,6 +180,95 @@
     return pts.length > 0 && f >= pts[0].f && f <= pts[pts.length - 1].f;
   };
 
+  /* --- Comparison traces ----------------------------------------------------------------
+   * A project may hold up to MAX_OVERLAYS comparison traces `overlays`: files read like a
+   * measured load ([{ f, z }], impedances in ohms) that are only drawn and compared, the load
+   * is not changed. Their gap is taken to a reference: the overlay marked `ref`, else the
+   * input of the network. */
+
+  const MAX_OVERLAYS = 4;
+  const OVERLAY_COLORS = ['#e8890c', '#8e44ad', '#c2185b', '#00838f'];
+  const overlaysOf = (project) => project.overlays || [];
+
+  /** Read-outs of a trace at its own frequencies. */
+  const traceMetrics = (points, z0) => points.map((pt) => metrics(stFromZ(pt.z), z0, pt.f));
+  /** Read-out of a trace at f, interpolated on gamma as a measured load is; null outside its range. */
+  const traceAt = (points, f, z0) => {
+    if (!points || !points.length || !(f >= points[0].f && f <= points[points.length - 1].f)) return null;
+    return metrics(loadState({ kind: 'table', points }, f, z0), z0, f);
+  };
+  /** Gap between a read-out `a` and a reference `b` at the same frequency:
+   *  dGamma = |Γa − Γb| (distance on the chart), dDb = 20·log10(|Γa| / |Γb|),
+   *  dPhase = arg Γa − arg Γb in degrees, wrapped to [−180, 180), dZ = Za − Zb in ohms.
+   *  NaN (dZ null) where a value is not defined. */
+  const compareMetrics = (a, b) => {
+    const ga = a.gamma;
+    const gb = b.gamma;
+    const both = isFiniteCx(ga) && isFiniteCx(gb);
+    const ma = both ? abs(ga) : NaN;
+    const mb = both ? abs(gb) : NaN;
+    const angled = ma > 0 && mb > 0;
+    const turn = angled ? (arg(ga) - arg(gb)) * 180 / Math.PI : NaN;
+    return {
+      dGamma: both ? abs(sub(ga, gb)) : NaN,
+      dDb: angled ? 20 * Math.log10(ma / mb) : NaN,
+      dPhase: angled ? ((turn + 180) % 360 + 360) % 360 - 180 : NaN,
+      dZ: isFiniteCx(a.z) && isFiniteCx(b.z) ? sub(a.z, b.z) : null,
+    };
+  };
+  /** Gap of a trace to a reference over the frequencies of the trace where `refAt(f)` gives a
+   *  read-out (at most `limit` of them, evenly picked): { count, maxGamma, fMax (frequency of
+   *  maxGamma), rmsGamma, maxDb, maxPhase (the gaps of largest size, with their sign; NaN when never defined) }, or null
+   *  when no frequency is shared. */
+  const compareTrace = (points, z0, refAt, limit = 2001) => {
+    const step = Math.max(1, Math.ceil(points.length / limit));
+    let count = 0;
+    let sum2 = 0;
+    let maxGamma = -1;
+    let fMax = NaN;
+    let maxDb = NaN;
+    let maxPhase = NaN;
+    for (let i = 0; i < points.length; i += step) {
+      const pt = points[i];
+      const b = refAt(pt.f);
+      if (!b) continue;
+      const d = compareMetrics(metrics(stFromZ(pt.z), z0, pt.f), b);
+      if (!Number.isFinite(d.dGamma)) continue;
+      count += 1;
+      sum2 += d.dGamma * d.dGamma;
+      if (d.dGamma > maxGamma) { maxGamma = d.dGamma; fMax = pt.f; }
+      if (Number.isFinite(d.dDb) && !(Math.abs(maxDb) >= Math.abs(d.dDb))) maxDb = d.dDb;
+      if (Number.isFinite(d.dPhase) && !(Math.abs(maxPhase) >= Math.abs(d.dPhase))) maxPhase = d.dPhase;
+    }
+    return count ? { count, maxGamma, fMax, rmsGamma: Math.sqrt(sum2 / count), maxDb, maxPhase } : null;
+  };
+  /** Reference of the comparison: { index, at(f) } with index the shown overlay marked ref, or
+   *  -1 for the input of the network (where a measured load covers f). */
+  const compareReference = (project) => {
+    const list = overlaysOf(project);
+    const k = list.findIndex((o) => o.ref && !o.hidden);
+    if (k >= 0) return { index: k, at: (f) => traceAt(list[k].points, f, project.z0) };
+    return { index: -1, at: (f) => (loadCovers(project.load, f) ? inputAt(project, f) : null) };
+  };
+  /** One entry per shown overlay other than the reference: { index, f0, marks, overall } with
+   *  the gaps at f0 and at each frequency marker (null outside the shared range) and over the
+   *  whole trace (compareTrace). */
+  const overlayReport = (project) => {
+    const ref = compareReference(project);
+    const z0 = project.z0;
+    const gap = (o, f) => {
+      const a = traceAt(o.points, f, z0);
+      const b = a && ref.at(f);
+      return a && b ? compareMetrics(a, b) : null;
+    };
+    return overlaysOf(project).map((o, k) => (o.hidden || k === ref.index ? null : {
+      index: k,
+      f0: gap(o, project.f0),
+      marks: (project.fmarks || []).map((f) => gap(o, f)),
+      overall: compareTrace(o.points, z0, ref.at),
+    })).filter(Boolean);
+  };
+
   /* --- Evaluation ---------------------------------------------------------------------- */
 
   /** States at every node: [load, after element 0, after element 1, ...]. */

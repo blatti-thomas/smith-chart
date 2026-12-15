@@ -50,6 +50,7 @@
         [tr('Amplifier (S-parameters)'), tr('Stability, gain and noise of a two-port described by its S parameters; table and per-frequency plots after importing an .s2p or CITI file.')],
         [tr('Settings'), tr('Defaults, display, colors and line widths.')],
         [tr('Files and exports'), tr('Project, imported measurements, exports.')],
+        [tr('Comparison'), tr('Up to 4 files (.s1p, .s2p, CITI, CSV) drawn over the chart (T1, T2…) and the plots without changing the load, e.g. a measurement against the simulated network or against a theoretical file. Table of the gaps |ΔΓ|, Δ|Γ| and Δφ at f0, at each marker and over the whole trace, to the input of the network or to the trace marked "Reference".')],
       ]),
       P(tr('The <b>Panels</b> menu shows or hides the schematic, the element palette, the frequency plots, the right-hand column and each of its panels; the chart takes the space left free. The choice is kept on this computer.')),
 

@@ -100,6 +100,7 @@
     sweep: { on: false, start: 500e6, stop: 1500e6, points: 201, scale: 'lin' },
     bands: { on: false, rlGoal: 10, list: [] },
     fmarks: [],
+    overlays: [],
   });
 
   /* --- State and history ---------------------------------------------------------------- */
@@ -120,7 +121,7 @@
     slider: { ratio: prefs.slider, span: 45, center: null },
     nodePx: [],
   };
-  let model = { nodes: [], paths: [], steps: [], sweep: null, bands: null };
+  let model = { nodes: [], paths: [], steps: [], sweep: null, bands: null, overlays: null };
   /** Bands of the project that are drawn and assessed, or [] when they are off. */
   const activeBands = (p) => (p.bands && p.bands.on ? p.bands.list : []);
   const marksOf = (p) => p.fmarks || [];
@@ -155,6 +156,7 @@
       sweep: p.sweep.on && p.sweep.stop > p.sweep.start ? net.sweep(p, p.sweep) : null,
       context: null,
       bands: null,
+      overlays: null,
     };
     // a measured load: its whole range, drawn thin when the sweep does not cover it
     const table = p.load.kind === 'table' ? p.load.points : null;
@@ -170,6 +172,15 @@
       model.bands = {
         traces: bands.map((b) => net.sweep(p, { start: b.start, stop: b.stop, points: Math.min(2001, Math.max(61, inBand(b))) })),
         report: net.bandReport(p, bands),
+      };
+    }
+    // comparison traces: read-outs of the shown ones (null when hidden) and their gap to the reference
+    const overlays = p.overlays || [];
+    if (overlays.length) {
+      model.overlays = {
+        traces: overlays.map((o) => (o.hidden ? null : net.traceMetrics(o.points, p.z0))),
+        report: net.overlayReport(p),
+        ref: net.compareReference(p).index,
       };
     }
     if (state.selected > p.elements.length) state.selected = -1;

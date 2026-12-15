@@ -43,16 +43,37 @@
     ...(typeof x.width === 'number' && x.width >= 0.4 && x.width <= 4 && x.width !== 1 ? { width: x.width } : {}),
     ...(x.dash === 'dashed' || x.dash === 'dotted' ? { dash: x.dash } : {}),
   });
+  /** Points [{ f, z }] of a measured table: invalid ones dropped, sorted by frequency. */
+  const cleanPoints = (list) => (Array.isArray(list) ? list.slice(0, 20001) : [])
+    .map((p) => (p && posNum(p.f, 0) ? { f: p.f, z: cxOf(p.z, null) } : null))
+    .filter((p) => p && p.z)
+    .sort((a, b) => a.f - b.f);
   const cleanLoad = (l, z0, f0) => {
     if (l && l.kind === 'rlc') return { kind: 'rlc', topology: l.topology === 'parallel' ? 'parallel' : 'series', r: part(l.r), l: part(l.l), c: part(l.c) };
-    if (l && l.kind === 'table' && Array.isArray(l.points)) {
-      const points = l.points.slice(0, 20001)
-        .map((p) => (p && posNum(p.f, 0) ? { f: p.f, z: cxOf(p.z, null) } : null))
-        .filter((p) => p && p.z)
-        .sort((a, b) => a.f - b.f);
+    if (l && l.kind === 'table') {
+      const points = cleanPoints(l.points);
       if (points.length) return { kind: 'table', points };
     }
     return { kind: 'z', z: cxOf(l && l.z, { re: z0, im: 0 }) };
+  };
+  /** Comparison traces: [{ name, points, color, hidden?, ref? }], at most MAX_OVERLAYS, a colour
+   *  for each (by default the first one of OVERLAY_COLORS no other trace uses), one ref at most. */
+  const cleanOverlays = (list) => {
+    const kept = (Array.isArray(list) ? list : [])
+      .map((o) => (o && typeof o === 'object' ? { o, points: cleanPoints(o.points) } : null))
+      .filter((x) => x && x.points.length)
+      .slice(0, MAX_OVERLAYS);
+    const color = (v) => (typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v) ? v.toLowerCase() : null);
+    const used = kept.map(({ o }) => color(o.color));
+    let ref = false;
+    return kept.map(({ o, points }, k) => {
+      const own = used[k] || OVERLAY_COLORS.find((c) => !used.includes(c)) || OVERLAY_COLORS[k % OVERLAY_COLORS.length];
+      used[k] = own;
+      const out = { name: typeof o.name === 'string' ? o.name.slice(0, 60) : '', points, color: own };
+      if (o.hidden === true) out.hidden = true;
+      if (o.ref === true && !ref) { out.ref = true; ref = true; }
+      return out;
+    });
   };
   /** Bands of a multi-band match: { on, rlGoal (dB), list: [{ start, stop }] }. */
   const cleanBands = (b) => {
@@ -88,7 +109,7 @@
   const PLOT_FORMATS = ['logmag', 'linmag', 'phase', 'vswr', 'rl', 'ml', 'zre', 'zim', 'zmag', 'gd'];
   const PLOT_DEFAULT = ['logmag', 'vswr', 'phase'];
   /** Panels that the Panels menu can hide: work area, right-hand column, and each card of the column. */
-  const PANELS = ['schematic', 'palette', 'plots', 'inspector', 'card-cursor', 'card-points', 'card-match', 'card-eseries', 'card-sweep', 'card-bands', 'card-marks', 'card-circles', 'card-amp', 'card-files'];
+  const PANELS = ['schematic', 'palette', 'plots', 'inspector', 'card-cursor', 'card-points', 'card-match', 'card-eseries', 'card-sweep', 'card-bands', 'card-marks', 'card-circles', 'card-amp', 'card-files', 'card-compare'];
   /** User preferences, kept apart from the project. `normalizePrefs` keeps
    *  only known fields with valid values, so that stored preferences written
    *  by another version (or damaged) can never break the tool. A colour of
@@ -244,6 +265,7 @@
       amp: cleanAmp(src.amp),
       bands: cleanBands(src.bands),
       fmarks: numberList(src.fmarks, (v) => v > 0).slice(0, MAX_MARKS),
+      overlays: cleanOverlays(src.overlays),
     };
     return syncDataPoints(out);
   };
