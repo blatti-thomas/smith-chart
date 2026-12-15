@@ -126,6 +126,7 @@
       [tr('Keyboard shortcuts'), () => showSheet('dlg-help', 'h-keys')],
       [tr('RF conventions'), () => showSheet('dlg-help', 'h-rf')],
       null,
+      [tr("What's new…"), () => showSheet('dlg-news')],
       ...(desktop ? [[tr('Check for updates…'), () => desktop.checkForUpdates()]] : []),
       [tr('About Smith Chart'), () => showSheet('dlg-about')],
     ]],

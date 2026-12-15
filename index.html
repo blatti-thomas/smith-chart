@@ -167,6 +167,12 @@ dialog.sheet.small { width: min(460px, 94vw); }
 .sheet-text table { margin: 8px 0; font-size: 12.5px; }
 .sheet-text td, .sheet-text th { white-space: normal; vertical-align: top; }
 .sheet-text code, .sheet-text kbd { padding: 1px 5px; border: 1px solid var(--border); border-radius: 4px; background: var(--surface); font-size: 12px; }
+.news { padding: 14px 20px 20px; max-height: 60vh; overflow: auto; font-size: 13px; line-height: 1.5; color: var(--ink-2); }
+.news h3 { margin: 14px 0 4px; font-size: 14px; font-weight: 600; color: var(--ink); }
+.news h3:first-child { margin-top: 0; }
+.news h3 small { margin-left: 6px; font-weight: 400; color: var(--muted); }
+.news h3 .new { margin-left: 6px; padding: 0 6px; border-radius: 8px; background: var(--focus); color: #fff; font-size: 11px; font-weight: 600; }
+.news ul { margin: 0; padding-left: 18px; }
 .about { padding: 18px 20px 20px; line-height: 1.55; }
 .about p { margin: 0 0 10px; color: var(--ink-2); font-size: 13px; }
 .about .name { color: var(--ink); font-size: 17px; font-weight: 600; }
@@ -736,6 +742,10 @@ body.dropping .chart-wrap, body.dropping #chart { outline: 2px dashed var(--mute
     <p>Independent rewrite, inspired by the Smith software by Fritz Dellsperger. No code from that software is used.</p>
     <p>The desktop application is built with Electron.</p>
   </div>
+</dialog>
+<dialog class="sheet small" id="dlg-news" aria-labelledby="news-title">
+  <div class="sheet-head"><h2 id="news-title">What's new</h2><button type="button" class="btn sm" data-close>Close</button></div>
+  <div class="news" id="news-body" data-i18n-skip></div>
 </dialog>
 <dialog class="sheet small" id="dlg-prefs" aria-labelledby="prefs-title">
   <div class="sheet-head"><h2 id="prefs-title">Settings</h2><button type="button" class="btn sm" data-close>Close</button></div>
@@ -1424,6 +1434,9 @@ SmithI18n.register('fr', {
   'Later': 'Plus tard',
   'Restart now': 'Redémarrer maintenant',
   'Version {0}': 'Version {0}',
+  'What\'s new': 'Nouveautés',
+  'What\'s new…': 'Nouveautés…',
+  'New': 'Nouveau',
   'Updates': 'Mises à jour',
   'The desktop application checks for a new version at startup; <b>Help, Check for updates…</b> checks on demand. With the Windows installer and the Linux AppImage, "Install" downloads the update and "Restart now" installs it. On macOS and with the portable versions, "Download" opens the download page.': 'L\'application de bureau recherche une nouvelle version au démarrage ; <b>Aide, Rechercher des mises à jour…</b> le fait à la demande. Avec l\'installateur Windows et l\'AppImage Linux, « Installer » télécharge la mise à jour et « Redémarrer maintenant » l\'installe. Sur macOS et avec les versions portables, « Télécharger » ouvre la page de téléchargement.',
   'Shunt or parallel wording': 'Nom du montage en dérivation',
@@ -1984,6 +1997,9 @@ SmithI18n.register('de', {
   'Later': 'Später',
   'Restart now': 'Jetzt neu starten',
   'Version {0}': 'Version {0}',
+  'What\'s new': 'Neuigkeiten',
+  'What\'s new…': 'Neuigkeiten…',
+  'New': 'Neu',
   'Updates': 'Updates',
   'The desktop application checks for a new version at startup; <b>Help, Check for updates…</b> checks on demand. With the Windows installer and the Linux AppImage, "Install" downloads the update and "Restart now" installs it. On macOS and with the portable versions, "Download" opens the download page.': 'Die Desktop-Anwendung sucht beim Start nach einer neuen Version; <b>Hilfe, Nach Updates suchen…</b> sucht auf Anfrage. Mit dem Windows-Installationsprogramm und dem Linux-AppImage lädt „Installieren“ das Update herunter und „Jetzt neu starten“ installiert es. Unter macOS und mit den portablen Versionen öffnet „Herunterladen“ die Download-Seite.',
   'Shunt or parallel wording': 'Bezeichnung des Querzweigs',
@@ -2544,6 +2560,9 @@ SmithI18n.register('it', {
   'Later': 'Più tardi',
   'Restart now': 'Riavvia ora',
   'Version {0}': 'Versione {0}',
+  'What\'s new': 'Novità',
+  'What\'s new…': 'Novità…',
+  'New': 'Nuovo',
   'Updates': 'Aggiornamenti',
   'The desktop application checks for a new version at startup; <b>Help, Check for updates…</b> checks on demand. With the Windows installer and the Linux AppImage, "Install" downloads the update and "Restart now" installs it. On macOS and with the portable versions, "Download" opens the download page.': 'L\'applicazione desktop cerca una nuova versione all\'avvio; <b>Aiuto, Cerca aggiornamenti…</b> la cerca su richiesta. Con l\'installer Windows e l\'AppImage Linux, «Installa» scarica l\'aggiornamento e «Riavvia ora» lo installa. Su macOS e con le versioni portabili, «Scarica» apre la pagina di download.',
   'Shunt or parallel wording': 'Nome del collegamento in derivazione',
@@ -3104,6 +3123,9 @@ SmithI18n.register('es', {
   'Later': 'Más tarde',
   'Restart now': 'Reiniciar ahora',
   'Version {0}': 'Versión {0}',
+  'What\'s new': 'Novedades',
+  'What\'s new…': 'Novedades…',
+  'New': 'Nuevo',
   'Updates': 'Actualizaciones',
   'The desktop application checks for a new version at startup; <b>Help, Check for updates…</b> checks on demand. With the Windows installer and the Linux AppImage, "Install" downloads the update and "Restart now" installs it. On macOS and with the portable versions, "Download" opens the download page.': 'La aplicación de escritorio busca una nueva versión al iniciarse; <b>Ayuda, Buscar actualizaciones…</b> la busca a petición. Con el instalador de Windows y la AppImage de Linux, «Instalar» descarga la actualización y «Reiniciar ahora» la instala. En macOS y con las versiones portátiles, «Descargar» abre la página de descarga.',
   'Shunt or parallel wording': 'Nombre de la conexión en derivación',
@@ -9408,6 +9430,7 @@ const SmithChart = (() => {
       [tr('Keyboard shortcuts'), () => showSheet('dlg-help', 'h-keys')],
       [tr('RF conventions'), () => showSheet('dlg-help', 'h-rf')],
       null,
+      [tr("What's new…"), () => showSheet('dlg-news')],
       ...(desktop ? [[tr('Check for updates…'), () => desktop.checkForUpdates()]] : []),
       [tr('About Smith Chart'), () => showSheet('dlg-about')],
     ]],
@@ -10342,6 +10365,37 @@ const SmithChart = (() => {
       desktop.installUpdate();
     });
   }
+
+  /* --- What's new: CHANGELOG.md, embedded by build.mjs --------------------------------------- */
+
+  const CHANGELOG = [{"v":"0.7.2","date":"2026-12-15","items":["Shorten the load file import button and move the detail to a help line"]},{"v":"0.7.1","date":"2026-12-15","items":["Make the comparison button work and clarify the load file labels"]},{"v":"0.7.0","date":"2026-12-15","items":["Overlay traces to compare measured and simulated data"]},{"v":"0.6.3","date":"2026-12-11","items":["Show the entered rotation of arg Γ as the line and stub angle","Keep the vertical scale of the plots steady while a point or the slider is dragged"]},{"v":"0.6.2","date":"2026-12-11","items":["Redraw the series and parallel RLC symbols","Upright series RLC symbol, larger palette icons with a thinner stroke"]},{"v":"0.6.1","date":"2026-12-11","items":["Gear icon for the settings, larger and more spaced palette symbols"]},{"v":"0.6.0","date":"2026-12-11","items":["Component symbols in the palette (letters in the settings), menu icons, one Export submenu, stronger menu separators"]},{"v":"0.5.3","date":"2026-12-11","items":["Keep only the λ/4 length field for lines"]},{"v":"0.5.2","date":"2026-12-10","items":["Rename the project (folder, JSON and netlists) from the project properties"]},{"v":"0.5.1","date":"2026-12-10","items":["Show the cause when a full save fails","Clear recent projects, recreate a deleted project folder on save, both planes by default"]},{"v":"0.5.0","date":"2026-12-10","items":["Save state indicator, settings window, line length as arg Γ in λ/4"]},{"v":"0.4.0","date":"2026-12-10","items":["Open several projects at once, one window per project","Add MCP server for AI agents (Claude Code, Codex, Antigravity)"]},{"v":"0.3.11","date":"2026-12-04","items":["Add optimizer limits, E series rounding and per band line style"]},{"v":"0.3.10","date":"2026-12-04","items":["Drag and drop to insert, replace, move and delete elements","Click a marker to select it as the matching frequency, larger hit area","Magnetic steps while dragging values and markers"]},{"v":"0.3.9","date":"2026-12-04","items":["Frequency markers on sweep and bands, drag one to tune an element at its frequency"]},{"v":"0.3.8","date":"2026-12-03","items":["Drag the point of an R-L-C element along its R, L or C locus"]},{"v":"0.3.7","date":"2026-12-03","items":["Edit values on click, conjugate the load and group panels in tabs"]},{"v":"0.3.6","date":"2026-12-01","items":["Tie R-L-C topology to its connection and show |Γ| in dB","Enter and show constant |Γ| circles in dB"]},{"v":"0.3.5","date":"2026-11-29","items":["Apply feedback on circles, measurement import and match frequency"]},{"v":"0.3.4","date":"2026-11-28","items":["Use Stub consistently in the German interface"]},{"v":"0.3.3","date":"2026-11-28","items":["Add data points by double-clicking the chart","Add a New project dialog that saves to a project folder"]},{"v":"0.3.2","date":"2026-11-27","items":["Add menu to show or hide panels"]},{"v":"0.3.1","date":"2026-11-27","items":["Add shunt or parallel wording option"]},{"v":"0.3.0","date":"2026-11-27","items":["Add multi-band matching optimizer and VNA plot formats","Add in-app update check and install"]},{"v":"0.2.1","date":"2026-11-19","items":["Maintenance release."]},{"v":"0.2.0","date":"2026-11-19","items":["File menu in the top bar, toast for status messages","Port menu bar, documentation, settings, CITI import and amplifier plots","Add Linux AppImage and tar.gz builds","Prepare Windows code signing through SignPath"]},{"v":"0.1.0","date":"2026-11-17","items":["Add numerical engine and test suite (phase 1)","Render the Smith chart with adaptive Z/Y grids (phase 2)","Add network editor, inspector, sweep, linked plots and undo (phase 3)","Keep the engine free of page identifiers","Add matching synthesis, E-series, Touchstone, netlists and links","Add matching panel, preferred values, files, link and course mode (phase 4)","Add stability, gain and noise circles (phase 4b)","English source and multilingual UI (en, fr, de, it, es)","Remove course slide examples, add New project button"]}];
+  const SEEN_KEY = 'smith.seen-version';
+  const verNum = (v) => String(v).split('.').reduce((n, x) => n * 1000 + (Number(x) || 0), 0);
+  let seenVersion = null;            // last version whose notes were shown, kept for the "New" badges
+  const renderNews = () => {
+    $('news-body').innerHTML = CHANGELOG.map((e) => {
+      const fresh = seenVersion && verNum(e.v) > verNum(seenVersion) && (!update || verNum(e.v) <= verNum(update.current));
+      return `<h3>${esc(tr('Version {0}', e.v))}<small>${esc(e.date)}</small>${fresh ? `<span class="new">${esc(tr('New'))}</span>` : ''}</h3>`
+        + `<ul>${e.items.map((i) => `<li>${esc(i)}</li>`).join('')}</ul>`;
+    }).join('');
+  };
+  langHooks.push(renderNews);
+  document.querySelector('[data-file="f-news"]');
+  // After an update (desktop application): show the notes once, the first time a newer version starts.
+  const announce = (current) => {
+    let seen = null;
+    try { seen = localStorage.getItem(SEEN_KEY); } catch (err) { /* storage unavailable */ }
+    try { localStorage.setItem(SEEN_KEY, current); } catch (err) { /* storage unavailable */ }
+    if (!seen || verNum(seen) >= verNum(current)) return;
+    seenVersion = seen;
+    renderNews();
+    $('dlg-news').showModal();
+    $('news-body').scrollTop = 0;
+  };
+  if (desktop) {
+    desktop.getUpdateState().then((s) => { if (s && s.current) announce(s.current); });
+  }
+  renderNews();
 
   $('help-toc').addEventListener('click', (ev) => { const b = ev.target.closest('button[data-goto]'); if (b) goToHelp(b.dataset.goto); });
   for (const dlg of document.querySelectorAll('dialog.sheet')) {

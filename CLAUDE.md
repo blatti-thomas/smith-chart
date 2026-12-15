@@ -24,3 +24,8 @@ The MCP tools live in one registry, `MCP_TOOLS` in `src/app/mcp.js` (block `smit
 ## Windows
 One window = one project, one project store per window in `project-files.js`. A project open in one window is refused
 in another (`open` error).
+
+## Changelog
+`CHANGELOG.md` feeds the Help, What's new window (build.mjs embeds it at `@@changelog`, `src/app/updates.js`).
+Format: `## 1.2.3 - YYYY-MM-DD`, then `- change` lines, newest first. Before a release bump, add the entry of the new
+version (user-visible changes only); `npm test` fails if the top version differs from `package.json`.

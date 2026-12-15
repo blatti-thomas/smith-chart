@@ -12,5 +12,8 @@ comprobarlo cuando quiera con **Ayuda → Buscar actualizaciones…**.
 
 Los enlaces de descarga de la [página de inicio](index.md#descarga) apuntan siempre a la última versión.
 
+Las notas de cada versión están en **Ayuda → Novedades…** (y en el archivo `CHANGELOG.md`). Tras una
+actualización, la aplicación de escritorio las muestra una vez, al primer arranque de la nueva versión.
+
 La versión para navegador (`index.html`) no se actualiza sola: descargue de nuevo el repositorio para
 obtener una nueva versión.

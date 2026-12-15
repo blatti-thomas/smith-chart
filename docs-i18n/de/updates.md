@@ -12,5 +12,8 @@ Ab Version 0.3.0 sucht die Desktop-Anwendung beim Start nach einer neuen Version
 
 Die Download-Links auf der [Startseite](index.md#herunterladen) zeigen immer auf die neueste Version.
 
+Die Notizen jeder Version stehen unter **Hilfe → Neuigkeiten…** (und in der Datei `CHANGELOG.md`). Nach einem
+Update zeigt die Desktop-Anwendung sie einmal beim ersten Start der neuen Version an.
+
 Die Browser-Version (`index.html`) aktualisiert sich nicht selbst: Laden Sie das Repository erneut herunter,
 um eine neue Version zu erhalten.

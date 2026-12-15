@@ -2854,6 +2854,16 @@ test('every data-file button sits in a container that listens to its click', () 
   ok(n > 0, 'some data-file buttons');
 });
 
+group('What\'s new (CHANGELOG.md)');
+test('the changelog lists the version of package.json, newest first, and is embedded in the page', () => {
+  const pkg = JSON.parse(readFileSync(join(here, 'package.json'), 'utf8'));
+  const log = readFileSync(join(here, 'CHANGELOG.md'), 'utf8');
+  const heads = [...log.matchAll(/^## (\d+\.\d+\.\d+) - \d{4}-\d{2}-\d{2}$/gm)].map((m) => m[1]);
+  ok(heads.length > 0, 'version headings');
+  same(heads[0], pkg.version);
+  ok(html.includes(`{"v":"${pkg.version}"`), 'embedded in index.html');
+});
+
 const total = passed + failures.length;
 console.log(`\n${total} tests: ${passed} passed, ${failures.length} failed`);
 if (failures.length) {

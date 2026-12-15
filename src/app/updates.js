@@ -49,6 +49,37 @@
     });
   }
 
+  /* --- What's new: CHANGELOG.md, embedded by build.mjs --------------------------------------- */
+
+  const CHANGELOG = @@changelog;
+  const SEEN_KEY = 'smith.seen-version';
+  const verNum = (v) => String(v).split('.').reduce((n, x) => n * 1000 + (Number(x) || 0), 0);
+  let seenVersion = null;            // last version whose notes were shown, kept for the "New" badges
+  const renderNews = () => {
+    $('news-body').innerHTML = CHANGELOG.map((e) => {
+      const fresh = seenVersion && verNum(e.v) > verNum(seenVersion) && (!update || verNum(e.v) <= verNum(update.current));
+      return `<h3>${esc(tr('Version {0}', e.v))}<small>${esc(e.date)}</small>${fresh ? `<span class="new">${esc(tr('New'))}</span>` : ''}</h3>`
+        + `<ul>${e.items.map((i) => `<li>${esc(i)}</li>`).join('')}</ul>`;
+    }).join('');
+  };
+  langHooks.push(renderNews);
+  document.querySelector('[data-file="f-news"]');
+  // After an update (desktop application): show the notes once, the first time a newer version starts.
+  const announce = (current) => {
+    let seen = null;
+    try { seen = localStorage.getItem(SEEN_KEY); } catch (err) { /* storage unavailable */ }
+    try { localStorage.setItem(SEEN_KEY, current); } catch (err) { /* storage unavailable */ }
+    if (!seen || verNum(seen) >= verNum(current)) return;
+    seenVersion = seen;
+    renderNews();
+    $('dlg-news').showModal();
+    $('news-body').scrollTop = 0;
+  };
+  if (desktop) {
+    desktop.getUpdateState().then((s) => { if (s && s.current) announce(s.current); });
+  }
+  renderNews();
+
   $('help-toc').addEventListener('click', (ev) => { const b = ev.target.closest('button[data-goto]'); if (b) goToHelp(b.dataset.goto); });
   for (const dlg of document.querySelectorAll('dialog.sheet')) {
     dlg.addEventListener('click', (ev) => { if (ev.target === dlg || ev.target.closest('[data-close]')) dlg.close(); });

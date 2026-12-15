@@ -32,6 +32,29 @@ const page = read(SKELETON).replace(/^@@include (.*)\n/gm, (line, name) => {
   return read(name);
 });
 
+// The token @@changelog (src/app/updates.js) becomes the parsed CHANGELOG.md: [{ v, date, items }], newest first.
+// Format: "## <version> - <YYYY-MM-DD>" followed by "- <change>" lines.
+const parseChangelog = () => {
+  let text;
+  try { text = readFileSync(join(here, 'CHANGELOG.md'), 'utf8'); } catch (err) { fail(`CHANGELOG.md: ${err.code === 'ENOENT' ? 'file not found' : err.message}`); }
+  const list = [];
+  for (const line of text.split('\n')) {
+    const head = /^## (\d+\.\d+\.\d+) - (\d{4}-\d{2}-\d{2})$/.exec(line);
+    if (head) list.push({ v: head[1], date: head[2], items: [] });
+    else if (/^## /.test(line)) fail(`CHANGELOG.md: bad heading "${line}" (expected "## 1.2.3 - 2026-01-31")`);
+    else if (line.startsWith('- ')) {
+      if (!list.length) fail('CHANGELOG.md: a change before the first version heading');
+      list[list.length - 1].items.push(line.slice(2).trim());
+    }
+  }
+  if (!list.length) fail('CHANGELOG.md: no version found');
+  return list;
+};
+const CHANGELOG_TOKEN = '@@changelog';
+const withChangelog = page.includes(CHANGELOG_TOKEN)
+  ? page.replace(CHANGELOG_TOKEN, () => JSON.stringify(parseChangelog()).replace(/</g, '\\u003c'))
+  : page;
+
 // A source file that nothing includes would be silently ignored.
 const orphans = readdirSync(src, { recursive: true, withFileTypes: true })
   .filter((e) => e.isFile() && !e.name.startsWith('.'))
@@ -41,9 +64,9 @@ if (orphans.length) fail(`not included by src/${SKELETON}: ${orphans.join(', ')}
 
 if (process.argv.includes('--check')) {
   const current = readFileSync(target, 'utf8');
-  if (current !== page) {
+  if (current !== withChangelog) {
     const a = current.split('\n');
-    const b = page.split('\n');
+    const b = withChangelog.split('\n');
     let i = 0;
     while (i < a.length && a[i] === b[i]) i += 1;
     fail(`index.html differs from the sources, first at line ${i + 1}.\n`
@@ -52,6 +75,6 @@ if (process.argv.includes('--check')) {
   }
   console.log(`index.html is up to date (${included.size} parts)`);
 } else {
-  writeFileSync(target, page);
+  writeFileSync(target, withChangelog);
   console.log(`index.html written (${included.size} parts)`);
 }

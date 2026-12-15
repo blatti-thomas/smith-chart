@@ -12,5 +12,8 @@ verifica su richiesta con **Aiuto → Cerca aggiornamenti…**.
 
 I link di download nella [pagina iniziale](index.md#download) puntano sempre all'ultima release.
 
+Le note di ogni versione sono in **Aiuto → Novità…** (e nel file `CHANGELOG.md`). Dopo un aggiornamento,
+l'applicazione desktop le mostra una volta, al primo avvio della nuova versione.
+
 La versione per browser (`index.html`) non si aggiorna da sola: per ottenere una nuova versione, scaricare di
 nuovo il repository.

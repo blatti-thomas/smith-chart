@@ -68,6 +68,12 @@ dialog.sheet.small { width: min(460px, 94vw); }
 .sheet-text table { margin: 8px 0; font-size: 12.5px; }
 .sheet-text td, .sheet-text th { white-space: normal; vertical-align: top; }
 .sheet-text code, .sheet-text kbd { padding: 1px 5px; border: 1px solid var(--border); border-radius: 4px; background: var(--surface); font-size: 12px; }
+.news { padding: 14px 20px 20px; max-height: 60vh; overflow: auto; font-size: 13px; line-height: 1.5; color: var(--ink-2); }
+.news h3 { margin: 14px 0 4px; font-size: 14px; font-weight: 600; color: var(--ink); }
+.news h3:first-child { margin-top: 0; }
+.news h3 small { margin-left: 6px; font-weight: 400; color: var(--muted); }
+.news h3 .new { margin-left: 6px; padding: 0 6px; border-radius: 8px; background: var(--focus); color: #fff; font-size: 11px; font-weight: 600; }
+.news ul { margin: 0; padding-left: 18px; }
 .about { padding: 18px 20px 20px; line-height: 1.55; }
 .about p { margin: 0 0 10px; color: var(--ink-2); font-size: 13px; }
 .about .name { color: var(--ink); font-size: 17px; font-weight: 600; }
