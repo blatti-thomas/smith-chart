@@ -62,10 +62,10 @@ sur le panneau Comparaison est ajouté comme trace au lieu de devenir la charge.
 il est activé sur la plage du fichier.
 
 Chaque trace est nommée T1, T2… sur l'abaque, avec un rond à f0, et tracée dans sa couleur sur les trois
-graphes. Le panneau règle son nom et sa couleur, la masque (**Affichée**) ou la supprime (×).
+graphes. Le panneau règle son nom et sa couleur, la masque (bouton œil) ou la supprime (×).
 
 Le tableau donne l'écart de chaque trace à la référence : l'entrée du réseau, ou la trace marquée
-**Référence** (pour comparer deux fichiers entre eux). Entre les points d'un fichier, les valeurs sont
+avec le bouton cible, **Référence** (pour comparer deux fichiers entre eux). Entre les points d'un fichier, les valeurs sont
 interpolées sur Γ, comme pour une charge mesurée.
 
 | Écart | Signification |

@@ -62,10 +62,10 @@ Confronto viene aggiunto come traccia invece di diventare il carico. Se lo sweep
 sull'intervallo del file.
 
 Ogni traccia è indicata T1, T2… sulla carta, con un cerchietto a f0, e disegnata nel suo colore sui tre
-grafici. Il pannello ne imposta nome e colore, la nasconde (**Visibile**) o la rimuove (×).
+grafici. Il pannello ne imposta nome e colore, la nasconde (pulsante occhio) o la rimuove (×).
 
 La tabella dà lo scarto di ogni traccia rispetto al riferimento: l'ingresso della rete, o la traccia marcata
-**Riferimento** (per confrontare due file tra loro). Tra i punti di un file i valori sono interpolati su Γ,
+col pulsante bersaglio, **Riferimento** (per confrontare due file tra loro). Tra i punti di un file i valori sono interpolati su Γ,
 come per un carico misurato.
 
 | Scarto | Significato |

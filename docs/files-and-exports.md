@@ -57,10 +57,10 @@ load, e.g. a measurement against the simulated network, or a measured file again
 a trace instead of becoming the load. When the sweep is off, it is turned on over the range of the file.
 
 Each trace is labelled T1, T2… on the chart, with a ring at f0, and drawn in its own colour on the three
-plots. The panel sets its name and colour, hides it (**Shown**) or removes it (×).
+plots. The panel sets its name and colour, hides it (eye button) or removes it (×).
 
 The table gives the gap of each trace to the reference: the input of the network, or the trace marked
-**Reference** (to compare two files with each other). Between the points of a file, the values are
+with the target button, **Reference** (to compare two files with each other). Between the points of a file, the values are
 interpolated on Γ, as for a measured load.
 
 | Gap | Meaning |

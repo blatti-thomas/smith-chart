@@ -32,27 +32,40 @@ const page = read(SKELETON).replace(/^@@include (.*)\n/gm, (line, name) => {
   return read(name);
 });
 
-// The token @@changelog (src/app/updates.js) becomes the parsed CHANGELOG.md: [{ v, date, items }], newest first.
+// The token @@changelog (src/i18n/changelog.js) becomes the parsed CHANGELOG.md: [{ v, date, items, tr }], newest first;
+// tr = { fr: [items], de: [...], it: [...], es: [...] } from CHANGELOG.<lang>.md, same versions and number of items.
 // Format: "## <version> - <YYYY-MM-DD>" followed by "- <change>" lines.
-const parseChangelog = () => {
+const parseChangelog = (file = 'CHANGELOG.md') => {
   let text;
-  try { text = readFileSync(join(here, 'CHANGELOG.md'), 'utf8'); } catch (err) { fail(`CHANGELOG.md: ${err.code === 'ENOENT' ? 'file not found' : err.message}`); }
+  try { text = readFileSync(join(here, file), 'utf8'); } catch (err) { fail(`${file}: ${err.code === 'ENOENT' ? 'file not found' : err.message}`); }
   const list = [];
   for (const line of text.split('\n')) {
     const head = /^## (\d+\.\d+\.\d+) - (\d{4}-\d{2}-\d{2})$/.exec(line);
     if (head) list.push({ v: head[1], date: head[2], items: [] });
-    else if (/^## /.test(line)) fail(`CHANGELOG.md: bad heading "${line}" (expected "## 1.2.3 - 2026-01-31")`);
+    else if (/^## /.test(line)) fail(`${file}: bad heading "${line}" (expected "## 1.2.3 - 2026-01-31")`);
     else if (line.startsWith('- ')) {
-      if (!list.length) fail('CHANGELOG.md: a change before the first version heading');
+      if (!list.length) fail(`${file}: a change before the first version heading`);
       list[list.length - 1].items.push(line.slice(2).trim());
     }
   }
-  if (!list.length) fail('CHANGELOG.md: no version found');
+  if (!list.length) fail(`${file}: no version found`);
+  return list;
+};
+const changelogWithTranslations = () => {
+  const list = parseChangelog();
+  for (const lang of ['fr', 'de', 'it', 'es']) {
+    const other = parseChangelog(`CHANGELOG.${lang}.md`);
+    if (other.map((e) => e.v).join() !== list.map((e) => e.v).join()) fail(`CHANGELOG.${lang}.md: versions differ from CHANGELOG.md`);
+    list.forEach((e, k) => {
+      if (other[k].items.length !== e.items.length) fail(`CHANGELOG.${lang}.md: version ${e.v} has ${other[k].items.length} changes, CHANGELOG.md has ${e.items.length}`);
+      (e.tr = e.tr || {})[lang] = other[k].items;
+    });
+  }
   return list;
 };
 const CHANGELOG_TOKEN = '@@changelog';
 const withChangelog = page.includes(CHANGELOG_TOKEN)
-  ? page.replace(CHANGELOG_TOKEN, () => JSON.stringify(parseChangelog()).replace(/</g, '\\u003c'))
+  ? page.replace(CHANGELOG_TOKEN, () => JSON.stringify(changelogWithTranslations()).replace(/</g, '\\u003c'))
   : page;
 
 // A source file that nothing includes would be silently ignored.

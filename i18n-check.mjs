@@ -151,7 +151,7 @@ test('every variant covers the same keys', () => must(Object.entries(variants).f
 /* ------------------------------------------------------------------ (c) leftover French */
 
 group('No French left in the code');
-const withoutData = html.replace(/<script id="smith-i18n-data">[\s\S]*?<\/script>/, (m) => m.replace(/[^\n]/g, ' '));
+const withoutData = html.replace(/<script id="smith-(?:i18n-data|changelog)">[\s\S]*?<\/script>/g, (m) => m.replace(/[^\n]/g, ' '));
 const code = withoutData
   .replace(/<!--[\s\S]*?-->/g, (m) => m.replace(/[^\n]/g, ' '))
   .replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' '))

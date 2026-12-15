@@ -62,10 +62,10 @@ gezogene Datei wird als Kurve hinzugefügt, statt zur Last zu werden. Ist der Sw
 Bereich der Datei eingeschaltet.
 
 Jede Kurve heißt im Diagramm T1, T2…, mit einem Kreis bei f0, und erscheint in ihrer Farbe in den drei
-Plots. Das Feld ändert Name und Farbe, blendet sie aus (**Angezeigt**) oder entfernt sie (×).
+Plots. Das Feld ändert Name und Farbe, blendet sie aus (Auge-Schaltfläche) oder entfernt sie (×).
 
 Die Tabelle gibt die Abweichung jeder Kurve zur Referenz: dem Eingang des Netzwerks oder der als
-**Referenz** markierten Kurve (um zwei Dateien miteinander zu vergleichen). Zwischen den Punkten einer
+mit der Ziel-Schaltfläche **Referenz** markierten Kurve (um zwei Dateien miteinander zu vergleichen). Zwischen den Punkten einer
 Datei wird auf Γ interpoliert, wie bei einer gemessenen Last.
 
 | Abweichung | Bedeutung |

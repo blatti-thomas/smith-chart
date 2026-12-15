@@ -62,10 +62,10 @@ soltado sobre el panel Comparación se añade como traza en lugar de convertirse
 está apagado, se enciende sobre el rango del archivo.
 
 Cada traza se rotula T1, T2… en la carta, con un círculo en f0, y se dibuja en su color en los tres
-gráficos. El panel ajusta su nombre y su color, la oculta (**Visible**) o la elimina (×).
+gráficos. El panel ajusta su nombre y su color, la oculta (botón de ojo) o la elimina (×).
 
 La tabla da la diferencia de cada traza respecto a la referencia: la entrada de la red, o la traza marcada
-**Referencia** (para comparar dos archivos entre sí). Entre los puntos de un archivo, los valores se
+con el botón de diana, **Referencia** (para comparar dos archivos entre sí). Entre los puntos de un archivo, los valores se
 interpolan sobre Γ, como para una carga medida.
 
 | Diferencia | Significado |

@@ -51,7 +51,7 @@
 
   /* --- What's new: CHANGELOG.md, embedded by build.mjs --------------------------------------- */
 
-  const CHANGELOG = @@changelog;
+  const CHANGELOG = SMITH_CHANGELOG;   // block smith-changelog
   const SEEN_KEY = 'smith.seen-version';
   const verNum = (v) => String(v).split('.').reduce((n, x) => n * 1000 + (Number(x) || 0), 0);
   let seenVersion = null;            // last version whose notes were shown, kept for the "New" badges
@@ -59,7 +59,7 @@
     $('news-body').innerHTML = CHANGELOG.map((e) => {
       const fresh = seenVersion && verNum(e.v) > verNum(seenVersion) && (!update || verNum(e.v) <= verNum(update.current));
       return `<h3>${esc(tr('Version {0}', e.v))}<small>${esc(e.date)}</small>${fresh ? `<span class="new">${esc(tr('New'))}</span>` : ''}</h3>`
-        + `<ul>${e.items.map((i) => `<li>${esc(i)}</li>`).join('')}</ul>`;
+        + `<ul>${e.items.map((i, n) => `<li>${esc((e.tr && e.tr[SmithI18n.lang] && e.tr[SmithI18n.lang][n]) || i)}</li>`).join('')}</ul>`;
     }).join('');
   };
   langHooks.push(renderNews);

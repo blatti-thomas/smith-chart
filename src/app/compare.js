@@ -33,6 +33,9 @@
     db: (v) => (Number.isFinite(v) ? `${v > 0 ? '+' : ''}${sig(v, 3)} dB` : '-'),
     phase: (v) => (Number.isFinite(v) ? `${v > 0 ? '+' : ''}${sig(v, 3)}°` : '-'),
   };
+  // 16 x 16 stroke icons: eye (the slash only shows while the trace is hidden) and target (reference trace)
+  const ICON_EYE = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 8s2.5-4.5 7-4.5S15 8 15 8s-2.5 4.5-7 4.5S1 8 1 8z"/><circle cx="8" cy="8" r="2"/><path class="slash" d="M2.5 13.5l11-11"/></svg>';
+  const ICON_TARGET = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><circle cx="8" cy="8" r="1.8"/><path d="M8 .5v3M8 12.5v3M.5 8h3M12.5 8h3"/></svg>';
   let compareShape = '';
   const drawCompareBox = () => {
     const p = state.project;
@@ -44,8 +47,8 @@
       box.innerHTML = list.map((_, k) => `<div class="row band-row"><label for="ov-name-${k}" id="ov-tag-${k}">T${k + 1}</label><input class="vf" id="ov-name-${k}" autocomplete="off" spellcheck="false" aria-label="${esc(tr('Name of trace {0}', k + 1))}">`
           + `<button type="button" class="btn sm" data-del="${k}" aria-label="${esc(tr('Remove trace {0}', k + 1))}">×</button></div>`
           + `<div class="row band-row band-style"><label></label><input type="color" id="ov-color-${k}" data-k="${k}" aria-label="${esc(tr('Color of trace {0}', k + 1))}">`
-          + `<button type="button" class="btn sm" data-show="${k}">${esc(tr('Shown'))}</button>`
-          + `<button type="button" class="btn sm" data-ref="${k}" title="${esc(tr('Take the gaps of the other traces to this one instead of the network'))}">${esc(tr('Reference'))}</button></div>`).join('')
+          + `<button type="button" class="btn sm" data-show="${k}" title="${esc(tr('Shown'))}" aria-label="${esc(tr('Shown'))}">${ICON_EYE}</button>`
+          + `<button type="button" class="btn sm" data-ref="${k}" title="${esc(tr('Take the gaps of the other traces to this one instead of the network'))}" aria-label="${esc(tr('Reference'))}">${ICON_TARGET}</button></div>`).join('')
         + '<div id="compare-table"></div>'
         + `<p class="info">${esc(list.length
           ? tr('|ΔΓ| is the distance between the two points on the chart, Δ|Γ| the ratio of their magnitudes in dB, Δφ the difference of their phases.')
