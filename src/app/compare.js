@@ -12,7 +12,7 @@
     if (list.length >= net.MAX_OVERLAYS) throw new Error(tr('At most {0} comparison traces: remove one first.', net.MAX_OVERLAYS));
     const port = opts.port === 1 || opts.port === 2 ? opts.port : Number($('sel-port').value);
     const r = io.readDataFile(text, name, { port });
-    const points = r.points;
+    const points = ops.decimate(r.points, opts.maxPoints);
     const used = list.map((o) => o.color);
     const color = opts.color || net.OVERLAY_COLORS.find((c) => !used.includes(c)) || net.OVERLAY_COLORS[list.length % net.OVERLAY_COLORS.length];
     const label = typeof opts.label === 'string' && opts.label.trim() ? opts.label.trim().slice(0, 60) : String(name).replace(/\.[^.]*$/, '').slice(0, 60);

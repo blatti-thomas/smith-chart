@@ -41,6 +41,48 @@ const HOST_TOOLS = [{
   write: false,
 }];
 
+/* --- Files: an agent reaches only the folder the user shared in the settings ----------------- */
+
+const MAX_FILE = 64 * 1024 * 1024;
+const insideDir = (dir, file) => {
+  const rel = path.relative(dir, file);
+  return rel === '' || (!rel.startsWith('..') && !path.isAbsolute(rel));
+};
+/** The real path of `wanted` (relative to the shared folder, or absolute inside it), or an Error.
+ *  `forWrite`: the file may not exist yet, its folder must (and be inside, links resolved). */
+const sharedPath = (dir, wanted, forWrite) => {
+  if (typeof dir !== 'string' || !dir) throw new Error('No folder is shared with agents: the user chooses one in the settings of Smith Chart (MCP, Folder for agent files).');
+  if (typeof wanted !== 'string' || !wanted || wanted.includes('\0')) throw new Error('path must be a file path.');
+  let root;
+  try { root = fs.realpathSync(dir); } catch (err) { throw new Error('The folder shared with agents does not exist any more: choose it again in the settings.'); }
+  const full = path.resolve(root, wanted);
+  try {
+    if (forWrite) {
+      const parent = fs.realpathSync(path.dirname(full));
+      if (!insideDir(root, parent)) throw new Error('outside');
+      return path.join(parent, path.basename(full));
+    }
+    const real = fs.realpathSync(full);
+    if (!insideDir(root, real)) throw new Error('outside');
+    return real;
+  } catch (err) {
+    if (err.message === 'outside') throw new Error('Refused: the path is outside the folder shared with agents.');
+    throw new Error(forWrite ? 'The folder of the file does not exist (inside the folder shared with agents).' : `Cannot read the file: ${err.code || err.message}.`);
+  }
+};
+/** Tools that read a file (path) instead of receiving its text: the host reads it and gives the page text and name. */
+const READ_TOOLS = new Set(['add_overlay', 'import_measurement']);
+const readInto = (args, dir) => {
+  if (args.path === undefined) return;
+  if (args.text !== undefined) throw new Error('Give text or path, not both.');
+  const file = sharedPath(dir, args.path, false);
+  const size = fs.statSync(file).size;
+  if (size > MAX_FILE) throw new Error(`The file is too large (${MAX_FILE / 1048576} MB at most).`);
+  args.text = fs.readFileSync(file, 'utf8');
+  if (args.name === undefined) args.name = path.basename(file);
+  delete args.path;
+};
+
 const sameToken = (a, b) => {
   const x = Buffer.from(String(a || ''));
   const y = Buffer.from(String(b || ''));
@@ -91,6 +133,7 @@ function createMcpHost({ token, windows, callWindow, getSettings }) {
         const args = req.args && typeof req.args === 'object' && !Array.isArray(req.args) ? { ...req.args } : {};
         const target = pick(args.window !== undefined ? args.window : req.window);
         delete args.window;
+        if (READ_TOOLS.has(req.tool)) readInto(args, settings.allowedDir);
         if (!settings.allowWrite) {
           // changes are off: only a tool the page itself lists as read-only may run
           const known = (await callWindow(target.id, { op: 'list' })).tools || [];
@@ -156,14 +199,14 @@ const snippets = (bridge) => ({
 });
 
 function setupMcp({ windows, isAppWindow, rootOf, windowOf, sameDocument, indexFile, userData }) {
-  const { BrowserWindow, app, ipcMain } = require('electron');
+  const { BrowserWindow, app, ipcMain, dialog } = require('electron');
   const settingsFile = path.join(userData, 'mcp-settings.json');
   const readSettings = () => {
     try {
       const raw = JSON.parse(fs.readFileSync(settingsFile, 'utf8'));
-      return { enabled: raw.enabled === true, allowWrite: raw.allowWrite === true };
+      return { enabled: raw.enabled === true, allowWrite: raw.allowWrite === true, allowedDir: typeof raw.allowedDir === 'string' ? raw.allowedDir : '' };
     } catch (err) {
-      return { enabled: false, allowWrite: false };     // off until the user turns it on
+      return { enabled: false, allowWrite: false, allowedDir: '' };     // off until the user turns it on
     }
   };
   let settings = readSettings();
@@ -243,12 +286,19 @@ function setupMcp({ windows, isAppWindow, rootOf, windowOf, sameDocument, indexF
     return queue;
   };
 
+  ipcMain.handle('mcp:choose-dir', async (event) => {
+    if (!fromApp(event)) return null;
+    const win = windowOf(event.sender);
+    const answer = await dialog.showOpenDialog(win, { properties: ['openDirectory', 'createDirectory'], defaultPath: settings.allowedDir || undefined });
+    return answer.canceled || !answer.filePaths.length ? null : answer.filePaths[0];
+  });
   ipcMain.handle('mcp:get', (event) => (fromApp(event) ? state() : null));
   ipcMain.handle('mcp:set', async (event, patch) => {
     if (!fromApp(event) || !patch || typeof patch !== 'object') return null;
     const next = { ...settings };
     if (typeof patch.enabled === 'boolean') next.enabled = patch.enabled;
     if (typeof patch.allowWrite === 'boolean') next.allowWrite = patch.allowWrite;
+    if (typeof patch.allowedDir === 'string') next.allowedDir = patch.allowedDir.length <= 1024 && !/[\u0000-\u001f]/.test(patch.allowedDir) ? patch.allowedDir : '';
     settings = next;
     fs.mkdirSync(userData, { recursive: true });
     fs.writeFileSync(settingsFile, JSON.stringify(settings));
@@ -259,4 +309,4 @@ function setupMcp({ windows, isAppWindow, rootOf, windowOf, sameDocument, indexF
   return apply().catch(() => { settings = { ...settings, enabled: false }; });
 }
 
-module.exports = { createMcpHost, listen, setupMcp, snippets, HOST_TOOLS, SHARED_DIR };
+module.exports = { sharedPath, createMcpHost, listen, setupMcp, snippets, HOST_TOOLS, SHARED_DIR };

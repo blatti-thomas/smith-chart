@@ -234,6 +234,50 @@ await test('bridge: application not running gives a status tool, then tells the 
   } finally { b.stop(); }
 });
 
+/* --- files: only the shared folder ------------------------------------------------------------ */
+
+const fsx = await import('node:fs');
+const osx = await import('node:os');
+const share = fsx.mkdtempSync(join(osx.tmpdir(), 'smith-share-'));
+const outside = fsx.mkdtempSync(join(osx.tmpdir(), 'smith-out-'));
+fsx.writeFileSync(join(share, 'ant.s1p'), '# GHZ S MA R 50\n1 0.5 -30\n');
+fsx.writeFileSync(join(outside, 'secret.s1p'), 'secret');
+try { fsx.symlinkSync(join(outside, 'secret.s1p'), join(share, 'link.s1p')); } catch (err) { /* no symlink right on this system */ }
+const withTools = (extra) => { const tools = [...TOOLS, ...extra]; return tools; };
+const callWith = async (settings, tool, args) => {
+  const calls = [];
+  const handle = createMcpHost({
+    token: TOKEN, windows: () => [W2], getSettings: () => settings,
+    callWindow: async (id, message) => { calls.push(message); return message.op === 'list' ? { tools: [{ name: tool, description: 'x', inputSchema: { type: 'object' }, write: true }] } : { ok: true }; },
+  });
+  const res = await handle({ id: 1, token: TOKEN, op: 'call', tool, args });
+  return { res, calls: calls.filter((m) => m.op === 'call') };
+};
+
+await test('host: a path is read from the shared folder and given to the page as text and name', async () => {
+  const s = { enabled: true, allowWrite: true, allowedDir: share };
+  for (const wanted of ['ant.s1p', join(share, 'ant.s1p')]) {
+    const { res, calls } = await callWith(s, 'add_overlay', { path: wanted, max_points: 5 });
+    ok(res.ok, res.error);
+    same(calls[0].args.name, 'ant.s1p', 'name'); ok(calls[0].args.text.startsWith('# GHZ'), 'text'); ok(!('path' in calls[0].args), 'path removed'); same(calls[0].args.max_points, 5, 'other args kept');
+  }
+  same((await callWith(s, 'import_measurement', { path: 'ant.s1p', name: 'mine.s1p' })).calls[0].args.name, 'mine.s1p', 'given name kept');
+});
+
+await test('host: refuses a path outside the shared folder, a link out of it, text with path, no shared folder', async () => {
+  const s = { enabled: true, allowWrite: true, allowedDir: share };
+  for (const bad of [join(outside, 'secret.s1p'), '../' + outside.split(/[\\/]/).pop() + '/secret.s1p', 'link.s1p']) {
+    if (bad === 'link.s1p' && !fsx.existsSync(join(share, 'link.s1p'))) continue;
+    const { res, calls } = await callWith(s, 'add_overlay', { path: bad });
+    ok(!res.ok && /outside/.test(res.error), `${bad}: ${res.error}`);
+    same(calls.length, 0, 'the page is not called');
+  }
+  ok(/not both/.test((await callWith(s, 'add_overlay', { path: 'ant.s1p', text: 'x' })).res.error), 'text and path');
+  ok(/No folder is shared/.test((await callWith({ enabled: true, allowWrite: true, allowedDir: '' }, 'add_overlay', { path: 'ant.s1p' })).res.error), 'no folder');
+  ok(/Cannot read/.test((await callWith(s, 'add_overlay', { path: 'missing.s1p' })).res.error), 'missing file');
+});
+
+fsx.rmSync(share, { recursive: true, force: true }); fsx.rmSync(outside, { recursive: true, force: true });
 await server.close();
 
 const total = passed + failures.length;

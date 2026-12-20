@@ -132,10 +132,10 @@
     if (r.ports === 1) return tr('one-port file');
     return tr('frequencies read in {0}', r.unit === 1 ? 'Hz' : r.unit === 1e3 ? 'kHz' : r.unit === 1e6 ? 'MHz' : 'GHz');
   };
-  const importDataText = (text, name) => {
-    const port = Number($('sel-port').value);
+  const importDataText = (text, name, opts = {}) => {
+    const port = opts.port === 1 || opts.port === 2 ? opts.port : Number($('sel-port').value);
     const r = io.readDataFile(text, name, { port });
-    const points = r.points;
+    const points = ops.decimate(r.points, opts.maxPoints);
     const note = dataNote(r, port);
     if (r.ports) state.device = r.device;
     state.selected = 0;

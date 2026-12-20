@@ -15,6 +15,7 @@ contextBridge.exposeInMainWorld('smithDesktop', {
   mcp: {
     get: () => ipcRenderer.invoke('mcp:get'),
     set: (patch) => ipcRenderer.invoke('mcp:set', patch),
+    chooseDir: () => ipcRenderer.invoke('mcp:choose-dir'),
     // handler(message) returns a promise of the result; a rejection is sent back as an error
     onRequest: (handler) => {
       ipcRenderer.on('mcp:request', (_event, reqId, message) => {

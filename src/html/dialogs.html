@@ -66,6 +66,8 @@
         <label class="check"><input type="checkbox" id="pf-mcp"> Turn on the MCP server (Claude Code, Codex, Antigravity can read the open projects)</label>
         <label class="check"><input type="checkbox" id="pf-mcp-write"> Allow agents to modify projects</label>
         <p class="info" id="mcp-status"></p>
+        <p class="info" id="mcp-dir-status"></p>
+        <div class="actions"><button type="button" class="btn sm" id="mcp-dir-pick">Browse…</button><button type="button" class="btn sm" id="mcp-dir-clear">Stop sharing</button></div>
         <div class="actions"><button type="button" class="btn sm" id="mcp-claude">Copy for Claude Code</button><button type="button" class="btn sm" id="mcp-codex">Copy for Codex</button><button type="button" class="btn sm" id="mcp-json">Copy JSON config</button></div>
         <p class="info">Local only: the server listens on 127.0.0.1 and asks for a token. An agent's change is one undo step (Ctrl+Z). Node.js must be installed for the agent to start the bridge.</p>
       </div>

@@ -2977,6 +2977,14 @@ test('ops: overlay fields are checked, style kept by the file', () => {
   deep(p.overlays[0].style, { width: 2, dash: 'dashed', markers: true }, 'style'); ok(!p.overlays[1].style, 'bad style dropped');
 });
 
+test('ops: decimate keeps the ends and spreads the points evenly', () => {
+  const pts = Array.from({ length: 101 }, (_, k) => ({ f: k }));
+  const d = ops.decimate(pts, 11);
+  same(d.length, 11, 'count'); same(d[0].f, 0, 'first'); same(d[10].f, 100, 'last'); same(d[5].f, 50, 'middle');
+  same(ops.decimate(pts, 500), pts, 'no change below the limit'); same(ops.decimate(pts, undefined), pts, 'no limit');
+  throws(() => ops.decimate(pts, 1), 'max_points');
+});
+
 const total = passed + failures.length;
 console.log(`\n${total} tests: ${passed} passed, ${failures.length} failed`);
 if (failures.length) {

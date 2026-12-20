@@ -42,7 +42,7 @@ Jede Änderung eines Agenten ist ein einziger Rückgängig-Schritt (`Strg+Z`).
 
 - Der Server hört nur auf `127.0.0.1`, mit einem zufälligen Port und einem Token, die sich bei jedem Start ändern. Sie
   werden in `~/.smith-chart/mcp.json` geschrieben, nur für Ihren Benutzer lesbar.
-- Ein Agent erhält nie einen Dateipfad: Die Exporte werden ihm zurückgegeben, ausserhalb des Projektordners wird nichts geschrieben.
+- Ein Agent erreicht standardmässig keine Datei. *Einstellungen → MCP-Server → Durchsuchen…* gibt einen einzigen Ordner frei: der `path` von `add_overlay` und `import_measurement` (S1P, S2P, CITI, CSV, mit `max_points` zum Ausdünnen) und die vom Agenten geschriebenen Dateien sind darauf beschränkt, Links aus dem Ordner heraus werden abgelehnt. Solange kein Ordner gewählt ist, wird keine Datei gelesen oder geschrieben.
 - Um die Anwendung von einem anderen Rechner oder von WSL aus zu erreichen, wenn sie unter Windows läuft,
   `SMITH_MCP_HOST`, `SMITH_MCP_PORT` und `SMITH_MCP_TOKEN` in der Umgebung der Bridge setzen. Der Server hört weiterhin nur auf dem lokalen
   Rechner: Von WSL aus funktioniert das nur mit gespiegeltem Netzwerk.

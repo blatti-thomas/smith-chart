@@ -42,7 +42,7 @@ Cada cambio de un agente es un único paso de deshacer (`Ctrl+Z`).
 
 - El servidor escucha solo en `127.0.0.1`, con un puerto aleatorio y un token que cambian en cada arranque. Se
   escriben en `~/.smith-chart/mcp.json`, legible solo por su usuario.
-- Un agente nunca recibe una ruta de archivo: las exportaciones se le devuelven, no se escribe nada fuera de la carpeta del proyecto.
+- Un agente no accede a ningún archivo por defecto. *Ajustes → Servidor MCP → Examinar…* comparte una sola carpeta: el `path` de `add_overlay` y `import_measurement` (S1P, S2P, CITI, CSV, con `max_points` para reducir los datos) y los archivos que escribe el agente quedan limitados a ella, se rechazan los enlaces que salen de ella. Mientras no se elija una carpeta, no se lee ni se escribe ningún archivo.
 - Para llegar a la aplicación desde otra máquina o desde WSL cuando la aplicación se ejecuta en Windows, definir
   `SMITH_MCP_HOST`, `SMITH_MCP_PORT` y `SMITH_MCP_TOKEN` en el entorno del puente. El servidor sigue escuchando solo en la máquina
   local: desde WSL solo funciona con la red en modo espejo.

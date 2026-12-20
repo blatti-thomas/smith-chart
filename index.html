@@ -797,6 +797,8 @@ body.dropping .chart-wrap, body.dropping #chart { outline: 2px dashed var(--mute
         <label class="check"><input type="checkbox" id="pf-mcp"> Turn on the MCP server (Claude Code, Codex, Antigravity can read the open projects)</label>
         <label class="check"><input type="checkbox" id="pf-mcp-write"> Allow agents to modify projects</label>
         <p class="info" id="mcp-status"></p>
+        <p class="info" id="mcp-dir-status"></p>
+        <div class="actions"><button type="button" class="btn sm" id="mcp-dir-pick">Browse…</button><button type="button" class="btn sm" id="mcp-dir-clear">Stop sharing</button></div>
         <div class="actions"><button type="button" class="btn sm" id="mcp-claude">Copy for Claude Code</button><button type="button" class="btn sm" id="mcp-codex">Copy for Codex</button><button type="button" class="btn sm" id="mcp-json">Copy JSON config</button></div>
         <p class="info">Local only: the server listens on 127.0.0.1 and asks for a token. An agent's change is one undo step (Ctrl+Z). Node.js must be installed for the agent to start the bridge.</p>
       </div>
@@ -3191,6 +3193,9 @@ SmithI18n.register('fr', {
   'Copy failed.': 'Échec de la copie.',
   'MCP server (AI agents)': 'Serveur MCP (agents IA)',
   'Turn on the MCP server (Claude Code, Codex, Antigravity can read the open projects)': 'Activer le serveur MCP (Claude Code, Codex, Antigravity peuvent lire les projets ouverts)',
+  'Folder shared with agents: {0}': 'Dossier partagé avec les agents : {0}',
+  'No folder shared with agents (they cannot read or write files).': 'Aucun dossier partagé avec les agents (ils ne peuvent ni lire ni écrire de fichier).',
+  'Stop sharing': 'Ne plus partager',
   'Allow agents to modify projects': 'Autoriser les agents à modifier les projets',
   'Copy for Claude Code': 'Copier pour Claude Code',
   'Copy for Codex': 'Copier pour Codex',
@@ -3247,6 +3252,9 @@ SmithI18n.register('de', {
   'Copy failed.': 'Kopieren fehlgeschlagen.',
   'MCP server (AI agents)': 'MCP-Server (KI-Agenten)',
   'Turn on the MCP server (Claude Code, Codex, Antigravity can read the open projects)': 'MCP-Server aktivieren (Claude Code, Codex, Antigravity können die offenen Projekte lesen)',
+  'Folder shared with agents: {0}': 'Mit Agenten geteilter Ordner: {0}',
+  'No folder shared with agents (they cannot read or write files).': 'Kein Ordner mit Agenten geteilt (sie können keine Dateien lesen oder schreiben).',
+  'Stop sharing': 'Nicht mehr teilen',
   'Allow agents to modify projects': 'Agenten dürfen Projekte ändern',
   'Copy for Claude Code': 'Für Claude Code kopieren',
   'Copy for Codex': 'Für Codex kopieren',
@@ -3303,6 +3311,9 @@ SmithI18n.register('it', {
   'Copy failed.': 'Copia non riuscita.',
   'MCP server (AI agents)': 'Server MCP (agenti IA)',
   'Turn on the MCP server (Claude Code, Codex, Antigravity can read the open projects)': 'Attiva il server MCP (Claude Code, Codex, Antigravity possono leggere i progetti aperti)',
+  'Folder shared with agents: {0}': 'Cartella condivisa con gli agenti: {0}',
+  'No folder shared with agents (they cannot read or write files).': 'Nessuna cartella condivisa con gli agenti (non possono leggere né scrivere file).',
+  'Stop sharing': 'Smetti di condividere',
   'Allow agents to modify projects': 'Consenti agli agenti di modificare i progetti',
   'Copy for Claude Code': 'Copia per Claude Code',
   'Copy for Codex': 'Copia per Codex',
@@ -3359,6 +3370,9 @@ SmithI18n.register('es', {
   'Copy failed.': 'Error al copiar.',
   'MCP server (AI agents)': 'Servidor MCP (agentes de IA)',
   'Turn on the MCP server (Claude Code, Codex, Antigravity can read the open projects)': 'Activar el servidor MCP (Claude Code, Codex, Antigravity pueden leer los proyectos abiertos)',
+  'Folder shared with agents: {0}': 'Carpeta compartida con los agentes: {0}',
+  'No folder shared with agents (they cannot read or write files).': 'Ninguna carpeta compartida con los agentes (no pueden leer ni escribir archivos).',
+  'Stop sharing': 'Dejar de compartir',
   'Allow agents to modify projects': 'Permitir que los agentes modifiquen los proyectos',
   'Copy for Claude Code': 'Copiar para Claude Code',
   'Copy for Codex': 'Copiar para Codex',
@@ -6238,6 +6252,17 @@ const SmithCore = (() => {
     throw new Error('collection must be dps, markers, fmarks, circles.vswr, circles.gamma, circles.q, bands, sweep or amp.');
   };
 
+  /** At most `max` points of a list, evenly spread by index, the first and the last kept. */
+  const decimate = (points, max) => {
+    if (max === undefined || max === null) return points;
+    if (!Number.isInteger(max) || max < 2) throw new Error('max_points must be an integer, 2 at least.');
+    const n = points.length;
+    if (n <= max) return points;
+    const out = [];
+    for (let k = 0; k < max; k += 1) out.push(points[Math.round(k * (n - 1) / (max - 1))]);
+    return out;
+  };
+
   /** Fields of an overlay (comparison trace) that an agent may change:
    *  name (or label), color "#rrggbb", hidden, ref, style { width (0.4 to 4), dash "solid"|"dashed"|"dotted", markers (bool) }. */
   const overlayFields = (values) => {
@@ -6277,7 +6302,7 @@ const SmithCore = (() => {
     match: { synthesize, assess, character, throughLine, stubLength },
     eseries: { values: (name) => E_SERIES[name], snap: snapValue, detent, snapElements },
     amp: { figures: ampFigures, stabilityCircle, gainCircle, noiseCircle, noiseFigure, conjugateMatch, powerGains, deviceAt, table: ampTable },
-    ops: { elementFields, describeElementFields, moveElementTo, reorderElements, duplicateElement, editCollection, overlayFields },
+    ops: { elementFields, describeElementFields, moveElementTo, reorderElements, duplicateElement, editCollection, overlayFields, decimate },
     io: { stringify, parse: parseJson, parseTouchstone, parseCiti, terminated, touchstoneToTable, parseImpedanceTable, readDataFile, toCir, toCkt, circlesCsv, normalizeProject, normalizePrefs, PANELS, PLOT_FORMATS, exportProject, importProject, encodeLink, decodeLink, checkProjectName, NAME_MAX, RECENT_MAX, crc32, zip },
   };
 })();
@@ -8941,10 +8966,10 @@ const SmithChart = (() => {
     if (r.ports === 1) return tr('one-port file');
     return tr('frequencies read in {0}', r.unit === 1 ? 'Hz' : r.unit === 1e3 ? 'kHz' : r.unit === 1e6 ? 'MHz' : 'GHz');
   };
-  const importDataText = (text, name) => {
-    const port = Number($('sel-port').value);
+  const importDataText = (text, name, opts = {}) => {
+    const port = opts.port === 1 || opts.port === 2 ? opts.port : Number($('sel-port').value);
     const r = io.readDataFile(text, name, { port });
-    const points = r.points;
+    const points = ops.decimate(r.points, opts.maxPoints);
     const note = dataNote(r, port);
     if (r.ports) state.device = r.device;
     state.selected = 0;
@@ -9056,7 +9081,7 @@ const SmithChart = (() => {
     if (list.length >= net.MAX_OVERLAYS) throw new Error(tr('At most {0} comparison traces: remove one first.', net.MAX_OVERLAYS));
     const port = opts.port === 1 || opts.port === 2 ? opts.port : Number($('sel-port').value);
     const r = io.readDataFile(text, name, { port });
-    const points = r.points;
+    const points = ops.decimate(r.points, opts.maxPoints);
     const used = list.map((o) => o.color);
     const color = opts.color || net.OVERLAY_COLORS.find((c) => !used.includes(c)) || net.OVERLAY_COLORS[list.length % net.OVERLAY_COLORS.length];
     const label = typeof opts.label === 'string' && opts.label.trim() ? opts.label.trim().slice(0, 60) : String(name).replace(/\.[^.]*$/, '').slice(0, 60);
@@ -10644,12 +10669,23 @@ const SmithChart = (() => {
     },
     {
       name: 'import_measurement', write: true, covers: ['f-import'],
-      description: 'Uses a measurement as the load: the text of a Touchstone file (.s1p, .s2p), a CITI file or an impedance table (CSV). name is the file name, which tells the format apart.',
-      inputSchema: { type: 'object', properties: { text: { type: 'string' }, name: { type: 'string', description: 'File name with its extension, e.g. antenna.s1p' } }, required: ['text', 'name'], additionalProperties: false },
+      description: 'Uses a measurement as the load (a table of impedances): a Touchstone file (.s1p, .s2p), a CITI file or an impedance table (CSV), given as text or as a path in the shared folder. name is the file name, which tells the format apart.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          text: { type: 'string', description: 'The content of the file. Or give path.' },
+          path: { type: 'string', description: 'A file in the folder the user shares with agents (settings, MCP): relative to it, or absolute inside it. Replaces text; name defaults to the file name.' },
+          name: { type: 'string', description: 'File name with its extension, e.g. antenna.s1p' },
+          port: { type: 'integer', enum: [1, 2], description: 'Port of a two-port file (S11 or S22), the other one closed on its reference impedance. Default 1.' },
+          max_points: { type: 'integer', minimum: 2, description: 'Keep at most this many points, evenly spread, the ends kept.' },
+          verbose: MCP_VERBOSE,
+        },
+        additionalProperties: false,
+      },
       run: (args) => {
-        if (typeof args.text !== 'string' || typeof args.name !== 'string') throw new Error('text and name must be strings.');
-        importDataText(args.text, args.name.slice(0, 200));
-        return mcpResults(false);
+        if (typeof args.text !== 'string' || typeof args.name !== 'string') throw new Error('Give text and name, or path.');
+        importDataText(args.text, args.name.slice(0, 200), { port: args.port === 2 ? 2 : args.port === 1 ? 1 : undefined, maxPoints: args.max_points });
+        return mcpDone(args, { points: state.project.load.kind === 'table' ? state.project.load.points.length : 0 });
       },
     },
     {
@@ -10658,8 +10694,10 @@ const SmithChart = (() => {
       inputSchema: {
         type: 'object',
         properties: {
-          text: { type: 'string' },
-          name: { type: 'string', description: 'File name with its extension, e.g. measured.s1p' },
+          text: { type: 'string', description: 'The content of the file. Or give path.' },
+          path: { type: 'string', description: 'A file in the folder the user shares with agents (settings, MCP): relative to it, or absolute inside it. Replaces text; name defaults to the file name.' },
+          name: { type: 'string', description: 'File name with its extension, e.g. measured.s1p (tells the format apart)' },
+          max_points: { type: 'integer', minimum: 2, description: 'Keep at most this many points, evenly spread, the ends kept.' },
           port: { type: 'integer', enum: [1, 2], description: 'Port of a two-port file (S11 or S22), the other one closed on its reference impedance. Default 1.' },
           ref: { type: 'boolean', description: 'Take the gaps of the other overlays to this one instead of the network input.' },
           label: { type: 'string', description: 'Name shown in the legends (default: the file name without its extension).' },
@@ -10667,13 +10705,12 @@ const SmithChart = (() => {
           style: { ...MCP_OBJ, description: '{ width: 0.4 to 4, dash: "solid"|"dashed"|"dotted", markers: boolean }' },
           verbose: MCP_VERBOSE,
         },
-        required: ['text', 'name'],
         additionalProperties: false,
       },
       run: (args) => {
-        if (typeof args.text !== 'string' || typeof args.name !== 'string') throw new Error('text and name must be strings.');
+        if (typeof args.text !== 'string' || typeof args.name !== 'string') throw new Error('Give text and name, or path.');
         const extra = ops.overlayFields({ ...(args.color !== undefined ? { color: args.color } : {}), ...(args.style !== undefined ? { style: args.style } : {}) });
-        const k = addOverlayText(args.text, args.name.slice(0, 200), { port: args.port === 2 ? 2 : 1, ref: args.ref === true, label: args.label, color: extra.color, style: extra.style });
+        const k = addOverlayText(args.text, args.name.slice(0, 200), { port: args.port === 2 ? 2 : 1, maxPoints: args.max_points, ref: args.ref === true, label: args.label, color: extra.color, style: extra.style });
         return mcpDone(args, { overlay: k, name: overlayName(k) });
       },
     },
@@ -10755,6 +10792,9 @@ const SmithChart = (() => {
       $('pf-mcp').checked = s.enabled;
       $('pf-mcp-write').checked = s.allowWrite;
       $('pf-mcp-write').disabled = !s.enabled;
+      $('mcp-dir-status').textContent = s.allowedDir ? tr('Folder shared with agents: {0}', s.allowedDir) : tr('No folder shared with agents (they cannot read or write files).');
+      $('mcp-dir-pick').disabled = !s.enabled;
+      $('mcp-dir-clear').disabled = !s.enabled || !s.allowedDir;
       for (const id of ['mcp-claude', 'mcp-codex', 'mcp-json']) $(id).disabled = !s.running;
       $('mcp-status').textContent = s.running ? tr('MCP server listening on 127.0.0.1:{0}.', s.port) : tr('MCP server off.');
     };
@@ -10765,6 +10805,11 @@ const SmithChart = (() => {
       if (s && s.error) say(s.error, true);
     };
     $('pf-mcp').addEventListener('change', (ev) => setMcp({ enabled: ev.target.checked }));
+    $('mcp-dir-pick').addEventListener('click', async () => {
+      const dir = await desktop.mcp.chooseDir();
+      if (dir) setMcp({ allowedDir: dir });
+    });
+    $('mcp-dir-clear').addEventListener('click', () => setMcp({ allowedDir: '' }));
     $('pf-mcp-write').addEventListener('change', (ev) => setMcp({ allowWrite: ev.target.checked }));
     for (const [id, key] of [['mcp-claude', 'claude'], ['mcp-codex', 'codex'], ['mcp-json', 'json']]) {
       $(id).addEventListener('click', async () => {

@@ -278,6 +278,17 @@
     throw new Error('collection must be dps, markers, fmarks, circles.vswr, circles.gamma, circles.q, bands, sweep or amp.');
   };
 
+  /** At most `max` points of a list, evenly spread by index, the first and the last kept. */
+  const decimate = (points, max) => {
+    if (max === undefined || max === null) return points;
+    if (!Number.isInteger(max) || max < 2) throw new Error('max_points must be an integer, 2 at least.');
+    const n = points.length;
+    if (n <= max) return points;
+    const out = [];
+    for (let k = 0; k < max; k += 1) out.push(points[Math.round(k * (n - 1) / (max - 1))]);
+    return out;
+  };
+
   /** Fields of an overlay (comparison trace) that an agent may change:
    *  name (or label), color "#rrggbb", hidden, ref, style { width (0.4 to 4), dash "solid"|"dashed"|"dotted", markers (bool) }. */
   const overlayFields = (values) => {

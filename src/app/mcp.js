@@ -248,12 +248,23 @@
     },
     {
       name: 'import_measurement', write: true, covers: ['f-import'],
-      description: 'Uses a measurement as the load: the text of a Touchstone file (.s1p, .s2p), a CITI file or an impedance table (CSV). name is the file name, which tells the format apart.',
-      inputSchema: { type: 'object', properties: { text: { type: 'string' }, name: { type: 'string', description: 'File name with its extension, e.g. antenna.s1p' } }, required: ['text', 'name'], additionalProperties: false },
+      description: 'Uses a measurement as the load (a table of impedances): a Touchstone file (.s1p, .s2p), a CITI file or an impedance table (CSV), given as text or as a path in the shared folder. name is the file name, which tells the format apart.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          text: { type: 'string', description: 'The content of the file. Or give path.' },
+          path: { type: 'string', description: 'A file in the folder the user shares with agents (settings, MCP): relative to it, or absolute inside it. Replaces text; name defaults to the file name.' },
+          name: { type: 'string', description: 'File name with its extension, e.g. antenna.s1p' },
+          port: { type: 'integer', enum: [1, 2], description: 'Port of a two-port file (S11 or S22), the other one closed on its reference impedance. Default 1.' },
+          max_points: { type: 'integer', minimum: 2, description: 'Keep at most this many points, evenly spread, the ends kept.' },
+          verbose: MCP_VERBOSE,
+        },
+        additionalProperties: false,
+      },
       run: (args) => {
-        if (typeof args.text !== 'string' || typeof args.name !== 'string') throw new Error('text and name must be strings.');
-        importDataText(args.text, args.name.slice(0, 200));
-        return mcpResults(false);
+        if (typeof args.text !== 'string' || typeof args.name !== 'string') throw new Error('Give text and name, or path.');
+        importDataText(args.text, args.name.slice(0, 200), { port: args.port === 2 ? 2 : args.port === 1 ? 1 : undefined, maxPoints: args.max_points });
+        return mcpDone(args, { points: state.project.load.kind === 'table' ? state.project.load.points.length : 0 });
       },
     },
     {
@@ -262,8 +273,10 @@
       inputSchema: {
         type: 'object',
         properties: {
-          text: { type: 'string' },
-          name: { type: 'string', description: 'File name with its extension, e.g. measured.s1p' },
+          text: { type: 'string', description: 'The content of the file. Or give path.' },
+          path: { type: 'string', description: 'A file in the folder the user shares with agents (settings, MCP): relative to it, or absolute inside it. Replaces text; name defaults to the file name.' },
+          name: { type: 'string', description: 'File name with its extension, e.g. measured.s1p (tells the format apart)' },
+          max_points: { type: 'integer', minimum: 2, description: 'Keep at most this many points, evenly spread, the ends kept.' },
           port: { type: 'integer', enum: [1, 2], description: 'Port of a two-port file (S11 or S22), the other one closed on its reference impedance. Default 1.' },
           ref: { type: 'boolean', description: 'Take the gaps of the other overlays to this one instead of the network input.' },
           label: { type: 'string', description: 'Name shown in the legends (default: the file name without its extension).' },
@@ -271,13 +284,12 @@
           style: { ...MCP_OBJ, description: '{ width: 0.4 to 4, dash: "solid"|"dashed"|"dotted", markers: boolean }' },
           verbose: MCP_VERBOSE,
         },
-        required: ['text', 'name'],
         additionalProperties: false,
       },
       run: (args) => {
-        if (typeof args.text !== 'string' || typeof args.name !== 'string') throw new Error('text and name must be strings.');
+        if (typeof args.text !== 'string' || typeof args.name !== 'string') throw new Error('Give text and name, or path.');
         const extra = ops.overlayFields({ ...(args.color !== undefined ? { color: args.color } : {}), ...(args.style !== undefined ? { style: args.style } : {}) });
-        const k = addOverlayText(args.text, args.name.slice(0, 200), { port: args.port === 2 ? 2 : 1, ref: args.ref === true, label: args.label, color: extra.color, style: extra.style });
+        const k = addOverlayText(args.text, args.name.slice(0, 200), { port: args.port === 2 ? 2 : 1, maxPoints: args.max_points, ref: args.ref === true, label: args.label, color: extra.color, style: extra.style });
         return mcpDone(args, { overlay: k, name: overlayName(k) });
       },
     },
@@ -359,6 +371,9 @@
       $('pf-mcp').checked = s.enabled;
       $('pf-mcp-write').checked = s.allowWrite;
       $('pf-mcp-write').disabled = !s.enabled;
+      $('mcp-dir-status').textContent = s.allowedDir ? tr('Folder shared with agents: {0}', s.allowedDir) : tr('No folder shared with agents (they cannot read or write files).');
+      $('mcp-dir-pick').disabled = !s.enabled;
+      $('mcp-dir-clear').disabled = !s.enabled || !s.allowedDir;
       for (const id of ['mcp-claude', 'mcp-codex', 'mcp-json']) $(id).disabled = !s.running;
       $('mcp-status').textContent = s.running ? tr('MCP server listening on 127.0.0.1:{0}.', s.port) : tr('MCP server off.');
     };
@@ -369,6 +384,11 @@
       if (s && s.error) say(s.error, true);
     };
     $('pf-mcp').addEventListener('change', (ev) => setMcp({ enabled: ev.target.checked }));
+    $('mcp-dir-pick').addEventListener('click', async () => {
+      const dir = await desktop.mcp.chooseDir();
+      if (dir) setMcp({ allowedDir: dir });
+    });
+    $('mcp-dir-clear').addEventListener('click', () => setMcp({ allowedDir: '' }));
     $('pf-mcp-write').addEventListener('change', (ev) => setMcp({ allowWrite: ev.target.checked }));
     for (const [id, key] of [['mcp-claude', 'claude'], ['mcp-codex', 'codex'], ['mcp-json', 'json']]) {
       $(id).addEventListener('click', async () => {
