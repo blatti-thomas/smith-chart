@@ -77,7 +77,18 @@
     return tr('Tabulated load ({0} points)', load.points.length);
   };
   /** Node 0 is the active data point (the load), named after its place in the list. */
-  const nodeName = (i) => (i === 0 ? `DP${state.project.dp + 1}` : `TP${i + 1}`);
+  const nodeName = (i) => {
+    const p = state.project;
+    if (i === 0) return dpName(p.dp);
+    const el = p.elements[i - 1];
+    return (el && el.label) || `TP${i + 1}`;
+  };
+  /** Names given by the user (label), else the default ones. */
+  const dpName = (k) => (state.project.dps[k] && state.project.dps[k].label) || `DP${k + 1}`;
+  const markName = (k) => ((state.project.fmarkLabels && state.project.fmarkLabels[k]) || `M${k + 1}`);
+  const overlayName = (k) => ((state.project.overlays[k] && state.project.overlays[k].name) || `T${k + 1}`);
+  const ringName = (kind, v, fallback) => ((state.project.circles.names && state.project.circles.names[`${kind}:${v}`]) || fallback);
+  const bandName = (k) => ((state.project.bands.list[k] && state.project.bands.list[k].label) || `B${k + 1}`);
 
   /* --- Empty project ---------------------------------------------------------------------- */
 

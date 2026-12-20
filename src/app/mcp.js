@@ -20,9 +20,13 @@
     'Any element may carry off: true (bypassed) and opt: true (tuned by optimize).',
     'sweep: { on, start, stop, points, scale: "lin"|"log" }. bands: { on, rlGoal, list: [{ start, stop }] } (return-loss goal in dB).',
     'circles: { vswr: [..], gamma: [..], q: [..] }. fmarks: frequencies of the markers, Hz.',
-    'overlays: comparison traces drawn over the chart and the plots, the load is not changed (at most 4):',
+    'overlays: comparison traces drawn over the chart and the plots, the load is not changed (at most 16):',
     '  [{ name, points: [{ f, z }], color: "#rrggbb", hidden?: true, ref?: true }]. Their gaps are taken to the overlay',
     '  with ref: true, else to the input of the network; get_results returns them in "comparison".',
+    'Names: every item may carry an optional label (60 characters), shown on the chart, the plots, the tables and the exports:',
+    '  elements and dps entries { ..., label } (an element label names the point after it, TP2 by default; dps[k].label names DPk+1),',
+    '  bands.list[k].label, fmarkLabels: [..] (same order as fmarks, M1.. by default), circles.names: { "vswr:2": "spec" }',
+    '  (key = kind:value), markers[k].label, overlays[k].name (T1.. by default; "label" is accepted as an alias on input).',
     'Values the application cannot read are dropped or corrected.',
   ].join('\n');
   const mcpNumber = (v) => (typeof v === 'number' && !Number.isFinite(v) ? String(v) : v);

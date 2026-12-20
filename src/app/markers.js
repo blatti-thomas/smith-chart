@@ -24,7 +24,7 @@
     const shape = `${list.length} ${SmithI18n.lang}`;
     if (shape !== marksShape || !box.firstChild) {
       marksShape = shape;
-      box.innerHTML = list.map((_, k) => `<div class="row band-row"><label for="mk-f-${k}">M${k + 1}</label><input class="vf" id="mk-f-${k}" autocomplete="off" spellcheck="false">`
+      box.innerHTML = list.map((_, k) => `<div class="row band-row"><label for="mk-f-${k}">${esc(markName(k))}</label><input class="vf" id="mk-f-${k}" autocomplete="off" spellcheck="false">`
           + `<button type="button" class="btn sm" data-dip="${k}" title="${esc(tr('Move to the nearest dip of the sweep'))}">${tr('Dip')}</button>`
           + `<button type="button" class="btn sm" data-del="${k}" aria-label="${esc(tr('Remove marker {0}', k + 1))}">×</button></div>`).join('')
         + '<div id="marks-table"></div>'
@@ -40,7 +40,7 @@
     $('marks-table').innerHTML = list.length ? `<table class="bands-table"><thead><tr><th></th><th class="num">Z (Ω)</th><th class="num">RL</th><th class="num">VSWR</th></tr></thead><tbody>`
       + list.map((f, k) => {
         const m = net.inputAt(state.project, f);
-        return `<tr data-mark="${k}" class="${isMarkActive(state.project, k) ? 'active' : ''}"><td><button type="button" class="btn sm" aria-pressed="${isMarkActive(state.project, k)}">M${k + 1}</button></td><td class="num">${esc(eng.formatCx(m.z, 3))}</td><td class="num">${esc(fmtRl(m.rl))}</td><td class="num">${esc(fmtVswr(m.vswr))}</td></tr>`;
+        return `<tr data-mark="${k}" class="${isMarkActive(state.project, k) ? 'active' : ''}"><td><button type="button" class="btn sm" aria-pressed="${isMarkActive(state.project, k)}">${esc(markName(k))}</button></td><td class="num">${esc(eng.formatCx(m.z, 3))}</td><td class="num">${esc(fmtRl(m.rl))}</td><td class="num">${esc(fmtVswr(m.vswr))}</td></tr>`;
       }).join('') + '</tbody></table>' : '';
   };
   $('marks-box').addEventListener('input', (ev) => { if (ev.target.classList.contains('vf')) ev.target.dataset.dirty = '1'; });
@@ -59,7 +59,7 @@
     const t = ev.target.closest('button');
     if (!t) return;
     if (t.id === 'mk-add') addMark(state.project.f0);
-    else if (t.dataset.del != null) change((p) => { p.fmarks.splice(Number(t.dataset.del), 1); });
+    else if (t.dataset.del != null) change((p) => { const at = Number(t.dataset.del); p.fmarks.splice(at, 1); if (p.fmarkLabels) { p.fmarkLabels.splice(at, 1); if (!p.fmarkLabels.some(Boolean)) delete p.fmarkLabels; } });
     else if (t.dataset.dip != null) {
       const k = Number(t.dataset.dip);
       if (!model.sweep) { say(tr('Turn on the frequency sweep first.'), true); return; }

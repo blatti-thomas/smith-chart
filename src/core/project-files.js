@@ -3,6 +3,8 @@
   const posNum = (v, fallback) => (typeof v === 'number' && v > 0 && Number.isFinite(v) ? v : fallback);
   const anyNum = (v, fallback) => (typeof v === 'number' && !Number.isNaN(v) ? v : fallback);
   const cxOf = (z, fallback) => (z && typeof z === 'object' && typeof z.re === 'number' && typeof z.im === 'number' && !hasNaN(z) ? { re: z.re, im: z.im } : fallback);
+  /** Optional display name: trimmed text of at most 60 characters, '' when absent. */
+  const labelOf = (v) => (typeof v === 'string' ? v.trim().slice(0, 60) : '');
   const part = (v) => (typeof v === 'number' && v >= 0 && !Number.isNaN(v) ? v : null);
   const lineFields = (e) => ({
     zc: posNum(e.zc, 50), deg: typeof e.deg === 'number' && e.deg >= 0 && Number.isFinite(e.deg) ? e.deg : 45, fref: posNum(e.fref, 1e9),
@@ -30,6 +32,7 @@
       default: return null;
     }
     if (e.off) out.off = true;
+    if (labelOf(e.label)) out.label = labelOf(e.label);
     if (e.opt === true) out.opt = true;
     const lim = cleanLimit(e.lim);
     if (lim.min !== null || lim.max !== null) out.lim = lim;
@@ -69,7 +72,7 @@
     return kept.map(({ o, points }, k) => {
       const own = used[k] || OVERLAY_COLORS.find((c) => !used.includes(c)) || OVERLAY_COLORS[k % OVERLAY_COLORS.length];
       used[k] = own;
-      const out = { name: typeof o.name === 'string' ? o.name.slice(0, 60) : '', points, color: own };
+      const out = { name: typeof o.name === 'string' ? o.name.slice(0, 60) : labelOf(o.label), points, color: own };
       if (o.hidden === true) out.hidden = true;
       if (o.ref === true && !ref) { out.ref = true; ref = true; }
       return out;
@@ -79,9 +82,22 @@
   const cleanBands = (b) => {
     const src = b && typeof b === 'object' ? b : {};
     const list = (Array.isArray(src.list) ? src.list.slice(0, 8) : [])
-      .map((x) => (x && posNum(x.start, 0) && posNum(x.stop, 0) ? { start: Math.min(x.start, x.stop), stop: Math.max(x.start, x.stop), ...bandStyle(x) } : null))
+      .map((x) => (x && posNum(x.start, 0) && posNum(x.stop, 0) ? { start: Math.min(x.start, x.stop), stop: Math.max(x.start, x.stop), ...bandStyle(x), ...(labelOf(x.label) ? { label: labelOf(x.label) } : {}) } : null))
       .filter(Boolean);
     return { on: Boolean(src.on) && list.length > 0, rlGoal: posNum(src.rlGoal, 10), list };
+  };
+  /** Names of circles: { "vswr:2": "spec" }, only for circles that exist. */
+  const cleanCircleNames = (raw, circles) => {
+    const out = {};
+    if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
+      for (const kind of ['vswr', 'gamma', 'q']) {
+        for (const v of circles[kind]) {
+          const name = labelOf(raw[`${kind}:${v}`]);
+          if (name) out[`${kind}:${v}`] = name;
+        }
+      }
+    }
+    return out;
   };
   const numberList = (list, ok) => (Array.isArray(list) ? list.filter((v) => typeof v === 'number' && Number.isFinite(v) && ok(v)).slice(0, 24) : []);
 
@@ -236,7 +252,10 @@
     const start = posNum(sw.start, f0 / 2);
     const stop = posNum(sw.stop, f0 * 2);
     // data points: invalid entries dropped; the active index follows its entry
-    const rawDps = (Array.isArray(src.dps) ? src.dps.slice(0, MAX_DPS) : []).map((z) => cxOf(z, null));
+    const rawDps = (Array.isArray(src.dps) ? src.dps.slice(0, MAX_DPS) : []).map((z) => {
+      const c = cxOf(z, null);
+      return c && labelOf(z.label) ? { ...c, label: labelOf(z.label) } : c;
+    });
     const dp = Number.isInteger(src.dp) && src.dp >= 0 && src.dp < rawDps.length && rawDps[src.dp]
       ? rawDps.slice(0, src.dp).filter(Boolean).length : -1;
     const text = (v, max) => (typeof v === 'string' ? v.slice(0, max) : '');
@@ -267,6 +286,14 @@
       fmarks: numberList(src.fmarks, (v) => v > 0).slice(0, MAX_MARKS),
       overlays: cleanOverlays(src.overlays),
     };
+    const circleNames = cleanCircleNames(src.circles && src.circles.names, out.circles);
+    if (Object.keys(circleNames).length) out.circles.names = circleNames;
+    const fmLabels = (Array.isArray(src.fmarkLabels) ? src.fmarkLabels : []);
+    // frequency markers: the labels follow the markers kept (invalid ones are dropped from the list, so only a clean list is paired)
+    if (Array.isArray(src.fmarks) && src.fmarks.length === out.fmarks.length) {
+      const labels = out.fmarks.map((_, k) => labelOf(fmLabels[k]));
+      if (labels.some(Boolean)) out.fmarkLabels = labels;
+    }
     return syncDataPoints(out);
   };
 

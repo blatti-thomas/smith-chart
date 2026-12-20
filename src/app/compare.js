@@ -44,7 +44,7 @@
     const shape = `${list.length} ${SmithI18n.lang}`;
     if (shape !== compareShape || !box.firstChild) {
       compareShape = shape;
-      box.innerHTML = list.map((_, k) => `<div class="row band-row"><label for="ov-name-${k}" id="ov-tag-${k}">T${k + 1}</label><input class="vf" id="ov-name-${k}" autocomplete="off" spellcheck="false" aria-label="${esc(tr('Name of trace {0}', k + 1))}">`
+      box.innerHTML = list.map((_, k) => `<div class="row band-row"><label for="ov-name-${k}" id="ov-tag-${k}">${esc(overlayName(k))}</label><input class="vf" id="ov-name-${k}" autocomplete="off" spellcheck="false" aria-label="${esc(tr('Name of trace {0}', k + 1))}">`
           + `<button type="button" class="btn sm" data-del="${k}" aria-label="${esc(tr('Remove trace {0}', k + 1))}">×</button></div>`
           + `<div class="row band-row band-style"><label></label><input type="color" id="ov-color-${k}" data-k="${k}" aria-label="${esc(tr('Color of trace {0}', k + 1))}">`
           + `<button type="button" class="btn sm" data-show="${k}" title="${esc(tr('Shown'))}" aria-label="${esc(tr('Shown'))}">${ICON_EYE}</button>`
@@ -67,14 +67,14 @@
     const report = model.overlays ? model.overlays.report : [];
     if (!report.length) { table.innerHTML = ''; return; }
     const ref = model.overlays.ref;
-    const refName = ref >= 0 ? `T${ref + 1}${list[ref].name ? ` (${list[ref].name})` : ''}` : tr('input of the network');
+    const refName = ref >= 0 ? overlayName(ref) : tr('input of the network');
     const cells = (d) => (d ? `<td class="num">${esc(fmtGap.gamma(d.dGamma))}</td><td class="num">${esc(fmtGap.db(d.dDb))}</td><td class="num">${esc(fmtGap.phase(d.dPhase))}</td>`
       : `<td class="num empty" colspan="3">${esc(tr('outside the range'))}</td>`);
     const rows = report.map((r) => {
       const o = list[r.index];
-      const tag = `<td style="color:${o.color}"><b>T${r.index + 1}</b></td>`;
+      const tag = `<td style="color:${o.color}"><b>${esc(overlayName(r.index))}</b></td>`;
       let out = `<tr>${tag}<td>f₀</td>${cells(r.f0)}</tr>`;
-      r.marks.forEach((d, j) => { if (!isMarkActive(p, j)) out += `<tr><td></td><td>M${j + 1}</td>${cells(d)}</tr>`; });
+      r.marks.forEach((d, j) => { if (!isMarkActive(p, j)) out += `<tr><td></td><td>${esc(markName(j))}</td>${cells(d)}</tr>`; });
       const all = r.overall;
       out += all
         ? `<tr><td></td><td>${esc(tr('max'))}</td><td class="num">${esc(fmtGap.gamma(all.maxGamma))}</td><td class="num">${esc(fmtGap.db(all.maxDb))}</td><td class="num">${esc(fmtGap.phase(all.maxPhase))}</td></tr>`

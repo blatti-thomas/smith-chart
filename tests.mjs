@@ -2788,7 +2788,31 @@ test('report: the network is the reference unless a shown trace is marked ref; h
   same(net.overlayReport(narrow)[0].overall.count, 10, 'shared range only');
 });
 
-test('project: overlays checked (at most 4, valid points, one colour each, one ref), kept by the file and the link', () => {
+test('project: labels are kept, trimmed and dropped when invalid; old projects are unchanged', () => {
+  const raw = {
+    ...project(50, 1e9, c(50)),
+    dps: [{ re: 50, im: 0, label: '  Antenna ' }, { re: 10, im: 5 }], dp: 0,
+    elements: [{ kind: 'C', conn: 'shunt', value: 1e-12, label: 'Cmatch' }, { kind: 'L', conn: 'series', value: 1e-9, label: 42 }],
+    circles: { vswr: [2, 3], gamma: [], q: [], names: { 'vswr:2': 'spec', 'vswr:9': 'ghost' } },
+    fmarks: [1e9, 2e9], fmarkLabels: ['low', 7],
+    bands: { on: true, rlGoal: 10, list: [{ start: 9e8, stop: 1e9, label: 'ISM' }] },
+    overlays: [{ label: 'meas', points: [{ f: 1e9, z: c(50) }] }],
+  };
+  const p = io.normalizeProject(raw);
+  same(p.dps[0].label, 'Antenna', 'dp label');
+  same(p.dps[1].label, undefined, 'dp without label');
+  same(p.elements[0].label, 'Cmatch', 'element label');
+  same(p.elements[1].label, undefined, 'non-string label dropped');
+  same(JSON.stringify(p.circles.names), '{"vswr:2":"spec"}', 'circle names only for existing circles');
+  same(p.fmarkLabels.join('|'), 'low|', 'fmark labels');
+  same(p.bands.list[0].label, 'ISM', 'band label');
+  same(p.overlays[0].name, 'meas', 'overlay label becomes its name');
+  const old = io.normalizeProject(project(50, 1e9, c(50)));
+  ok(!('fmarkLabels' in old) && !('names' in old.circles), 'no label field on a project without labels');
+  same(io.normalizeProject(io.parse(io.stringify(p))).elements[0].label, 'Cmatch', 'round trip');
+});
+
+test('project: overlays checked (at most 16, valid points, one colour each, one ref), kept by the file and the link', () => {
   const pts = [{ f: 2e9, z: c(50, 1) }, { f: -1, z: c(1) }, { f: 1e9, z: { re: NaN, im: 0 } }, { f: 1.5e9, z: c(20, -3) }];
   const raw = {
     ...project(50, 1e9, c(50)),
@@ -2803,13 +2827,13 @@ test('project: overlays checked (at most 4, valid points, one colour each, one r
     ],
   };
   const p = io.normalizeProject(raw);
-  same(p.overlays.length, 4, 'count');
-  same(p.overlays.map((o) => o.name.length).join(), '1,1,1,60', 'names');
+  same(p.overlays.length, 5, 'count');
+  same(p.overlays.map((o) => o.name.length).join(), '1,1,1,60,1', 'names');
   same(p.overlays[0].points.length, 2, 'invalid points dropped');
   same(p.overlays[0].points[0].f, 1.5e9, 'sorted');
   same(p.overlays[0].color, '#8e44ad', 'colour kept');
   const colors = p.overlays.map((o) => o.color);
-  same(new Set(colors).size, 4, `distinct colours ${colors}`);
+  same(new Set(colors).size, 5, `distinct colours ${colors}`);
   ok(colors.every((x) => /^#[0-9a-f]{6}$/.test(x)), 'valid colours');
   same(p.overlays.filter((o) => o.ref).length, 1, 'one ref');
   same(p.overlays[1].hidden, true, 'hidden kept');

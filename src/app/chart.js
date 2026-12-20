@@ -103,18 +103,18 @@
     for (const s of p.circles.vswr) {
       const c = rf.vswrCircle(s);
       const top = CR.toPx(v, K.make(0, c.rad));
-      rings += `<path class="ring" d="${CR.circleD(v, c)}"/><text class="ring-label" x="${top.x.toFixed(1)}" y="${(top.y - 5).toFixed(1)}" text-anchor="middle">VSWR ${esc(sig(s))}</text>`;
+      rings += `<path class="ring" d="${CR.circleD(v, c)}"/><text class="ring-label" x="${top.x.toFixed(1)}" y="${(top.y - 5).toFixed(1)}" text-anchor="middle">${esc(ringName('vswr', s, `VSWR ${sig(s)}`))}</text>`;
     }
     for (const g of p.circles.gamma) {
       const c = rf.gammaCircle(g);
       const bottom = CR.toPx(v, K.make(0, -c.rad));
-      rings += `<path class="ring" d="${CR.circleD(v, c)}"/><text class="ring-label" x="${bottom.x.toFixed(1)}" y="${(bottom.y + 13).toFixed(1)}" text-anchor="middle">|Γ| ${esc(sig(gammaDb(g)))} dB</text>`;
+      rings += `<path class="ring" d="${CR.circleD(v, c)}"/><text class="ring-label" x="${bottom.x.toFixed(1)}" y="${(bottom.y + 13).toFixed(1)}" text-anchor="middle">${esc(ringName('gamma', g, `|Γ| ${sig(gammaDb(g))} dB`))}</text>`;
     }
     for (const q of p.circles.q) {
       for (const upper of [true, false]) {
         const c = rf.qArc(q, upper);
         const apex = CR.toPx(v, K.make(0, upper ? c.rad - 1 / q : 1 / q - c.rad));
-        rings += `<path class="ring" d="${CR.qArcD(v, q, upper)}"/><text class="ring-label" x="${apex.x.toFixed(1)}" y="${(apex.y + (upper ? -5 : 13)).toFixed(1)}" text-anchor="middle">Q ${esc(sig(q))}</text>`;
+        rings += `<path class="ring" d="${CR.qArcD(v, q, upper)}"/><text class="ring-label" x="${apex.x.toFixed(1)}" y="${(apex.y + (upper ? -5 : 13)).toFixed(1)}" text-anchor="middle">${esc(ringName('q', q, `Q ${sig(q)}`))}</text>`;
       }
     }
     $('l-rings').innerHTML = ringText(rings);
@@ -138,7 +138,7 @@
           dash === 'dashed' && `stroke-dasharray:${12 * width} ${9 * width};stroke-linecap:butt`, dash === 'dotted' && `stroke-dasharray:0.1 ${10 * width}`].filter(Boolean).join(';');
         sweep += `<path class="band"${style ? ` style="${style}"` : ''} d="${CR.polyD(v, gammas)}"/>`;
         const mid = CR.toPx(v, gammas[Math.floor(gammas.length / 2)]);
-        if (mid && Number.isFinite(mid.x)) sweep += `<text class="band-label" x="${(mid.x + 8).toFixed(1)}" y="${(mid.y - 6).toFixed(1)}">B${k + 1}</text>`;
+        if (mid && Number.isFinite(mid.x)) sweep += `<text class="band-label" x="${(mid.x + 8).toFixed(1)}" y="${(mid.y - 6).toFixed(1)}">${esc(bandName(k))}</text>`;
       });
     }
     if (model.overlays) {
@@ -148,7 +148,7 @@
         const gammas = trace.map((m) => m.gamma);
         sweep += `<path class="overlay" style="stroke:${o.color}" d="${CR.polyD(v, gammas)}"/>`;
         const end = gammas.length ? CR.toPx(v, gammas[gammas.length - 1]) : null;
-        if (end && Number.isFinite(end.x)) sweep += `<text class="band-label" style="fill:${o.color}" x="${(end.x + 6).toFixed(1)}" y="${(end.y - 6).toFixed(1)}">T${k + 1}</text>`;
+        if (end && Number.isFinite(end.x)) sweep += `<text class="band-label" style="fill:${o.color}" x="${(end.x + 6).toFixed(1)}" y="${(end.y - 6).toFixed(1)}">${esc(overlayName(k))}</text>`;
         // the point of the trace at f0, to set against the load
         const at = net.traceAt(o.points, p.f0, p.z0);
         const q = at && K.isFinite(at.gamma) ? CR.toPx(v, at.gamma) : null;
@@ -197,7 +197,7 @@
     dpPx.forEach((q, k) => {
       if (!q) return;
       pts += `<rect class="pt-mark" x="${(q.x - 4).toFixed(1)}" y="${(q.y - 4).toFixed(1)}" width="8" height="8"/>`;
-      if (state.labels.dp) pts += placeLabel(boxes, q, `DP${k + 1}`, 'dim');
+      if (state.labels.dp) pts += placeLabel(boxes, q, dpName(k), 'dim');
     });
     model.nodes.forEach((m, i) => {
       const q = nodePx[i];
@@ -214,7 +214,7 @@
     });
     state.markPx.forEach((q, k) => {
       if (!q) return;
-      pts += `<path class="fmark${isMarkActive(p, k) ? ' active' : ''}" d="M${q.x.toFixed(1)} ${(q.y - 8).toFixed(1)}l8 8-8 8-8-8z"/>${placeLabel(boxes, q, `M${k + 1}`, '')}`;
+      pts += `<path class="fmark${isMarkActive(p, k) ? ' active' : ''}" d="M${q.x.toFixed(1)} ${(q.y - 8).toFixed(1)}l8 8-8 8-8-8z"/>${placeLabel(boxes, q, markName(k), '')}`;
     });
     $('l-points').innerHTML = pts;
     state.nodePx = nodePx;

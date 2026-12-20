@@ -186,8 +186,8 @@
    * is not changed. Their gap is taken to a reference: the overlay marked `ref`, else the
    * input of the network. */
 
-  const MAX_OVERLAYS = 4;
-  const OVERLAY_COLORS = ['#e8890c', '#8e44ad', '#c2185b', '#00838f'];
+  const MAX_OVERLAYS = 16;
+  const OVERLAY_COLORS = ['#e8890c', '#8e44ad', '#c2185b', '#00838f', '#2e7d32', '#6d4c41', '#1565c0', '#827717'];
   const overlaysOf = (project) => project.overlays || [];
 
   /** Read-outs of a trace at its own frequencies. */
@@ -421,7 +421,7 @@
     if (!el || el.kind !== 'RLC' || el.topology === rlcTopology(el.conn)) return [el];
     return [['R', el.r], ['L', el.l], ['C', el.c]]
       .filter(([, value]) => value != null)
-      .map(([kind, value]) => ({ kind, conn: el.conn, value, ...(el.off ? { off: true } : {}) }));
+      .map(([kind, value], k) => ({ kind, conn: el.conn, value, ...(el.off ? { off: true } : {}), ...(k === 0 && el.label ? { label: el.label } : {}) }));
   };
 
   /** A new element with values that mean something at the project's f0 and z0:
@@ -607,6 +607,7 @@
       else if (n < MAX_DPS) { project.dps.push(zl); project.dp = n; }
       else project.dp = n - 1;
     }
+    if (project.dps[project.dp] && project.dps[project.dp].label) zl.label = project.dps[project.dp].label;
     project.dps[project.dp] = zl;
     return project;
   };

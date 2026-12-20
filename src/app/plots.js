@@ -121,7 +121,7 @@
         if (z < a) return;
         const xa = fx(a);
         const wd = Math.max(1.5, fx(z) - xa);
-        s += `<rect class="p-band"${b.color ? ` style="fill:${b.color};fill-opacity:0.14"` : ''} x="${xa.toFixed(1)}" y="${mg.t}" width="${wd.toFixed(1)}" height="${H - mg.t - mg.b}"/><text class="p-tick" x="${(xa + wd / 2).toFixed(1)}" y="${mg.t + 21}" text-anchor="middle">B${k + 1}</text>`;
+        s += `<rect class="p-band"${b.color ? ` style="fill:${b.color};fill-opacity:0.14"` : ''} x="${xa.toFixed(1)}" y="${mg.t}" width="${wd.toFixed(1)}" height="${H - mg.t - mg.b}"/><text class="p-tick" x="${(xa + wd / 2).toFixed(1)}" y="${mg.t + 21}" text-anchor="middle">${esc(bandName(k))}</text>`;
       });
       if ((fmt.range === 'db' || fmt.range === 'rl') && activeBands(state.project).length) {
         const g = fmt.range === 'db' ? -state.project.bands.rlGoal : state.project.bands.rlGoal;
@@ -131,11 +131,14 @@
       if (f0 >= spec.start && f0 <= spec.stop) s += `<line class="p-f0" x1="${fx(f0).toFixed(1)}" x2="${fx(f0).toFixed(1)}" y1="${mg.t}" y2="${H - mg.b}"/><text class="p-tick" x="${(fx(f0) + 4).toFixed(1)}" y="${mg.t + 9}">f₀</text>`;
       marksOf(state.project).forEach((f, k) => {
         if (f < spec.start || f > spec.stop) return;
-        s += `<line class="p-mark${isMarkActive(state.project, k) ? ' active' : ''}" x1="${fx(f).toFixed(1)}" x2="${fx(f).toFixed(1)}" y1="${mg.t}" y2="${H - mg.b}"/><text class="p-tick" x="${(fx(f) + 4).toFixed(1)}" y="${H - mg.b - 4}">M${k + 1}</text>`;
+        s += `<line class="p-mark${isMarkActive(state.project, k) ? ' active' : ''}" x1="${fx(f).toFixed(1)}" x2="${fx(f).toFixed(1)}" y1="${mg.t}" y2="${H - mg.b}"/><text class="p-tick" x="${(fx(f) + 4).toFixed(1)}" y="${H - mg.b - 4}">${esc(markName(k))}</text>`;
       });
       s += `<path class="p-line" clip-path="url(#clip-${pl.id})" d="${d}"/>`;
       for (const o of overVals) s += `<path class="p-over" style="stroke:${o.color}" clip-path="url(#clip-${pl.id})" d="${line(o.ms, o.vals)}"/>`;
-      s += `<text class="p-title" x="${mg.l}" y="14">${esc(fmt.title)}</text><g id="cur-${pl.id}"></g>`;
+      s += `<text class="p-title" x="${mg.l}" y="14">${esc(fmt.title)}</text>`;
+      // legend of the comparison traces: their names, in their colours, right-aligned under the title line
+      overVals.forEach((o, j) => { s += `<text class="p-tick" style="fill:${o.color}" x="${W - mg.r}" y="${14 + 11 * j}" text-anchor="end">${esc(overlayName(o.k))}</text>`; });
+      s += `<g id="cur-${pl.id}"></g>`;
       const el = $(pl.id);
       el.setAttribute('viewBox', `0 0 ${W} ${H}`);
       el.innerHTML = s;
