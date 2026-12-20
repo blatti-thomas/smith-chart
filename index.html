@@ -293,6 +293,7 @@ input[aria-invalid="true"] { border-color: var(--crit); }
 .cross { stroke: var(--muted); stroke-width: 0.8; stroke-dasharray: 3 3; }
 .cross-dot { fill: none; stroke: var(--ink); stroke-width: 1.2; }
 
+.tol-run { fill: none; stroke: var(--sweep); stroke-opacity: 0.16; stroke-width: 1; stroke-linejoin: round; pointer-events: none; }
 .overlay { fill: none; stroke-width: calc(1.75px * var(--w-sweep, 1)); stroke-linejoin: round; stroke-linecap: round; }
 .overlay-f0 { fill: var(--surface); stroke-width: 2; }
 #compare-box .btn svg { display: block; width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
@@ -433,6 +434,7 @@ body.sym .palette .grp { gap: 8px; }
 .p-mark { stroke: currentColor; stroke-width: 1; stroke-dasharray: 5 3; }
 .sweep-dot { fill: var(--sweep); stroke: var(--surface); stroke-width: 2; }
 
+.p-env { fill: var(--sweep); fill-opacity: 0.2; stroke: none; pointer-events: none; }
 .p-over { fill: none; stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
 .p-over-dot { stroke: var(--surface); stroke-width: 2; }
 /* ----------------------------------------------------------------- editor */
@@ -6284,6 +6286,148 @@ const SmithCore = (() => {
     return out;
   };
   /* ==========================================================================
+   * § analysis: read-outs of a trace over frequency, discrete values, tolerances
+   * Pure functions over the metrics of net.sweep / net.traceMetrics (used by the MCP tools).
+   * ======================================================================== */
+
+  /** Statistics of return loss over frequency. `rows`: metrics sorted by frequency ({ f, rl, vswr }).
+   *  Returns the frequency of the best match, and the intervals where the return loss is at least
+   *  `rlGoal` dB, their ends found by linear interpolation of the dB value between two samples. */
+  const traceStats = (rows, { rlGoal = null, f0 = null } = {}) => {
+    const ok = rows.filter((m) => m && Number.isFinite(m.f) && typeof m.rl === 'number' && !Number.isNaN(m.rl));
+    if (!ok.length) return { count: 0 };
+    const rl = (m) => Math.min(m.rl, 200);                  // a perfect match is finite
+    let best = ok[0];
+    let worst = ok[0];
+    for (const m of ok) { if (rl(m) > rl(best)) best = m; if (rl(m) < rl(worst)) worst = m; }
+    const out = {
+      count: ok.length, fStart: ok[0].f, fStop: ok[ok.length - 1].f,
+      best: { f: best.f, s11Db: -rl(best), rlDb: rl(best), vswr: best.vswr },
+      worst: { f: worst.f, s11Db: -rl(worst), rlDb: rl(worst), vswr: worst.vswr },
+    };
+    if (f0 !== null) {
+      const at = ok.reduce((a, m) => (Math.abs(m.f - f0) < Math.abs(a.f - f0) ? m : a), ok[0]);
+      out.nearest = { f: at.f, s11Db: -rl(at), vswr: at.vswr };
+    }
+    if (rlGoal !== null) {
+      const bands = [];
+      let open = null;
+      const cross = (a, b) => a.f + (b.f - a.f) * ((rlGoal - rl(a)) / (rl(b) - rl(a)));
+      ok.forEach((m, k) => {
+        const good = rl(m) >= rlGoal;
+        if (good && !open) open = { fmin: k > 0 ? cross(ok[k - 1], m) : m.f, clippedLow: k === 0 };
+        if (!good && open) { bands.push({ fmin: open.fmin, fmax: cross(ok[k - 1], m), clippedLow: open.clippedLow, clippedHigh: false }); open = null; }
+      });
+      if (open) bands.push({ fmin: open.fmin, fmax: ok[ok.length - 1].f, clippedLow: open.clippedLow, clippedHigh: true });
+      for (const b of bands) b.width = b.fmax - b.fmin;
+      out.rlGoalDb = rlGoal;
+      out.bands = bands;
+      out.widest = bands.reduce((a, b) => (!a || b.width > a.width ? b : a), null);
+    }
+    return out;
+  };
+
+  /** The rows of a sweep inside [fMin, fMax] (either may be null). */
+  const rowsInRange = (rows, fMin, fMax) => rows.filter((m) => (fMin === null || m.f >= fMin) && (fMax === null || m.f <= fMax));
+
+  /** Worst |gamma| at the input of a copy of the project whose elements got new values. */
+  const gammaWorst = (project, elements, freqs) => {
+    const proj = { ...project, elements };
+    let worst = 0;
+    for (const f of freqs) worst = Math.max(worst, inputGammaMag(proj, f));
+    return worst;
+  };
+
+  /** Best combination of listed values. `choices`: [{ index, key, values }] (the element index, its
+   *  field, the allowed values). All combinations when they are at most 20000, else one choice at a
+   *  time from the value nearest to the present one, until nothing improves. */
+  const optimizeDiscrete = (project, { choices, freqs }) => {
+    if (!choices.length) throw new Error('Nothing to choose: give at least one variable with values.');
+    if (!freqs.length) throw new Error('No frequency to optimize on.');
+    const els = project.elements.map((e) => ({ ...e }));
+    const before = gammaWorst(project, project.elements, freqs);
+    let evaluated = 0;
+    const score = () => { evaluated += 1; return gammaWorst(project, els, freqs); };
+    const total = choices.reduce((n, c) => n * c.values.length, 1);
+    let best = null;
+    let bestScore = Infinity;
+    if (total <= 20000) {
+      const walk = (k) => {
+        if (k === choices.length) { const s = score(); if (s < bestScore) { bestScore = s; best = choices.map((c) => els[c.index][c.key]); } return; }
+        for (const v of choices[k].values) { els[choices[k].index][choices[k].key] = v; walk(k + 1); }
+      };
+      walk(0);
+    } else {
+      for (const c of choices) {
+        const own = project.elements[c.index][c.key];
+        els[c.index][c.key] = c.values.reduce((a, v) => (Math.abs(Math.log(v / own)) < Math.abs(Math.log(a / own)) ? v : a), c.values[0]);
+      }
+      bestScore = score();
+      for (let again = true; again;) {
+        again = false;
+        for (const c of choices) for (const v of c.values) {
+          const keep = els[c.index][c.key];
+          els[c.index][c.key] = v;
+          const s = score();
+          if (s < bestScore - 1e-12) { bestScore = s; again = true; } else els[c.index][c.key] = keep;
+        }
+      }
+      best = choices.map((c) => els[c.index][c.key]);
+    }
+    choices.forEach((c, k) => { els[c.index][c.key] = best[k]; });
+    const changes = choices.map((c, k) => ({ index: c.index, key: c.key, from: project.elements[c.index][c.key], to: best[k] })).filter((x) => x.from !== x.to);
+    const db = (g) => (g > 0 ? -20 * Math.log10(g) : Infinity);
+    return { elements: els, changes, evaluated, combinations: total, worstReturnLossDbBefore: db(before), worstReturnLossDbAfter: db(bestScore) };
+  };
+
+  /** Spread of the response when component values vary. `variations`: [{ index, key, rel (fraction) | abs (same unit
+   *  as the field) }]. mode 'corners' (every combination of the two extremes, at most 12 variables) or 'montecarlo'
+   *  (n draws, uniform or gaussian with sigma = tolerance / 3, clipped to the tolerance; seeded, so repeatable).
+   *  Returns the frequencies, the runs (one list of metrics per run, the nominal first) and the envelope per
+   *  frequency { f, rlMin, rlMax, magMin, magMax, vswrMax }. */
+  const toleranceRun = (project, { variations, freqs, mode = 'montecarlo', n = 200, seed = 1, distribution = 'uniform' }) => {
+    if (!variations.length) throw new Error('Give at least one variation.');
+    if (!freqs.length) throw new Error('No frequency to compute on.');
+    const half = (v) => {
+      const el = project.elements[v.index];
+      const own = el[v.key];
+      const d = v.abs !== undefined ? v.abs : own * v.rel;
+      if (!(d >= 0) || !Number.isFinite(d)) throw new Error('The tolerance must be a positive number (rel) or an absolute amount (abs).');
+      return d;
+    };
+    const spans = variations.map(half);
+    const draws = [];
+    if (mode === 'corners') {
+      if (variations.length > 12) throw new Error('corners: 12 variables at most (use montecarlo).');
+      for (let m = 0; m < 2 ** variations.length; m += 1) draws.push(variations.map((_, k) => ((m >> k) & 1 ? 1 : -1)));
+    } else if (mode === 'montecarlo') {
+      if (!Number.isInteger(n) || n < 1 || n > 2000) throw new Error('n must be an integer from 1 to 2000.');
+      const rnd = randomFrom(seed);
+      const gauss = () => Math.sqrt(-2 * Math.log(1 - rnd())) * Math.cos(2 * Math.PI * rnd());
+      for (let i = 0; i < n; i += 1) draws.push(variations.map(() => (distribution === 'gaussian' ? Math.max(-1, Math.min(1, gauss() / 3)) : 2 * rnd() - 1)));
+    } else throw new Error('mode: corners or montecarlo.');
+    const run = (unit) => {
+      const els = project.elements.map((e) => ({ ...e }));
+      variations.forEach((v, k) => { els[v.index][v.key] = project.elements[v.index][v.key] + unit[k] * spans[k]; });
+      const proj = { ...project, elements: els };
+      return freqs.map((f) => inputAt(proj, f));
+    };
+    const runs = [run(variations.map(() => 0)), ...draws.map(run)];
+    const envelope = freqs.map((f, i) => {
+      const e = { f, rlMin: Infinity, rlMax: -Infinity, magMin: Infinity, magMax: -Infinity, vswrMax: 0 };
+      for (const r of runs) {
+        const m = r[i];
+        if (!m || !Number.isFinite(m.mag)) continue;
+        e.rlMin = Math.min(e.rlMin, m.rl); e.rlMax = Math.max(e.rlMax, m.rl);
+        e.magMin = Math.min(e.magMin, m.mag); e.magMax = Math.max(e.magMax, m.mag);
+        if (m.vswr !== null && Number.isFinite(m.vswr)) e.vswrMax = Math.max(e.vswrMax, m.vswr);
+      }
+      return e;
+    });
+    return { freqs, runs, envelope, count: draws.length };
+  };
+
+  /* ==========================================================================
    * Public surface
    * ======================================================================== */
   return {
@@ -6300,8 +6444,9 @@ const SmithCore = (() => {
     eng: { parse: parseEng, format: formatEng, formatCx },
     net: { applyElement, branchOf, loadState, loadCovers, evaluate, solve, inputAt, frequencyList, sweep, groupDelay, trajectory, stepInfo, defaultElement, moveElement, replaceElement, rlcTopology, splitRLC, primaryKey, tuneToward, rlcPartsOf, partLocus, inputLocus, nearestDip, MAX_MARKS, MAX_DPS, dataPointAt, loadImpedance, syncDataPoints, activateDataPoint, addDataPoint, removeDataPoint, bandFrequencies, bandReport, optParams, optimize, MAX_OVERLAYS, OVERLAY_COLORS, traceMetrics, traceAt, compareMetrics, compareTrace, compareReference, overlayReport },
     match: { synthesize, assess, character, throughLine, stubLength },
-    eseries: { values: (name) => E_SERIES[name], snap: snapValue, detent, snapElements },
+    eseries: { values: (name) => E_SERIES[name], within: seriesWithin, snap: snapValue, detent, snapElements },
     amp: { figures: ampFigures, stabilityCircle, gainCircle, noiseCircle, noiseFigure, conjugateMatch, powerGains, deviceAt, table: ampTable },
+    analysis: { traceStats, rowsInRange, optimizeDiscrete, toleranceRun },
     ops: { elementFields, describeElementFields, moveElementTo, reorderElements, duplicateElement, editCollection, overlayFields, decimate },
     io: { stringify, parse: parseJson, parseTouchstone, parseCiti, terminated, touchstoneToTable, parseImpedanceTable, readDataFile, toCir, toCkt, circlesCsv, normalizeProject, normalizePrefs, PANELS, PLOT_FORMATS, exportProject, importProject, encodeLink, decodeLink, checkProjectName, NAME_MAX, RECENT_MAX, crc32, zip },
   };
@@ -6679,7 +6824,7 @@ const SmithChart = (() => {
  * ========================================================================== */
 (() => {
   'use strict';
-  const { cx: K, rf, eng, net, io, match, eseries, amp, ops } = SmithCore;
+  const { cx: K, rf, eng, net, io, match, eseries, amp, ops, analysis } = SmithCore;
   const CR = SmithChart;
   const $ = (id) => document.getElementById(id);
   const tr = SmithI18n.t;
@@ -6891,6 +7036,7 @@ const SmithChart = (() => {
     history.redo.length = 0;
     history.key = key;
     history.time = now;
+    state.tolerance = null;    // the spread of the tolerance tool belongs to the network it was computed on
     state.optResult = null;    // the network changed: the last optimizer summary no longer applies
     mutate(state.project);
     refresh();
@@ -6902,6 +7048,7 @@ const SmithChart = (() => {
     state.project = io.parse(from.pop());
     history.key = null;
     state.optResult = null;
+    state.tolerance = null;
     refresh();
     onEdit();
   };
@@ -7036,6 +7183,11 @@ const SmithChart = (() => {
     $('l-rings').innerHTML = ringText(rings);
 
     let sweep = '';
+    if (state.tolerance) {          // the runs of the tolerance tool: a faint cloud around the nominal response
+      const runs = state.tolerance.runs;
+      const step = Math.max(1, Math.ceil((runs.length - 1) / 60));
+      for (let r = 1; r < runs.length; r += step) sweep += `<path class="tol-run" d="${CR.polyD(v, runs[r].map((m) => m.gamma))}"/>`;
+    }
     if (model.context) sweep += `<path class="sweep thin" d="${CR.polyD(v, model.context.map((m) => m.gamma))}"/>`;
     if (model.sweep) {
       const gammas = model.sweep.map((m) => m.gamma);
@@ -8285,7 +8437,17 @@ const SmithChart = (() => {
       $(pl.id).setAttribute('aria-label', tr('{0} versus frequency', fmt.title));
       const vals = fmt.series ? fmt.series(sw) : sw.map(fmt.value);
       const overVals = overs.map((o) => ({ ...o, vals: fmt.series ? fmt.series(o.ms) : o.ms.map(fmt.value) }));
-      const finite = [...vals, ...overVals.flatMap((o) => o.vals)].filter((v) => Number.isFinite(v));
+      // spread of the response under component tolerances (tolerance tool): the band between the extremes at each frequency
+      const tol = state.tolerance;
+      let band = null;
+      if (tol && !fmt.series && tol.freqs.length === sw.length && tol.freqs.every((f, i) => f === sw[i].f)) {
+        band = sw.map((_, i) => {
+          const list = tol.runs.map((r) => fmt.value(r[i])).filter((v) => Number.isFinite(v));
+          return list.length ? { lo: Math.min(...list), hi: Math.max(...list) } : null;
+        });
+      }
+      const bandVals = band ? band.filter(Boolean).flatMap((b) => [b.lo, b.hi]) : [];
+      const finite = [...vals, ...overVals.flatMap((o) => o.vals), ...bandVals].filter((v) => Number.isFinite(v));
       let { lo, hi, yt } = plotRange(fmt.range, finite);
       // while a point or the slider is dragged, the vertical scale only widens: the curve moves, the axis does not
       const fz = plotFreeze && plotFreeze[n];
@@ -8327,6 +8489,11 @@ const SmithChart = (() => {
         if (f < spec.start || f > spec.stop) return;
         s += `<line class="p-mark${isMarkActive(state.project, k) ? ' active' : ''}" x1="${fx(f).toFixed(1)}" x2="${fx(f).toFixed(1)}" y1="${mg.t}" y2="${H - mg.b}"/><text class="p-tick" x="${(fx(f) + 4).toFixed(1)}" y="${H - mg.b - 4}">${esc(markName(k))}</text>`;
       });
+      if (band) {
+        const idx = band.map((b, i) => (b ? i : -1)).filter((i) => i >= 0);
+        const pts = (key, list) => list.map((i) => `${fx(sw[i].f).toFixed(1)} ${fy(Math.max(lo - 2 * span, Math.min(hi + 2 * span, band[i][key]))).toFixed(1)}`);
+        if (idx.length > 1) s += `<path class="p-env" clip-path="url(#clip-${pl.id})" d="M${pts('hi', idx).join('L')}L${pts('lo', idx.slice().reverse()).join('L')}Z"/>`;
+      }
       s += `<path class="p-line" clip-path="url(#clip-${pl.id})" d="${d}"/>`;
       for (const o of overVals) s += `<path class="p-over" style="${overlayStroke(state.project.overlays[o.k])}" clip-path="url(#clip-${pl.id})" d="${line(o.ms, o.vals)}"/>`;
       s += `<text class="p-title" x="${mg.l}" y="14">${esc(fmt.title)}</text>`;
@@ -10501,11 +10668,17 @@ const SmithChart = (() => {
       z: m.z, y: m.y, gammaMag: m.mag, gammaAngDeg: m.ang, vswr: m.vswr, returnLossDb: m.rl, q: m.q,
     };
   };
-  const mcpResults = (withSweep) => {
+  /** filter: { nodes: [index], freqs: [Hz], f_range: [from, to], max_points, only: [section] } (all validated by the caller). */
+  const mcpResults = (withSweep, filter = {}) => {
     const p = state.project;
-    const out = { f0: p.f0, z0: p.z0, nodes: model.nodes.map(mcpNode) };
-    if (model.bands) out.bands = { goalDb: p.bands.rlGoal, report: model.bands.report.map((r, k) => ({ band: k + 1, start: p.bands.list[k].start, stop: p.bands.list[k].stop, minReturnLossDb: r.rlMin, maxVswr: r.vswrMax, worstFrequency: r.fWorst })) };
-    if (model.overlays && model.overlays.report.length) {
+    const pick = filter.nodes ? new Set(filter.nodes) : null;
+    const wanted = (name) => !filter.only || filter.only.includes(name);
+    const nodeList = (list) => list.map((m, i) => ({ index: i, ...mcpNode(m, i) })).filter((n) => !pick || pick.has(n.index));
+    const out = { f0: p.f0, z0: p.z0 };
+    if (wanted('nodes')) out.nodes = nodeList(model.nodes);
+    if (filter.freqs) out.atFrequencies = filter.freqs.map((f) => ({ f, nodes: nodeList(net.solve(p, f)) }));
+    if (model.bands && wanted('bands')) out.bands = { goalDb: p.bands.rlGoal, report: model.bands.report.map((r, k) => ({ band: k + 1, start: p.bands.list[k].start, stop: p.bands.list[k].stop, minReturnLossDb: r.rlMin, maxVswr: r.vswrMax, worstFrequency: r.fWorst })) };
+    if (model.overlays && model.overlays.report.length && wanted('comparison')) {
       const gap = (d) => (d ? { gammaDelta: d.dGamma, magnitudeDeltaDb: d.dDb, phaseDeltaDeg: d.dPhase, zDelta: d.dZ } : null);
       const ref = model.overlays.ref;
       out.comparison = {
@@ -10519,7 +10692,11 @@ const SmithChart = (() => {
         })),
       };
     }
-    if (withSweep && model.sweep) out.sweep = model.sweep.map((m) => ({ f: m.f, z: m.z, gammaMag: m.mag, gammaAngDeg: m.ang, vswr: m.vswr, returnLossDb: m.rl, q: m.q }));
+    if ((withSweep || (filter.only && filter.only.includes('sweep'))) && model.sweep) {
+      const range = filter.f_range || [null, null];
+      const rows = ops.decimate(analysis.rowsInRange(model.sweep, range[0], range[1]), filter.max_points);
+      out.sweep = rows.map((m) => ({ f: m.f, z: m.z, gammaMag: m.mag, gammaAngDeg: m.ang, vswr: m.vswr, returnLossDb: m.rl, q: m.q }));
+    }
     return mcpClean(out);
   };
   /** Applies an edit to a copy of the project, lets the application check it, then one undo step. */
@@ -10575,9 +10752,27 @@ const SmithChart = (() => {
     },
     {
       name: 'get_results', write: false, covers: [],
-      description: 'Computed values: impedance, admittance, reflection coefficient, VSWR, return loss and Q at every point of the network at f0, the report of the bands, the gaps of the comparison traces (overlays), and optionally the whole frequency sweep.',
-      inputSchema: { type: 'object', properties: { sweep: { type: 'boolean', description: 'Also return the sweep samples (up to 2001).' } }, additionalProperties: false },
-      run: (args) => mcpResults(args.sweep === true),
+      description: 'Computed values: impedance, admittance, reflection coefficient, VSWR, return loss and Q at every point of the network at f0, the report of the bands, the gaps of the comparison traces (overlays), and optionally the whole frequency sweep. Filters keep the answer small: nodes (point indices, 0 = load), freqs (the same read-outs at these frequencies), f_range and max_points for the sweep, only (sections to return).',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          sweep: { type: 'boolean', description: 'Also return the sweep samples (up to 2001).' },
+          nodes: { type: 'array', items: { type: 'integer', minimum: 0 }, description: 'Only these points: 0 is the load, i the output of element i-1.' },
+          freqs: { type: 'array', items: { type: 'number', exclusiveMinimum: 0 }, maxItems: 200, description: 'Frequencies in Hz: the points are also computed there (atFrequencies).' },
+          f_range: { type: 'array', items: { type: 'number' }, minItems: 2, maxItems: 2, description: 'Sweep samples between these two frequencies (Hz).' },
+          max_points: { type: 'integer', minimum: 2, description: 'At most this many sweep samples, evenly spread, the ends kept.' },
+          only: { type: 'array', items: { type: 'string', enum: ['nodes', 'bands', 'comparison', 'sweep'] }, description: 'Return only these sections.' },
+        },
+        additionalProperties: false,
+      },
+      run: (args) => {
+        const n = model.nodes.length;
+        if (args.nodes !== undefined && !(Array.isArray(args.nodes) && args.nodes.every((i) => Number.isInteger(i) && i >= 0 && i < n))) throw new Error(`nodes: integers from 0 to ${n - 1}.`);
+        if (args.freqs !== undefined && !(Array.isArray(args.freqs) && args.freqs.length <= 200 && args.freqs.every((f) => Number.isFinite(f) && f > 0))) throw new Error('freqs: up to 200 frequencies in Hz, above 0.');
+        if (args.f_range !== undefined && !(Array.isArray(args.f_range) && args.f_range.length === 2 && args.f_range.every(Number.isFinite) && args.f_range[0] <= args.f_range[1])) throw new Error('f_range: [from, to] in Hz, from <= to.');
+        if (args.sweep !== true && (args.f_range !== undefined || args.max_points !== undefined) && !(args.only && args.only.includes('sweep'))) throw new Error('f_range and max_points go with sweep: true.');
+        return mcpResults(args.sweep === true, args);
+      },
     },
     {
       name: 'set_project', write: true, covers: [],
@@ -10661,23 +10856,211 @@ const SmithChart = (() => {
     },
     {
       name: 'optimize', write: true, covers: [],
-      description: 'Runs the optimizer: finds the values of the elements marked opt: true that maximize the worst return loss over all the bands. Needs at least one band and one such element. Applied as one undo step only if it improves; returns the worst return loss before and after.',
-      inputSchema: { type: 'object', properties: {}, additionalProperties: false },
-      run: () => {
+      description: 'Runs the optimizer: finds the values that maximize the worst return loss over the bands. By default the elements marked opt: true and the bands of the project. Or choose: variables [{ index, min, max }] (the elements to tune, with bounds: the value of R, L, C, the characteristic impedance of a line or stub, the ratio of a transformer), band { start, stop } (one band to match, instead of the project bands, which stay as they are), series { R, L, C } = "E12" | "E24" | "E96" to end on preferred values. Applied as one undo step only if it improves; returns the worst return loss before and after and the changes. For values from a given list use optimize_discrete.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          variables: { type: 'array', items: { type: 'object', properties: { index: { type: 'integer', minimum: 0 }, min: { type: 'number', exclusiveMinimum: 0 }, max: { type: 'number', exclusiveMinimum: 0 } }, required: ['index'], additionalProperties: false }, description: 'Elements to tune. Replaces the opt flags for this run; they are not changed.' },
+          band: { type: 'object', properties: { start: { type: 'number', exclusiveMinimum: 0 }, stop: { type: 'number', exclusiveMinimum: 0 } }, required: ['start', 'stop'], additionalProperties: false, description: 'The band to match (Hz).' },
+          series: { type: 'object', properties: { R: { type: 'string', enum: ['E12', 'E24', 'E96'] }, L: { type: 'string', enum: ['E12', 'E24', 'E96'] }, C: { type: 'string', enum: ['E12', 'E24', 'E96'] } }, additionalProperties: false },
+          verbose: MCP_VERBOSE,
+        },
+        additionalProperties: false,
+      },
+      run: (args) => {
         const p = state.project;
-        const bands = p.bands ? p.bands.list : [];
-        const indices = optimisable(p);
-        if (!bands.length) throw new Error('Add at least one band (update_project, bands).');
-        if (!indices.length) throw new Error('Set opt: true on at least one element (update_element).');
-        const r = net.optimize(p, { bands, indices, limits: prefs.optLimits, series: prefs.optSeries });
+        let bands = p.bands ? p.bands.list : [];
+        if (args.band) {
+          if (!(args.band.start > 0 && args.band.stop >= args.band.start)) throw new Error('band: 0 < start <= stop.');
+          bands = [{ start: args.band.start, stop: args.band.stop }];
+        }
+        let indices = optimisable(p);
+        let source = p;
+        if (args.variables !== undefined) {
+          if (!Array.isArray(args.variables) || !args.variables.length) throw new Error('variables must list at least one element.');
+          const els = p.elements.map((e) => ({ ...e }));
+          indices = [];
+          for (const v of args.variables) {
+            const i = mcpIndex(v, els.length);
+            if (!net.optParams(els[i], p).length) throw new Error(`Element ${i} has nothing to tune (kind ${els[i].kind}${els[i].off ? ', bypassed' : ''}).`);
+            if (v.min !== undefined && !(v.min > 0)) throw new Error('min must be above 0.');
+            if (v.max !== undefined && !(v.max > 0)) throw new Error('max must be above 0.');
+            if (v.min !== undefined && v.max !== undefined && v.min > v.max) throw new Error('min is above max.');
+            els[i].lim = { ...(v.min !== undefined ? { min: v.min } : {}), ...(v.max !== undefined ? { max: v.max } : {}) };
+            if (!indices.includes(i)) indices.push(i);
+          }
+          source = { ...p, elements: els };
+        }
+        if (!bands.length) throw new Error('Give a band, or add at least one band (update_project, bands).');
+        if (!indices.length) throw new Error('Give variables, or set opt: true on at least one element (update_element).');
+        const r = net.optimize(source, { bands, indices, limits: prefs.optLimits, series: { ...prefs.optSeries, ...(args.series || {}) } });
         if (r.reason) throw new Error(r.reason);
         const worst = (list) => Math.min(...list.map((x) => x.rlMin));
         const before = worst(r.before);
         const after = worst(r.after);
         const forced = (r.outOfRange || r.ideal) && r.changes.length;
+        const changes = r.changes.map((c) => ({ ...c, point: nodeNameOf(p, c.index + 1) }));
         if (!forced && !(after > before + 1e-9)) return mcpClean({ applied: false, worstReturnLossDbBefore: before, note: 'No improvement found.' });
-        change((q) => { q.elements = r.elements; bandsOf(q).on = true; });
-        return mcpClean({ applied: true, worstReturnLossDbBefore: before, worstReturnLossDbAfter: after, ...mcpResults(false) });
+        change((q) => {
+          // the choice of variables and their bounds belong to this run: the flags and limits of the project stay
+          q.elements = r.elements.map((e, i) => { const o = p.elements[i]; const out = { ...e }; for (const key of ['opt', 'lim']) { if (key in o) out[key] = o[key]; else delete out[key]; } return out; });
+          if (!args.band) bandsOf(q).on = true;
+        });
+        return mcpClean({ applied: true, worstReturnLossDbBefore: before, worstReturnLossDbAfter: after, changes, ...(args.verbose === true ? mcpResults(false) : {}) });
+      },
+    },
+    {
+      name: 'optimize_discrete', write: true, covers: [],
+      description: 'Picks the best values from lists (a series or your own kit) for chosen elements, trying every combination (up to 20000) or one element at a time beyond. The objective is the worst return loss over a band (or the bands of the project) at points frequencies. Applied as one undo step only if it improves. variables: [{ index, series: "E12"|"E24"|"E96" | values: [..], min, max }]: values are SI (F, H, ohm) and come from the kit the user has (a datasheet list you were given); nothing is assumed about any product.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          variables: {
+            type: 'array', minItems: 1,
+            items: {
+              type: 'object',
+              properties: {
+                index: { type: 'integer', minimum: 0 },
+                field: { type: 'string', description: 'Field to choose, default value (deg for a line, zc, n).' },
+                series: { type: 'string', enum: ['E12', 'E24', 'E96'] },
+                values: { type: 'array', items: { type: 'number', exclusiveMinimum: 0 }, minItems: 1, maxItems: 2000 },
+                min: { type: 'number', exclusiveMinimum: 0 }, max: { type: 'number', exclusiveMinimum: 0 },
+              },
+              required: ['index'], additionalProperties: false,
+            },
+          },
+          band: { type: 'object', properties: { start: { type: 'number', exclusiveMinimum: 0 }, stop: { type: 'number', exclusiveMinimum: 0 } }, required: ['start', 'stop'], additionalProperties: false },
+          points: { type: 'integer', minimum: 2, maximum: 201, description: 'Frequencies per band. Default 21.' },
+          verbose: MCP_VERBOSE,
+        },
+        required: ['variables'],
+        additionalProperties: false,
+      },
+      run: (args) => {
+        const p = state.project;
+        let bands = p.bands ? p.bands.list : [];
+        if (args.band) { if (!(args.band.start > 0 && args.band.stop >= args.band.start)) throw new Error('band: 0 < start <= stop.'); bands = [{ start: args.band.start, stop: args.band.stop }]; }
+        if (!bands.length) throw new Error('Give a band, or add at least one band (update_project, bands).');
+        const choices = args.variables.map((v) => {
+          const i = mcpIndex(v, p.elements.length);
+          const key = v.field || 'value';
+          if (typeof p.elements[i][key] !== 'number') throw new Error(`Element ${i} has no numeric field "${key}".`);
+          if (Boolean(v.series) === Boolean(v.values)) throw new Error('Give series or values for each variable, not both.');
+          const lo = v.min !== undefined ? v.min : 0;
+          const hi = v.max !== undefined ? v.max : Infinity;
+          let values;
+          if (v.series) {
+            const base = p.elements[i][key];
+            values = eseries.within(v.series, Math.max(lo, base * 1e-3), Math.min(hi, base * 1e3));
+          } else values = [...new Set(v.values)].filter((x) => Number.isFinite(x) && x >= lo && x <= hi).sort((x, y) => x - y);
+          if (!values.length) throw new Error(`No value left for element ${i} between min and max.`);
+          return { index: i, key, values };
+        });
+        const freqs = bands.flatMap((b) => net.bandFrequencies(b, args.points || 21));
+        const r = analysis.optimizeDiscrete(p, { choices, freqs });
+        const improved = r.worstReturnLossDbAfter > r.worstReturnLossDbBefore + 1e-9;
+        const changes = r.changes.map((c) => ({ ...c, point: nodeNameOf(p, c.index + 1) }));
+        if (!improved) return mcpClean({ applied: false, worstReturnLossDbBefore: r.worstReturnLossDbBefore, evaluated: r.evaluated, note: 'No better value in the lists.' });
+        change((q) => { q.elements = r.elements; if (!args.band) bandsOf(q).on = true; });
+        return mcpClean({ applied: true, worstReturnLossDbBefore: r.worstReturnLossDbBefore, worstReturnLossDbAfter: r.worstReturnLossDbAfter, combinations: r.combinations, changes, ...(args.verbose === true ? mcpResults(false) : {}) });
+      },
+    },
+    {
+      name: 'analyze', write: false, covers: [],
+      description: 'Reads the return loss of the network or of a comparison trace over frequency: S11 in dB and VSWR at the best match and at the worst point, the frequency of the minimum of S11, and with rl_goal the bands where the return loss is at least that many dB (fmin, fmax, width, ends interpolated; the widest one). source: "network" (default, over f_range, else the sweep, else the bands) or { overlay: index }. series: true also returns S11 dB and VSWR per frequency (max_points to thin).',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          source: { description: '"network", or { "overlay": index } for a comparison trace.', anyOf: [{ type: 'string', enum: ['network'] }, { type: 'object', properties: { overlay: { type: 'integer', minimum: 0 } }, required: ['overlay'], additionalProperties: false }] },
+          f_range: { type: 'array', items: { type: 'number', exclusiveMinimum: 0 }, minItems: 2, maxItems: 2, description: 'From and to, Hz.' },
+          points: { type: 'integer', minimum: 2, maximum: 5001, description: 'Frequencies computed for the network when f_range is given. Default 401.' },
+          rl_goal: { type: 'number', exclusiveMinimum: 0, description: 'Return loss in dB (10 = S11 below -10 dB).' },
+          series: { type: 'boolean' },
+          max_points: { type: 'integer', minimum: 2 },
+        },
+        additionalProperties: false,
+      },
+      run: (args) => {
+        const p = state.project;
+        const src = args.source === undefined ? 'network' : args.source;
+        let range = args.f_range;
+        if (range !== undefined && !(Array.isArray(range) && range.length === 2 && range.every((f) => Number.isFinite(f) && f > 0) && range[0] < range[1])) throw new Error('f_range: [from, to] in Hz, from < to.');
+        if (args.rl_goal !== undefined && !(Number.isFinite(args.rl_goal) && args.rl_goal > 0)) throw new Error('rl_goal must be above 0 dB.');
+        let rows;
+        let source;
+        if (src === 'network') {
+          if (!range) {
+            if (p.sweep.on && p.sweep.stop > p.sweep.start) range = [p.sweep.start, p.sweep.stop];
+            else if (p.bands && p.bands.list.length) range = [Math.min(...p.bands.list.map((b) => b.start)), Math.max(...p.bands.list.map((b) => b.stop))];
+            else throw new Error('Give f_range, or turn on the sweep (update_project, sweep).');
+          }
+          rows = net.sweep(p, { start: range[0], stop: range[1], points: args.points || 401 });
+          source = 'network';
+        } else if (src && typeof src === 'object' && Number.isInteger(src.overlay)) {
+          const o = p.overlays[src.overlay];
+          if (!o) throw new Error(`No overlay ${src.overlay} (there are ${p.overlays.length}).`);
+          rows = analysis.rowsInRange(net.traceMetrics(o.points, p.z0), range ? range[0] : null, range ? range[1] : null);
+          source = { overlay: src.overlay, name: overlayName(src.overlay) };
+        } else throw new Error('source: "network" or { overlay: index }.');
+        if (!rows.length) throw new Error('No frequency in this range.');
+        const stats = analysis.traceStats(rows, { rlGoal: args.rl_goal === undefined ? null : args.rl_goal, f0: p.f0 });
+        const out = { source, ...stats };
+        if (args.series === true) out.series = ops.decimate(rows, args.max_points).map((m) => ({ f: m.f, s11Db: m.mag === 0 ? null : 20 * Math.log10(m.mag), vswr: m.vswr }));
+        return mcpClean(out);
+      },
+    },
+    {
+      name: 'tolerance', write: false, covers: [],
+      description: 'Spread of the response when component values vary (display only, the project is not changed). variations: [{ index, field (default value), rel (0.05 = +-5 %) or abs (same unit as the field, e.g. 0.1e-12 for +-0.1 pF) }]. mode "corners" (every combination of the extremes, 12 variables at most) or "montecarlo" (n draws, uniform or gaussian with sigma = tolerance / 3, seed for a repeatable answer). Over f_range, else the sweep. Returns the envelope per frequency (worst and best return loss, largest |Gamma|, worst VSWR) and, with rl_goal, whether every run meets it. show: true draws the runs on the chart and the band on the plots until the next change of the project; show: false clears them.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          variations: {
+            type: 'array', minItems: 1,
+            items: { type: 'object', properties: { index: { type: 'integer', minimum: 0 }, field: { type: 'string' }, rel: { type: 'number', exclusiveMinimum: 0, maximum: 1 }, abs: { type: 'number', exclusiveMinimum: 0 } }, required: ['index'], additionalProperties: false },
+          },
+          mode: { type: 'string', enum: ['corners', 'montecarlo'] },
+          n: { type: 'integer', minimum: 1, maximum: 2000, description: 'Monte-Carlo draws, default 200.' },
+          seed: { type: 'integer' },
+          distribution: { type: 'string', enum: ['uniform', 'gaussian'] },
+          f_range: { type: 'array', items: { type: 'number', exclusiveMinimum: 0 }, minItems: 2, maxItems: 2 },
+          points: { type: 'integer', minimum: 2, maximum: 1001, description: 'Frequencies when f_range is given. Default 101.' },
+          rl_goal: { type: 'number', exclusiveMinimum: 0 },
+          show: { type: 'boolean', description: 'Draw the spread (default true). false clears it.' },
+          max_points: { type: 'integer', minimum: 2, description: 'Thin the envelope returned.' },
+        },
+        additionalProperties: false,
+      },
+      run: (args) => {
+        if (args.show === false && args.variations === undefined) { state.tolerance = null; drawAll(); return { ok: true }; }
+        const p = state.project;
+        if (!Array.isArray(args.variations) || !args.variations.length) throw new Error('variations must list at least one element.');
+        const variations = args.variations.map((v) => {
+          const i = mcpIndex(v, p.elements.length);
+          const key = v.field || 'value';
+          if (typeof p.elements[i][key] !== 'number') throw new Error(`Element ${i} has no numeric field "${key}".`);
+          if ((v.rel === undefined) === (v.abs === undefined)) throw new Error('Give rel or abs for each variation.');
+          return { index: i, key, ...(v.rel !== undefined ? { rel: v.rel } : { abs: v.abs }) };
+        });
+        let spec;
+        if (args.f_range !== undefined) {
+          if (!(Array.isArray(args.f_range) && args.f_range.length === 2 && args.f_range.every((f) => Number.isFinite(f) && f > 0) && args.f_range[0] < args.f_range[1])) throw new Error('f_range: [from, to] in Hz, from < to.');
+          spec = { start: args.f_range[0], stop: args.f_range[1], points: args.points || 101, scale: 'lin' };
+        } else if (p.sweep.on && p.sweep.stop > p.sweep.start) spec = p.sweep;
+        else throw new Error('Give f_range, or turn on the sweep (update_project, sweep).');
+        const freqs = net.frequencyList(spec);
+        const r = analysis.toleranceRun(p, { variations, freqs, mode: args.mode || 'montecarlo', n: args.n === undefined ? 200 : args.n, seed: args.seed === undefined ? 1 : args.seed, distribution: args.distribution });
+        if (args.show !== false) { state.tolerance = { freqs: r.freqs, runs: r.runs }; drawAll(); }
+        const rows = ops.decimate(r.envelope, args.max_points);
+        const out = {
+          runs: r.runs.length, mode: args.mode || 'montecarlo',
+          worstReturnLossDb: Math.min(...r.envelope.map((e) => e.rlMin)),
+          bestReturnLossDb: Math.max(...r.envelope.map((e) => e.rlMax)),
+          worstVswr: Math.max(...r.envelope.map((e) => e.vswrMax)),
+          envelope: rows.map((e) => ({ f: e.f, returnLossDbMin: e.rlMin, returnLossDbMax: e.rlMax, gammaMagMin: e.magMin, gammaMagMax: e.magMax, vswrMax: e.vswrMax })),
+        };
+        if (args.rl_goal !== undefined) { out.rlGoalDb = args.rl_goal; out.meetsGoalEverywhere = out.worstReturnLossDb >= args.rl_goal; }
+        return mcpClean(out);
       },
     },
     {

@@ -64,6 +64,7 @@
 .cross { stroke: var(--muted); stroke-width: 0.8; stroke-dasharray: 3 3; }
 .cross-dot { fill: none; stroke: var(--ink); stroke-width: 1.2; }
 
+.tol-run { fill: none; stroke: var(--sweep); stroke-opacity: 0.16; stroke-width: 1; stroke-linejoin: round; pointer-events: none; }
 .overlay { fill: none; stroke-width: calc(1.75px * var(--w-sweep, 1)); stroke-linejoin: round; stroke-linecap: round; }
 .overlay-f0 { fill: var(--surface); stroke-width: 2; }
 #compare-box .btn svg { display: block; width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }

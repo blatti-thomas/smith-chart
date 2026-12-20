@@ -91,7 +91,17 @@
       $(pl.id).setAttribute('aria-label', tr('{0} versus frequency', fmt.title));
       const vals = fmt.series ? fmt.series(sw) : sw.map(fmt.value);
       const overVals = overs.map((o) => ({ ...o, vals: fmt.series ? fmt.series(o.ms) : o.ms.map(fmt.value) }));
-      const finite = [...vals, ...overVals.flatMap((o) => o.vals)].filter((v) => Number.isFinite(v));
+      // spread of the response under component tolerances (tolerance tool): the band between the extremes at each frequency
+      const tol = state.tolerance;
+      let band = null;
+      if (tol && !fmt.series && tol.freqs.length === sw.length && tol.freqs.every((f, i) => f === sw[i].f)) {
+        band = sw.map((_, i) => {
+          const list = tol.runs.map((r) => fmt.value(r[i])).filter((v) => Number.isFinite(v));
+          return list.length ? { lo: Math.min(...list), hi: Math.max(...list) } : null;
+        });
+      }
+      const bandVals = band ? band.filter(Boolean).flatMap((b) => [b.lo, b.hi]) : [];
+      const finite = [...vals, ...overVals.flatMap((o) => o.vals), ...bandVals].filter((v) => Number.isFinite(v));
       let { lo, hi, yt } = plotRange(fmt.range, finite);
       // while a point or the slider is dragged, the vertical scale only widens: the curve moves, the axis does not
       const fz = plotFreeze && plotFreeze[n];
@@ -133,6 +143,11 @@
         if (f < spec.start || f > spec.stop) return;
         s += `<line class="p-mark${isMarkActive(state.project, k) ? ' active' : ''}" x1="${fx(f).toFixed(1)}" x2="${fx(f).toFixed(1)}" y1="${mg.t}" y2="${H - mg.b}"/><text class="p-tick" x="${(fx(f) + 4).toFixed(1)}" y="${H - mg.b - 4}">${esc(markName(k))}</text>`;
       });
+      if (band) {
+        const idx = band.map((b, i) => (b ? i : -1)).filter((i) => i >= 0);
+        const pts = (key, list) => list.map((i) => `${fx(sw[i].f).toFixed(1)} ${fy(Math.max(lo - 2 * span, Math.min(hi + 2 * span, band[i][key]))).toFixed(1)}`);
+        if (idx.length > 1) s += `<path class="p-env" clip-path="url(#clip-${pl.id})" d="M${pts('hi', idx).join('L')}L${pts('lo', idx.slice().reverse()).join('L')}Z"/>`;
+      }
       s += `<path class="p-line" clip-path="url(#clip-${pl.id})" d="${d}"/>`;
       for (const o of overVals) s += `<path class="p-over" style="${overlayStroke(state.project.overlays[o.k])}" clip-path="url(#clip-${pl.id})" d="${line(o.ms, o.vals)}"/>`;
       s += `<text class="p-title" x="${mg.l}" y="14">${esc(fmt.title)}</text>`;

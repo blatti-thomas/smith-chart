@@ -120,6 +120,11 @@
     $('l-rings').innerHTML = ringText(rings);
 
     let sweep = '';
+    if (state.tolerance) {          // the runs of the tolerance tool: a faint cloud around the nominal response
+      const runs = state.tolerance.runs;
+      const step = Math.max(1, Math.ceil((runs.length - 1) / 60));
+      for (let r = 1; r < runs.length; r += step) sweep += `<path class="tol-run" d="${CR.polyD(v, runs[r].map((m) => m.gamma))}"/>`;
+    }
     if (model.context) sweep += `<path class="sweep thin" d="${CR.polyD(v, model.context.map((m) => m.gamma))}"/>`;
     if (model.sweep) {
       const gammas = model.sweep.map((m) => m.gamma);

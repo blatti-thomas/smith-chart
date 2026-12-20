@@ -28,6 +28,9 @@ Una ventana contiene un proyecto: el agente lista las ventanas (`list_windows`) 
 | `list_windows`, `get_schema`, `get_project`, `get_results` | no | Ventanas y proyectos abiertos, formato de un proyecto, valores calculados (Z, Γ, VSWR, RL, Q, bandas, barrido) |
 | `export_data` | no | Puntos, barrido y círculos (CSV), netlists LTspice y Smith, gráfico, curvas y esquema en SVG, PNG (ancho, alto, dpi, transparente, recorte, leyenda) o PDF vectorial, enlace; `path` escribe en la carpeta compartida |
 | `set_view` | no | Solo visualización: ajuste, zoom, centro, rejillas Z / Y, unidades, etiquetas, carta extendida, tema, curvas |
+| `analyze` | no | S11 y VSWR en el mejor y el peor punto, frecuencia del mínimo, bandas donde la pérdida de retorno alcanza un objetivo (fmin, fmax, ancho), para la red o una traza de comparación |
+| `tolerance` | no | Dispersión de la respuesta con las tolerancias de los componentes (esquinas o Monte-Carlo con semilla, `rel` o `abs`), dibujada en la carta y en las curvas |
+| `optimize_discrete` | sí | Mejores valores entre E12 / E24 / E96 o una lista propia, para los elementos elegidos |
 | `set_project`, `update_project`, `add_element`, `update_element`, `remove_element` | sí | Editar el proyecto |
 | `optimize`, `import_measurement`, `undo`, `redo`, `save_project` | sí | Optimizador, carga medida, historial, guardado |
 | `add_overlay` | sí | Traza de comparación sobre la carta y los gráficos; sus diferencias están en `get_results` |

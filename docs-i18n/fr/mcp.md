@@ -28,6 +28,9 @@ Une fenêtre contient un projet : l'agent liste les fenêtres (`list_windows`) e
 | `list_windows`, `get_schema`, `get_project`, `get_results` | non | Fenêtres et projets ouverts, format d'un projet, valeurs calculées (Z, Γ, VSWR, RL, Q, bandes, balayage) |
 | `export_data` | non | Points, balayage et cercles (CSV), netlists LTspice et Smith, graphique, courbes et schéma en SVG, PNG (largeur, hauteur, dpi, fond transparent, recadrage, légende) ou PDF vectoriel, lien ; `path` écrit dans le dossier partagé |
 | `set_view` | non | Affichage seulement : ajustement, zoom, centre, grilles Z / Y, unités, étiquettes, abaque étendu, thème, courbes |
+| `analyze` | non | S11 et VSWR au meilleur point et au pire, fréquence du minimum, bandes où l'affaiblissement de retour atteint un objectif (fmin, fmax, largeur), pour le réseau ou une trace de comparaison |
+| `tolerance` | non | Dispersion de la réponse selon les tolérances des composants (coins ou Monte-Carlo à graine, `rel` ou `abs`), tracée sur l'abaque et les courbes |
+| `optimize_discrete` | oui | Meilleures valeurs parmi E12 / E24 / E96 ou une liste à vous, pour les éléments choisis |
 | `set_project`, `update_project`, `add_element`, `update_element`, `remove_element` | oui | Modifier le projet |
 | `optimize`, `import_measurement`, `undo`, `redo`, `save_project` | oui | Optimiseur, charge mesurée, historique, sauvegarde |
 | `add_overlay` | oui | Trace de comparaison sur l'abaque et les graphes ; ses écarts sont dans `get_results` |

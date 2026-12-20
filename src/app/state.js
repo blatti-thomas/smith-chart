@@ -3,7 +3,7 @@
  * ========================================================================== */
 (() => {
   'use strict';
-  const { cx: K, rf, eng, net, io, match, eseries, amp, ops } = SmithCore;
+  const { cx: K, rf, eng, net, io, match, eseries, amp, ops, analysis } = SmithCore;
   const CR = SmithChart;
   const $ = (id) => document.getElementById(id);
   const tr = SmithI18n.t;
@@ -215,6 +215,7 @@
     history.redo.length = 0;
     history.key = key;
     history.time = now;
+    state.tolerance = null;    // the spread of the tolerance tool belongs to the network it was computed on
     state.optResult = null;    // the network changed: the last optimizer summary no longer applies
     mutate(state.project);
     refresh();
@@ -226,6 +227,7 @@
     state.project = io.parse(from.pop());
     history.key = null;
     state.optResult = null;
+    state.tolerance = null;
     refresh();
     onEdit();
   };

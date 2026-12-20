@@ -2985,6 +2985,46 @@ test('ops: decimate keeps the ends and spreads the points evenly', () => {
   throws(() => ops.decimate(pts, 1), 'max_points');
 });
 
+const { analysis } = Core;
+test('analysis: best match, and the band where the return loss reaches a goal (crossings interpolated)', () => {
+  const rl = [5, 8, 12, 16, 12, 8, 5];
+  const rows = rl.map((v, k) => ({ f: (k + 1) * 1e6, rl: v, vswr: 2 }));
+  const r = analysis.traceStats(rows, { rlGoal: 10, f0: 3.2e6 });
+  same(r.best.f, 4e6, 'best frequency'); close(r.best.s11Db, -16, 1e-12, 'S11 dB'); same(r.worst.rlDb, 5, 'worst');
+  same(r.bands.length, 1, 'one band');
+  // 10 dB is half way between 8 and 12 on both sides: 2.5 MHz and 5.5 MHz
+  close(r.bands[0].fmin, 2.5e6, 1e-12, 'fmin'); close(r.bands[0].fmax, 5.5e6, 1e-12, 'fmax'); close(r.bands[0].width, 3e6, 1e-12, 'width');
+  same(r.nearest.f, 3e6, 'nearest to f0');
+  const two = analysis.traceStats([2, 12, 12, 2, 12, 12].map((v, k) => ({ f: k + 1, rl: v })), { rlGoal: 10 });
+  same(two.bands.length, 2, 'two bands'); close(two.widest.width, 1.4, 1e-12, 'widest: 1.8 to 3.2'); close(two.bands[1].width, 1.2, 1e-12, 'second: 4.8 to 6');
+  const open = analysis.traceStats([12, 12, 2].map((v, k) => ({ f: k + 1, rl: v })), { rlGoal: 10 });
+  ok(open.bands[0].clippedLow && !open.bands[0].clippedHigh, 'band starting at the first sample');
+  same(analysis.traceStats([], {}).count, 0, 'empty');
+});
+test('analysis: discrete values, the best of a list (series L cancels -j50 at 1 GHz)', () => {
+  const p = project(50, 1e9, { re: 50, im: -50 }, [L('series', 1e-9)]);
+  const r = analysis.optimizeDiscrete(p, { choices: [{ index: 0, key: 'value', values: [4e-9, 6e-9, 8e-9, 10e-9] }], freqs: [1e9] });
+  same(r.elements[0].value, 8e-9, 'nearest to 7.958 nH'); same(r.changes.length, 1, 'one change'); same(r.combinations, 4, 'combinations');
+  // independent: |Gamma| = |X| / |100 + jX| with X = 2 pi f L - 50
+  const g = (l) => { const x = 2 * Math.PI * 1e9 * l - 50; return Math.hypot(x, 0) / Math.hypot(100, x); };
+  close(r.worstReturnLossDbAfter, -20 * Math.log10(g(8e-9)), 1e-6, 'RL after');
+  throws(() => analysis.optimizeDiscrete(p, { choices: [], freqs: [1e9] }), 'Nothing to choose');
+});
+test('analysis: tolerances, corners and a repeatable Monte-Carlo (25 ohm load + 25 ohm series R, +-10 %)', () => {
+  const p = project(50, 1e9, { re: 25, im: 0 }, [R('series', 25)]);
+  const v = [{ index: 0, key: 'value', rel: 0.1 }];
+  const c = analysis.toleranceRun(p, { variations: v, freqs: [1e9], mode: 'corners' });
+  same(c.count, 2, 'two corners'); same(c.runs.length, 3, 'nominal and corners');
+  close(c.envelope[0].magMax, 2.5 / 97.5, 1e-9, 'worst |Gamma| = 2.5 / 97.5 (R = 22.5)'); close(c.envelope[0].magMin, 0, 1, 'nominal is matched');
+  const m1 = analysis.toleranceRun(p, { variations: v, freqs: [1e9], mode: 'montecarlo', n: 50, seed: 3 });
+  const m2 = analysis.toleranceRun(p, { variations: v, freqs: [1e9], mode: 'montecarlo', n: 50, seed: 3 });
+  same(JSON.stringify(m1.envelope), JSON.stringify(m2.envelope), 'same seed, same result');
+  ok(m1.envelope[0].magMax <= 2.5 / 97.5 + 1e-12, 'never beyond the corner');
+  const abs = analysis.toleranceRun(p, { variations: [{ index: 0, key: 'value', abs: 2.5 }], freqs: [1e9], mode: 'corners' });
+  close(abs.envelope[0].magMax, 2.5 / 97.5, 1e-9, 'absolute tolerance');
+  throws(() => analysis.toleranceRun(p, { variations: v, freqs: [1e9], mode: 'montecarlo', n: 0 }), 'n');
+});
+
 const total = passed + failures.length;
 console.log(`\n${total} tests: ${passed} passed, ${failures.length} failed`);
 if (failures.length) {
