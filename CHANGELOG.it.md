@@ -2,6 +2,12 @@
 
 Modifiche di ogni versione, dalla più recente alla più vecchia.
 
+## 0.9.0 - 2026-12-20
+
+- Etichette facoltative su punti, elementi, marcatori, cerchi, bande e tracce di confronto, fino a 16 tracce
+- MCP: modifica completa di elementi ed elenchi, lunghezza fisica delle linee, cartella condivisa per i file, opzioni di vista e di esportazione immagine (PDF, ritaglio, livelli)
+- MCP: analisi delle tracce, dispersione per tolleranze, variabili dell'ottimizzatore, ottimizzazione discreta, strumenti per le finestre e batch
+
 ## 0.8.1 - 2026-12-15
 
 - Icone occhio e bersaglio per i pulsanti di visibilità e riferimento delle tracce di confronto

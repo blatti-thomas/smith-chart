@@ -2,6 +2,12 @@
 
 Changements de chaque version, de la plus récente à la plus ancienne.
 
+## 0.9.0 - 2026-12-20
+
+- Libellés facultatifs sur les points, éléments, marqueurs, cercles, bandes et traces de comparaison, jusqu'à 16 traces
+- MCP : édition complète des éléments et des listes, longueur physique des lignes, dossier partagé pour les fichiers, options de vue et d'export d'image (PDF, rognage, couches)
+- MCP : analyse des traces, dispersion par tolérances, variables de l'optimiseur, optimisation discrète, outils de fenêtres et batch
+
 ## 0.8.1 - 2026-12-15
 
 - Icônes d'œil et de cible pour les boutons de visibilité et de référence des traces de comparaison

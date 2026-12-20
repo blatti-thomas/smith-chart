@@ -2,6 +2,12 @@
 
 Changes of each version, newest first.
 
+## 0.9.0 - 2026-12-20
+
+- Optional labels on points, elements, markers, circles, bands and comparison traces, up to 16 traces
+- MCP: full editing of elements and lists, physical line length, shared folder for files, view and image export options (PDF, crop, layers)
+- MCP: trace analysis, tolerance spread, optimizer variables, discrete optimization, window tools and batch
+
 ## 0.8.1 - 2026-12-15
 
 - Eye and target icons for the visibility and reference buttons of the comparison traces

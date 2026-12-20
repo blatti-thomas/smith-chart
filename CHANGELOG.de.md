@@ -2,6 +2,12 @@
 
 Änderungen jeder Version, die neueste zuerst.
 
+## 0.9.0 - 2026-12-20
+
+- Optionale Beschriftungen für Punkte, Elemente, Marker, Kreise, Bänder und Vergleichskurven, bis zu 16 Kurven
+- MCP: vollständige Bearbeitung von Elementen und Listen, physikalische Leitungslänge, geteilter Ordner für Dateien, Ansichts- und Bildexportoptionen (PDF, Zuschneiden, Ebenen)
+- MCP: Kurvenanalyse, Toleranzstreuung, Optimierervariablen, diskrete Optimierung, Fensterwerkzeuge und Batch
+
 ## 0.8.1 - 2026-12-15
 
 - Auge- und Ziel-Symbole für die Schaltflächen Sichtbarkeit und Referenz der Vergleichskurven

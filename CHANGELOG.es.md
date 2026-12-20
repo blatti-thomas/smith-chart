@@ -2,6 +2,12 @@
 
 Cambios de cada versión, de la más reciente a la más antigua.
 
+## 0.9.0 - 2026-12-20
+
+- Etiquetas opcionales en puntos, elementos, marcadores, círculos, bandas y trazas de comparación, hasta 16 trazas
+- MCP: edición completa de elementos y listas, longitud física de las líneas, carpeta compartida para archivos, opciones de vista y de exportación de imagen (PDF, recorte, capas)
+- MCP: análisis de trazas, dispersión por tolerancias, variables del optimizador, optimización discreta, herramientas de ventanas y batch
+
 ## 0.8.1 - 2026-12-15
 
 - Iconos de ojo y diana para los botones de visibilidad y referencia de las trazas de comparación
