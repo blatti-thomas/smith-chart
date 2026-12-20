@@ -30,6 +30,11 @@ Una finestra contiene un progetto: l'agente elenca le finestre (`list_windows`) 
 | `set_project`, `update_project`, `add_element`, `update_element`, `remove_element` | sì | Modificare il progetto |
 | `optimize`, `import_measurement`, `undo`, `redo`, `save_project` | sì | Ottimizzatore, carico misurato, cronologia, salvataggio |
 | `add_overlay` | sì | Traccia di confronto sulla carta e sui grafici; i suoi scarti sono in `get_results` |
+| `move_element`, `reorder_elements`, `duplicate_element` | sì | Spostare, riordinare o copiare elementi |
+| `update_overlay`, `remove_overlay` | sì | Nome, colore, stile (spessore, tratto, marcatori), riferimento, rimozione di una traccia di confronto (fino a 16) |
+| `edit_collection` | sì | Aggiungere, modificare o rimuovere punti dati, marcatori, marcatori di frequenza, cerchi, bande; modificare lo sweep e l'amplificatore; ogni voce ha un `label` |
+
+Gli strumenti che modificano il progetto rispondono in poche righe; `verbose: true` aggiunge i valori calcolati. Una linea o uno stub può essere dato con `length_mm`, `er` / `eps_eff` e `fref`; vengono restituite entrambe le descrizioni.
 
 Ogni modifica di un agente è un solo passo di annullamento (`Ctrl+Z`).
 

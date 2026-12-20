@@ -17,6 +17,7 @@
     match: { synthesize, assess, character, throughLine, stubLength },
     eseries: { values: (name) => E_SERIES[name], snap: snapValue, detent, snapElements },
     amp: { figures: ampFigures, stabilityCircle, gainCircle, noiseCircle, noiseFigure, conjugateMatch, powerGains, deviceAt, table: ampTable },
+    ops: { elementFields, describeElementFields, moveElementTo, reorderElements, duplicateElement, editCollection, overlayFields },
     io: { stringify, parse: parseJson, parseTouchstone, parseCiti, terminated, touchstoneToTable, parseImpedanceTable, readDataFile, toCir, toCkt, circlesCsv, normalizeProject, normalizePrefs, PANELS, PLOT_FORMATS, exportProject, importProject, encodeLink, decodeLink, checkProjectName, NAME_MAX, RECENT_MAX, crc32, zip },
   };
 })();

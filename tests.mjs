@@ -2888,6 +2888,95 @@ test('the changelog lists the version of package.json, newest first, and is embe
   ok(html.includes(`{"v":"${pkg.version}"`), 'embedded in index.html');
 });
 
+/* --- ops: edits by name and index (MCP tools) ------------------------------------------ */
+const { ops } = Core;
+const deep = (a, b, label = '') => { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error(`${label} expected ${JSON.stringify(b)}, got ${JSON.stringify(a)}`); };
+const fresh = (elements = []) => io.normalizeProject(project(50, 1e9, c(50), elements));
+const throws = (fn, part) => { try { fn(); } catch (err) { ok(err.message.includes(part), `message "${err.message}" lacks "${part}"`); return; } throw new Error(`no error (expected "${part}")`); };
+
+test('ops: a line given by its physical length gets the electrical length of the closed formula', () => {
+  const p = fresh();
+  const el = net.defaultElement('TL', 'series', p);
+  Object.assign(el, ops.elementFields({ length_mm: 10, eps_eff: 4, fref: 1e9 }, el, p));
+  // independent: theta = 360 * l * sqrt(er) * f / c = 360 * 0.01 * 2 * 1e9 / 299792458
+  close(el.deg, 360 * 0.01 * 2 * 1e9 / 299792458, 1e-12, 'deg');
+  same(el.er, 4, 'er kept');
+  const back = ops.describeElementFields(el, p);
+  close(back.lengthMm, 10, 1e-9, 'lengthMm back');
+  close(back.velocityFactor, 0.5, 1e-12, 'vf');
+  close(back.deg, el.deg, 1e-15, 'deg still given');
+  throws(() => ops.elementFields({ length_mm: 5, deg: 10 }, el, p), 'not both');
+  throws(() => ops.elementFields({ length_mm: 5 }, { kind: 'R' }, p), 'TL and STUB');
+  // a stub keeps its own er and fref when only the length changes
+  const stub = { ...net.defaultElement('STUB', 'open', p), er: 2.25, fref: 2e9 };
+  close(ops.elementFields({ length_mm: 20 }, stub, p).deg, 360 * 0.02 * 1.5 * 2e9 / 299792458, 1e-12, 'stub deg');
+});
+
+test('ops: losses of L and C from esr or q, project f0 by default', () => {
+  const p = fresh();
+  const l = net.defaultElement('L', 'series', p);
+  deep(ops.elementFields({ esr: 0.2 }, l, p).loss, { mode: 'esr', esr: 0.2 }, 'esr');
+  deep(ops.elementFields({ q: 40 }, l, p).loss, { mode: 'q', q: 40, f: 1e9 }, 'q at f0');
+  deep(ops.elementFields({ q: 40, qf: 2e9 }, l, p).loss, { mode: 'q', q: 40, f: 2e9 }, 'q at qf');
+  throws(() => ops.elementFields({ esr: 1, q: 3 }, l, p), 'either');
+  throws(() => ops.elementFields({ esr: 1 }, net.defaultElement('R', 'series', p), p), 'L and C only');
+  // the loss is kept by the file, with the label
+  const n = fresh([{ kind: 'C', conn: 'shunt', value: 1e-12, loss: { mode: 'q', q: 40, f: 1e9 }, label: 'Cx' }]);
+  same(n.elements[0].loss.q, 40, 'loss kept'); same(n.elements[0].label, 'Cx', 'label kept');
+});
+
+test('ops: move, reorder and duplicate the elements', () => {
+  const el = (v) => ({ kind: 'R', conn: 'series', value: v });
+  const p = fresh([el(1), el(2), el(3), el(4)]);
+  ops.moveElementTo(p, 0, 2);
+  deep(p.elements.map((e) => e.value), [2, 3, 1, 4], 'move');
+  ops.reorderElements(p, [3, 2, 1, 0]);
+  deep(p.elements.map((e) => e.value), [4, 1, 3, 2], 'reorder');
+  throws(() => ops.reorderElements(p, [0, 0, 1, 2]), 'once');
+  p.elements[1].label = 'x';
+  same(ops.duplicateElement(p, 1), 2, 'duplicate index');
+  deep(p.elements.map((e) => e.value), [4, 1, 1, 3, 2], 'duplicate');
+  ok(!p.elements[2].label && p.elements[1].label === 'x', 'label not copied');
+  throws(() => ops.moveElementTo(p, 9, 0), 'from');
+});
+
+test('ops: lists of the project (data points, markers, circles, bands, sweep) with their labels', () => {
+  const p = fresh();
+  same(ops.editCollection(p, { collection: 'dps', action: 'add', value: c(20, 5), label: 'ant' }), 1, 'dp added');
+  same(p.dp, 1, 'new dp is active'); deep(p.load.z, c(20, 5), 'load follows');
+  ops.editCollection(p, { collection: 'dps', action: 'update', index: 0, label: 'ref' });
+  ops.editCollection(p, { collection: 'dps', action: 'activate', index: 0 });
+  deep(p.load.z, c(50), 'activate');
+  throws(() => ops.editCollection(p, { collection: 'dps', action: 'remove', index: 5 }), 'index');
+  ops.editCollection(p, { collection: 'fmarks', action: 'add', value: 9e8, label: 'low' });
+  ops.editCollection(p, { collection: 'fmarks', action: 'add', value: 1.1e9 });
+  deep(p.fmarkLabels, ['low'], 'labels aligned');
+  ops.editCollection(p, { collection: 'fmarks', action: 'remove', index: 0 });
+  ok(!p.fmarkLabels, 'labels dropped with the last label');
+  ops.editCollection(p, { collection: 'circles.vswr', action: 'add', value: 2, label: 'spec' });
+  ops.editCollection(p, { collection: 'circles.vswr', action: 'update', index: 0, value: 1.5 });
+  deep(p.circles.names, { 'vswr:1.5': 'spec' }, 'name follows its circle');
+  throws(() => ops.editCollection(p, { collection: 'circles.gamma', action: 'add', value: -10 }), 'between 0 and 1');
+  ops.editCollection(p, { collection: 'bands', action: 'add', value: { start: 8e8, stop: 9e8 }, label: 'ISM' });
+  ops.editCollection(p, { collection: 'bands', action: 'settings', value: { on: true, rlGoal: 15 } });
+  ops.editCollection(p, { collection: 'sweep', action: 'update', value: { on: true, points: 51 } });
+  const n = io.normalizeProject(p);
+  same(n.bands.list[0].label, 'ISM', 'band'); same(n.bands.rlGoal, 15, 'goal'); same(n.bands.on, true, 'on');
+  same(n.sweep.points, 51, 'sweep'); same(n.dps[0].label, 'ref', 'dp label'); deep(n.circles.vswr, [1.5], 'circle');
+  throws(() => ops.editCollection(p, { collection: 'bands', action: 'add', value: { start: 1, stop: 2, bogus: 1 } }), 'unknown');
+  throws(() => ops.editCollection(p, { collection: 'nothing', action: 'add' }), 'collection must be');
+});
+
+test('ops: overlay fields are checked, style kept by the file', () => {
+  const f = ops.overlayFields({ label: ' meas ', color: '#AABBCC', style: { width: 2, dash: 'dashed', markers: true } });
+  same(f.name, 'meas', 'label'); same(f.color, '#aabbcc', 'color');
+  throws(() => ops.overlayFields({ color: 'red' }), '#rrggbb');
+  throws(() => ops.overlayFields({ style: { width: 9 } }), '0.4 to 4');
+  throws(() => ops.overlayFields({ bogus: 1 }), 'unknown');
+  const p = io.normalizeProject({ ...project(50, 1e9, c(50)), overlays: [{ name: 'a', points: [{ f: 1e9, z: c(50) }], style: { width: 2, dash: 'dashed', markers: true } }, { name: 'b', points: [{ f: 1e9, z: c(50) }], style: { width: 99, dash: 'x' } }] });
+  deep(p.overlays[0].style, { width: 2, dash: 'dashed', markers: true }, 'style'); ok(!p.overlays[1].style, 'bad style dropped');
+});
+
 const total = passed + failures.length;
 console.log(`\n${total} tests: ${passed} passed, ${failures.length} failed`);
 if (failures.length) {

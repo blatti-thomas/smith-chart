@@ -74,6 +74,13 @@
       used[k] = own;
       const out = { name: typeof o.name === 'string' ? o.name.slice(0, 60) : labelOf(o.label), points, color: own };
       if (o.hidden === true) out.hidden = true;
+      const st = o.style && typeof o.style === 'object' ? o.style : {};
+      const style = {
+        ...(typeof st.width === 'number' && st.width >= 0.4 && st.width <= 4 ? { width: st.width } : {}),
+        ...(st.dash === 'dashed' || st.dash === 'dotted' ? { dash: st.dash } : {}),
+        ...(st.markers === true ? { markers: true } : {}),
+      };
+      if (Object.keys(style).length) out.style = style;
       if (o.ref === true && !ref) { out.ref = true; ref = true; }
       return out;
     });

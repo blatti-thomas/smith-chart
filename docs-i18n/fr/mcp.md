@@ -30,6 +30,11 @@ Une fenêtre contient un projet : l'agent liste les fenêtres (`list_windows`) e
 | `set_project`, `update_project`, `add_element`, `update_element`, `remove_element` | oui | Modifier le projet |
 | `optimize`, `import_measurement`, `undo`, `redo`, `save_project` | oui | Optimiseur, charge mesurée, historique, sauvegarde |
 | `add_overlay` | oui | Trace de comparaison sur l'abaque et les graphes ; ses écarts sont dans `get_results` |
+| `move_element`, `reorder_elements`, `duplicate_element` | oui | Déplacer, réordonner ou copier des éléments |
+| `update_overlay`, `remove_overlay` | oui | Nom, couleur, style (épaisseur, trait, marqueurs), référence, suppression d'une trace de comparaison (jusqu'à 16) |
+| `edit_collection` | oui | Ajouter, changer ou supprimer points de données, marqueurs, marqueurs de fréquence, cercles, bandes ; changer le balayage et l'amplificateur ; chaque élément a un `label` |
+
+Les outils qui modifient le projet répondent en quelques lignes ; `verbose: true` ajoute les valeurs calculées. Une ligne ou un stub peut être donné par `length_mm` avec `er` / `eps_eff` et `fref` ; les deux descriptions sont renvoyées.
 
 Chaque modification d'un agent est une seule étape d'annulation (`Ctrl+Z`).
 

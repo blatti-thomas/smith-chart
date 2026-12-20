@@ -23,6 +23,10 @@
     'overlays: comparison traces drawn over the chart and the plots, the load is not changed (at most 16):',
     '  [{ name, points: [{ f, z }], color: "#rrggbb", hidden?: true, ref?: true }]. Their gaps are taken to the overlay',
     '  with ref: true, else to the input of the network; get_results returns them in "comparison".',
+    'Lines (TL, STUB) can be given by length_mm with er or eps_eff (effective relative permittivity) and fref instead of deg; they are',
+    '  stored as deg at fref, and the tools return both (deg, lengthMm, velocityFactor, epsEff). L and C loss: esr (ohm) or q with qf (Hz, default f0).',
+    'Overlays also carry style: { width: 0.4 to 4, dash: "solid"|"dashed"|"dotted", markers: boolean }.',
+    'Tools that change the project answer { ok, ... } in a few lines; pass verbose: true to get the computed values too.',
     'Names: every item may carry an optional label (60 characters), shown on the chart, the plots, the tables and the exports:',
     '  elements and dps entries { ..., label } (an element label names the point after it, TP2 by default; dps[k].label names DPk+1),',
     '  bands.list[k].label, fmarkLabels: [..] (same order as fmarks, M1.. by default), circles.names: { "vswr:2": "spec" }',
@@ -62,14 +66,21 @@
     return mcpClean(out);
   };
   /** Applies an edit to a copy of the project, lets the application check it, then one undo step. */
-  const mcpEdit = (mutate) => {
+  /** The answer of a tool that changes the project: small by default ({ ok, ...what it did }), the computed
+   *  values too with verbose: true. */
+  const mcpDone = (args, extra) => ({ ok: true, ...(extra || {}), ...(args && args.verbose === true ? { results: mcpResults(false) } : {}) });
+  /** `extra(next, at)` describes what the edit did, from the project after the check; `at` is what mutate returned. */
+  const mcpEdit = (mutate, args, extra) => {
     const copy = io.parse(io.stringify(state.project));
-    mutate(copy);
+    const at = mutate(copy);
     const next = io.normalizeProject(copy);
     state.selected = -1;
     change(() => { state.project = next; });
-    return mcpResults(false);
+    return mcpDone(args, extra ? extra(next, at) : null);
   };
+  const MCP_VERBOSE = { type: 'boolean', description: 'Also return the computed values (as get_results). Default: a short answer.' };
+  const mcpElementInfo = (next, i) => ({ index: i, element: mcpClean(ops.describeElementFields(next.elements[i], next)), point: nodeNameOf(next, i + 1) });
+  const nodeNameOf = (p, i) => (i === 0 ? (p.dps[p.dp] && p.dps[p.dp].label) || `DP${p.dp + 1}` : (p.elements[i - 1] && p.elements[i - 1].label) || `TP${i + 1}`);
   const mcpIndex = (args, max) => {
     const i = args.index;
     if (!Number.isInteger(i) || i < 0 || i >= max) throw new Error(`index must be an integer from 0 to ${max - 1} (elements go from the load to the source).`);
@@ -119,7 +130,7 @@
         const next = io.normalizeProject(args.project);
         state.selected = -1;
         change(() => { state.project = next; });
-        return mcpResults(false);
+        return mcpDone(args);
       },
     },
     {
@@ -129,7 +140,7 @@
       run: (args) => {
         if (!args.patch || typeof args.patch !== 'object' || Array.isArray(args.patch)) throw new Error('patch must be an object.');
         if ('elements' in args.patch) throw new Error('Use add_element, update_element, remove_element or set_project for the elements.');
-        return mcpEdit((p) => { Object.assign(p, args.patch); });
+        return mcpEdit((p) => { Object.assign(p, args.patch); }, args);
       },
     },
     {
@@ -141,7 +152,8 @@
           kind: { type: 'string', enum: ['R', 'L', 'C', 'RLC', 'TL', 'STUB', 'XFMR'] },
           variant: { type: 'string', enum: ['series', 'shunt', 'open', 'short'] },
           index: { type: 'integer', minimum: 0 },
-          values: { ...MCP_OBJ, description: 'Fields to set, e.g. { "value": 2.2e-9 }.' },
+          values: { ...MCP_OBJ, description: 'Fields to set, e.g. { "value": 2.2e-9, "label": "Lmatch" }. TL and STUB: length_mm with er (or eps_eff) and fref, instead of deg. L and C loss: esr (ohm) or q with qf (Hz).' },
+          verbose: MCP_VERBOSE,
         },
         required: ['kind'],
         additionalProperties: false,
@@ -149,26 +161,46 @@
       run: (args) => mcpEdit((p) => {
         const el = net.defaultElement(args.kind, args.variant || 'series', p);
         if (!el) throw new Error('Unknown kind: use R, L, C, RLC, TL, STUB or XFMR.');
-        Object.assign(el, args.values && typeof args.values === 'object' ? args.values : {});
+        if (args.values !== undefined) Object.assign(el, ops.elementFields(args.values, el, p));
         const at = args.index === undefined ? p.elements.length : mcpIndex({ index: args.index }, p.elements.length + 1);
         p.elements.splice(at, 0, el);
-      }),
+        return at;
+      }, args, mcpElementInfo),
     },
     {
       name: 'update_element', write: true, covers: [],
       description: 'Changes fields of one element (index 0 is the element next to the load), e.g. { "value": 3.3e-12 } or { "off": true } or { "opt": true }.',
-      inputSchema: { type: 'object', properties: { index: { type: 'integer', minimum: 0 }, values: MCP_OBJ }, required: ['index', 'values'], additionalProperties: false },
+      inputSchema: { type: 'object', properties: { index: { type: 'integer', minimum: 0 }, values: { ...MCP_OBJ, description: 'Fields to change, also label, length_mm + er / eps_eff (TL, STUB), esr or q + qf (L, C); loss: null removes the loss.' }, verbose: MCP_VERBOSE }, required: ['index', 'values'], additionalProperties: false },
       run: (args) => mcpEdit((p) => {
         const i = mcpIndex(args, p.elements.length);
-        if (!args.values || typeof args.values !== 'object') throw new Error('values must be an object.');
-        Object.assign(p.elements[i], args.values);
-      }),
+        Object.assign(p.elements[i], ops.elementFields(args.values, p.elements[i], p));
+        if (p.elements[i].loss === undefined) delete p.elements[i].loss;
+        return i;
+      }, args, mcpElementInfo),
+    },
+    {
+      name: 'move_element', write: true, covers: [],
+      description: 'Moves one element to another place: from and to are indices (0 is next to the load); the element ends at index to.',
+      inputSchema: { type: 'object', properties: { from: { type: 'integer', minimum: 0 }, to: { type: 'integer', minimum: 0 }, verbose: MCP_VERBOSE }, required: ['from', 'to'], additionalProperties: false },
+      run: (args) => mcpEdit((p) => { ops.moveElementTo(p, args.from, args.to); return args.to; }, args, mcpElementInfo),
+    },
+    {
+      name: 'reorder_elements', write: true, covers: [],
+      description: 'Gives the elements a new order: order[k] is the current index of the element that ends at position k (each index once).',
+      inputSchema: { type: 'object', properties: { order: { type: 'array', items: { type: 'integer', minimum: 0 } }, verbose: MCP_VERBOSE }, required: ['order'], additionalProperties: false },
+      run: (args) => mcpEdit((p) => { ops.reorderElements(p, args.order); }, args),
+    },
+    {
+      name: 'duplicate_element', write: true, covers: [],
+      description: 'Inserts a copy of an element (without its label), by default right after it; at is the index of the copy.',
+      inputSchema: { type: 'object', properties: { index: { type: 'integer', minimum: 0 }, at: { type: 'integer', minimum: 0 }, verbose: MCP_VERBOSE }, required: ['index'], additionalProperties: false },
+      run: (args) => mcpEdit((p) => ops.duplicateElement(p, args.index, args.at), args, mcpElementInfo),
     },
     {
       name: 'remove_element', write: true, covers: [],
       description: 'Removes one element (index 0 is the element next to the load).',
-      inputSchema: { type: 'object', properties: { index: { type: 'integer', minimum: 0 } }, required: ['index'], additionalProperties: false },
-      run: (args) => mcpEdit((p) => { p.elements.splice(mcpIndex(args, p.elements.length), 1); }),
+      inputSchema: { type: 'object', properties: { index: { type: 'integer', minimum: 0 }, verbose: MCP_VERBOSE }, required: ['index'], additionalProperties: false },
+      run: (args) => mcpEdit((p) => { p.elements.splice(mcpIndex(args, p.elements.length), 1); }, args),
     },
     {
       name: 'optimize', write: true, covers: [],
@@ -226,7 +258,7 @@
     },
     {
       name: 'add_overlay', write: true, covers: ['f-overlay'],
-      description: 'Adds a comparison trace (overlay) without changing the load: the text of a Touchstone file (.s1p, .s2p), a CITI file or an impedance table (CSV), drawn over the chart and the plots. get_results then gives its gaps to the input of the network, or to the overlay marked ref. At most 4; remove or change them with update_project (overlays). name is the file name, which tells the format apart.',
+      description: 'Adds a comparison trace (overlay) without changing the load: the text of a Touchstone file (.s1p, .s2p), a CITI file or an impedance table (CSV), drawn over the chart and the plots. get_results then gives its gaps to the input of the network, or to the overlay marked ref. At most 16; change or remove them with update_overlay and remove_overlay. name is the file name, which tells the format apart.',
       inputSchema: {
         type: 'object',
         properties: {
@@ -234,15 +266,64 @@
           name: { type: 'string', description: 'File name with its extension, e.g. measured.s1p' },
           port: { type: 'integer', enum: [1, 2], description: 'Port of a two-port file (S11 or S22), the other one closed on its reference impedance. Default 1.' },
           ref: { type: 'boolean', description: 'Take the gaps of the other overlays to this one instead of the network input.' },
+          label: { type: 'string', description: 'Name shown in the legends (default: the file name without its extension).' },
+          color: { type: 'string', description: '"#rrggbb"' },
+          style: { ...MCP_OBJ, description: '{ width: 0.4 to 4, dash: "solid"|"dashed"|"dotted", markers: boolean }' },
+          verbose: MCP_VERBOSE,
         },
         required: ['text', 'name'],
         additionalProperties: false,
       },
       run: (args) => {
         if (typeof args.text !== 'string' || typeof args.name !== 'string') throw new Error('text and name must be strings.');
-        addOverlayText(args.text, args.name.slice(0, 200), { port: args.port === 2 ? 2 : 1, ref: args.ref === true });
-        return mcpResults(false);
+        const extra = ops.overlayFields({ ...(args.color !== undefined ? { color: args.color } : {}), ...(args.style !== undefined ? { style: args.style } : {}) });
+        const k = addOverlayText(args.text, args.name.slice(0, 200), { port: args.port === 2 ? 2 : 1, ref: args.ref === true, label: args.label, color: extra.color, style: extra.style });
+        return mcpDone(args, { overlay: k, name: overlayName(k) });
       },
+    },
+    {
+      name: 'update_overlay', write: true, covers: [],
+      description: 'Changes a comparison trace: values { name (or label), color "#rrggbb", hidden, ref (the reference of the gaps), style { width, dash, markers } }.',
+      inputSchema: { type: 'object', properties: { index: { type: 'integer', minimum: 0 }, values: MCP_OBJ, verbose: MCP_VERBOSE }, required: ['index', 'values'], additionalProperties: false },
+      run: (args) => mcpEdit((p) => {
+        const list = p.overlays || [];
+        if (!Number.isInteger(args.index) || args.index < 0 || args.index >= list.length) throw new Error(`index must be an integer from 0 to ${list.length - 1} (overlays).`);
+        const fields = ops.overlayFields(args.values);
+        const o = list[args.index];
+        if ('ref' in fields) { list.forEach((x, j) => { if (j !== args.index) delete x.ref; }); if (!fields.ref) delete o.ref; }
+        for (const key of ['hidden']) if (key in fields && !fields[key]) { delete o[key]; delete fields[key]; }
+        Object.assign(o, fields.ref === false ? { ...fields, ref: undefined } : fields);
+        if (o.ref === undefined) delete o.ref;
+        return args.index;
+      }, args, (next, k) => ({ overlay: k, name: next.overlays[k].name || `T${k + 1}` })),
+    },
+    {
+      name: 'remove_overlay', write: true, covers: [],
+      description: 'Removes a comparison trace.',
+      inputSchema: { type: 'object', properties: { index: { type: 'integer', minimum: 0 }, verbose: MCP_VERBOSE }, required: ['index'], additionalProperties: false },
+      run: (args) => mcpEdit((p) => {
+        const list = p.overlays || [];
+        if (!Number.isInteger(args.index) || args.index < 0 || args.index >= list.length) throw new Error(`index must be an integer from 0 to ${list.length - 1} (overlays).`);
+        list.splice(args.index, 1);
+      }, args),
+    },
+    {
+      name: 'edit_collection', write: true, covers: [],
+      description: 'Adds, changes or removes an item of a list of the project, or changes a section. collection: dps (data points: add, update, remove, activate; value { re, im }), markers (chart markers: value { z: { re, im }, label }), fmarks (frequency markers, Hz), circles.vswr, circles.gamma (magnitude between 0 and 1) or circles.q (add, update, remove; value is the number), bands (add, update, remove: value { start, stop, label, color, width, dash }; settings: value { on, rlGoal }), sweep (update: value { on, start, stop, points, scale }), amp (update, remove: value { s: { s11, s12, s21, s22 }, noise, stab, gains, nfs }). index: the item (not for a section). label: its name, shown on the chart, the plots and the exports.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          collection: { type: 'string', enum: ['dps', 'markers', 'fmarks', 'circles.vswr', 'circles.gamma', 'circles.q', 'bands', 'sweep', 'amp'] },
+          action: { type: 'string', enum: ['add', 'update', 'remove', 'activate', 'settings'] },
+          index: { type: 'integer', minimum: 0 },
+          value: { description: 'A number, or an object, depending on the collection.' },
+          label: { type: 'string' },
+          verbose: MCP_VERBOSE,
+        },
+        required: ['collection', 'action'],
+        additionalProperties: false,
+      },
+      run: (args) => mcpEdit((p) => ops.editCollection(p, args), args, (next, k) => (k === null || k === undefined ? null : { collection: args.collection, index: k })),
     },
     {
       name: 'save_project', write: true, covers: ['f-save'],

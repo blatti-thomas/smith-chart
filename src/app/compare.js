@@ -14,10 +14,10 @@
     const r = io.readDataFile(text, name, { port });
     const points = r.points;
     const used = list.map((o) => o.color);
-    const color = net.OVERLAY_COLORS.find((c) => !used.includes(c)) || net.OVERLAY_COLORS[list.length % net.OVERLAY_COLORS.length];
-    const label = String(name).replace(/\.[^.]*$/, '').slice(0, 60);
+    const color = opts.color || net.OVERLAY_COLORS.find((c) => !used.includes(c)) || net.OVERLAY_COLORS[list.length % net.OVERLAY_COLORS.length];
+    const label = typeof opts.label === 'string' && opts.label.trim() ? opts.label.trim().slice(0, 60) : String(name).replace(/\.[^.]*$/, '').slice(0, 60);
     change((p) => {
-      const next = [...(p.overlays || []), { name: label, points, color }];
+      const next = [...(p.overlays || []), { name: label, points, color, ...(opts.style ? { style: opts.style } : {}), ...(opts.hidden ? { hidden: true } : {}) }];
       if (opts.ref) next.forEach((o, k) => { if (k === next.length - 1) o.ref = true; else delete o.ref; });
       p.overlays = next;
       const lo = points[0].f;
@@ -25,6 +25,7 @@
       if (!p.sweep.on && hi > lo) p.sweep = { ...p.sweep, on: true, start: lo, stop: hi, points: Math.min(2001, Math.max(2, points.length)), scale: 'lin' };
     });
     say(tr('"{0}": {1} points added as comparison trace T{2} ({3}).', name, points.length, list.length + 1, dataNote(r, port)));
+    return list.length;
   };
   $('file-overlay').addEventListener('change', (ev) => readFile(ev.target, addOverlayText));
 
@@ -44,7 +45,7 @@
     const shape = `${list.length} ${SmithI18n.lang}`;
     if (shape !== compareShape || !box.firstChild) {
       compareShape = shape;
-      box.innerHTML = list.map((_, k) => `<div class="row band-row"><label for="ov-name-${k}" id="ov-tag-${k}">${esc(overlayName(k))}</label><input class="vf" id="ov-name-${k}" autocomplete="off" spellcheck="false" aria-label="${esc(tr('Name of trace {0}', k + 1))}">`
+      box.innerHTML = list.map((_, k) => `<div class="row band-row"><label for="ov-name-${k}" id="ov-tag-${k}">T${k + 1}</label><input class="vf" id="ov-name-${k}" autocomplete="off" spellcheck="false" aria-label="${esc(tr('Name of trace {0}', k + 1))}">`
           + `<button type="button" class="btn sm" data-del="${k}" aria-label="${esc(tr('Remove trace {0}', k + 1))}">×</button></div>`
           + `<div class="row band-row band-style"><label></label><input type="color" id="ov-color-${k}" data-k="${k}" aria-label="${esc(tr('Color of trace {0}', k + 1))}">`
           + `<button type="button" class="btn sm" data-show="${k}" title="${esc(tr('Shown'))}" aria-label="${esc(tr('Shown'))}">${ICON_EYE}</button>`

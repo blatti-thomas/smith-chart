@@ -3,7 +3,7 @@
  * ========================================================================== */
 (() => {
   'use strict';
-  const { cx: K, rf, eng, net, io, match, eseries, amp } = SmithCore;
+  const { cx: K, rf, eng, net, io, match, eseries, amp, ops } = SmithCore;
   const CR = SmithChart;
   const $ = (id) => document.getElementById(id);
   const tr = SmithI18n.t;
@@ -88,6 +88,12 @@
   const markName = (k) => ((state.project.fmarkLabels && state.project.fmarkLabels[k]) || `M${k + 1}`);
   const overlayName = (k) => ((state.project.overlays[k] && state.project.overlays[k].name) || `T${k + 1}`);
   const ringName = (kind, v, fallback) => ((state.project.circles.names && state.project.circles.names[`${kind}:${v}`]) || fallback);
+  /** SVG attributes of the line of an overlay: its colour and its style (width, dash). */
+  const overlayStroke = (o) => {
+    const st = o.style || {};
+    const dash = st.dash === 'dashed' ? '6 4' : st.dash === 'dotted' ? '1.5 4' : '';
+    return `stroke:${o.color}${st.width ? `;stroke-width:${st.width}px` : ''}${dash ? `;stroke-dasharray:${dash}` : ''}`;
+  };
   const bandName = (k) => ((state.project.bands.list[k] && state.project.bands.list[k].label) || `B${k + 1}`);
 
   /* --- Empty project ---------------------------------------------------------------------- */

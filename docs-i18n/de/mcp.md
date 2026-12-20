@@ -30,6 +30,11 @@ Ein Fenster enthält ein Projekt: Der Agent listet die Fenster (`list_windows`) 
 | `set_project`, `update_project`, `add_element`, `update_element`, `remove_element` | ja | Das Projekt bearbeiten |
 | `optimize`, `import_measurement`, `undo`, `redo`, `save_project` | ja | Optimierer, gemessene Last, Verlauf, Speichern |
 | `add_overlay` | ja | Vergleichskurve über Diagramm und Plots; ihre Abweichungen stehen in `get_results` |
+| `move_element`, `reorder_elements`, `duplicate_element` | ja | Elemente verschieben, neu ordnen oder kopieren |
+| `update_overlay`, `remove_overlay` | ja | Name, Farbe, Stil (Breite, Strich, Marker), Referenz, Entfernen einer Vergleichskurve (bis zu 16) |
+| `edit_collection` | ja | Datenpunkte, Marker, Frequenzmarker, Kreise, Bänder hinzufügen, ändern oder entfernen; Sweep und Verstärker ändern; jeder Eintrag hat ein `label` |
+
+Werkzeuge, die das Projekt ändern, antworten kurz; `verbose: true` fügt die berechneten Werte hinzu. Eine Leitung oder ein Stub kann mit `length_mm`, `er` / `eps_eff` und `fref` angegeben werden; beide Beschreibungen werden zurückgegeben.
 
 Jede Änderung eines Agenten ist ein einziger Rückgängig-Schritt (`Strg+Z`).
 

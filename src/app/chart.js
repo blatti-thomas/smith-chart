@@ -146,7 +146,11 @@
         if (!trace) return;
         const o = p.overlays[k];
         const gammas = trace.map((m) => m.gamma);
-        sweep += `<path class="overlay" style="stroke:${o.color}" d="${CR.polyD(v, gammas)}"/>`;
+        sweep += `<path class="overlay" style="${overlayStroke(o)}" d="${CR.polyD(v, gammas)}"/>`;
+        if (o.style && o.style.markers) {
+          const step = Math.max(1, Math.ceil(gammas.length / 60));
+          gammas.forEach((g, n) => { const m = n % step === 0 ? CR.toPx(v, g) : null; if (m && Number.isFinite(m.x)) sweep += `<circle class="overlay-dot" style="fill:${o.color}" cx="${m.x.toFixed(1)}" cy="${m.y.toFixed(1)}" r="2.2"/>`; });
+        }
         const end = gammas.length ? CR.toPx(v, gammas[gammas.length - 1]) : null;
         if (end && Number.isFinite(end.x)) sweep += `<text class="band-label" style="fill:${o.color}" x="${(end.x + 6).toFixed(1)}" y="${(end.y - 6).toFixed(1)}">${esc(overlayName(k))}</text>`;
         // the point of the trace at f0, to set against the load

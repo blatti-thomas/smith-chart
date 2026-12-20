@@ -71,3 +71,4 @@
 #compare-box .btn[data-show][aria-pressed="false"] .slash { display: inline; }
 #compare-box .btn[data-show][aria-pressed="false"] { color: var(--muted); }
 #compare-box .btn[data-ref][aria-pressed="true"] { background: var(--ink); color: var(--panel); }
+.overlay-dot { stroke: none; }

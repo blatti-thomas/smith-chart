@@ -30,6 +30,11 @@ One window holds one project: the agent lists the windows (`list_windows`) and n
 | `set_project`, `update_project`, `add_element`, `update_element`, `remove_element` | yes | Edit the project |
 | `optimize`, `import_measurement`, `undo`, `redo`, `save_project` | yes | Optimizer, measured load, history, save |
 | `add_overlay` | yes | Comparison trace over the chart and the plots; its gaps are in `get_results` |
+| `move_element`, `reorder_elements`, `duplicate_element` | yes | Move, reorder or copy elements |
+| `update_overlay`, `remove_overlay` | yes | Name, colour, style (width, dash, markers), reference, removal of a comparison trace (up to 16) |
+| `edit_collection` | yes | Add, change or remove data points, markers, frequency markers, circles, bands; change the sweep and the amplifier; every item takes a `label` |
+
+Tools that change the project answer in a few lines; `verbose: true` adds the computed values. A line or stub can be given by `length_mm` with `er` / `eps_eff` and `fref`; both descriptions are returned.
 
 Each change by an agent is one undo step (`Ctrl+Z`).
 
