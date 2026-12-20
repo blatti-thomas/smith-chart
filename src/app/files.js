@@ -31,7 +31,7 @@
   const STYLE_PROPS = ['fill', 'fill-opacity', 'stroke', 'stroke-width', 'stroke-opacity', 'stroke-dasharray', 'stroke-linecap', 'stroke-linejoin', 'opacity', 'font-family', 'font-size', 'font-weight', 'paint-order', 'text-anchor', 'dominant-baseline'];
   /** A self-contained copy of an on-screen SVG: computed styles written on every
    *  element, interactive parts removed, a background added. */
-  const standaloneSvg = (source, drop, background) => {
+  const standaloneSvg = (source, drop, background, opts = {}) => {
     const clone = source.cloneNode(true);
     const live = source.querySelectorAll('*');
     const copy = clone.querySelectorAll('*');
@@ -46,20 +46,56 @@
     });
     remove.forEach((el) => el.remove());
     const box = source.getBoundingClientRect();
-    const w = Math.round(box.width);
-    const h = Math.round(box.height);
+    let w = Math.round(box.width);
+    let h = Math.round(box.height);
+    let view = null;
+    if (opts.crop) {                       // the box of what is drawn, a few pixels around
+      const b = source.getBBox();
+      const pad = 6;
+      view = [Math.floor(b.x - pad), Math.floor(b.y - pad), Math.ceil(b.width + 2 * pad), Math.ceil(b.height + 2 * pad)];
+      [, , w, h] = view;
+    }
+    const own = (source.getAttribute('viewBox') || '').trim().split(/[\s,]+/).map(Number);
+    const base = view || (own.length === 4 && own.every(Number.isFinite) && own[2] > 0 && own[3] > 0 ? own : [0, 0, w, h]);
+    if (opts.legend && opts.legend.length) {   // a colour line and a name per comparison trace
+      const ink = getComputedStyle(document.documentElement).getPropertyValue('--ink').trim() || '#000000';
+      const [x0, y0] = base;
+      const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      opts.legend.forEach((item, i) => {
+        const y = y0 + 14 + i * 16;
+        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        for (const [k, v] of [['x1', x0 + 8], ['x2', x0 + 28], ['y1', y - 4], ['y2', y - 4], ['stroke', item.color], ['stroke-width', 2]]) line.setAttribute(k, v);
+        const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        for (const [k, v] of [['x', x0 + 34], ['y', y], ['font-size', 12], ['font-family', 'sans-serif'], ['fill', ink]]) label.setAttribute(k, v);
+        label.textContent = item.name;
+        g.append(line, label);
+      });
+      clone.appendChild(g);
+    }
+    const outW = Number.isFinite(opts.width) && opts.width > 0 ? opts.width : null;
+    const outH = Number.isFinite(opts.height) && opts.height > 0 ? opts.height : null;
+    const vw = base[2];
+    const vh = base[3];
+    const ratioW = w;
+    const ratioH = h;
+    if (outW && outH) { w = outW; h = outH; } else if (outW) { h = Math.round(ratioH * outW / ratioW); w = outW; } else if (outH) { w = Math.round(ratioW * outH / ratioH); h = outH; }
     for (const attr of ['tabindex', 'role', 'aria-label', 'class', 'id']) clone.removeAttribute(attr);
     clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
     clone.setAttribute('width', w);
     clone.setAttribute('height', h);
-    if (!clone.getAttribute('viewBox')) clone.setAttribute('viewBox', `0 0 ${w} ${h}`);
-    const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-    rect.setAttribute('width', '100%'); rect.setAttribute('height', '100%');
-    rect.setAttribute('fill', getComputedStyle(document.documentElement).getPropertyValue(background).trim() || '#ffffff');
-    clone.insertBefore(rect, clone.firstChild);
+    if (view) clone.setAttribute('viewBox', view.join(' '));
+    else if (!clone.getAttribute('viewBox')) clone.setAttribute('viewBox', base.join(' '));
+    if (!opts.transparent) {
+      const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+      const [rx, ry] = base;
+      rect.setAttribute('x', rx); rect.setAttribute('y', ry);
+      rect.setAttribute('width', vw); rect.setAttribute('height', vh);
+      rect.setAttribute('fill', getComputedStyle(document.documentElement).getPropertyValue(background).trim() || '#ffffff');
+      clone.insertBefore(rect, clone.firstChild);
+    }
     return { text: `<?xml version="1.0" encoding="UTF-8"?>\n${new XMLSerializer().serializeToString(clone)}`, w, h };
   };
-  const chartSvg = () => standaloneSvg(svg, '#l-cursor *, #l-preview *', '--surface');
+  const chartSvg = (opts) => standaloneSvg(svg, '#l-cursor *, #l-preview *', '--surface', opts);
   const svgToPng = ({ text, w, h }, scale = 2) => new Promise((resolve, reject) => {
     const img = new Image();
     const url = URL.createObjectURL(new Blob([text], { type: 'image/svg+xml' }));

@@ -26,7 +26,8 @@ One window holds one project: the agent lists the windows (`list_windows`) and n
 | Tool | Changes the project | Purpose |
 |---|---|---|
 | `list_windows`, `get_schema`, `get_project`, `get_results` | no | Windows and projects open, format of a project, computed values (Z, Γ, VSWR, RL, Q, bands, sweep) |
-| `export_data` | no | Points, sweep and circles (CSV), LTspice and Smith netlists, chart and schematic (SVG), chart (PNG), link |
+| `export_data` | no | Points, sweep and circles (CSV), LTspice and Smith netlists, chart, plots and schematic as SVG, PNG (width, height, dpi, transparent, crop, legend) or vector PDF, link; `path` writes into the shared folder |
+| `set_view` | no | Display only: fit, zoom, centre, Z / Y grids, units, labels, extended chart, theme, plots |
 | `set_project`, `update_project`, `add_element`, `update_element`, `remove_element` | yes | Edit the project |
 | `optimize`, `import_measurement`, `undo`, `redo`, `save_project` | yes | Optimizer, measured load, history, save |
 | `add_overlay` | yes | Comparison trace over the chart and the plots; its gaps are in `get_results` |

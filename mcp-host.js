@@ -83,6 +83,27 @@ const readInto = (args, dir) => {
   delete args.path;
 };
 
+/** An export written to the shared folder instead of being returned: only these extensions, so that an agent cannot drop a script. */
+const OUT_EXT = new Set(['png', 'svg', 'pdf', 'csv', 'cir', 'ckt', 'txt']);
+const outputExt = (file) => {
+  const ext = path.extname(file).slice(1).toLowerCase();
+  if (!OUT_EXT.has(ext)) throw new Error(`The file must end with one of: ${[...OUT_EXT].map((e) => `.${e}`).join(', ')}.`);
+  return ext;
+};
+/** Writes the answer of the page (encoding base64 | utf8, or an svg to turn into a PDF) to `file`. */
+const writeOut = async (file, answer, svgToPdf) => {
+  if (!answer || typeof answer !== 'object') throw new Error('The window gave no data to write.');
+  let bytes;
+  if (typeof answer.svg === 'string') {
+    if (!svgToPdf) throw new Error('PDF export is not available here.');
+    bytes = await svgToPdf(answer.svg, answer.w, answer.h);
+  } else if (typeof answer.data === 'string') bytes = answer.encoding === 'base64' ? Buffer.from(answer.data, 'base64') : Buffer.from(answer.data, 'utf8');
+  else throw new Error('The window gave no data to write.');
+  if (bytes.length > MAX_FILE) throw new Error('The export is too large.');
+  fs.writeFileSync(file, bytes);
+  return bytes.length;
+};
+
 const sameToken = (a, b) => {
   const x = Buffer.from(String(a || ''));
   const y = Buffer.from(String(b || ''));
@@ -93,7 +114,7 @@ const sameToken = (a, b) => {
  *  windows(): [{ id, title, project (folder or null), focused }]
  *  callWindow(id, message): promise of the answer of that window's page
  *  getSettings(): { enabled, allowWrite } */
-function createMcpHost({ token, windows, callWindow, getSettings }) {
+function createMcpHost({ token, windows, callWindow, getSettings, svgToPdf }) {
   const pick = (wanted) => {
     const list = windows();
     if (wanted !== undefined && wanted !== null) {
@@ -134,6 +155,12 @@ function createMcpHost({ token, windows, callWindow, getSettings }) {
         const target = pick(args.window !== undefined ? args.window : req.window);
         delete args.window;
         if (READ_TOOLS.has(req.tool)) readInto(args, settings.allowedDir);
+        let outFile = null;
+        if (req.tool === 'export_data' && args.path !== undefined) {
+          outFile = sharedPath(settings.allowedDir, args.path, true);
+          args.output = outputExt(outFile);
+          delete args.path;
+        }
         if (!settings.allowWrite) {
           // changes are off: only a tool the page itself lists as read-only may run
           const known = (await callWindow(target.id, { op: 'list' })).tools || [];
@@ -142,6 +169,7 @@ function createMcpHost({ token, windows, callWindow, getSettings }) {
           if (tool.write !== false) throw new Error('Changes by agents are not allowed: the user turns this on in the settings of Smith Chart (MCP).');
         }
         const result = await callWindow(target.id, { op: 'call', tool: req.tool, args, allowWrite: Boolean(settings.allowWrite) });
+        if (outFile) return { id, ok: true, result: { ok: true, path: outFile, bytes: await writeOut(outFile, result, svgToPdf) } };
         return { id, ok: true, result };
       }
       throw new Error('Unknown request.');
@@ -255,11 +283,21 @@ function setupMcp({ windows, isAppWindow, rootOf, windowOf, sameDocument, indexF
     }));
   };
 
+  /** A vector PDF of an SVG: a hidden window prints it on a page of the same size (1 px = 1/96 inch). */
+  const svgToPdf = async (svg, w, h) => {
+    const win = new BrowserWindow({ show: false, webPreferences: { sandbox: true, javascript: false } });
+    try {
+      const body = svg.replace(/^<\?xml[^>]*\?>\s*/, '');
+      await win.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(`<!DOCTYPE html><meta charset="utf-8"><style>@page{margin:0}html,body{margin:0;background:none}svg{display:block}</style>${body}`)}`);
+      return await win.webContents.printToPDF({ pageSize: { width: w / 96, height: h / 96 }, printBackground: true, margins: { marginType: 'none' } });
+    } finally { win.destroy(); }
+  };
+
   const bridgeFile = path.join(SHARED_DIR(), 'mcp-bridge.js');
   const start = async () => {
     if (running) return;
     token = crypto.randomBytes(32).toString('hex');
-    const handle = createMcpHost({ token, windows: listWindows, callWindow, getSettings: () => settings });
+    const handle = createMcpHost({ token, windows: listWindows, callWindow, getSettings: () => settings, svgToPdf });
     running = await listen(handle);
     // the bridge inside the application archive cannot be run by an agent: keep a copy
     fs.mkdirSync(SHARED_DIR(), { recursive: true, mode: 0o700 });
@@ -309,4 +347,4 @@ function setupMcp({ windows, isAppWindow, rootOf, windowOf, sameDocument, indexF
   return apply().catch(() => { settings = { ...settings, enabled: false }; });
 }
 
-module.exports = { sharedPath, createMcpHost, listen, setupMcp, snippets, HOST_TOOLS, SHARED_DIR };
+module.exports = { sharedPath, writeOut, createMcpHost, listen, setupMcp, snippets, HOST_TOOLS, SHARED_DIR };

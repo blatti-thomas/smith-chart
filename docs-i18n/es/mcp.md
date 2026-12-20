@@ -26,7 +26,8 @@ Una ventana contiene un proyecto: el agente lista las ventanas (`list_windows`) 
 | Herramienta | Modifica el proyecto | Función |
 |---|---|---|
 | `list_windows`, `get_schema`, `get_project`, `get_results` | no | Ventanas y proyectos abiertos, formato de un proyecto, valores calculados (Z, Γ, VSWR, RL, Q, bandas, barrido) |
-| `export_data` | no | Puntos, barrido y círculos (CSV), netlists LTspice y Smith, gráfico y esquema (SVG), gráfico (PNG), enlace |
+| `export_data` | no | Puntos, barrido y círculos (CSV), netlists LTspice y Smith, gráfico, curvas y esquema en SVG, PNG (ancho, alto, dpi, transparente, recorte, leyenda) o PDF vectorial, enlace; `path` escribe en la carpeta compartida |
+| `set_view` | no | Solo visualización: ajuste, zoom, centro, rejillas Z / Y, unidades, etiquetas, carta extendida, tema, curvas |
 | `set_project`, `update_project`, `add_element`, `update_element`, `remove_element` | sí | Editar el proyecto |
 | `optimize`, `import_measurement`, `undo`, `redo`, `save_project` | sí | Optimizador, carga medida, historial, guardado |
 | `add_overlay` | sí | Traza de comparación sobre la carta y los gráficos; sus diferencias están en `get_results` |

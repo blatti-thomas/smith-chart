@@ -277,6 +277,32 @@ await test('host: refuses a path outside the shared folder, a link out of it, te
   ok(/Cannot read/.test((await callWith(s, 'add_overlay', { path: 'missing.s1p' })).res.error), 'missing file');
 });
 
+await test('host: export_data with a path writes the file in the shared folder (png, svg, text, pdf), nothing else', async () => {
+  const s = { enabled: true, allowWrite: false, allowedDir: share };
+  const run = async (args, answer, svgToPdf) => {
+    const calls = [];
+    const handle = createMcpHost({
+      token: TOKEN, windows: () => [W2], getSettings: () => s, svgToPdf,
+      callWindow: async (id, message) => { calls.push(message); return message.op === 'list' ? { tools: [{ name: 'export_data', write: false }] } : answer; },
+    });
+    return { res: await handle({ id: 1, token: TOKEN, op: 'call', tool: 'export_data', args }), calls: calls.filter((m) => m.op === 'call') };
+  };
+  const png = Buffer.from([137, 80, 78, 71]).toString('base64');
+  let r = await run({ format: 'image_png', path: 'out/../chart.png' }, { encoding: 'base64', data: png });
+  ok(r.res.ok, r.res.error);
+  same(r.calls[0].args.output, 'png', 'extension given to the page'); ok(!('path' in r.calls[0].args), 'path removed');
+  same(fsx.readFileSync(join(share, 'chart.png')).length, 4, 'png bytes');
+  r = await run({ format: 'points_csv', path: 'p.csv' }, { encoding: 'utf8', data: 'a;b\n' });
+  same(fsx.readFileSync(join(share, 'p.csv'), 'utf8'), 'a;b\n', 'csv');
+  r = await run({ format: 'image_pdf', path: 'c.pdf' }, { svg: '<svg/>', w: 10, h: 20 }, async (svg, w, h) => Buffer.from(`%PDF ${svg} ${w}x${h}`));
+  same(fsx.readFileSync(join(share, 'c.pdf'), 'utf8'), '%PDF <svg/> 10x20', 'pdf through the converter');
+  for (const bad of ['run.bat', 'noext', '../x.png', join(outside, 'x.png'), 'missing/dir/x.png']) {
+    r = await run({ format: 'image_png', path: bad }, { encoding: 'base64', data: png });
+    ok(!r.res.ok, `${bad} refused`); same(r.calls.length, 0, `${bad}: the page is not called`);
+  }
+  ok(!fsx.existsSync(join(outside, 'x.png')), 'nothing written outside');
+});
+
 fsx.rmSync(share, { recursive: true, force: true }); fsx.rmSync(outside, { recursive: true, force: true });
 await server.close();
 

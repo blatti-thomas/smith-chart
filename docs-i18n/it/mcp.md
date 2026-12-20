@@ -26,7 +26,8 @@ Una finestra contiene un progetto: l'agente elenca le finestre (`list_windows`) 
 | Strumento | Modifica il progetto | Scopo |
 |---|---|---|
 | `list_windows`, `get_schema`, `get_project`, `get_results` | no | Finestre e progetti aperti, formato di un progetto, valori calcolati (Z, Γ, VSWR, RL, Q, bande, sweep) |
-| `export_data` | no | Punti, sweep e cerchi (CSV), netlist LTspice e Smith, grafico e schema (SVG), grafico (PNG), link |
+| `export_data` | no | Punti, sweep e cerchi (CSV), netlist LTspice e Smith, grafico, curve e schema in SVG, PNG (larghezza, altezza, dpi, trasparente, ritaglio, legenda) o PDF vettoriale, link; `path` scrive nella cartella condivisa |
+| `set_view` | no | Solo visualizzazione: adattamento, zoom, centro, griglie Z / Y, unità, etichette, carta estesa, tema, curve |
 | `set_project`, `update_project`, `add_element`, `update_element`, `remove_element` | sì | Modificare il progetto |
 | `optimize`, `import_measurement`, `undo`, `redo`, `save_project` | sì | Ottimizzatore, carico misurato, cronologia, salvataggio |
 | `add_overlay` | sì | Traccia di confronto sulla carta e sui grafici; i suoi scarti sono in `get_results` |

@@ -26,7 +26,8 @@ Ein Fenster enthält ein Projekt: Der Agent listet die Fenster (`list_windows`) 
 | Werkzeug | Ändert das Projekt | Zweck |
 |---|---|---|
 | `list_windows`, `get_schema`, `get_project`, `get_results` | nein | Offene Fenster und Projekte, Projektformat, berechnete Werte (Z, Γ, VSWR, RL, Q, Bänder, Sweep) |
-| `export_data` | nein | Punkte, Sweep und Kreise (CSV), LTspice- und Smith-Netzlisten, Diagramm und Schaltbild (SVG), Diagramm (PNG), Link |
+| `export_data` | nein | Punkte, Sweep und Kreise (CSV), LTspice- und Smith-Netzlisten, Diagramm, Kurven und Schaltbild als SVG, PNG (Breite, Höhe, dpi, transparent, Zuschnitt, Legende) oder Vektor-PDF, Link; `path` schreibt in den freigegebenen Ordner |
+| `set_view` | nein | Nur Anzeige: Einpassen, Zoom, Mitte, Z-/Y-Gitter, Einheiten, Beschriftungen, erweitertes Diagramm, Theme, Kurven |
 | `set_project`, `update_project`, `add_element`, `update_element`, `remove_element` | ja | Das Projekt bearbeiten |
 | `optimize`, `import_measurement`, `undo`, `redo`, `save_project` | ja | Optimierer, gemessene Last, Verlauf, Speichern |
 | `add_overlay` | ja | Vergleichskurve über Diagramm und Plots; ihre Abweichungen stehen in `get_results` |
