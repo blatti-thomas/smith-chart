@@ -299,7 +299,7 @@ const snippets = (bridge) => ({
   json: JSON.stringify({ mcpServers: { 'smith-chart': { command: 'node', args: [bridge] } } }, null, 2),
 });
 
-function setupMcp({ windows, isAppWindow, rootOf, windowOf, sameDocument, indexFile, userData, prepareOpen, allowParent, openWindow, closeWindow }) {
+function setupMcp({ windows, focusedWindow, isAppWindow, rootOf, windowOf, sameDocument, indexFile, userData, prepareOpen, allowParent, openWindow, closeWindow }) {
   const { BrowserWindow, app, ipcMain, dialog } = require('electron');
   const settingsFile = path.join(userData, 'mcp-settings.json');
   const readSettings = () => {
@@ -350,7 +350,7 @@ function setupMcp({ windows, isAppWindow, rootOf, windowOf, sameDocument, indexF
   });
 
   const listWindows = () => {
-    const focused = BrowserWindow.getFocusedWindow();
+    const focused = focusedWindow();
     return [...windows()].filter((w) => !w.isDestroyed()).map((w) => ({
       id: w.webContents.id, title: w.getTitle(), project: rootOf(w.webContents.id) || null, focused: w === focused,
     }));
@@ -399,7 +399,7 @@ function setupMcp({ windows, isAppWindow, rootOf, windowOf, sameDocument, indexF
 
   ipcMain.handle('mcp:choose-dir', async (event) => {
     if (!fromApp(event)) return null;
-    const win = windowOf(event.sender);
+    const win = windowOf(event.sender).host;
     const answer = await dialog.showOpenDialog(win, { properties: ['openDirectory', 'createDirectory'], defaultPath: settings.allowedDir || undefined });
     return answer.canceled || !answer.filePaths.length ? null : answer.filePaths[0];
   });

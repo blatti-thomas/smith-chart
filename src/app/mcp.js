@@ -30,6 +30,8 @@
     'Tools that change the project answer { ok, ... } in a few lines; pass verbose: true to get the computed values too.',
     'Names: every item may carry an optional label (60 characters), shown on the chart, the plots, the tables and the exports:',
     '  elements and dps entries { ..., label } (an element label names the point after it, TP2 by default; dps[k].label names DPk+1),',
+    '  dps entries accept label, color (#rrggbb), hidden and locked; elements may have matchCell: true for automatic π/T.',
+    '  fmarkSettings: [null | { trace?: "sweep" | "context" | traceId, locked?: boolean }], aligned with fmarks. Bands and overlays can carry a traceId.',
     '  bands.list[k].label, fmarkLabels: [..] (same order as fmarks, M1.. by default), circles.names: { "vswr:2": "spec" }',
     '  (key = kind:value), markers[k].label, overlays[k].name (T1.. by default; "label" is accepted as an alias on input).',
     'Values the application cannot read are dropped or corrected.',

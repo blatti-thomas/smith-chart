@@ -5,10 +5,11 @@
   state.match = { family: 'L', rt: null, xt: 0, q: 5, zcLine: null, zcStub: null, spacing: 45, rlMin: 10, sort: 'bw', results: [], reason: '', preview: -1, previewPaths: null, formKey: '' };
   state.eseries = prefs.eseries;
 
+  const matchBase = (p) => ({ ...p, elements: p.elements.filter((el) => !el.matchCell) });
   const computeMatch = () => {
     const ms = state.match;
-    const p = state.project;
-    const zl = model.nodes[model.nodes.length - 1].z;
+    const p = matchBase(state.project);
+    const zl = net.inputAt(p, p.f0).z;
     const zt = K.make(ms.rt == null ? p.z0 : ms.rt, ms.xt);
     const res = match.synthesize(ms.family, { zl, zt, f: p.f0, q: ms.q, zcLine: ms.zcLine || p.z0, zcStub: ms.zcStub || p.z0, spacing: ms.spacing });
     ms.reason = res.reason || '';
@@ -47,8 +48,9 @@
       }
     }
 
-    const zinNow = model.nodes[model.nodes.length - 1].z;
-    let out = `<p class="info">${tr('From the current input ({0}): <b>{1}</b>. The network found is added on the source side.', nodeName(model.nodes.length - 1), esc(fmtZ(zinNow)))}</p>`;
+    const base = matchBase(p);
+    const zinNow = net.inputAt(base, p.f0).z;
+    let out = `<p class="info">${tr('Match from <b>{0}</b>. Applying a solution replaces the previous automatic π or T network.', esc(fmtZ(zinNow)))}</p>`;
     if (!ms.results.length) out += `<p class="info">${esc(ms.reason || tr('No solution.'))}</p>`;
     ms.results.forEach((r, i) => {
       const sc = r.score;
@@ -62,7 +64,15 @@
 
   const applySolution = (i) => {
     const els = io.parse(io.stringify(state.match.results[i].elements));
-    change((p) => { p.elements.push(...els); state.selected = -1; });
+    if (matchBase(state.project).elements.length + els.length > 200) {
+      say(tr('At most 200 elements.'), true);
+      return;
+    }
+    const cell = state.match.family === 'pi' || state.match.family === 'T';
+    change((p) => {
+      p.elements = [...matchBase(p).elements, ...els.map((el) => cell ? { ...el, matchCell: true } : el)];
+      state.selected = -1;
+    });
   };
   const setPreview = (i) => {
     const ms = state.match;
@@ -70,7 +80,7 @@
     ms.preview = i;
     ms.previewPaths = null;
     if (i >= 0 && ms.results[i]) {
-      const p = state.project;
+      const p = matchBase(state.project);
       const trial = { ...p, elements: [...p.elements, ...ms.results[i].elements] };
       ms.previewPaths = ms.results[i].elements.map((_, k) => net.trajectory(trial, p.elements.length + k).map((s) => s.gamma));
     }

@@ -121,6 +121,11 @@
   const sweepCsv = () => `f_Hz;R_ohm;X_ohm;G_S;B_S;gamma_module;gamma_phase_deg;VSWR;return_loss_dB;Q\n${model.sweep.map((m) => `${csvCell(m.f)};${csvRow(m)}`).join('\n')}\n`;
 
   const loadProject = (project, message) => {
+    closePointMenu();
+    state.pointPick = null;
+    state.anglePoints = [];
+    plotZoom = null;
+    plotVertical.length = 0;
     state.selected = -1;
     change(() => { state.project = project; });
     say(message);

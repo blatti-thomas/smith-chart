@@ -35,6 +35,8 @@
       "index.html",
       "main.js",
       "preload.js",
+      "tabs.html",
+      "tabs-preload.js",
       "updater.js",
       "project-files.js",
       "mcp-host.js",

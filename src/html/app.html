@@ -16,6 +16,7 @@
     <button type="button" class="btn" id="btn-undo" title="Undo (Ctrl+Z)">Undo</button>
     <button type="button" class="btn" id="btn-redo" title="Redo (Ctrl+Y)">Redo</button>
     <button type="button" class="btn" id="btn-plots" aria-pressed="true" title="Show or hide the frequency plots">Plots</button>
+    <button type="button" class="btn" id="btn-compact" aria-pressed="false">Panels</button>
     <button type="button" class="btn" id="btn-theme" aria-label="Switch between light and dark theme">Theme</button>
   </header>
 
@@ -44,7 +45,7 @@
         <button type="button" class="btn sm" id="btn-flip" title="Load on the right or on the left (as in Smith V3.10)">Flip schematic</button>
       </div>
     </section>
-    <section class="chart-box">
+    <section class="chart-box" id="chart-box">
       <svg id="chart" tabindex="0" role="application" aria-label="Smith chart. Mouse wheel to zoom, drag the background to pan, drag a point to tune its element, keys plus, minus, zero and arrows.">
         <g id="l-grid-z" data-i18n-skip></g>
         <g id="l-grid-y" data-i18n-skip></g>
@@ -60,16 +61,20 @@
         <g id="l-cursor" data-i18n-skip></g>
       </svg>
       <div class="zoom" role="group" aria-label="Zoom">
+        <button type="button" class="btn" id="btn-complex" aria-pressed="false">Complex plane</button>
+        <button type="button" class="btn" id="btn-angle" aria-pressed="false" hidden>Measure angle</button>
         <button type="button" class="btn" id="btn-zin" aria-label="Zoom in">+</button>
         <button type="button" class="btn" id="btn-zout" aria-label="Zoom out">−</button>
         <button type="button" class="btn" id="btn-zfit">Fit</button>
       </div>
+      <output class="chart-coords" id="chart-coords" hidden></output>
       <div class="hint">Wheel: zoom · drag background: pan · drag a point: tune · double-click: add a data point</div>
     </section>
+    <section class="focused-plot" id="focused-plot" hidden></section>
     <section class="plots" id="plots" aria-label="Frequency plots">
-      <div class="plot"><select class="plot-fmt" id="fmt-0" data-i18n-skip aria-label="Format of plot 1"></select><svg id="plot-s11" data-i18n-skip role="img" aria-label="Plot 1 versus frequency"></svg></div>
-      <div class="plot"><select class="plot-fmt" id="fmt-1" data-i18n-skip aria-label="Format of plot 2"></select><svg id="plot-vswr" data-i18n-skip role="img" aria-label="Plot 2 versus frequency"></svg></div>
-      <div class="plot"><select class="plot-fmt" id="fmt-2" data-i18n-skip aria-label="Format of plot 3"></select><svg id="plot-phase" data-i18n-skip role="img" aria-label="Plot 3 versus frequency"></svg></div>
+      <div class="plot"><select class="plot-fmt" id="fmt-0" data-i18n-skip aria-label="Format of plot 1"></select><div class="plot-tools"><button type="button" class="btn sm" data-fit-plot="0" aria-label="Fit view">0</button><button type="button" class="btn sm" data-focus-plot="0" aria-label="Enlarge plot"><span data-i18n-skip>⤢</span></button></div><svg id="plot-s11" data-i18n-skip role="img" aria-label="Plot 1 versus frequency"></svg></div>
+      <div class="plot"><select class="plot-fmt" id="fmt-1" data-i18n-skip aria-label="Format of plot 2"></select><div class="plot-tools"><button type="button" class="btn sm" data-fit-plot="1" aria-label="Fit view">0</button><button type="button" class="btn sm" data-focus-plot="1" aria-label="Enlarge plot"><span data-i18n-skip>⤢</span></button></div><svg id="plot-vswr" data-i18n-skip role="img" aria-label="Plot 2 versus frequency"></svg></div>
+      <div class="plot"><select class="plot-fmt" id="fmt-2" data-i18n-skip aria-label="Format of plot 3"></select><div class="plot-tools"><button type="button" class="btn sm" data-fit-plot="2" aria-label="Fit view">0</button><button type="button" class="btn sm" data-focus-plot="2" aria-label="Enlarge plot"><span data-i18n-skip>⤢</span></button></div><svg id="plot-phase" data-i18n-skip role="img" aria-label="Plot 3 versus frequency"></svg></div>
       <div class="plots-empty" id="plots-empty">Turn on the sweep (right panel) to plot |S11|, VSWR, phase, Zin, group delay… versus frequency (format chosen on each plot).</div>
     </section>
   </main>

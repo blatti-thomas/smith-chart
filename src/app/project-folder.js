@@ -18,7 +18,7 @@
     denied: tr('Access refused.'),
     root: tr('The project folder has changed: the file was not written.'),
     write: tr('The file could not be written.'),
-    open: tr('This project is already open in another window.'),
+    open: tr('This project is already open in another tab.'),
   }[res && res.error] || tr('File error: {0}', (res && res.message) || '?'));
 
   const refreshMenus = () => { closeMenu(); MENUS = buildMenus(); renderMenubar(); };
@@ -195,7 +195,7 @@
   projectMenu = () => [
     [tr('Project properties…'), () => openProjectDialog('props'), { off: () => !projectFile.name }],
     ...(desktop ? [
-      [tr('New window'), () => desktop.newWindow(), { key: 'Ctrl+Shift+N' }],
+      [tr('New tab'), () => desktop.newTab(), { key: 'Ctrl+Shift+N' }],
       [tr('Open project folder…'), () => openFromDisk(() => desktop.project.open(true))],
       [tr('Show project folder'), () => desktop.project.reveal(), { off: () => !projectFile.dir }],
       ...(prefs.recent.length ? [null, ...prefs.recent.map((dir) => [`${folderLabel(dir)}  ·  ${dir}`, () => openRecent(dir)]),

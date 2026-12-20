@@ -315,7 +315,7 @@ function setupProjectFiles({ windowOf, isAppWindow }) {
       const win = windowOf(contents);
       entry = { win, store: createProjectStore({ recents, isOpenElsewhere: (dir) => Boolean(holderOf(dir, id)) }) };
       stores.set(id, entry);
-      if (win) win.once('closed', () => stores.delete(id));
+      contents.once('destroyed', () => stores.delete(id));
     }
     return entry;
   };
@@ -336,7 +336,7 @@ function setupProjectFiles({ windowOf, isAppWindow }) {
   const guarded = (fn) => (event, ...args) => {
     if (!fromApp(event)) return { ok: false, error: 'denied' };
     try {
-      return fn({ store: entryOf(event).store, win: owner(event), event }, ...args);
+      return fn({ store: entryOf(event).store, win: owner(event).host, event }, ...args);
     } catch (err) {
       return fail(err);
     }
@@ -393,7 +393,6 @@ function setupProjectFiles({ windowOf, isAppWindow }) {
       // already open in another window: bring that one forward
       const holder = holderOf(path.resolve(dir), event.sender.id);
       if (holder && holder.win && !holder.win.isDestroyed()) {
-        if (holder.win.isMinimized()) holder.win.restore();
         holder.win.focus();
       }
     }

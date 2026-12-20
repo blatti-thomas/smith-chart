@@ -5,6 +5,7 @@
   const cxOf = (z, fallback) => (z && typeof z === 'object' && typeof z.re === 'number' && typeof z.im === 'number' && !hasNaN(z) ? { re: z.re, im: z.im } : fallback);
   /** Optional display name: trimmed text of at most 60 characters, '' when absent. */
   const labelOf = (v) => (typeof v === 'string' ? v.trim().slice(0, 60) : '');
+  const traceIdOf = (v) => (typeof v === 'string' && /^(?:sweep|context|[a-z0-9-]{8,64})$/.test(v) ? v : '');
   const part = (v) => (typeof v === 'number' && v >= 0 && !Number.isNaN(v) ? v : null);
   const lineFields = (e) => ({
     zc: posNum(e.zc, 50), deg: typeof e.deg === 'number' && e.deg >= 0 && Number.isFinite(e.deg) ? e.deg : 45, fref: posNum(e.fref, 1e9),
@@ -34,6 +35,7 @@
     if (e.off) out.off = true;
     if (labelOf(e.label)) out.label = labelOf(e.label);
     if (e.opt === true) out.opt = true;
+    if (e.matchCell === true) out.matchCell = true;
     const lim = cleanLimit(e.lim);
     if (lim.min !== null || lim.max !== null) out.lim = lim;
     return out;
@@ -73,6 +75,7 @@
       const own = used[k] || OVERLAY_COLORS.find((c) => !used.includes(c)) || OVERLAY_COLORS[k % OVERLAY_COLORS.length];
       used[k] = own;
       const out = { name: typeof o.name === 'string' ? o.name.slice(0, 60) : labelOf(o.label), points, color: own };
+      if (traceIdOf(o.traceId)) out.traceId = o.traceId;
       if (o.hidden === true) out.hidden = true;
       const st = o.style && typeof o.style === 'object' ? o.style : {};
       const style = {
@@ -89,7 +92,7 @@
   const cleanBands = (b) => {
     const src = b && typeof b === 'object' ? b : {};
     const list = (Array.isArray(src.list) ? src.list.slice(0, 8) : [])
-      .map((x) => (x && posNum(x.start, 0) && posNum(x.stop, 0) ? { start: Math.min(x.start, x.stop), stop: Math.max(x.start, x.stop), ...bandStyle(x), ...(labelOf(x.label) ? { label: labelOf(x.label) } : {}) } : null))
+      .map((x) => (x && posNum(x.start, 0) && posNum(x.stop, 0) ? { start: Math.min(x.start, x.stop), stop: Math.max(x.start, x.stop), ...bandStyle(x), ...(traceIdOf(x.traceId) ? { traceId: x.traceId } : {}), ...(labelOf(x.label) ? { label: labelOf(x.label) } : {}) } : null))
       .filter(Boolean);
     return { on: Boolean(src.on) && list.length > 0, rlGoal: posNum(src.rlGoal, 10), list };
   };
@@ -261,7 +264,12 @@
     // data points: invalid entries dropped; the active index follows its entry
     const rawDps = (Array.isArray(src.dps) ? src.dps.slice(0, MAX_DPS) : []).map((z) => {
       const c = cxOf(z, null);
-      return c && labelOf(z.label) ? { ...c, label: labelOf(z.label) } : c;
+      if (!c) return null;
+      if (labelOf(z.label)) c.label = labelOf(z.label);
+      if (typeof z.color === 'string' && /^#[0-9a-f]{6}$/i.test(z.color)) c.color = z.color.toLowerCase();
+      if (z.hidden === true) c.hidden = true;
+      if (z.locked === true) c.locked = true;
+      return c;
     });
     const dp = Number.isInteger(src.dp) && src.dp >= 0 && src.dp < rawDps.length && rawDps[src.dp]
       ? rawDps.slice(0, src.dp).filter(Boolean).length : -1;
@@ -277,7 +285,7 @@
       dp,
       elements: (Array.isArray(src.elements) ? src.elements.slice(0, 200) : []).map(cleanElement).filter(Boolean).flatMap(splitRLC).slice(0, 200),
       markers: (Array.isArray(src.markers) ? src.markers.slice(0, 50) : [])
-        .map((m) => (m && cxOf(m.z, null) ? { label: String(m.label == null ? '' : m.label).slice(0, 60), z: cxOf(m.z) } : null)).filter(Boolean),
+        .map((m) => (m && cxOf(m.z, null) ? { label: String(m.label == null ? '' : m.label).slice(0, 60), z: cxOf(m.z), ...(m.locked === true ? { locked: true } : {}) } : null)).filter(Boolean),
       circles: {
         vswr: numberList(src.circles && src.circles.vswr, (v) => v > 1),
         gamma: numberList(src.circles && src.circles.gamma, (v) => v > 0 && v < 1),
@@ -295,6 +303,14 @@
     };
     const circleNames = cleanCircleNames(src.circles && src.circles.names, out.circles);
     if (Object.keys(circleNames).length) out.circles.names = circleNames;
+    const markSettings = Array.isArray(src.fmarkSettings) ? src.fmarkSettings : [];
+    const settings = (Array.isArray(src.fmarks) ? src.fmarks : []).flatMap((f, k) => {
+      if (!(posNum(f, 0))) return [];
+      const m = markSettings[k] || {};
+      const trace = traceIdOf(m.trace);
+      return [trace || m.locked === true ? { ...(trace ? { trace } : {}), ...(m.locked === true ? { locked: true } : {}) } : null];
+    }).slice(0, MAX_MARKS);
+    if (settings.some(Boolean)) out.fmarkSettings = settings;
     const fmLabels = (Array.isArray(src.fmarkLabels) ? src.fmarkLabels : []);
     // frequency markers: the labels follow the markers kept (invalid ones are dropped from the list, so only a clean list is paired)
     if (Array.isArray(src.fmarks) && src.fmarks.length === out.fmarks.length) {

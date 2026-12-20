@@ -607,8 +607,7 @@
       else if (n < MAX_DPS) { project.dps.push(zl); project.dp = n; }
       else project.dp = n - 1;
     }
-    if (project.dps[project.dp] && project.dps[project.dp].label) zl.label = project.dps[project.dp].label;
-    project.dps[project.dp] = zl;
+    project.dps[project.dp] = { ...project.dps[project.dp], ...zl };
     return project;
   };
 

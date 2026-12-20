@@ -39,6 +39,7 @@
     // the column goes away when it is hidden or when all its cards are
     document.body.classList.toggle('no-side', !sideShown());
     showTab(tab);
+    updateWorkspace();
   };
   /** Show or hide one panel; showing a card also shows the column that holds it, and showing
    *  a column whose cards are all hidden shows them all again. */
@@ -50,6 +51,12 @@
       if (id === 'inspector' && CARD_PANELS.every((c) => off.has(c))) CARD_PANELS.forEach((c) => off.delete(c));
     } else off.add(id);
     prefs.hidden = io.PANELS.filter((p) => off.has(p));
+    if (show) {
+      const dock = id === 'plots' ? 'plots' : id === 'schematic' || id === 'palette' ? 'network' : 'inspector';
+      if (compact()) compactPanel = dock;
+      else activeDock[panels[dock].side] = dock;
+    }
+    if (id === 'plots' && !show && plotFocus >= 0) setPlotFocus(-1);
     applyPanels(); if (show && id.startsWith('card-')) showTab($(id).dataset.tab); savePrefs(); drawPanels(); drawPlots(); drawSchematic();
   };
   const showAllPanels = () => { prefs.hidden = []; applyPanels(); savePrefs(); drawPanels(); drawPlots(); drawSchematic(); };
@@ -104,7 +111,13 @@
     }
     if (k in prefs.optSeries) $(`pf-os-${k}`).addEventListener('change', (ev) => { prefs.optSeries[k] = ev.target.value || null; savePrefs(); });
   }
-  $('pf-vertical').addEventListener('change', (ev) => { prefs.schemVertical = ev.target.checked; applyPrefs(); savePrefs(); drawSchematic(); });
+  $('pf-vertical').addEventListener('change', (ev) => {
+    prefs.schemVertical = ev.target.checked;
+    const side = prefs.schemVertical ? 'left' : 'top';
+    if (panels.network.side === panels.network.home) dockPanel('network', side);
+    panels.network.home = side;
+    applyPrefs(); savePrefs(); drawSchematic();
+  });
   $('pf-symbols').addEventListener('change', (ev) => { prefs.symbols = ev.target.checked; applyPrefs(); savePrefs(); });
   $('pf-extended').addEventListener('change', (ev) => { prefs.extended = ev.target.checked; savePrefs(); fitView(); drawAll(); });
   $('pf-reset').addEventListener('click', () => {
@@ -134,12 +147,14 @@
   const applyLang = (code) => {
     SmithI18n.setLang(code);
     root.lang = SmithI18n.lang;
+    window.smithDesktop?.setTabLanguage(SmithI18n.lang);
     showTitle();
     langSelect.value = SmithI18n.lang;
     SmithI18n.applyStatic(document.body);
     // elements whose content is drawn by the code carry data-i18n-skip: their own label is set here
     $('schem').setAttribute('aria-label', tr('Network schematic'));
     labelPlots();
+    updateWorkspace();
     for (const hook of langHooks) hook();
   };
   let savedLang = null;

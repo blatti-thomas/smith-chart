@@ -25,7 +25,9 @@ contextBridge.exposeInMainWorld('smithDesktop', {
       });
     },
   },
-  newWindow: () => ipcRenderer.invoke('window:new'),
+  newTab: () => ipcRenderer.invoke('window:new'),
+  setTabLanguage: (lang) => ipcRenderer.send('tabs:language', lang),
+  onCompactLayout: (callback) => ipcRenderer.on('tabs:compact', (_event, compact) => callback(compact)),
   // Project folder (project-files.js): every call answers { ok, ... } or { ok: false, error }.
   project: {
     defaultDir: () => ipcRenderer.invoke('project:default-dir'),

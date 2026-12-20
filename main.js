@@ -1,107 +1,176 @@
 'use strict';
-const { app, BrowserWindow, Menu, ipcMain, shell } = require('electron');
+const { app, BrowserWindow, WebContentsView, Menu, ipcMain, screen, shell } = require('electron');
 const path = require('path');
 const { setupUpdates } = require('./updater');
 const { setupProjectFiles, sameDocument } = require('./project-files');
 const { setupMcp } = require('./mcp-host');
 
 const INDEX = path.join(__dirname, 'index.html');
-const PRELOAD = path.join(__dirname, 'preload.js');
-// One window per project: each has its own page state and its own project folder
-// (project-files.js keeps one store per window).
-const windows = new Set();
-const MAX_WINDOWS = 12;
-/** The window the user works in: focused one, else any still alive (updates, dialogs). */
-const currentWindow = () => {
-  const focused = BrowserWindow.getFocusedWindow();
-  if (focused && windows.has(focused)) return focused;
-  for (const win of windows) if (!win.isDestroyed()) return win;
-  return null;
-};
+const TABS = path.join(__dirname, 'tabs.html');
+const MAX_TABS = 12;
+const TAB_HEIGHT = 38;
+const tabs = new Map();
+let host = null;
+let selected = null;
+let closing = false;
 
-function isExternal(url) {
-  return /^https?:\/\//i.test(url);
+function externalOnly(contents) {
+  const openExternal = (url) => { if (/^https?:\/\//i.test(url)) shell.openExternal(url); };
+  contents.setWindowOpenHandler(({ url }) => { openExternal(url); return { action: 'deny' }; });
+  contents.on('will-navigate', (event, url) => {
+    if (url === contents.getURL()) return;
+    event.preventDefault();
+    openExternal(url);
+  });
 }
 
-function createWindow() {
-  const from = currentWindow();
-  const origin = from && !from.isDestroyed() && !from.isMaximized() ? from.getPosition() : null;
+function publishTabs() {
+  if (!host || host.isDestroyed() || host.webContents.isLoadingMainFrame()) return;
+  host.webContents.send('tabs:state', {
+    tabs: [...tabs.values()].map((t) => ({ id: t.webContents.id, title: t.getTitle() })),
+    active: selected?.webContents.id,
+    full: tabs.size >= MAX_TABS,
+    lang: selected?.lang || app.getLocale(),
+  });
+}
+
+function resizeViews() {
+  if (!host || host.isDestroyed()) return;
+  const [width, height] = host.getContentSize();
+  const { workArea } = screen.getDisplayMatching(host.getBounds());
+  const halfScreen = width <= workArea.width * 0.53;
+  for (const t of tabs.values()) {
+    t.view.setBounds({ x: 0, y: TAB_HEIGHT, width, height: Math.max(0, height - TAB_HEIGHT) });
+    if (!t.webContents.isLoadingMainFrame()) t.webContents.send('tabs:compact', halfScreen);
+  }
+}
+
+function activateTab(tab) {
+  if (!tab || tab.isDestroyed() || !host || closing) return;
+  selected = tab;
+  for (const other of tabs.values()) other.view.setVisible(other === tab);
+  if (host.isMinimized()) host.restore();
+  host.focus();
+  tab.webContents.focus();
+  host.setTitle(tab.getTitle());
+  publishTabs();
+}
+
+function createTab() {
+  if (!host || closing || tabs.size >= MAX_TABS) return null;
+  const view = new WebContentsView({
+    webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, preload: path.join(__dirname, 'preload.js') },
+  });
+  const contents = view.webContents;
+  const id = contents.id;
+  const tab = {
+    view, webContents: contents, host,
+    getTitle: () => contents.getTitle() || 'Smith Chart',
+    isDestroyed: () => contents.isDestroyed(),
+    focus: () => activateTab(tab),
+  };
+  const close = () => { if (!tab.isDestroyed()) contents.close({ waitForBeforeUnload: true }); };
+  tab.close = close;
+  externalOnly(contents);
+  contents.on('page-title-updated', () => {
+    if (selected === tab && host && !closing) host.setTitle(tab.getTitle());
+    publishTabs();
+  });
+  contents.on('did-finish-load', resizeViews);
+  contents.once('destroyed', () => {
+    const order = [...tabs.values()];
+    const index = order.indexOf(tab);
+    tabs.delete(id);
+    if (host && !host.isDestroyed()) host.contentView.removeChildView(view);
+    if (selected === tab) selected = null;
+    if (closing) {
+      if (tabs.size === 0 && host && !host.isDestroyed()) host.destroy();
+    } else if (!selected) {
+      const next = order[index + 1] || order[index - 1];
+      if (next) activateTab(next);
+      else if (host) host.close();
+    } else publishTabs();
+  });
+  contents.on('before-input-event', (event, input) => {
+    if (input.type !== 'keyDown') return;
+    if ((input.control || input.meta) && ['t', 'w'].includes(input.key.toLowerCase())) {
+      event.preventDefault();
+      if (input.key.toLowerCase() === 't') createTab();
+      else close();
+    } else if (input.control && input.key === 'Tab') {
+      event.preventDefault();
+      const order = [...tabs.values()];
+      activateTab(order[(order.indexOf(tab) + (input.shift ? order.length - 1 : 1)) % order.length]);
+    }
+  });
+  tabs.set(id, tab);
+  host.contentView.addChildView(view);
+  resizeViews();
+  contents.loadFile(INDEX).catch(console.error);
+  activateTab(tab);
+  return tab;
+}
+
+function createHost() {
+  if (host && !host.isDestroyed()) return;
+  closing = false;
   const win = new BrowserWindow({
-    width: 1400,
-    height: 900,
-    ...(origin ? { x: origin[0] + 32, y: origin[1] + 32 } : {}),
-    minWidth: 900,
-    minHeight: 600,
-    show: false,
-    autoHideMenuBar: true,
-    backgroundColor: '#ffffff',
-    webPreferences: {
-      contextIsolation: true,
-      nodeIntegration: false,
-      sandbox: true,
-      preload: PRELOAD,
-    },
+    width: 1400, height: 900, minWidth: 480, minHeight: 400, show: false, autoHideMenuBar: true,
+    webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, preload: path.join(__dirname, 'tabs-preload.js') },
   });
-
-  win.once('ready-to-show', () => win.show());
-
-  // Links with target=_blank or window.open: system browser for http(s), nothing else.
-  win.webContents.setWindowOpenHandler(({ url }) => {
-    if (isExternal(url)) shell.openExternal(url);
-    return { action: 'deny' };
-  });
-
-  // Block any in-window navigation away from the app page.
-  win.webContents.on('will-navigate', (event, url) => {
-    if (url === win.webContents.getURL()) return;
+  host = win;
+  externalOnly(win.webContents);
+  win.webContents.on('did-finish-load', publishTabs);
+  win.on('resize', resizeViews);
+  win.on('move', resizeViews);
+  win.once('ready-to-show', () => { win.show(); selected?.webContents.focus(); });
+  win.on('close', (event) => {
+    if (!tabs.size) return;
     event.preventDefault();
-    if (isExternal(url)) shell.openExternal(url);
+    if (closing) return;
+    closing = true;
+    for (const tab of [...tabs.values()]) tab.close();
   });
-
-  windows.add(win);
-  win.on('closed', () => windows.delete(win));
-  win.loadFile(INDEX);
-  return win;
+  win.on('closed', () => {
+    host = null;
+    selected = null;
+    for (const tab of [...tabs.values()]) tab.webContents.close();
+  });
+  win.loadFile(TABS).catch(console.error);
+  createTab();
 }
 
 app.whenReady().then(() => {
   if (process.platform === 'darwin') {
-    // Standard menu keeps copy/paste, window and quit shortcuts working.
     Menu.setApplicationMenu(Menu.buildFromTemplate([
-      { role: 'appMenu' },
-      { role: 'editMenu' },
-      { role: 'viewMenu' },
-      { role: 'windowMenu' },
+      { role: 'appMenu' }, { role: 'editMenu' }, { role: 'viewMenu' }, { role: 'windowMenu' },
     ]));
-  } else {
-    Menu.setApplicationMenu(null);
-  }
-  createWindow();
-  setupUpdates(currentWindow);
-  const windowOf = (contents) => BrowserWindow.fromWebContents(contents);
-  const isAppWindow = (win) => windows.has(win);
+  } else Menu.setApplicationMenu(null);
+  const windowOf = (contents) => tabs.get(contents.id);
+  const isAppWindow = (tab) => Boolean(tab && tabs.get(tab.webContents.id) === tab);
+  const fromTab = (event) => isAppWindow(windowOf(event.sender)) && event.senderFrame && event.senderFrame === event.sender.mainFrame && sameDocument(event.senderFrame.url, INDEX);
+  const fromShell = (event) => host && event.sender === host.webContents && event.senderFrame && event.senderFrame === event.sender.mainFrame && sameDocument(event.senderFrame.url, TABS);
   const { rootOf, prepareOpen, allowParent } = setupProjectFiles({ windowOf, isAppWindow });
+  setupUpdates(() => selected);
   setupMcp({
-    windows: () => windows, isAppWindow, windowOf, rootOf, sameDocument, indexFile: INDEX, userData: app.getPath('userData'), prepareOpen, allowParent,
+    windows: () => tabs.values(), focusedWindow: () => host?.isFocused() ? selected : null,
+    isAppWindow, windowOf, rootOf, sameDocument, indexFile: INDEX, userData: app.getPath('userData'), prepareOpen, allowParent,
     openWindow: () => {
-      if (windows.size >= MAX_WINDOWS) throw new Error(`At most ${MAX_WINDOWS} windows.`);
-      return createWindow().webContents.id;
+      const tab = createTab();
+      if (!tab) throw new Error(`At most ${MAX_TABS} project tabs.`);
+      return tab.webContents.id;
     },
-    closeWindow: (id) => { for (const w of windows) if (!w.isDestroyed() && w.webContents.id === id) w.close(); },
+    closeWindow: (id) => tabs.get(id)?.close(),
   });
-  // "New window" of the File menu: only the application page may ask for it.
-  ipcMain.handle('window:new', (event) => {
-    const win = BrowserWindow.fromWebContents(event.sender);
-    if (!win || !windows.has(win) || windows.size >= MAX_WINDOWS) return { ok: false };
-    if (!event.senderFrame || event.senderFrame !== win.webContents.mainFrame || !event.senderFrame.url.startsWith('file:')) return { ok: false };
-    createWindow();
-    return { ok: true };
+  ipcMain.handle('window:new', (event) => ({ ok: Boolean((fromTab(event) || fromShell(event)) && createTab()) }));
+  ipcMain.on('tabs:activate', (event, id) => { if (fromShell(event)) activateTab(tabs.get(id)); });
+  ipcMain.on('tabs:close', (event, id) => { if (fromShell(event)) tabs.get(id)?.close(); });
+  ipcMain.on('tabs:language', (event, lang) => {
+    if (!fromTab(event) || !['en', 'fr', 'de', 'it', 'es'].includes(lang)) return;
+    windowOf(event.sender).lang = lang;
+    publishTabs();
   });
-  app.on('activate', () => {
-    if (BrowserWindow.getAllWindows().length === 0) createWindow();
-  });
+  createHost();
+  app.on('activate', createHost);
 });
-
-app.on('window-all-closed', () => {
-  if (process.platform !== 'darwin') app.quit();
-});
+app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });

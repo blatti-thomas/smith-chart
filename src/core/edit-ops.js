@@ -97,6 +97,7 @@
     const to = at === undefined ? index + 1 : opIndex(at, n, 'at', 1);
     if (n >= 200) throw new Error('At most 200 elements.');
     const copy = JSON.parse(stringify(project.elements[index]));
+    delete copy.matchCell;
     if (copy.label) delete copy.label;       // a name is not shared by two elements
     project.elements.splice(to, 0, copy);
     return to;
@@ -150,7 +151,7 @@
       need(value !== undefined || label !== undefined, 'Give value and/or label.');
       if (value !== undefined) {
         const z = cxArg(value, 'value');
-        project.dps[k] = { ...z, ...(project.dps[k].label ? { label: project.dps[k].label } : {}) };
+        project.dps[k] = { ...project.dps[k], ...z };
         if (k === project.dp) project.load = { kind: 'z', z: { ...z } };
       }
       if (label !== undefined) setOrDrop(project.dps[k], 'label', label);
@@ -186,7 +187,7 @@
         return k;
       }
       const k = opIndex(spec.index, project.fmarks.length, 'fmarks');
-      if (action === 'remove') { project.fmarks.splice(k, 1); if (project.fmarkLabels) project.fmarkLabels.splice(k, 1); tidy(); return k; }
+      if (action === 'remove') { project.fmarks.splice(k, 1); if (project.fmarkLabels) project.fmarkLabels.splice(k, 1); if (project.fmarkSettings) project.fmarkSettings.splice(k, 1); tidy(); return k; }
       need(value !== undefined || label !== undefined, 'Give value and/or label.');
       if (value !== undefined) {
         const f = opPos(value, 'value (Hz)');

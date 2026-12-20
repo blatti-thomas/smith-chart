@@ -1,28 +1,8 @@
 /* -------------------------------------------------------------- schematic */
-.work { grid-template-rows: auto minmax(0, 1fr) auto; grid-template-columns: minmax(0, 1fr); }
-/* fixed rows: the chart keeps its row when the schematic and the palette are hidden */
-.strip { grid-row: 1; }
-.chart-box { grid-row: 2; }
-.plots { grid-row: 3; }
-/* right-hand column hidden: the work area takes the whole width */
-@media (min-width: 861px) {
-  body.no-side .app { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); grid-template-areas: "top" "work"; }
-}
-body.no-side .inspector { display: none; }
 .schem-scroll { overflow-x: auto; background: var(--panel); border: 1px solid var(--border); border-radius: 10px; }
 #schem { display: block; }
-/* vertical schematic: a column on the left of the chart, the palette above both */
-body.schem-v .work { grid-template-columns: auto minmax(0, 1fr); }
-body.schem-v .strip { display: contents; }
-body.schem-v .palette { grid-column: 1 / -1; grid-row: 1; margin: 10px 14px 0; }
-body.schem-v .schem-scroll { grid-column: 1; grid-row: 2; min-height: 0; margin: 10px 0 14px 14px; overflow-x: hidden; overflow-y: auto; }
-body.schem-v .chart-box { grid-column: 2; grid-row: 2; }
-body.schem-v .plots { grid-column: 1 / -1; grid-row: 3; }
-@media (max-width: 860px) {
-  body.schem-v .work { grid-template-columns: minmax(0, 1fr); }
-  body.schem-v .palette, body.schem-v .schem-scroll, body.schem-v .chart-box, body.schem-v .plots { grid-column: 1; grid-row: auto; }
-  body.schem-v .schem-scroll { margin: 10px 14px 0; max-height: 50vh; }
-}
+body.schem-v .schem-scroll { max-height: 50vh; overflow: auto; }
+
 .s-wire { fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .s-sym { fill: var(--panel); stroke: var(--ink); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .s-sym path { fill: none; }

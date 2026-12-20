@@ -19,13 +19,6 @@
     });
     return best;
   };
-  /** Inactive data point drawn within 9 px of (x, y), or -1. */
-  const nearestDataPoint = (x, y) => state.project.dps.findIndex((z, k) => {
-    const g = rf.zToGamma(z, state.project.z0);
-    if (k === state.project.dp || !K.isFinite(g)) return false;
-    const q = CR.toPx(state.view, g);
-    return Math.hypot(q.x - x, q.y - y) <= 9;
-  });
   /** Make data point k the load and open its editor. */
   const activateDataPoint = (k, at) => {
     const lost = k === state.project.dp ? '' : replacedLoadNote();
@@ -54,46 +47,109 @@
     return null;
   };
 
+  const pointCandidates = (x, y) => {
+    const p = state.project;
+    const groups = [
+      ['node', state.nodePx, nodeName, 9],
+      ['dp', state.dpPx, dpName, 9],
+      ['mark', state.markPx, markName, 13],
+      ['fixed', state.fixedMarkPx, (k) => p.markers[k].label || `M${k + 1}`, 9],
+    ];
+    return groups.flatMap(([kind, points, name, radius]) => (points || []).flatMap((q, index) => {
+      const distance = q ? Math.hypot(q.x - x, q.y - y) : Infinity;
+      return distance <= radius ? [{ kind, index, distance, name: name(index) }] : [];
+    })).sort((a, b) => a.distance - b.distance);
+  };
+  const pickPoint = (point, ev) => {
+    state.pointPick = point;
+    if (point.kind === 'node') edit(point.index, ev);
+    else if (point.kind === 'dp') openDataControls(point.index, ev.clientX, ev.clientY);
+    else openMarkerControls(point.kind, point.index, ev.clientX, ev.clientY);
+  };
+  const samePoint = (a, b) => a && a.kind === b.kind && a.index === b.index;
+  const placeOnCurve = (x, y, traces, maxDistance = Infinity) => {
+    let best = null;
+    let nearest = maxDistance;
+    for (const trace of traces) {
+      let previous = null;
+      for (const m of trace.samples) {
+        if (!K.isFinite(m.gamma) || !(m.f > 0)) { previous = null; continue; }
+        const q = CR.toPx(state.view, m.gamma);
+        const dx = previous ? q.x - previous.x : 0;
+        const dy = previous ? q.y - previous.y : 0;
+        const len2 = dx * dx + dy * dy;
+        const t = len2 ? Math.max(0, Math.min(1, ((x - previous.x) * dx + (y - previous.y) * dy) / len2)) : 0;
+        const px = len2 ? previous.x + t * dx : q.x;
+        const py = len2 ? previous.y + t * dy : q.y;
+        const d = Math.hypot(px - x, py - y);
+        if (d < nearest) {
+          nearest = d;
+          const f = !len2 ? m.f : trace.id === 'sweep' && state.project.sweep.scale === 'log'
+            ? previous.f * (m.f / previous.f) ** t : previous.f + t * (m.f - previous.f);
+          best = { f, trace };
+        }
+        previous = { ...q, f: m.f };
+      }
+    }
+    return best;
+  };
+  const pointChoices = (points, ev, placement = null) => openPointMenu(ev.clientX, ev.clientY, () => {
+    pointHeading(tr('Select a point'));
+    for (const point of points) pointButton(point.name, () => {
+      closePointMenu();
+      pickPoint(point, ev);
+    });
+    if (placement) pointButton(tr('Add a marker'), () => {
+      const k = addMark(placement.f, placement.trace);
+      if (k >= 0) openMarkerControls('mark', k, ev.clientX, ev.clientY);
+    });
+  });
+
   let drag = null;
   svg.addEventListener('pointerdown', (ev) => {
     if (ev.button !== 0) return;
     const { x, y } = localXY(ev);
-    const node = nearestNode(x, y);
-    drag = { x, y, ox: state.view.ox, oy: state.view.oy, moved: false, id: ev.pointerId, node, kind: node >= 0 ? dragKind(node) : null };
-    // a marker within 14 px wins over the curve, and over a point it is closer than,
-    // unless it is already selected (it then sits on the point at f0)
-    let mark = -1;
-    let dMark = 14;
-    (state.markPx || []).forEach((q, k) => {
-      const d = q ? Math.hypot(q.x - x, q.y - y) : Infinity;
-      if (d > dMark) return;
-      if (node >= 0 && (isMarkActive(state.project, k) || d >= Math.hypot(state.nodePx[node].x - x, state.nodePx[node].y - y))) return;
-      dMark = d; mark = k;
-    });
-    if (mark >= 0) { drag.kind = 'mark'; drag.mark = mark; drag.element = markElement(); }
-    try { svg.setPointerCapture(ev.pointerId); } catch (err) { /* no capture: the drag still works inside the chart */ }
+    const points = pointCandidates(x, y);
+    const chosen = points.find((p) => samePoint(state.pointPick, p)) || (points.length === 1 ? points[0] : null);
+    const node = chosen?.kind === 'node' ? chosen.index : -1;
+    const p = state.project;
+    let kind = node >= 0 ? dragKind(node) : chosen?.kind;
+    const k = chosen?.index;
+    const locked = kind === 'mark' ? markSettingsOf(p, k).locked
+      : kind === 'fixed' ? p.markers[k].locked : kind === 'dp' ? p.dps[k].locked
+        : node === 0 && p.dps[p.dp].locked;
+    if (locked || (!chosen && points.length) || state.measureAngle || ev.shiftKey) kind = 'hold';
+    drag = { x, y, ox: state.view.ox, oy: state.view.oy, moved: false, id: ev.pointerId, node, kind, chosen, points };
+    try { svg.setPointerCapture(ev.pointerId); } catch (err) { /* pointer can still move within the chart */ }
     svg.focus({ preventScroll: true });
+  });
+  svg.addEventListener('contextmenu', (ev) => {
+    ev.preventDefault();
+    const { x, y } = localXY(ev);
+    const points = pointCandidates(x, y);
+    pointChoices(points, ev, placeOnCurve(x, y, markerTraces(), 14) || { f: state.project.f0 });
   });
   const pointerMoved = perFrame((x, y) => {
     if (drag) {
       if (!drag.moved && Math.hypot(x - drag.x, y - drag.y) < 4) return;
-      if (!drag.moved && drag.kind && state.selected !== drag.node) { state.selected = drag.node; state.slider.center = null; }
+      if (!drag.moved && drag.node >= 0 && drag.kind !== 'hold' && state.selected !== drag.node) { state.selected = drag.node; state.slider.center = null; }
       if (!drag.moved) freezePlots();
       drag.moved = true;
       const g = CR.toGamma(state.view, x, y);
+      if (drag.kind === 'hold') return;
       if (drag.kind === 'mark') {
-        const i = drag.element;
-        if (i < 0) { say(tr('Add an element to move this marker.'), true); return; }
-        const el = state.project.elements[i];
-        const part = el.kind === 'RLC' ? dragPart(el) : null;
-        const f = state.project.fmarks[drag.mark];
-        const value = net.tuneToward(state.project, i, g, f, part, true);
-        drag.last = { x, y };
-        state.markDrag = { element: i, mark: drag.mark, part };
-        state.selected = i + 1;
-        state.hover = { x, y, gamma: g, node: -1 };
-        const key = part || net.primaryKey(el);
-        if (value != null) change((p) => { p.elements[i][key] = magnet(key, value); }, `drag:${i}:${part}`);
+        const k = drag.chosen.index;
+        const trace = traceForMark(state.project, k);
+        const traces = trace ? [trace] : markSettingsOf(state.project, k).trace ? [] : markerTraces().filter((t) => !t.overlay);
+        const place = placeOnCurve(x, y, traces);
+        if (place && place.f !== state.project.fmarks[k]) change((p) => { setMark(p, k, place.f); }, `mark:${k}`);
+      } else if (drag.kind === 'fixed' || drag.kind === 'dp') {
+        const k = drag.chosen.index;
+        const z = rf.gammaToZ(g, state.project.z0);
+        if (K.isFinite(z)) change((p) => {
+          if (drag.kind === 'fixed') p.markers[k].z = z;
+          else Object.assign(p.dps[k], z);
+        }, `${drag.kind}:${k}`);
       } else if (drag.kind === 'tune') {
         const i = drag.node - 1;
         const el = state.project.elements[i];
@@ -125,35 +181,35 @@
     pointerMoved.flush();
     if (!drag) return;
     const { x, y } = localXY(ev);
-    if (!drag.moved && ev.shiftKey) {
-      const f = curveFrequencyAt(x, y);
-      if (Number.isFinite(f)) addMark(f);
-    } else if (!drag.moved && drag.kind === 'mark') {
-      selectMark(drag.mark);
-      history.key = null;
+    if (!drag.moved && state.measureAngle) {
+      const g = CR.toGamma(state.view, x, y);
+      if (K.abs(g) > 1e-12) state.anglePoints = state.anglePoints?.length === 1 ? [...state.anglePoints, g] : [g];
+      drawCursor();
+    } else if (!drag.moved && ev.shiftKey) {
+      const place = placeOnCurve(x, y, markerTraces(), 14);
+      if (place) addMark(place.f, place.trace);
     } else if (!drag.moved) {
-      const node = nearestNode(x, y);
-      const dp = node < 0 ? nearestDataPoint(x, y) : -1;
-      if (dp >= 0) activateDataPoint(dp, ev);
-      else if (node < 0 || (node === state.selected && !pop.hidden)) select(-1);
-      else edit(node, ev);
-    } else history.key = null;
+      if (drag.points.length > 1 && !drag.chosen) pointChoices(drag.points, ev);
+      else if (drag.chosen) pickPoint(drag.chosen, ev);
+      else { state.pointPick = null; select(-1); }
+    }
+    history.key = null;
     try { svg.releasePointerCapture(drag.id); } catch (err) { /* was not captured */ }
     drag = null;
     unfreezePlots();
-    if (state.markDrag) { state.markDrag = null; drawData(); }
+
   });
   /* R, L or C pressed during a drag of an R-L-C point: that part moves from now on. */
   document.addEventListener('keydown', (ev) => {
-    if (!drag || (drag.kind !== 'tune' && drag.kind !== 'mark') || ev.ctrlKey || ev.metaKey) return;
-    const el = state.project.elements[drag.kind === 'mark' ? drag.element : drag.node - 1];
+    if (!drag || drag.kind !== 'tune' || ev.ctrlKey || ev.metaKey) return;
+    const el = state.project.elements[drag.node - 1];
     const part = ev.key.toLowerCase();
     if (!el || el.kind !== 'RLC' || !net.rlcPartsOf(el).includes(part)) return;
     ev.preventDefault();
     setDragPart(part);
     if (drag.last) pointerMoved(drag.last.x, drag.last.y);
   });
-  svg.addEventListener('pointercancel', () => { pointerMoved.flush(); drag = null; unfreezePlots(); if (state.markDrag) { state.markDrag = null; drawData(); } });
+  svg.addEventListener('pointercancel', () => { pointerMoved.flush(); drag = null; unfreezePlots(); });
   svg.addEventListener('pointerleave', () => {
     pointerMoved.flush();
     if (drag) return;
@@ -169,29 +225,15 @@
     wheelFactor *= Math.exp(-ev.deltaY * (ev.deltaMode === 1 ? 0.05 : 0.0016));
     wheelZoom(x, y);
   }, { passive: false });
-  /** Frequency of the curve point nearest to (x, y) within 9 px: sweep, band
-   *  traces or the whole measurement. NaN when no curve is that close. */
-  const curveFrequencyAt = (x, y) => {
-    let best = NaN;
-    let dBest = 9;
-    const traces = [model.sweep, model.context, ...(model.bands ? model.bands.traces : [])].filter(Boolean);
-    for (const trace of traces) {
-      for (const m of trace) {
-        if (!K.isFinite(m.gamma)) continue;
-        const q = CR.toPx(state.view, m.gamma);
-        const d = Math.hypot(q.x - x, q.y - y);
-        if (d <= dBest) { dBest = d; best = m.f; }
-      }
-    }
-    return best;
-  };
+  const curveFrequencyAt = (x, y) => placeOnCurve(x, y, markerTraces().filter((t) => !t.overlay), 9)?.f;
   /* Double-click: a new data point where the pointer is (zoom and pan included),
    * which becomes the load. Nothing outside the passive disc. Fit stays on "0".
    * A measured or R-L-C load is never replaced: a double-click on its curve moves
    * f0 to that frequency, which is where the match starts. */
   svg.addEventListener('dblclick', (ev) => {
-    if (ev.shiftKey) return;           // Shift+click places markers
+    if (ev.shiftKey || state.measureAngle || !pointMenu.hidden) return;
     const { x, y } = localXY(ev);
+    if (pointCandidates(x, y).length) return;
     if (state.project.load.kind !== 'z') {
       ev.preventDefault();
       const f = curveFrequencyAt(x, y);
@@ -224,6 +266,20 @@
     }
     ev.preventDefault();
   });
+  $('btn-complex').addEventListener('click', () => {
+    state.complex = !state.complex;
+    $('btn-complex').setAttribute('aria-pressed', String(state.complex));
+    $('btn-angle').hidden = !state.complex;
+    if (!state.complex && state.measureAngle) $('btn-angle').click();
+    drawAll();
+  });
+  $('btn-angle').addEventListener('click', () => {
+    state.measureAngle = !state.measureAngle;
+    state.anglePoints = [];
+    $('btn-angle').setAttribute('aria-pressed', String(state.measureAngle));
+    drawCursor();
+  });
+
   $('btn-zin').addEventListener('click', () => zoomAt(state.view.w / 2, state.view.h / 2, 1.4));
   $('btn-zout').addEventListener('click', () => zoomAt(state.view.w / 2, state.view.h / 2, 1 / 1.4));
   $('btn-zfit').addEventListener('click', () => { fitView(); drawAll(); });

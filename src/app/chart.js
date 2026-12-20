@@ -40,6 +40,24 @@
 
   const drawGrid = () => {
     const v = state.view;
+    if (state.complex) {
+      const step = 1 / v.k;
+      const xValues = CR.ticks(-v.ox * step, (v.w - v.ox) * step, Math.max(3, Math.floor(v.w / 70)));
+      const yValues = CR.ticks((v.oy - v.h) * step, v.oy * step, Math.max(3, Math.floor(v.h / 55)));
+      const labelY = Math.max(10, Math.min(v.h - 8, v.oy + 13));
+      const labelX = Math.max(22, Math.min(v.w - 22, v.ox - 18));
+      $('l-grid-z').innerHTML = xValues.map((x) => {
+        const at = v.ox + x * v.k;
+        return `<line class="p-grid" x1="${at}" x2="${at}" y2="${v.h}"/><text class="gl" x="${at}" y="${labelY}" text-anchor="middle">${sig(x)}</text>`;
+      }).join('');
+      $('l-grid-y').innerHTML = yValues.filter((y) => y !== 0).map((y) => {
+        const at = v.oy - y * v.k;
+        return `<line class="p-grid" y1="${at}" y2="${at}" x2="${v.w}"/><text class="gl" x="${labelX}" y="${at}" text-anchor="middle">${sig(y)}</text>`;
+      }).join('');
+      $('l-labels').innerHTML = '';
+      $('l-rim').innerHTML = `<line class="p-axis" x1="${v.ox}" x2="${v.ox}" y2="${v.h}"/><line class="p-axis" y1="${v.oy}" y2="${v.oy}" x2="${v.w}"/><text class="gl" x="${v.w - 30}" y="${labelY}">Re Γ</text><text class="gl" x="${labelX}" y="12">Im Γ</text>`;
+      return;
+    }
     const placed = [];
     const opts = { units: state.units, z0: state.project.z0, placed };
     const plane = (sign, cls) => {
@@ -94,6 +112,9 @@
     if (box) boxes.push(box);
     return `<text class="pt-label ${cls}" x="${(p.x + pick[0]).toFixed(1)}" y="${(p.y + pick[1]).toFixed(1)}" text-anchor="${pick[2]}">${esc(text)}</text>`;
   };
+
+  const markDiamond = (q, active, radius = 8) =>
+    `<path class="fmark${active ? ' active' : ''}" d="M${q.x.toFixed(1)} ${(q.y - radius).toFixed(1)}l${radius} ${radius}-${radius} ${radius}-${radius}-${radius}z"/>`;
 
   const drawData = () => {
     const v = state.view;
@@ -180,50 +201,53 @@
     if (rlc && rlc.kind === 'RLC' && !rlc.off && net.rlcPartsOf(rlc).length) {
       traj += `<path class="traj preview" d="${CR.polyD(v, net.partLocus(p, state.selected - 1, dragPart(rlc)))}"/>`;
     }
-    // marker being dragged: the curve it can follow
-    const md = state.markDrag;
-    if (md) traj += `<path class="traj preview" d="${CR.polyD(v, net.inputLocus(p, md.element, marksOf(p)[md.mark], md.part))}"/>`;
     $('l-traj').innerHTML = traj;
 
     let pts = '';
     const boxes = [];
     const reserve = (q) => boxes.push({ x0: q.x - 6, x1: q.x + 6, y0: q.y - 6, y1: q.y + 6 });
-    const nodePx = model.nodes.map((m) => (K.isFinite(m.gamma) ? CR.toPx(v, m.gamma) : null));
+    const nodePx = model.nodes.map((m, i) => (K.isFinite(m.gamma) && (i !== 0 || !p.dps[p.dp].hidden) ? CR.toPx(v, m.gamma) : null));
     nodePx.forEach((q) => q && reserve(q));
-    const markerPx = p.markers.map((mk) => CR.toPx(v, rf.zToGamma(mk.z, p.z0)));
-    markerPx.forEach(reserve);
+    const markerPx = p.markers.map((mk) => {
+      const g = rf.zToGamma(mk.z, p.z0);
+      return K.isFinite(g) ? CR.toPx(v, g) : null;
+    });
+    markerPx.forEach((q) => q && reserve(q));
+    state.fixedMarkPx = markerPx;
     p.markers.forEach((mk, i) => {
       const q = markerPx[i];
-      pts += `<circle class="pt-mark" cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="4"/>${placeLabel(boxes, q, mk.label, 'dim')}`;
+      if (!q) return;
+      pts += `<circle class="pt-mark" cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="4"/>${placeLabel(boxes, q, (mk.label || `M${i + 1}`) + (mk.locked ? ' 🔒' : ''), 'dim')}`;
     });
     // data points other than the active one: hollow squares in ink, labelled DPk
     const dpPx = p.dps.map((z, k) => {
-      if (k === p.dp) return null;
+      if (k === p.dp || z.hidden) return null;
       const g = rf.zToGamma(z, p.z0);
       return K.isFinite(g) ? CR.toPx(v, g) : null;
     });
+    state.dpPx = dpPx;
     dpPx.forEach((q) => q && reserve(q));
     dpPx.forEach((q, k) => {
       if (!q) return;
-      pts += `<rect class="pt-mark" x="${(q.x - 4).toFixed(1)}" y="${(q.y - 4).toFixed(1)}" width="8" height="8"/>`;
-      if (state.labels.dp) pts += placeLabel(boxes, q, dpName(k), 'dim');
+      pts += `<rect class="pt-mark"${p.dps[k].color ? ` style="stroke:${p.dps[k].color}"` : ''} x="${(q.x - 4).toFixed(1)}" y="${(q.y - 4).toFixed(1)}" width="8" height="8"/>`;
+      if (state.labels.dp) pts += placeLabel(boxes, q, (dpName(k) + (p.dps[k].locked ? ' 🔒' : '')), 'dim');
     });
     model.nodes.forEach((m, i) => {
       const q = nodePx[i];
       if (!q) return;
       const cls = `pt${m.active ? ' active' : ''}${state.selected === i ? ' sel' : ''}`;
       pts += i === 0
-        ? `<rect class="${cls}" x="${(q.x - 4.5).toFixed(1)}" y="${(q.y - 4.5).toFixed(1)}" width="9" height="9"/>`
+        ? `<rect class="${cls}"${p.dps[p.dp].color ? ` style="stroke:${p.dps[p.dp].color};fill:${p.dps[p.dp].color}"` : ''} x="${(q.x - 4.5).toFixed(1)}" y="${(q.y - 4.5).toFixed(1)}" width="9" height="9"/>`
         : `<circle class="${cls}" cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="4.5"/>`;
-      if (i === 0 ? state.labels.dp : state.labels.tp) pts += placeLabel(boxes, q, state.course ? courseLabel(i) : nodeName(i), '');
+      if (i === 0 ? state.labels.dp : state.labels.tp) pts += placeLabel(boxes, q, (state.course ? courseLabel(i) : nodeName(i)) + (i === 0 && p.dps[p.dp].locked ? ' 🔒' : ''), '');
     });
-    state.markPx = marksOf(p).map((f) => {
-      const g = net.inputAt(p, f).gamma;
-      return K.isFinite(g) ? CR.toPx(v, g) : null;
+    state.markPx = marksOf(p).map((_, k) => {
+      const m = markerMetrics(p, k);
+      return m && K.isFinite(m.gamma) ? CR.toPx(v, m.gamma) : null;
     });
     state.markPx.forEach((q, k) => {
       if (!q) return;
-      pts += `<path class="fmark${isMarkActive(p, k) ? ' active' : ''}" d="M${q.x.toFixed(1)} ${(q.y - 8).toFixed(1)}l8 8-8 8-8-8z"/>${placeLabel(boxes, q, markName(k), '')}`;
+      pts += `${markDiamond(q, isMarkActive(p, k))}${placeLabel(boxes, q, `${markName(k)}${markSettingsOf(p, k).locked ? ' 🔒' : ''} · ${markText(p.fmarks[k])} · ${markValues(markerMetrics(p, k))}`, '')}`;
     });
     $('l-points').innerHTML = pts;
     state.nodePx = nodePx;
@@ -235,6 +259,20 @@
   const drawCursor = () => {
     const h = state.hover;
     const v = state.view;
+    const coords = $('chart-coords');
+    const angles = state.anglePoints || [];
+    const angle = (g) => K.arg(g) * 180 / Math.PI;
+    const delta = angles.length === 2 ? ((angle(angles[1]) - angle(angles[0]) + 540) % 360) - 180 : null;
+    const g = h?.gamma;
+    const z = g ? rf.gammaToZ(g, state.project.z0) : null;
+    const y = g ? rf.gammaToY(g, state.project.z0) : null;
+    const grid = !z ? '' : [
+      state.mode === 'y' ? '' : state.units === 'abs' ? `Z ${fmtZ(z)}` : `z ${fmtCx(K.scale(z, 1 / state.project.z0))}`,
+      state.mode === 'z' ? '' : state.units === 'abs' ? `Y ${fmtY(y)}` : `y ${fmtCx(K.scale(y, state.project.z0))}`,
+    ].filter(Boolean).join(' · ');
+    coords.hidden = !g && delta === null;
+    coords.textContent = (g ? `Γ ${fmtCx(g)} · ∠ ${K.abs(g) ? sig(angle(g), 5) + '°' : '–'}${state.complex ? '' : ' · ' + grid}` : '')
+      + (delta === null ? '' : `${g ? ' · ' : ''}Δ∠ ${sig(delta, 5)}°`);
     let out = '';
     if (state.sweepIdx >= 0 && model.sweep) {
       const g = model.sweep[state.sweepIdx].gamma;
@@ -246,6 +284,10 @@
     if (h) {
       const q = h.node >= 0 && state.nodePx[h.node] ? state.nodePx[h.node] : { x: h.x, y: h.y };
       out += `<line class="cross" x1="0" y1="${q.y.toFixed(1)}" x2="${v.w}" y2="${q.y.toFixed(1)}"/><line class="cross" x1="${q.x.toFixed(1)}" y1="0" x2="${q.x.toFixed(1)}" y2="${v.h}"/><circle class="cross-dot" cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="${h.node >= 0 ? 8 : 3}"/>`;
+    }
+    for (const g of angles) {
+      const pt = CR.toPx(v, g);
+      out += `<line class="angle-ray" x1="${v.ox}" y1="${v.oy}" x2="${pt.x}" y2="${pt.y}"/><circle class="cross-dot" cx="${pt.x}" cy="${pt.y}" r="4"/>`;
     }
     $('l-cursor').innerHTML = out;
   };

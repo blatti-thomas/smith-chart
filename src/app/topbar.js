@@ -69,6 +69,8 @@
     else edit(i, ev);
   });
   $('tbl-dps').addEventListener('click', (ev) => {
+    const controls = ev.target.closest('button[data-dp-edit]');
+    if (controls) { openDataControls(Number(controls.dataset.dpEdit), ev.clientX, ev.clientY); return; }
     const del = ev.target.closest('button[data-del]');
     if (del) {
       const k = Number(del.dataset.del);
@@ -93,8 +95,8 @@
     else if (mod && (ev.key === 's' || ev.key === 'S')) { ev.preventDefault(); FILE_ACTIONS['f-save'](); }
     else if (mod && (ev.key === 'o' || ev.key === 'O')) { ev.preventDefault(); FILE_ACTIONS['f-open'](); }
     else if (mod && ev.key === ',') { ev.preventDefault(); openPrefs(); }
-    else if (mod && ev.shiftKey && (ev.key === 'n' || ev.key === 'N') && desktop) { ev.preventDefault(); desktop.newWindow(); }
-    else if (!typing && !ev.defaultPrevented && !t.closest('#schem') && (ev.key === 'Delete' || ev.key === 'Backspace') && state.selected > 0) { ev.preventDefault(); removeElement(state.selected - 1); }
+    else if (mod && ev.shiftKey && (ev.key === 'n' || ev.key === 'N') && desktop) { ev.preventDefault(); desktop.newTab(); }
+    else if (!typing && !ev.defaultPrevented && !t.closest('#point-menu, dialog') && (ev.key === 'Delete' || ev.key === 'Backspace') && state.selected > 0) { ev.preventDefault(); removeElement(state.selected - 1); }
     else if (!typing && ev.key === 'Escape' && !pop.hidden) closePop();
     else if (!typing && ev.key === 'Escape' && state.selected >= 0) select(-1);
   });

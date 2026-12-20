@@ -143,7 +143,11 @@
   const activeBands = (p) => (p.bands && p.bands.on ? p.bands.list : []);
   const marksOf = (p) => p.fmarks || [];
   /** The selected marker is the one at f0: the match starts from it. */
-  const isMarkActive = (p, k) => Math.abs(marksOf(p)[k] - p.f0) <= 1e-9 * p.f0;
+  const isMarkActive = (p, k) => {
+    const trace = p.fmarkSettings?.[k]?.trace;
+    return Math.abs(marksOf(p)[k] - p.f0) <= 1e-9 * p.f0
+      && (!trace || !p.overlays.some((o) => o.traceId === trace));
+  };
   /** New frequency for marker k; f0 follows the selected marker. */
   const setMark = (p, k, f) => {
     if (isMarkActive(p, k)) p.f0 = f;
@@ -225,6 +229,8 @@
     if (!from.length) return;
     to.push(io.stringify(state.project));
     state.project = io.parse(from.pop());
+    closePointMenu();
+    state.pointPick = null;
     history.key = null;
     state.optResult = null;
     state.tolerance = null;

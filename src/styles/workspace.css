@@ -1,0 +1,70 @@
+.app, body.no-side .app { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); grid-template-areas: "top" "work"; }
+.work {
+  position: relative;
+  grid-template-columns: var(--dock-left, 0px) minmax(0, 1fr) var(--dock-right, 0px);
+  grid-template-rows: var(--dock-top, 0px) minmax(0, 1fr) var(--dock-bottom, 0px);
+  grid-template-areas: "left top right" "left main right" "left bottom right";
+}
+.work > .chart-box, .focused-plot, .dock-center { grid-area: main; }
+body.plot-focused .work > .focused-plot { display: flex; }
+.focused-plot { min-width: 0; min-height: 0; margin: 10px 14px 14px; }
+.focused-plot .plot { flex: 1; min-width: 0; }
+.focused-plot .plot svg { width: 100%; height: 100%; }
+.dock { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--panel); overflow: hidden; }
+.dock-left { grid-area: left; }
+.dock-right { grid-area: right; }
+.dock-top { grid-area: top; }
+.dock-bottom { grid-area: bottom; }
+.dock-center { z-index: 2; }
+.dock-center.center-tabs-only { align-self: start; }
+.dock-center.center-tabs-only .dock-body { display: none; }
+.work:has(.dock-center.center-tabs-only:not([hidden])) > :is(.chart-box,.focused-plot) { margin-top: 36px; }
+.dock-tabs { display: flex; flex: none; gap: 4px; padding: 4px 8px; border-bottom: 1px solid var(--hair); overflow-x: auto; }
+.dock-tabs :is(button, select) { white-space: nowrap; }
+.dock-tabs select { margin-left: auto; background: var(--panel); border: 1px solid var(--border); border-radius: 5px; }
+.dock-body { flex: 1; min-height: 0; overflow: auto; }
+.dock-body > .inspector { height: 100%; border: 0; }
+.dock-body > .strip { padding-bottom: 8px; }
+.dock-body > .plots { margin: 8px; min-height: calc(100% - 16px); grid-template-columns: repeat(3, minmax(100px, 1fr)); }
+:is(.dock-left, .dock-right, .dock-center) .plots { grid-template-columns: minmax(0, 1fr); }
+.dock-body > .plots svg { height: 100%; min-height: 120px; }
+.dock-inactive { display: none !important; }
+.dock-split { z-index: 3; touch-action: none; background: var(--hair); }
+.dock-split:hover, .dock-split:focus-visible { background: var(--focus); }
+.split-left, .split-right { grid-row: 1 / -1; width: 5px; cursor: col-resize; }
+.split-left { grid-column: 1; justify-self: end; }
+.split-right { grid-column: 3; justify-self: start; }
+.split-top, .split-bottom { grid-column: 2; height: 5px; cursor: row-resize; }
+.split-top { grid-row: 1; align-self: end; }
+.split-bottom { grid-row: 3; align-self: start; }
+.dock-targets { position: absolute; inset: 4px; display: grid; grid-template: 1fr 1.3fr 1fr / 1fr 1.3fr 1fr; gap: 6px; z-index: 10; grid-template-areas: "top top top" "left center right" "bottom bottom bottom"; pointer-events: none; }
+.dock-targets > div { pointer-events: auto; display: grid; place-items: center; min-width: 0; border: 1px solid var(--focus); border-radius: 5px; background: color-mix(in srgb, var(--panel) 82%, transparent); color: var(--ink); }
+.dock-targets > div:hover { background: var(--focus); color: var(--panel); }
+.target-left { grid-area: left; } .target-right { grid-area: right; }
+.target-top { grid-area: top; } .target-bottom { grid-area: bottom; } .target-center { grid-area: center; }
+#btn-compact { display: none; }
+body.snapped-half #btn-compact { display: inline-block; }
+.compact-panels { position: absolute; z-index: 4; bottom: 0; inset-inline: 0; display: flex; gap: 4px; padding: 5px 8px; background: var(--panel); border-top: 1px solid var(--hair); }
+.work:has(.compact-panels:not([hidden])) .dock-center { margin-bottom: 36px; }
+@media (max-width: 1050px), (max-height: 620px) {
+  #btn-compact { display: inline-block; }
+  .topbar h1 { display: none; }
+}
+@media (max-width: 650px) {
+  .topbar > .field:last-of-type, .topbar > #seg-units, .topbar > #btn-course, .topbar > #btn-theme { display: none; }
+  .chart-box, .focused-plot { margin: 5px; }
+  .chart-box .hint { display: none; }
+}
+@media print {
+  .dock, .dock-split, .plot-tools, .compact-panels, .chart-coords { display: none; }
+}
+.point-menu { position: fixed; z-index: 45; display: grid; gap: 6px; width: max-content; max-width: min(350px, 98vw); max-height: 96vh; overflow: auto; padding: 9px; background: var(--panel); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 8px 28px #0004; }
+.point-menu label { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.point-menu :is(input, select) { max-width: 180px; }
+.chart-coords { position: absolute; bottom: 25px; right: 8px; padding: 2px 6px; border: 1px solid var(--border); border-radius: 4px; background: var(--surface); color: var(--ink); font-size: 11px; font-variant-numeric: tabular-nums; pointer-events: none; }
+.angle-ray { stroke: var(--focus); stroke-width: 2; }
+.gl { fill: var(--ink-2); }
+.gl-z { fill: var(--z-text); }
+.gl-y { fill: var(--y-text); }
+.plot-tools { position: absolute; right: 4px; top: 3px; display: flex; gap: 3px; }
+.plot .p-read { paint-order: stroke; stroke: var(--surface); stroke-width: 3px; }

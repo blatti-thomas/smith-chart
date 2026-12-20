@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<title>Smith Chart</title>
+<style>
+  :root { color-scheme: light dark; font: 13px system-ui, sans-serif; }
+  body { margin: 0; display: flex; align-items: center; gap: 4px; box-sizing: border-box; height: 38px; padding: 3px 7px; border-bottom: 1px solid GrayText; }
+  nav { display: flex; gap: 3px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+  button { border: 0; padding: 4px 7px; height: 28px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+  button:hover { background: color-mix(in srgb, CanvasText 12%, transparent); }
+  button:focus-visible { outline: 2px solid Highlight; outline-offset: -2px; }
+  button:disabled { opacity: .45; cursor: default; }
+  .tab { display: flex; min-width: 0; flex: 0 0 auto; border-radius: 5px; background: color-mix(in srgb, CanvasText 6%, transparent); }
+  .tab.active { background: color-mix(in srgb, Highlight 19%, Canvas); box-shadow: inset 0 -2px Highlight; }
+  .tab button:first-child { max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .close, #add { font-size: 17px; }
+</style>
+</head>
+<body>
+<nav id="tabs" aria-label="Projects"></nav>
+<button type="button" id="add" aria-label="New tab">+</button>
+</body>
+</html>

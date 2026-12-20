@@ -347,30 +347,10 @@ table.dps { margin-top: 10px; }
   .chart-box { height: min(100vw, 70vh); }
 }
 /* -------------------------------------------------------------- schematic */
-.work { grid-template-rows: auto minmax(0, 1fr) auto; grid-template-columns: minmax(0, 1fr); }
-/* fixed rows: the chart keeps its row when the schematic and the palette are hidden */
-.strip { grid-row: 1; }
-.chart-box { grid-row: 2; }
-.plots { grid-row: 3; }
-/* right-hand column hidden: the work area takes the whole width */
-@media (min-width: 861px) {
-  body.no-side .app { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); grid-template-areas: "top" "work"; }
-}
-body.no-side .inspector { display: none; }
 .schem-scroll { overflow-x: auto; background: var(--panel); border: 1px solid var(--border); border-radius: 10px; }
 #schem { display: block; }
-/* vertical schematic: a column on the left of the chart, the palette above both */
-body.schem-v .work { grid-template-columns: auto minmax(0, 1fr); }
-body.schem-v .strip { display: contents; }
-body.schem-v .palette { grid-column: 1 / -1; grid-row: 1; margin: 10px 14px 0; }
-body.schem-v .schem-scroll { grid-column: 1; grid-row: 2; min-height: 0; margin: 10px 0 14px 14px; overflow-x: hidden; overflow-y: auto; }
-body.schem-v .chart-box { grid-column: 2; grid-row: 2; }
-body.schem-v .plots { grid-column: 1 / -1; grid-row: 3; }
-@media (max-width: 860px) {
-  body.schem-v .work { grid-template-columns: minmax(0, 1fr); }
-  body.schem-v .palette, body.schem-v .schem-scroll, body.schem-v .chart-box, body.schem-v .plots { grid-column: 1; grid-row: auto; }
-  body.schem-v .schem-scroll { margin: 10px 14px 0; max-height: 50vh; }
-}
+body.schem-v .schem-scroll { max-height: 50vh; overflow: auto; }
+
 .s-wire { fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .s-sym { fill: var(--panel); stroke: var(--ink); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .s-sym path { fill: none; }
@@ -421,7 +401,7 @@ body.sym .palette .grp { gap: 8px; }
 .p-axis { stroke: var(--axis); stroke-width: 1; }
 .p-tick { fill: var(--muted); font-size: 10px; font-variant-numeric: tabular-nums; }
 .p-title { fill: var(--ink-2); font-size: 11px; font-weight: 600; }
-.p-line { fill: none; stroke: var(--sweep); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.p-line { fill: none; stroke: var(--sweep); stroke-width: calc(2px * var(--w-sweep, 1)); stroke-linejoin: round; stroke-linecap: round; }
 .p-f0 { stroke: var(--ink-2); stroke-width: 1; stroke-dasharray: 4 3; }
 .p-cross { stroke: var(--muted); stroke-width: 1; }
 .p-dot { fill: var(--sweep); stroke: var(--surface); stroke-width: 2; }
@@ -539,6 +519,76 @@ body.dropping .chart-wrap, body.dropping #chart { outline: 2px dashed var(--mute
 @media (max-width: 860px) {
   .plots { grid-template-columns: minmax(0, 1fr); }
 }
+.app, body.no-side .app { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); grid-template-areas: "top" "work"; }
+.work {
+  position: relative;
+  grid-template-columns: var(--dock-left, 0px) minmax(0, 1fr) var(--dock-right, 0px);
+  grid-template-rows: var(--dock-top, 0px) minmax(0, 1fr) var(--dock-bottom, 0px);
+  grid-template-areas: "left top right" "left main right" "left bottom right";
+}
+.work > .chart-box, .focused-plot, .dock-center { grid-area: main; }
+body.plot-focused .work > .focused-plot { display: flex; }
+.focused-plot { min-width: 0; min-height: 0; margin: 10px 14px 14px; }
+.focused-plot .plot { flex: 1; min-width: 0; }
+.focused-plot .plot svg { width: 100%; height: 100%; }
+.dock { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--panel); overflow: hidden; }
+.dock-left { grid-area: left; }
+.dock-right { grid-area: right; }
+.dock-top { grid-area: top; }
+.dock-bottom { grid-area: bottom; }
+.dock-center { z-index: 2; }
+.dock-center.center-tabs-only { align-self: start; }
+.dock-center.center-tabs-only .dock-body { display: none; }
+.work:has(.dock-center.center-tabs-only:not([hidden])) > :is(.chart-box,.focused-plot) { margin-top: 36px; }
+.dock-tabs { display: flex; flex: none; gap: 4px; padding: 4px 8px; border-bottom: 1px solid var(--hair); overflow-x: auto; }
+.dock-tabs :is(button, select) { white-space: nowrap; }
+.dock-tabs select { margin-left: auto; background: var(--panel); border: 1px solid var(--border); border-radius: 5px; }
+.dock-body { flex: 1; min-height: 0; overflow: auto; }
+.dock-body > .inspector { height: 100%; border: 0; }
+.dock-body > .strip { padding-bottom: 8px; }
+.dock-body > .plots { margin: 8px; min-height: calc(100% - 16px); grid-template-columns: repeat(3, minmax(100px, 1fr)); }
+:is(.dock-left, .dock-right, .dock-center) .plots { grid-template-columns: minmax(0, 1fr); }
+.dock-body > .plots svg { height: 100%; min-height: 120px; }
+.dock-inactive { display: none !important; }
+.dock-split { z-index: 3; touch-action: none; background: var(--hair); }
+.dock-split:hover, .dock-split:focus-visible { background: var(--focus); }
+.split-left, .split-right { grid-row: 1 / -1; width: 5px; cursor: col-resize; }
+.split-left { grid-column: 1; justify-self: end; }
+.split-right { grid-column: 3; justify-self: start; }
+.split-top, .split-bottom { grid-column: 2; height: 5px; cursor: row-resize; }
+.split-top { grid-row: 1; align-self: end; }
+.split-bottom { grid-row: 3; align-self: start; }
+.dock-targets { position: absolute; inset: 4px; display: grid; grid-template: 1fr 1.3fr 1fr / 1fr 1.3fr 1fr; gap: 6px; z-index: 10; grid-template-areas: "top top top" "left center right" "bottom bottom bottom"; pointer-events: none; }
+.dock-targets > div { pointer-events: auto; display: grid; place-items: center; min-width: 0; border: 1px solid var(--focus); border-radius: 5px; background: color-mix(in srgb, var(--panel) 82%, transparent); color: var(--ink); }
+.dock-targets > div:hover { background: var(--focus); color: var(--panel); }
+.target-left { grid-area: left; } .target-right { grid-area: right; }
+.target-top { grid-area: top; } .target-bottom { grid-area: bottom; } .target-center { grid-area: center; }
+#btn-compact { display: none; }
+body.snapped-half #btn-compact { display: inline-block; }
+.compact-panels { position: absolute; z-index: 4; bottom: 0; inset-inline: 0; display: flex; gap: 4px; padding: 5px 8px; background: var(--panel); border-top: 1px solid var(--hair); }
+.work:has(.compact-panels:not([hidden])) .dock-center { margin-bottom: 36px; }
+@media (max-width: 1050px), (max-height: 620px) {
+  #btn-compact { display: inline-block; }
+  .topbar h1 { display: none; }
+}
+@media (max-width: 650px) {
+  .topbar > .field:last-of-type, .topbar > #seg-units, .topbar > #btn-course, .topbar > #btn-theme { display: none; }
+  .chart-box, .focused-plot { margin: 5px; }
+  .chart-box .hint { display: none; }
+}
+@media print {
+  .dock, .dock-split, .plot-tools, .compact-panels, .chart-coords { display: none; }
+}
+.point-menu { position: fixed; z-index: 45; display: grid; gap: 6px; width: max-content; max-width: min(350px, 98vw); max-height: 96vh; overflow: auto; padding: 9px; background: var(--panel); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 8px 28px #0004; }
+.point-menu label { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.point-menu :is(input, select) { max-width: 180px; }
+.chart-coords { position: absolute; bottom: 25px; right: 8px; padding: 2px 6px; border: 1px solid var(--border); border-radius: 4px; background: var(--surface); color: var(--ink); font-size: 11px; font-variant-numeric: tabular-nums; pointer-events: none; }
+.angle-ray { stroke: var(--focus); stroke-width: 2; }
+.gl { fill: var(--ink-2); }
+.gl-z { fill: var(--z-text); }
+.gl-y { fill: var(--y-text); }
+.plot-tools { position: absolute; right: 4px; top: 3px; display: flex; gap: 3px; }
+.plot .p-read { paint-order: stroke; stroke: var(--surface); stroke-width: 3px; }
 </style>
 </head>
 <body>
@@ -560,6 +610,7 @@ body.dropping .chart-wrap, body.dropping #chart { outline: 2px dashed var(--mute
     <button type="button" class="btn" id="btn-undo" title="Undo (Ctrl+Z)">Undo</button>
     <button type="button" class="btn" id="btn-redo" title="Redo (Ctrl+Y)">Redo</button>
     <button type="button" class="btn" id="btn-plots" aria-pressed="true" title="Show or hide the frequency plots">Plots</button>
+    <button type="button" class="btn" id="btn-compact" aria-pressed="false">Panels</button>
     <button type="button" class="btn" id="btn-theme" aria-label="Switch between light and dark theme">Theme</button>
   </header>
 
@@ -588,7 +639,7 @@ body.dropping .chart-wrap, body.dropping #chart { outline: 2px dashed var(--mute
         <button type="button" class="btn sm" id="btn-flip" title="Load on the right or on the left (as in Smith V3.10)">Flip schematic</button>
       </div>
     </section>
-    <section class="chart-box">
+    <section class="chart-box" id="chart-box">
       <svg id="chart" tabindex="0" role="application" aria-label="Smith chart. Mouse wheel to zoom, drag the background to pan, drag a point to tune its element, keys plus, minus, zero and arrows.">
         <g id="l-grid-z" data-i18n-skip></g>
         <g id="l-grid-y" data-i18n-skip></g>
@@ -604,16 +655,20 @@ body.dropping .chart-wrap, body.dropping #chart { outline: 2px dashed var(--mute
         <g id="l-cursor" data-i18n-skip></g>
       </svg>
       <div class="zoom" role="group" aria-label="Zoom">
+        <button type="button" class="btn" id="btn-complex" aria-pressed="false">Complex plane</button>
+        <button type="button" class="btn" id="btn-angle" aria-pressed="false" hidden>Measure angle</button>
         <button type="button" class="btn" id="btn-zin" aria-label="Zoom in">+</button>
         <button type="button" class="btn" id="btn-zout" aria-label="Zoom out">−</button>
         <button type="button" class="btn" id="btn-zfit">Fit</button>
       </div>
+      <output class="chart-coords" id="chart-coords" hidden></output>
       <div class="hint">Wheel: zoom · drag background: pan · drag a point: tune · double-click: add a data point</div>
     </section>
+    <section class="focused-plot" id="focused-plot" hidden></section>
     <section class="plots" id="plots" aria-label="Frequency plots">
-      <div class="plot"><select class="plot-fmt" id="fmt-0" data-i18n-skip aria-label="Format of plot 1"></select><svg id="plot-s11" data-i18n-skip role="img" aria-label="Plot 1 versus frequency"></svg></div>
-      <div class="plot"><select class="plot-fmt" id="fmt-1" data-i18n-skip aria-label="Format of plot 2"></select><svg id="plot-vswr" data-i18n-skip role="img" aria-label="Plot 2 versus frequency"></svg></div>
-      <div class="plot"><select class="plot-fmt" id="fmt-2" data-i18n-skip aria-label="Format of plot 3"></select><svg id="plot-phase" data-i18n-skip role="img" aria-label="Plot 3 versus frequency"></svg></div>
+      <div class="plot"><select class="plot-fmt" id="fmt-0" data-i18n-skip aria-label="Format of plot 1"></select><div class="plot-tools"><button type="button" class="btn sm" data-fit-plot="0" aria-label="Fit view">0</button><button type="button" class="btn sm" data-focus-plot="0" aria-label="Enlarge plot"><span data-i18n-skip>⤢</span></button></div><svg id="plot-s11" data-i18n-skip role="img" aria-label="Plot 1 versus frequency"></svg></div>
+      <div class="plot"><select class="plot-fmt" id="fmt-1" data-i18n-skip aria-label="Format of plot 2"></select><div class="plot-tools"><button type="button" class="btn sm" data-fit-plot="1" aria-label="Fit view">0</button><button type="button" class="btn sm" data-focus-plot="1" aria-label="Enlarge plot"><span data-i18n-skip>⤢</span></button></div><svg id="plot-vswr" data-i18n-skip role="img" aria-label="Plot 2 versus frequency"></svg></div>
+      <div class="plot"><select class="plot-fmt" id="fmt-2" data-i18n-skip aria-label="Format of plot 3"></select><div class="plot-tools"><button type="button" class="btn sm" data-fit-plot="2" aria-label="Fit view">0</button><button type="button" class="btn sm" data-focus-plot="2" aria-label="Enlarge plot"><span data-i18n-skip>⤢</span></button></div><svg id="plot-phase" data-i18n-skip role="img" aria-label="Plot 3 versus frequency"></svg></div>
       <div class="plots-empty" id="plots-empty">Turn on the sweep (right panel) to plot |S11|, VSWR, phase, Zin, group delay… versus frequency (format chosen on each plot).</div>
     </section>
   </main>
@@ -723,6 +778,7 @@ body.dropping .chart-wrap, body.dropping #chart { outline: 2px dashed var(--mute
   <div id="editor" data-i18n-skip></div>
 </div>
 
+<div class="point-menu" id="point-menu" role="dialog" aria-label="Point and marker controls" hidden></div>
 <div class="menu-pop" id="menu-pop" role="menu" hidden></div>
 <div class="menu-pop" id="menu-sub" role="menu" hidden></div>
 
@@ -1145,7 +1201,6 @@ SmithI18n.register('fr', {
   'Sort by': 'Classer par',
   'bandwidth': 'bande passante',
   'lowest Q': 'Q le plus faible',
-  'From the current input ({0}): <b>{1}</b>. The network found is added on the source side.': 'Depuis l\'entrée actuelle ({0}) : <b>{1}</b>. Le réseau trouvé s\'ajoute côté source.',
   'No solution.': 'Aucune solution.',
   '{0} · Q {1} · band {2}': '{0} · Q {1} · bande {2}',
   'Apply': 'Appliquer',
@@ -1426,9 +1481,7 @@ SmithI18n.register('fr', {
   'Dip': 'Creux',
   'Remove marker {0}': 'Supprimer le marqueur {0}',
   'Add a marker': 'Ajouter un marqueur',
-  'Click a frequency plot, or Shift+click the curve on the chart, to place a marker. Drag it on a plot to change its frequency (Shift: snap to a dip), or on the chart to tune the selected element at that frequency.': 'Cliquez sur un graphe en fréquence, ou Maj+clic sur la courbe de l\'abaque, pour poser un marqueur. Glissez-le sur un graphe pour changer sa fréquence (Maj : accrocher un creux), ou sur l\'abaque pour ajuster l\'élément sélectionné à cette fréquence.',
   'No dip inside the sweep.': 'Aucun creux dans le sweep.',
-  'Add an element to move this marker.': 'Ajoutez un élément pour déplacer ce marqueur.',
   'Up to 8 bands to cover at once: trace of each band on the chart (B1, B2…), bands shaded on the plots, worst RL and VSWR per band against the RL goal. "Optimize" tunes the elements checked "Optimize" in their editor to maximize the worst RL over all the bands; the topology stays yours.': 'Jusqu\'à 8 bandes à couvrir en même temps : trace de chaque bande sur l\'abaque (B1, B2…), bandes grisées sur les graphes, pire RL et VSWR par bande face au RL visé. « Optimiser » règle les éléments cochés « Optimiser » dans leur éditeur pour maximiser le pire RL sur toutes les bandes ; la topologie reste la vôtre.',
   'Check for updates…': 'Rechercher des mises à jour…',
   'Checking for updates…': 'Recherche de mises à jour…',
@@ -1469,6 +1522,34 @@ SmithI18n.register('fr', {
   'Add a comparison trace…': 'Ajouter une trace de comparaison…',
   'Comparison': 'Comparaison',
   'Up to 4 files (.s1p, .s2p, CITI, CSV) drawn over the chart (T1, T2…) and the plots without changing the load, e.g. a measurement against the simulated network or against a theoretical file. Table of the gaps |ΔΓ|, Δ|Γ| and Δφ at f0, at each marker and over the whole trace, to the input of the network or to the trace marked "Reference".': 'Jusqu\'à 4 fichiers (.s1p, .s2p, CITI, CSV) tracés sur l\'abaque (T1, T2…) et les graphes sans changer la charge, par exemple une mesure face au réseau simulé ou à un fichier théorique. Tableau des écarts |ΔΓ|, Δ|Γ| et Δφ à f0, à chaque marqueur et sur toute la trace, par rapport à l\'entrée du réseau ou à la trace marquée « Référence ».',
+  "Measured load": "Charge mesurée",
+  "Name": "Nom",
+  "Color": "Couleur",
+  "Visible": "Visible",
+  "🔒 Lock movement": "🔒 Verrouiller le déplacement",
+  "Frequency": "Fréquence",
+  "Circuit input": "Entrée du circuit",
+  "Curve unavailable": "Courbe indisponible",
+  "Curve": "Courbe",
+  "Set as design frequency": "Définir comme fréquence de conception",
+  "Right-click a curve to add a marker. Drag the marker along its curve or click it to edit its frequency and curve.": "Faites un clic droit sur une courbe pour ajouter un marqueur. Faites glisser le marqueur le long de sa courbe ou cliquez dessus pour modifier sa fréquence et sa courbe.",
+  "Edit {0}": "Modifier {0}",
+  "Restore plot": "Rétablir le graphe",
+  "Enlarge plot": "Agrandir le graphe",
+  "Match from <b>{0}</b>. Applying a solution replaces the previous automatic π or T network.": "Adaptation depuis <b>{0}</b>. Appliquer une solution remplace le précédent réseau automatique en π ou en T.",
+  "Select a point": "Sélectionner un point",
+  "Left": "Gauche",
+  "Right": "Droite",
+  "Top": "Haut",
+  "Bottom": "Bas",
+  "Center": "Centre",
+  "Dock panel": "Ancrer le panneau",
+  "This project is already open in another tab.": "Ce projet est déjà ouvert dans un autre onglet.",
+  "New tab": "Nouvel onglet",
+  "Complex plane": "Plan complexe",
+  "Measure angle": "Mesurer un angle",
+  "Point and marker controls": "Réglages des points et marqueurs",
+  "At most 200 elements.": "200 éléments au maximum.",
 });
 
 // Deutsch
@@ -1708,7 +1789,6 @@ SmithI18n.register('de', {
   'Sort by': 'Sortieren nach',
   'bandwidth': 'Bandbreite',
   'lowest Q': 'kleinstes Q',
-  'From the current input ({0}): <b>{1}</b>. The network found is added on the source side.': 'Vom aktuellen Eingang ({0}): <b>{1}</b>. Das gefundene Netzwerk wird auf der Quellenseite hinzugefügt.',
   'No solution.': 'Keine Lösung.',
   '{0} · Q {1} · band {2}': '{0} · Q {1} · Band {2}',
   'Apply': 'Anwenden',
@@ -1989,9 +2069,7 @@ SmithI18n.register('de', {
   'Dip': 'Minimum',
   'Remove marker {0}': 'Marker {0} entfernen',
   'Add a marker': 'Marker hinzufügen',
-  'Click a frequency plot, or Shift+click the curve on the chart, to place a marker. Drag it on a plot to change its frequency (Shift: snap to a dip), or on the chart to tune the selected element at that frequency.': 'Klicken Sie in ein Frequenzdiagramm oder Umschalt+Klick auf die Kurve im Smith-Diagramm, um einen Marker zu setzen. Ziehen Sie ihn im Frequenzdiagramm, um seine Frequenz zu ändern (Umschalt: am Minimum einrasten), oder im Smith-Diagramm, um das gewählte Element bei dieser Frequenz abzustimmen.',
   'No dip inside the sweep.': 'Kein Minimum im Durchlauf.',
-  'Add an element to move this marker.': 'Fügen Sie ein Element hinzu, um diesen Marker zu bewegen.',
   'Up to 8 bands to cover at once: trace of each band on the chart (B1, B2…), bands shaded on the plots, worst RL and VSWR per band against the RL goal. "Optimize" tunes the elements checked "Optimize" in their editor to maximize the worst RL over all the bands; the topology stays yours.': 'Bis zu 8 gleichzeitig abzudeckende Bänder: Verlauf jedes Bands im Diagramm (B1, B2…), schattierte Bänder in den Kurven, schlechteste RL und VSWR je Band gegenüber dem RL-Ziel. „Optimieren“ stimmt die in ihrem Editor mit „Optimieren“ angekreuzten Elemente so ab, dass die schlechteste RL über alle Bänder maximal wird; die Topologie bleibt Ihre.',
   'Check for updates…': 'Nach Updates suchen…',
   'Checking for updates…': 'Suche nach Updates…',
@@ -2032,6 +2110,34 @@ SmithI18n.register('de', {
   'Add a comparison trace…': 'Vergleichskurve hinzufügen…',
   'Comparison': 'Vergleich',
   'Up to 4 files (.s1p, .s2p, CITI, CSV) drawn over the chart (T1, T2…) and the plots without changing the load, e.g. a measurement against the simulated network or against a theoretical file. Table of the gaps |ΔΓ|, Δ|Γ| and Δφ at f0, at each marker and over the whole trace, to the input of the network or to the trace marked "Reference".': 'Bis zu 4 Dateien (.s1p, .s2p, CITI, CSV) über dem Diagramm (T1, T2…) und den Plots, ohne die Last zu ändern, z. B. eine Messung gegen das simulierte Netzwerk oder gegen eine theoretische Datei. Tabelle der Abweichungen |ΔΓ|, Δ|Γ| und Δφ bei f0, an jedem Marker und über die ganze Kurve, zum Eingang des Netzwerks oder zur als „Referenz“ markierten Kurve.',
+  "Measured load": "Gemessene Last",
+  "Name": "Name",
+  "Color": "Farbe",
+  "Visible": "Sichtbar",
+  "🔒 Lock movement": "🔒 Verschieben sperren",
+  "Frequency": "Frequenz",
+  "Circuit input": "Schaltungseingang",
+  "Curve unavailable": "Kurve nicht verfügbar",
+  "Curve": "Kurve",
+  "Set as design frequency": "Als Entwurfsfrequenz festlegen",
+  "Right-click a curve to add a marker. Drag the marker along its curve or click it to edit its frequency and curve.": "Klicken Sie mit der rechten Maustaste auf eine Kurve, um einen Marker hinzuzufügen. Ziehen Sie den Marker entlang seiner Kurve oder klicken Sie darauf, um Frequenz und Kurve zu ändern.",
+  "Edit {0}": "{0} bearbeiten",
+  "Restore plot": "Diagramm wiederherstellen",
+  "Enlarge plot": "Diagramm vergrößern",
+  "Match from <b>{0}</b>. Applying a solution replaces the previous automatic π or T network.": "Anpassung von <b>{0}</b>. Eine neue Lösung ersetzt das vorherige automatisch erzeugte π- oder T-Netzwerk.",
+  "Select a point": "Punkt auswählen",
+  "Left": "Links",
+  "Right": "Rechts",
+  "Top": "Oben",
+  "Bottom": "Unten",
+  "Center": "Mitte",
+  "Dock panel": "Panel andocken",
+  "This project is already open in another tab.": "Dieses Projekt ist bereits in einem anderen Tab geöffnet.",
+  "New tab": "Neuer Tab",
+  "Complex plane": "Komplexe Ebene",
+  "Measure angle": "Winkel messen",
+  "Point and marker controls": "Punkt- und Markereinstellungen",
+  "At most 200 elements.": "Höchstens 200 Bauteile.",
 });
 
 // italiano
@@ -2271,7 +2377,6 @@ SmithI18n.register('it', {
   'Sort by': 'Ordina per',
   'bandwidth': 'larghezza di banda',
   'lowest Q': 'Q più basso',
-  'From the current input ({0}): <b>{1}</b>. The network found is added on the source side.': 'Dall\'ingresso attuale ({0}): <b>{1}</b>. La rete trovata si aggiunge lato sorgente.',
   'No solution.': 'Nessuna soluzione.',
   '{0} · Q {1} · band {2}': '{0} · Q {1} · banda {2}',
   'Apply': 'Applica',
@@ -2552,9 +2657,7 @@ SmithI18n.register('it', {
   'Dip': 'Minimo',
   'Remove marker {0}': 'Rimuovi il marcatore {0}',
   'Add a marker': 'Aggiungi un marcatore',
-  'Click a frequency plot, or Shift+click the curve on the chart, to place a marker. Drag it on a plot to change its frequency (Shift: snap to a dip), or on the chart to tune the selected element at that frequency.': 'Fai clic su un grafico in frequenza, o Maiusc+clic sulla curva della carta, per posare un marcatore. Trascinalo su un grafico per cambiarne la frequenza (Maiusc: aggancia un minimo), o sulla carta per regolare l\'elemento selezionato a quella frequenza.',
   'No dip inside the sweep.': 'Nessun minimo nello sweep.',
-  'Add an element to move this marker.': 'Aggiungi un elemento per spostare questo marcatore.',
   'Up to 8 bands to cover at once: trace of each band on the chart (B1, B2…), bands shaded on the plots, worst RL and VSWR per band against the RL goal. "Optimize" tunes the elements checked "Optimize" in their editor to maximize the worst RL over all the bands; the topology stays yours.': 'Fino a 8 bande da coprire insieme: traccia di ogni banda sulla carta (B1, B2…), bande ombreggiate sui grafici, peggior RL e VSWR per banda rispetto all\'RL obiettivo. «Ottimizza» regola gli elementi spuntati «Ottimizza» nel loro editor per massimizzare il peggior RL su tutte le bande; la topologia resta la tua.',
   'Check for updates…': 'Cerca aggiornamenti…',
   'Checking for updates…': 'Ricerca aggiornamenti…',
@@ -2595,6 +2698,34 @@ SmithI18n.register('it', {
   'Add a comparison trace…': 'Aggiungi una traccia di confronto…',
   'Comparison': 'Confronto',
   'Up to 4 files (.s1p, .s2p, CITI, CSV) drawn over the chart (T1, T2…) and the plots without changing the load, e.g. a measurement against the simulated network or against a theoretical file. Table of the gaps |ΔΓ|, Δ|Γ| and Δφ at f0, at each marker and over the whole trace, to the input of the network or to the trace marked "Reference".': 'Fino a 4 file (.s1p, .s2p, CITI, CSV) tracciati sulla carta (T1, T2…) e sui grafici senza cambiare il carico, ad esempio una misura rispetto alla rete simulata o a un file teorico. Tabella degli scarti |ΔΓ|, Δ|Γ| e Δφ a f0, a ogni marcatore e su tutta la traccia, rispetto all\'ingresso della rete o alla traccia marcata «Riferimento».',
+  "Measured load": "Carico misurato",
+  "Name": "Nome",
+  "Color": "Colore",
+  "Visible": "Visibile",
+  "🔒 Lock movement": "🔒 Blocca lo spostamento",
+  "Frequency": "Frequenza",
+  "Circuit input": "Ingresso del circuito",
+  "Curve unavailable": "Curva non disponibile",
+  "Curve": "Curva",
+  "Set as design frequency": "Imposta come frequenza di progetto",
+  "Right-click a curve to add a marker. Drag the marker along its curve or click it to edit its frequency and curve.": "Fai clic con il tasto destro su una curva per aggiungere un marcatore. Trascinalo lungo la curva o fai clic per modificare frequenza e curva.",
+  "Edit {0}": "Modifica {0}",
+  "Restore plot": "Ripristina grafico",
+  "Enlarge plot": "Ingrandisci grafico",
+  "Match from <b>{0}</b>. Applying a solution replaces the previous automatic π or T network.": "Adattamento da <b>{0}</b>. La soluzione sostituisce la rete automatica a π o a T precedente.",
+  "Select a point": "Seleziona un punto",
+  "Left": "Sinistra",
+  "Right": "Destra",
+  "Top": "Alto",
+  "Bottom": "Basso",
+  "Center": "Centro",
+  "Dock panel": "Aggancia pannello",
+  "This project is already open in another tab.": "Questo progetto è già aperto in un’altra scheda.",
+  "New tab": "Nuova scheda",
+  "Complex plane": "Piano complesso",
+  "Measure angle": "Misura angolo",
+  "Point and marker controls": "Controlli di punti e marcatori",
+  "At most 200 elements.": "Al massimo 200 componenti.",
 });
 
 // español
@@ -2834,7 +2965,6 @@ SmithI18n.register('es', {
   'Sort by': 'Ordenar por',
   'bandwidth': 'ancho de banda',
   'lowest Q': 'Q más bajo',
-  'From the current input ({0}): <b>{1}</b>. The network found is added on the source side.': 'Desde la entrada actual ({0}): <b>{1}</b>. La red encontrada se añade del lado de la fuente.',
   'No solution.': 'Ninguna solución.',
   '{0} · Q {1} · band {2}': '{0} · Q {1} · banda {2}',
   'Apply': 'Aplicar',
@@ -3115,9 +3245,7 @@ SmithI18n.register('es', {
   'Dip': 'Mínimo',
   'Remove marker {0}': 'Eliminar el marcador {0}',
   'Add a marker': 'Añadir un marcador',
-  'Click a frequency plot, or Shift+click the curve on the chart, to place a marker. Drag it on a plot to change its frequency (Shift: snap to a dip), or on the chart to tune the selected element at that frequency.': 'Haga clic en un gráfico de frecuencia, o Mayús+clic en la curva de la carta, para colocar un marcador. Arrástrelo en un gráfico para cambiar su frecuencia (Mayús: ajustar a un mínimo), o en la carta para ajustar el elemento seleccionado a esa frecuencia.',
   'No dip inside the sweep.': 'Ningún mínimo en el barrido.',
-  'Add an element to move this marker.': 'Añada un elemento para mover este marcador.',
   'Up to 8 bands to cover at once: trace of each band on the chart (B1, B2…), bands shaded on the plots, worst RL and VSWR per band against the RL goal. "Optimize" tunes the elements checked "Optimize" in their editor to maximize the worst RL over all the bands; the topology stays yours.': 'Hasta 8 bandas que cubrir a la vez: traza de cada banda en la carta (B1, B2…), bandas sombreadas en los gráficos, peor RL y VSWR por banda frente al RL objetivo. «Optimizar» ajusta los elementos marcados «Optimizar» en su editor para maximizar el peor RL sobre todas las bandas; la topología sigue siendo suya.',
   'Check for updates…': 'Buscar actualizaciones…',
   'Checking for updates…': 'Buscando actualizaciones…',
@@ -3158,6 +3286,34 @@ SmithI18n.register('es', {
   'Add a comparison trace…': 'Añadir una traza de comparación…',
   'Comparison': 'Comparación',
   'Up to 4 files (.s1p, .s2p, CITI, CSV) drawn over the chart (T1, T2…) and the plots without changing the load, e.g. a measurement against the simulated network or against a theoretical file. Table of the gaps |ΔΓ|, Δ|Γ| and Δφ at f0, at each marker and over the whole trace, to the input of the network or to the trace marked "Reference".': 'Hasta 4 archivos (.s1p, .s2p, CITI, CSV) trazados sobre la carta (T1, T2…) y los gráficos sin cambiar la carga, por ejemplo una medida frente a la red simulada o a un archivo teórico. Tabla de las diferencias |ΔΓ|, Δ|Γ| y Δφ en f0, en cada marcador y sobre toda la traza, respecto a la entrada de la red o a la traza marcada «Referencia».',
+  "Measured load": "Carga medida",
+  "Name": "Nombre",
+  "Color": "Color",
+  "Visible": "Visible",
+  "🔒 Lock movement": "🔒 Bloquear el movimiento",
+  "Frequency": "Frecuencia",
+  "Circuit input": "Entrada del circuito",
+  "Curve unavailable": "Curva no disponible",
+  "Curve": "Curva",
+  "Set as design frequency": "Fijar como frecuencia de diseño",
+  "Right-click a curve to add a marker. Drag the marker along its curve or click it to edit its frequency and curve.": "Haz clic derecho en una curva para añadir un marcador. Arrástralo por la curva o haz clic en él para editar su frecuencia y curva.",
+  "Edit {0}": "Editar {0}",
+  "Restore plot": "Restaurar gráfica",
+  "Enlarge plot": "Ampliar gráfica",
+  "Match from <b>{0}</b>. Applying a solution replaces the previous automatic π or T network.": "Adaptación desde <b>{0}</b>. Al aplicar una solución se reemplaza la red automática anterior en π o en T.",
+  "Select a point": "Seleccionar un punto",
+  "Left": "Izquierda",
+  "Right": "Derecha",
+  "Top": "Arriba",
+  "Bottom": "Abajo",
+  "Center": "Centro",
+  "Dock panel": "Acoplar panel",
+  "This project is already open in another tab.": "Este proyecto ya está abierto en otra pestaña.",
+  "New tab": "Nueva pestaña",
+  "Complex plane": "Plano complejo",
+  "Measure angle": "Medir ángulo",
+  "Point and marker controls": "Controles de puntos y marcadores",
+  "At most 200 elements.": "Como máximo 200 componentes.",
 });
 
 // Project folder (new project dialog, full save, zip download).
@@ -3203,8 +3359,6 @@ SmithI18n.register('fr', {
   'Copy for Codex': 'Copier pour Codex',
   'Copy JSON config': 'Copier la config JSON',
   'Local only: the server listens on 127.0.0.1 and asks for a token. An agent\'s change is one undo step (Ctrl+Z). Node.js must be installed for the agent to start the bridge.': 'Local uniquement : le serveur écoute sur 127.0.0.1 et exige un jeton. Une modification d\'un agent est une seule étape d\'annulation (Ctrl+Z). Node.js doit être installé pour que l\'agent lance le pont.',
-  'New window': 'Nouvelle fenêtre',
-  'This project is already open in another window.': 'Ce projet est déjà ouvert dans une autre fenêtre.',
   'Create': 'Créer',
   'Cancel': 'Annuler',
   'Check the values marked in red.': 'Vérifiez les valeurs marquées en rouge.',
@@ -3262,8 +3416,6 @@ SmithI18n.register('de', {
   'Copy for Codex': 'Für Codex kopieren',
   'Copy JSON config': 'JSON-Konfiguration kopieren',
   'Local only: the server listens on 127.0.0.1 and asks for a token. An agent\'s change is one undo step (Ctrl+Z). Node.js must be installed for the agent to start the bridge.': 'Nur lokal: Der Server hört auf 127.0.0.1 und verlangt ein Token. Eine Änderung eines Agenten ist ein einziger Rückgängig-Schritt (Strg+Z). Node.js muss installiert sein, damit der Agent die Bridge starten kann.',
-  'New window': 'Neues Fenster',
-  'This project is already open in another window.': 'Dieses Projekt ist bereits in einem anderen Fenster geöffnet.',
   'Create': 'Anlegen',
   'Cancel': 'Abbrechen',
   'Check the values marked in red.': 'Prüfen Sie die rot markierten Werte.',
@@ -3321,8 +3473,6 @@ SmithI18n.register('it', {
   'Copy for Codex': 'Copia per Codex',
   'Copy JSON config': 'Copia la config JSON',
   'Local only: the server listens on 127.0.0.1 and asks for a token. An agent\'s change is one undo step (Ctrl+Z). Node.js must be installed for the agent to start the bridge.': 'Solo in locale: il server ascolta su 127.0.0.1 e richiede un token. Una modifica di un agente è un solo passo di annullamento (Ctrl+Z). Node.js deve essere installato perché l\'agente avvii il bridge.',
-  'New window': 'Nuova finestra',
-  'This project is already open in another window.': 'Questo progetto è già aperto in un\'altra finestra.',
   'Create': 'Crea',
   'Cancel': 'Annulla',
   'Check the values marked in red.': 'Controlla i valori segnati in rosso.',
@@ -3380,8 +3530,6 @@ SmithI18n.register('es', {
   'Copy for Codex': 'Copiar para Codex',
   'Copy JSON config': 'Copiar la config JSON',
   'Local only: the server listens on 127.0.0.1 and asks for a token. An agent\'s change is one undo step (Ctrl+Z). Node.js must be installed for the agent to start the bridge.': 'Solo local: el servidor escucha en 127.0.0.1 y exige un token. Un cambio de un agente es un único paso de deshacer (Ctrl+Z). Node.js debe estar instalado para que el agente inicie el puente.',
-  'New window': 'Nueva ventana',
-  'This project is already open in another window.': 'Este proyecto ya está abierto en otra ventana.',
   'Create': 'Crear',
   'Cancel': 'Cancelar',
   'Check the values marked in red.': 'Revise los valores marcados en rojo.',
@@ -4459,8 +4607,7 @@ const SmithCore = (() => {
       else if (n < MAX_DPS) { project.dps.push(zl); project.dp = n; }
       else project.dp = n - 1;
     }
-    if (project.dps[project.dp] && project.dps[project.dp].label) zl.label = project.dps[project.dp].label;
-    project.dps[project.dp] = zl;
+    project.dps[project.dp] = { ...project.dps[project.dp], ...zl };
     return project;
   };
 
@@ -5623,6 +5770,7 @@ const SmithCore = (() => {
   const cxOf = (z, fallback) => (z && typeof z === 'object' && typeof z.re === 'number' && typeof z.im === 'number' && !hasNaN(z) ? { re: z.re, im: z.im } : fallback);
   /** Optional display name: trimmed text of at most 60 characters, '' when absent. */
   const labelOf = (v) => (typeof v === 'string' ? v.trim().slice(0, 60) : '');
+  const traceIdOf = (v) => (typeof v === 'string' && /^(?:sweep|context|[a-z0-9-]{8,64})$/.test(v) ? v : '');
   const part = (v) => (typeof v === 'number' && v >= 0 && !Number.isNaN(v) ? v : null);
   const lineFields = (e) => ({
     zc: posNum(e.zc, 50), deg: typeof e.deg === 'number' && e.deg >= 0 && Number.isFinite(e.deg) ? e.deg : 45, fref: posNum(e.fref, 1e9),
@@ -5652,6 +5800,7 @@ const SmithCore = (() => {
     if (e.off) out.off = true;
     if (labelOf(e.label)) out.label = labelOf(e.label);
     if (e.opt === true) out.opt = true;
+    if (e.matchCell === true) out.matchCell = true;
     const lim = cleanLimit(e.lim);
     if (lim.min !== null || lim.max !== null) out.lim = lim;
     return out;
@@ -5691,6 +5840,7 @@ const SmithCore = (() => {
       const own = used[k] || OVERLAY_COLORS.find((c) => !used.includes(c)) || OVERLAY_COLORS[k % OVERLAY_COLORS.length];
       used[k] = own;
       const out = { name: typeof o.name === 'string' ? o.name.slice(0, 60) : labelOf(o.label), points, color: own };
+      if (traceIdOf(o.traceId)) out.traceId = o.traceId;
       if (o.hidden === true) out.hidden = true;
       const st = o.style && typeof o.style === 'object' ? o.style : {};
       const style = {
@@ -5707,7 +5857,7 @@ const SmithCore = (() => {
   const cleanBands = (b) => {
     const src = b && typeof b === 'object' ? b : {};
     const list = (Array.isArray(src.list) ? src.list.slice(0, 8) : [])
-      .map((x) => (x && posNum(x.start, 0) && posNum(x.stop, 0) ? { start: Math.min(x.start, x.stop), stop: Math.max(x.start, x.stop), ...bandStyle(x), ...(labelOf(x.label) ? { label: labelOf(x.label) } : {}) } : null))
+      .map((x) => (x && posNum(x.start, 0) && posNum(x.stop, 0) ? { start: Math.min(x.start, x.stop), stop: Math.max(x.start, x.stop), ...bandStyle(x), ...(traceIdOf(x.traceId) ? { traceId: x.traceId } : {}), ...(labelOf(x.label) ? { label: labelOf(x.label) } : {}) } : null))
       .filter(Boolean);
     return { on: Boolean(src.on) && list.length > 0, rlGoal: posNum(src.rlGoal, 10), list };
   };
@@ -5879,7 +6029,12 @@ const SmithCore = (() => {
     // data points: invalid entries dropped; the active index follows its entry
     const rawDps = (Array.isArray(src.dps) ? src.dps.slice(0, MAX_DPS) : []).map((z) => {
       const c = cxOf(z, null);
-      return c && labelOf(z.label) ? { ...c, label: labelOf(z.label) } : c;
+      if (!c) return null;
+      if (labelOf(z.label)) c.label = labelOf(z.label);
+      if (typeof z.color === 'string' && /^#[0-9a-f]{6}$/i.test(z.color)) c.color = z.color.toLowerCase();
+      if (z.hidden === true) c.hidden = true;
+      if (z.locked === true) c.locked = true;
+      return c;
     });
     const dp = Number.isInteger(src.dp) && src.dp >= 0 && src.dp < rawDps.length && rawDps[src.dp]
       ? rawDps.slice(0, src.dp).filter(Boolean).length : -1;
@@ -5895,7 +6050,7 @@ const SmithCore = (() => {
       dp,
       elements: (Array.isArray(src.elements) ? src.elements.slice(0, 200) : []).map(cleanElement).filter(Boolean).flatMap(splitRLC).slice(0, 200),
       markers: (Array.isArray(src.markers) ? src.markers.slice(0, 50) : [])
-        .map((m) => (m && cxOf(m.z, null) ? { label: String(m.label == null ? '' : m.label).slice(0, 60), z: cxOf(m.z) } : null)).filter(Boolean),
+        .map((m) => (m && cxOf(m.z, null) ? { label: String(m.label == null ? '' : m.label).slice(0, 60), z: cxOf(m.z), ...(m.locked === true ? { locked: true } : {}) } : null)).filter(Boolean),
       circles: {
         vswr: numberList(src.circles && src.circles.vswr, (v) => v > 1),
         gamma: numberList(src.circles && src.circles.gamma, (v) => v > 0 && v < 1),
@@ -5913,6 +6068,14 @@ const SmithCore = (() => {
     };
     const circleNames = cleanCircleNames(src.circles && src.circles.names, out.circles);
     if (Object.keys(circleNames).length) out.circles.names = circleNames;
+    const markSettings = Array.isArray(src.fmarkSettings) ? src.fmarkSettings : [];
+    const settings = (Array.isArray(src.fmarks) ? src.fmarks : []).flatMap((f, k) => {
+      if (!(posNum(f, 0))) return [];
+      const m = markSettings[k] || {};
+      const trace = traceIdOf(m.trace);
+      return [trace || m.locked === true ? { ...(trace ? { trace } : {}), ...(m.locked === true ? { locked: true } : {}) } : null];
+    }).slice(0, MAX_MARKS);
+    if (settings.some(Boolean)) out.fmarkSettings = settings;
     const fmLabels = (Array.isArray(src.fmarkLabels) ? src.fmarkLabels : []);
     // frequency markers: the labels follow the markers kept (invalid ones are dropped from the list, so only a clean list is paired)
     if (Array.isArray(src.fmarks) && src.fmarks.length === out.fmarks.length) {
@@ -6073,6 +6236,7 @@ const SmithCore = (() => {
     const to = at === undefined ? index + 1 : opIndex(at, n, 'at', 1);
     if (n >= 200) throw new Error('At most 200 elements.');
     const copy = JSON.parse(stringify(project.elements[index]));
+    delete copy.matchCell;
     if (copy.label) delete copy.label;       // a name is not shared by two elements
     project.elements.splice(to, 0, copy);
     return to;
@@ -6126,7 +6290,7 @@ const SmithCore = (() => {
       need(value !== undefined || label !== undefined, 'Give value and/or label.');
       if (value !== undefined) {
         const z = cxArg(value, 'value');
-        project.dps[k] = { ...z, ...(project.dps[k].label ? { label: project.dps[k].label } : {}) };
+        project.dps[k] = { ...project.dps[k], ...z };
         if (k === project.dp) project.load = { kind: 'z', z: { ...z } };
       }
       if (label !== undefined) setOrDrop(project.dps[k], 'label', label);
@@ -6162,7 +6326,7 @@ const SmithCore = (() => {
         return k;
       }
       const k = opIndex(spec.index, project.fmarks.length, 'fmarks');
-      if (action === 'remove') { project.fmarks.splice(k, 1); if (project.fmarkLabels) project.fmarkLabels.splice(k, 1); tidy(); return k; }
+      if (action === 'remove') { project.fmarks.splice(k, 1); if (project.fmarkLabels) project.fmarkLabels.splice(k, 1); if (project.fmarkSettings) project.fmarkSettings.splice(k, 1); tidy(); return k; }
       need(value !== undefined || label !== undefined, 'Give value and/or label.');
       if (value !== undefined) {
         const f = opPos(value, 'value (Hz)');
@@ -6964,7 +7128,11 @@ const SmithChart = (() => {
   const activeBands = (p) => (p.bands && p.bands.on ? p.bands.list : []);
   const marksOf = (p) => p.fmarks || [];
   /** The selected marker is the one at f0: the match starts from it. */
-  const isMarkActive = (p, k) => Math.abs(marksOf(p)[k] - p.f0) <= 1e-9 * p.f0;
+  const isMarkActive = (p, k) => {
+    const trace = p.fmarkSettings?.[k]?.trace;
+    return Math.abs(marksOf(p)[k] - p.f0) <= 1e-9 * p.f0
+      && (!trace || !p.overlays.some((o) => o.traceId === trace));
+  };
   /** New frequency for marker k; f0 follows the selected marker. */
   const setMark = (p, k, f) => {
     if (isMarkActive(p, k)) p.f0 = f;
@@ -7046,6 +7214,8 @@ const SmithChart = (() => {
     if (!from.length) return;
     to.push(io.stringify(state.project));
     state.project = io.parse(from.pop());
+    closePointMenu();
+    state.pointPick = null;
     history.key = null;
     state.optResult = null;
     state.tolerance = null;
@@ -7103,6 +7273,24 @@ const SmithChart = (() => {
 
   const drawGrid = () => {
     const v = state.view;
+    if (state.complex) {
+      const step = 1 / v.k;
+      const xValues = CR.ticks(-v.ox * step, (v.w - v.ox) * step, Math.max(3, Math.floor(v.w / 70)));
+      const yValues = CR.ticks((v.oy - v.h) * step, v.oy * step, Math.max(3, Math.floor(v.h / 55)));
+      const labelY = Math.max(10, Math.min(v.h - 8, v.oy + 13));
+      const labelX = Math.max(22, Math.min(v.w - 22, v.ox - 18));
+      $('l-grid-z').innerHTML = xValues.map((x) => {
+        const at = v.ox + x * v.k;
+        return `<line class="p-grid" x1="${at}" x2="${at}" y2="${v.h}"/><text class="gl" x="${at}" y="${labelY}" text-anchor="middle">${sig(x)}</text>`;
+      }).join('');
+      $('l-grid-y').innerHTML = yValues.filter((y) => y !== 0).map((y) => {
+        const at = v.oy - y * v.k;
+        return `<line class="p-grid" y1="${at}" y2="${at}" x2="${v.w}"/><text class="gl" x="${labelX}" y="${at}" text-anchor="middle">${sig(y)}</text>`;
+      }).join('');
+      $('l-labels').innerHTML = '';
+      $('l-rim').innerHTML = `<line class="p-axis" x1="${v.ox}" x2="${v.ox}" y2="${v.h}"/><line class="p-axis" y1="${v.oy}" y2="${v.oy}" x2="${v.w}"/><text class="gl" x="${v.w - 30}" y="${labelY}">Re Γ</text><text class="gl" x="${labelX}" y="12">Im Γ</text>`;
+      return;
+    }
     const placed = [];
     const opts = { units: state.units, z0: state.project.z0, placed };
     const plane = (sign, cls) => {
@@ -7157,6 +7345,9 @@ const SmithChart = (() => {
     if (box) boxes.push(box);
     return `<text class="pt-label ${cls}" x="${(p.x + pick[0]).toFixed(1)}" y="${(p.y + pick[1]).toFixed(1)}" text-anchor="${pick[2]}">${esc(text)}</text>`;
   };
+
+  const markDiamond = (q, active, radius = 8) =>
+    `<path class="fmark${active ? ' active' : ''}" d="M${q.x.toFixed(1)} ${(q.y - radius).toFixed(1)}l${radius} ${radius}-${radius} ${radius}-${radius}-${radius}z"/>`;
 
   const drawData = () => {
     const v = state.view;
@@ -7243,50 +7434,53 @@ const SmithChart = (() => {
     if (rlc && rlc.kind === 'RLC' && !rlc.off && net.rlcPartsOf(rlc).length) {
       traj += `<path class="traj preview" d="${CR.polyD(v, net.partLocus(p, state.selected - 1, dragPart(rlc)))}"/>`;
     }
-    // marker being dragged: the curve it can follow
-    const md = state.markDrag;
-    if (md) traj += `<path class="traj preview" d="${CR.polyD(v, net.inputLocus(p, md.element, marksOf(p)[md.mark], md.part))}"/>`;
     $('l-traj').innerHTML = traj;
 
     let pts = '';
     const boxes = [];
     const reserve = (q) => boxes.push({ x0: q.x - 6, x1: q.x + 6, y0: q.y - 6, y1: q.y + 6 });
-    const nodePx = model.nodes.map((m) => (K.isFinite(m.gamma) ? CR.toPx(v, m.gamma) : null));
+    const nodePx = model.nodes.map((m, i) => (K.isFinite(m.gamma) && (i !== 0 || !p.dps[p.dp].hidden) ? CR.toPx(v, m.gamma) : null));
     nodePx.forEach((q) => q && reserve(q));
-    const markerPx = p.markers.map((mk) => CR.toPx(v, rf.zToGamma(mk.z, p.z0)));
-    markerPx.forEach(reserve);
+    const markerPx = p.markers.map((mk) => {
+      const g = rf.zToGamma(mk.z, p.z0);
+      return K.isFinite(g) ? CR.toPx(v, g) : null;
+    });
+    markerPx.forEach((q) => q && reserve(q));
+    state.fixedMarkPx = markerPx;
     p.markers.forEach((mk, i) => {
       const q = markerPx[i];
-      pts += `<circle class="pt-mark" cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="4"/>${placeLabel(boxes, q, mk.label, 'dim')}`;
+      if (!q) return;
+      pts += `<circle class="pt-mark" cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="4"/>${placeLabel(boxes, q, (mk.label || `M${i + 1}`) + (mk.locked ? ' 🔒' : ''), 'dim')}`;
     });
     // data points other than the active one: hollow squares in ink, labelled DPk
     const dpPx = p.dps.map((z, k) => {
-      if (k === p.dp) return null;
+      if (k === p.dp || z.hidden) return null;
       const g = rf.zToGamma(z, p.z0);
       return K.isFinite(g) ? CR.toPx(v, g) : null;
     });
+    state.dpPx = dpPx;
     dpPx.forEach((q) => q && reserve(q));
     dpPx.forEach((q, k) => {
       if (!q) return;
-      pts += `<rect class="pt-mark" x="${(q.x - 4).toFixed(1)}" y="${(q.y - 4).toFixed(1)}" width="8" height="8"/>`;
-      if (state.labels.dp) pts += placeLabel(boxes, q, dpName(k), 'dim');
+      pts += `<rect class="pt-mark"${p.dps[k].color ? ` style="stroke:${p.dps[k].color}"` : ''} x="${(q.x - 4).toFixed(1)}" y="${(q.y - 4).toFixed(1)}" width="8" height="8"/>`;
+      if (state.labels.dp) pts += placeLabel(boxes, q, (dpName(k) + (p.dps[k].locked ? ' 🔒' : '')), 'dim');
     });
     model.nodes.forEach((m, i) => {
       const q = nodePx[i];
       if (!q) return;
       const cls = `pt${m.active ? ' active' : ''}${state.selected === i ? ' sel' : ''}`;
       pts += i === 0
-        ? `<rect class="${cls}" x="${(q.x - 4.5).toFixed(1)}" y="${(q.y - 4.5).toFixed(1)}" width="9" height="9"/>`
+        ? `<rect class="${cls}"${p.dps[p.dp].color ? ` style="stroke:${p.dps[p.dp].color};fill:${p.dps[p.dp].color}"` : ''} x="${(q.x - 4.5).toFixed(1)}" y="${(q.y - 4.5).toFixed(1)}" width="9" height="9"/>`
         : `<circle class="${cls}" cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="4.5"/>`;
-      if (i === 0 ? state.labels.dp : state.labels.tp) pts += placeLabel(boxes, q, state.course ? courseLabel(i) : nodeName(i), '');
+      if (i === 0 ? state.labels.dp : state.labels.tp) pts += placeLabel(boxes, q, (state.course ? courseLabel(i) : nodeName(i)) + (i === 0 && p.dps[p.dp].locked ? ' 🔒' : ''), '');
     });
-    state.markPx = marksOf(p).map((f) => {
-      const g = net.inputAt(p, f).gamma;
-      return K.isFinite(g) ? CR.toPx(v, g) : null;
+    state.markPx = marksOf(p).map((_, k) => {
+      const m = markerMetrics(p, k);
+      return m && K.isFinite(m.gamma) ? CR.toPx(v, m.gamma) : null;
     });
     state.markPx.forEach((q, k) => {
       if (!q) return;
-      pts += `<path class="fmark${isMarkActive(p, k) ? ' active' : ''}" d="M${q.x.toFixed(1)} ${(q.y - 8).toFixed(1)}l8 8-8 8-8-8z"/>${placeLabel(boxes, q, markName(k), '')}`;
+      pts += `${markDiamond(q, isMarkActive(p, k))}${placeLabel(boxes, q, `${markName(k)}${markSettingsOf(p, k).locked ? ' 🔒' : ''} · ${markText(p.fmarks[k])} · ${markValues(markerMetrics(p, k))}`, '')}`;
     });
     $('l-points').innerHTML = pts;
     state.nodePx = nodePx;
@@ -7298,6 +7492,20 @@ const SmithChart = (() => {
   const drawCursor = () => {
     const h = state.hover;
     const v = state.view;
+    const coords = $('chart-coords');
+    const angles = state.anglePoints || [];
+    const angle = (g) => K.arg(g) * 180 / Math.PI;
+    const delta = angles.length === 2 ? ((angle(angles[1]) - angle(angles[0]) + 540) % 360) - 180 : null;
+    const g = h?.gamma;
+    const z = g ? rf.gammaToZ(g, state.project.z0) : null;
+    const y = g ? rf.gammaToY(g, state.project.z0) : null;
+    const grid = !z ? '' : [
+      state.mode === 'y' ? '' : state.units === 'abs' ? `Z ${fmtZ(z)}` : `z ${fmtCx(K.scale(z, 1 / state.project.z0))}`,
+      state.mode === 'z' ? '' : state.units === 'abs' ? `Y ${fmtY(y)}` : `y ${fmtCx(K.scale(y, state.project.z0))}`,
+    ].filter(Boolean).join(' · ');
+    coords.hidden = !g && delta === null;
+    coords.textContent = (g ? `Γ ${fmtCx(g)} · ∠ ${K.abs(g) ? sig(angle(g), 5) + '°' : '–'}${state.complex ? '' : ' · ' + grid}` : '')
+      + (delta === null ? '' : `${g ? ' · ' : ''}Δ∠ ${sig(delta, 5)}°`);
     let out = '';
     if (state.sweepIdx >= 0 && model.sweep) {
       const g = model.sweep[state.sweepIdx].gamma;
@@ -7309,6 +7517,10 @@ const SmithChart = (() => {
     if (h) {
       const q = h.node >= 0 && state.nodePx[h.node] ? state.nodePx[h.node] : { x: h.x, y: h.y };
       out += `<line class="cross" x1="0" y1="${q.y.toFixed(1)}" x2="${v.w}" y2="${q.y.toFixed(1)}"/><line class="cross" x1="${q.x.toFixed(1)}" y1="0" x2="${q.x.toFixed(1)}" y2="${v.h}"/><circle class="cross-dot" cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="${h.node >= 0 ? 8 : 3}"/>`;
+    }
+    for (const g of angles) {
+      const pt = CR.toPx(v, g);
+      out += `<line class="angle-ray" x1="${v.ox}" y1="${v.oy}" x2="${pt.x}" y2="${pt.y}"/><circle class="cross-dot" cx="${pt.x}" cy="${pt.y}" r="4"/>`;
     }
     $('l-cursor').innerHTML = out;
   };
@@ -7866,6 +8078,7 @@ const SmithChart = (() => {
     if (first) { first.focus(); first.select(); }
   };
   const removeElement = (i) => {
+    if (!Number.isInteger(i) || i < 0 || i >= state.project.elements.length) return;
     change((p) => {
       p.elements.splice(i, 1);
       state.selected = Math.min(i, p.elements.length);
@@ -8198,9 +8411,46 @@ const SmithChart = (() => {
 
   let marksShape = '';
   const markText = (f) => eng.format(f, 'Hz', 5);
-  const addMark = (f) => {
+  const markSettingsOf = (p, k) => p.fmarkSettings?.[k] || {};
+  const setMarkSettings = (p, k, values) => {
+    p.fmarkSettings ||= [];
+    p.fmarkSettings[k] = { ...markSettingsOf(p, k), ...values };
+  };
+  const markerTraces = () => {
+    const p = state.project;
+    const traces = [
+      { id: 'sweep', name: tr('Frequency sweep'), samples: model.sweep },
+      { id: 'context', name: tr('Measured load'), samples: model.context },
+      ...(model.bands?.traces || []).map((samples, i) => ({ owner: p.bands.list[i], name: bandName(i), samples })),
+      ...(model.overlays?.traces || []).map((samples, i) => ({ owner: p.overlays[i], name: overlayName(i), samples, overlay: true })),
+    ];
+    return traces.filter(({ samples }) => samples?.length).map((t) => ({ ...t, id: t.id || t.owner.traceId }));
+  };
+  const traceForMark = (p, k) => {
+    const { trace } = markSettingsOf(p, k);
+    return trace ? markerTraces().find((t) => t.id === trace) : null;
+  };
+  const markerMetrics = (p, k) => {
+    const f = marksOf(p)[k];
+    const t = traceForMark(p, k);
+    if (t?.overlay) return net.traceAt(t.owner.points, f, p.z0);
+    if (markSettingsOf(p, k).trace && (!t || f < t.samples[0].f || f > t.samples.at(-1).f)) return null;
+    return net.inputAt(p, f);
+  };
+  const setTrace = (p, k, t) => {
+    if (t?.owner) t.owner.traceId ||= 'trace-' + crypto.randomUUID();
+    setMarkSettings(p, k, { trace: t ? t.owner?.traceId || t.id : undefined });
+    if (t) {
+      const [lo, hi] = [t.samples[0].f, t.samples.at(-1).f];
+      setMark(p, k, Math.max(lo, Math.min(hi, p.fmarks[k])));
+    }
+  };
+  const addMark = (f, trace = null) => {
     if (marksOf(state.project).length >= net.MAX_MARKS) { say(tr('At most {0} markers.', net.MAX_MARKS), true); return -1; }
-    change((p) => { p.fmarks = [...marksOf(p), f]; });
+    change((p) => {
+      p.fmarks.push(f);
+      if (trace) setTrace(p, p.fmarks.length - 1, trace);
+    });
     return state.project.fmarks.length - 1;
   };
   const selectMark = (k) => {
@@ -8208,14 +8458,140 @@ const SmithChart = (() => {
     change((p) => { p.f0 = p.fmarks[k]; });
     say(tr('Marker M{0} selected: f0 = {1}.', k + 1, markText(state.project.f0)));
   };
-  /** Element tuned by dragging a marker: the selected one if it can be, else the last that can. */
-  const markElement = () => {
-    if (state.selected > 0 && dragKind(state.selected) === 'tune') return state.selected - 1;
-    for (let i = state.project.elements.length; i > 0; i -= 1) if (dragKind(i) === 'tune') return i - 1;
-    return -1;
+  const pointMenu = $('point-menu');
+  let pointMenuDraw = null;
+  const closePointMenu = () => { pointMenu.hidden = true; pointMenuDraw = null; };
+  const openPointMenu = (x, y, render) => {
+    closePop();
+    pointMenuDraw = render;
+    render();
+    pointMenu.hidden = false;
+    pointMenu.style.left = Math.max(4, Math.min(x, innerWidth - pointMenu.offsetWidth - 4)) + 'px';
+    pointMenu.style.top = Math.max(4, Math.min(y, innerHeight - pointMenu.offsetHeight - 4)) + 'px';
+    pointMenu.querySelector('button, input, select')?.focus({ preventScroll: true });
   };
+  const pointButton = (text, fn) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'btn sm';
+    button.textContent = text;
+    button.addEventListener('click', fn);
+    pointMenu.append(button);
+  };
+  const pointHeading = (text) => {
+    pointMenu.replaceChildren();
+    const title = document.createElement('strong');
+    title.textContent = text;
+    pointMenu.append(title);
+  };
+  const pointField = (text, field) => {
+    const label = document.createElement('label');
+    label.append(text, field);
+    pointMenu.append(label);
+  };
+  const removeMark = (k) => {
+    closePointMenu();
+    state.pointPick = null;
+    change((p) => { ops.editCollection(p, { collection: 'fmarks', action: 'remove', index: k }); });
+  };
+  const openDataControls = (k, x, y) => openPointMenu(x, y, () => {
+    const z = state.project.dps[k];
+    if (!z) { closePointMenu(); return; }
+    pointHeading(dpName(k));
+    const name = document.createElement('input');
+    name.value = z.label || '';
+    name.placeholder = `DP${k + 1}`;
+    name.maxLength = 60;
+    name.addEventListener('change', () => change((p) => { p.dps[k].label = name.value.trim(); }));
+    pointField(tr('Name'), name);
+    const color = document.createElement('input');
+    color.type = 'color';
+    color.value = z.color || themeColor('--ink');
+    color.addEventListener('change', () => change((p) => { p.dps[k].color = color.value; }));
+    pointField(tr('Color'), color);
+    for (const [field, text] of [['hidden', tr('Visible')], ['locked', tr('🔒 Lock movement')]]) {
+      const box = document.createElement('input');
+      box.type = 'checkbox';
+      box.checked = field === 'hidden' ? !z.hidden : Boolean(z.locked);
+      box.addEventListener('change', () => change((p) => { p.dps[k][field] = field === 'hidden' ? !box.checked : box.checked; }));
+      pointField(text, box);
+    }
+    pointButton(tr('Close'), closePointMenu);
+  });
+  const markValues = (m) => m ? `Z ${fmtZ(m.z)} · Γ ${sig(m.mag)} ∠ ${m.ang == null ? '–' : sig(m.ang, 5) + '°'}` : '–';
+  const openMarkerControls = (kind, k, x, y) => {
+    state.pointPick = { kind, index: k };
+    openPointMenu(x, y, () => {
+      const p = state.project;
+      const fixed = kind === 'fixed';
+      const z = fixed && p.markers[k];
+      if (fixed ? !z : !p.fmarks[k]) { closePointMenu(); return; }
+      pointHeading(fixed ? z.label || `M${k + 1}` : markName(k));
+      if (!fixed) {
+        const input = document.createElement('input');
+        input.value = markText(p.fmarks[k]);
+        input.addEventListener('change', () => {
+          const f = eng.parse(input.value, 'Hz');
+          const t = traceForMark(p, k);
+          if (!(f > 0 && Number.isFinite(f)) || (t && (f < t.samples[0].f || f > t.samples.at(-1).f))) {
+            input.setAttribute('aria-invalid', 'true');
+            return;
+          }
+          change((q) => { setMark(q, k, f); });
+          input.value = markText(f);
+          input.removeAttribute('aria-invalid');
+        });
+        input.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') input.blur(); });
+        pointField(tr('Frequency'), input);
+        const select = document.createElement('select');
+        const traces = markerTraces();
+        select.add(new Option(tr('Circuit input'), ''));
+        traces.forEach((t, i) => select.add(new Option(t.name, String(i))));
+        const at = traces.findIndex((t) => t.id && t.id === markSettingsOf(p, k).trace);
+        if (at >= 0) select.value = String(at);
+        else if (markSettingsOf(p, k).trace) {
+          select.add(new Option(tr('Curve unavailable'), 'unavailable'));
+          select.value = 'unavailable';
+        }
+        select.addEventListener('change', () => {
+          if (select.value === 'unavailable') return;
+          change((q) => { setTrace(q, k, select.value === '' ? null : traces[Number(select.value)]); });
+          pointMenuDraw?.();
+        });
+        pointField(tr('Curve'), select);
+      }
+      const output = document.createElement('output');
+      output.id = 'selected-marker-values';
+      output.textContent = markValues(fixed ? rf.metrics(rf.stFromGamma(rf.zToGamma(z.z, p.z0), p.z0), p.z0, p.f0) : markerMetrics(p, k));
+      pointMenu.append(output);
+      const lock = document.createElement('input');
+      lock.type = 'checkbox';
+      lock.checked = Boolean(fixed ? z.locked : markSettingsOf(p, k).locked);
+      lock.addEventListener('change', () => change((q) => {
+        if (fixed) q.markers[k].locked = lock.checked;
+        else setMarkSettings(q, k, { locked: lock.checked });
+      }));
+      pointField(tr('🔒 Lock movement'), lock);
+      if (!fixed && !traceForMark(p, k)?.overlay) pointButton(tr('Set as design frequency'), () => selectMark(k));
+      pointButton(tr('Delete'), () => {
+        if (!fixed) { removeMark(k); return; }
+        closePointMenu();
+        state.pointPick = null;
+        change((q) => { q.markers.splice(k, 1); });
+      });
+      pointButton(tr('Close'), closePointMenu);
+    });
+  };
+  document.addEventListener('pointerdown', (ev) => {
+    if (!pointMenu.contains(ev.target)) closePointMenu();
+  });
+  document.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Escape' && !pointMenu.hidden) { ev.preventDefault(); closePointMenu(); }
+  });
   const drawMarksBox = () => {
     const list = marksOf(state.project);
+    const readout = $('selected-marker-values');
+    if (readout && state.pointPick?.kind === 'mark') readout.textContent = markValues(markerMetrics(state.project, state.pointPick.index));
     const box = $('marks-box');
     const shape = `${list.length} ${SmithI18n.lang}`;
     if (shape !== marksShape || !box.firstChild) {
@@ -8225,7 +8601,7 @@ const SmithChart = (() => {
           + `<button type="button" class="btn sm" data-del="${k}" aria-label="${esc(tr('Remove marker {0}', k + 1))}">×</button></div>`).join('')
         + '<div id="marks-table"></div>'
         + `<div class="actions"><button type="button" class="btn sm" id="mk-add"${list.length >= net.MAX_MARKS ? ' disabled' : ''}>${tr('Add a marker')}</button></div>`
-        + `<p class="info">${tr('Click a frequency plot, or Shift+click the curve on the chart, to place a marker. Drag it on a plot to change its frequency (Shift: snap to a dip), or on the chart to tune the selected element at that frequency.')}</p>`;
+        + `<p class="info">${tr('Right-click a curve to add a marker. Drag the marker along its curve or click it to edit its frequency and curve.')}</p>`;
     }
     list.forEach((f, k) => {
       const input = $(`mk-f-${k}`);
@@ -8235,8 +8611,8 @@ const SmithChart = (() => {
     });
     $('marks-table').innerHTML = list.length ? `<table class="bands-table"><thead><tr><th></th><th class="num">Z (Ω)</th><th class="num">RL</th><th class="num">VSWR</th></tr></thead><tbody>`
       + list.map((f, k) => {
-        const m = net.inputAt(state.project, f);
-        return `<tr data-mark="${k}" class="${isMarkActive(state.project, k) ? 'active' : ''}"><td><button type="button" class="btn sm" aria-pressed="${isMarkActive(state.project, k)}">${esc(markName(k))}</button></td><td class="num">${esc(eng.formatCx(m.z, 3))}</td><td class="num">${esc(fmtRl(m.rl))}</td><td class="num">${esc(fmtVswr(m.vswr))}</td></tr>`;
+        const m = markerMetrics(state.project, k);
+        return `<tr data-mark="${k}" class="${isMarkActive(state.project, k) ? 'active' : ''}"><td><button type="button" class="btn sm" aria-pressed="${isMarkActive(state.project, k)}">${esc(markName(k))}</button></td><td class="num">${esc(m ? eng.formatCx(m.z, 3) : '–')}</td><td class="num">${esc(m ? fmtRl(m.rl) : '–')}</td><td class="num">${esc(m ? fmtVswr(m.vswr) : '–')}</td></tr>`;
       }).join('') + '</tbody></table>' : '';
   };
   $('marks-box').addEventListener('input', (ev) => { if (ev.target.classList.contains('vf')) ev.target.dataset.dirty = '1'; });
@@ -8246,20 +8622,22 @@ const SmithChart = (() => {
     if (!m) return;
     t.dataset.dirty = '';
     const v = eng.parse(t.value, 'Hz');
-    if (!(v > 0 && Number.isFinite(v))) { t.setAttribute('aria-invalid', 'true'); return; }
+    const trace = traceForMark(state.project, Number(m[1]));
+    if (!(v > 0 && Number.isFinite(v)) || (trace && (v < trace.samples[0].f || v > trace.samples.at(-1).f))) { t.setAttribute('aria-invalid', 'true'); return; }
     change((p) => { setMark(p, Number(m[1]), v); });
   });
   $('marks-box').addEventListener('click', (ev) => {
     const row = ev.target.closest('tr[data-mark]');
-    if (row) { selectMark(Number(row.dataset.mark)); return; }
+    if (row) { openMarkerControls('mark', Number(row.dataset.mark), ev.clientX, ev.clientY); return; }
     const t = ev.target.closest('button');
     if (!t) return;
     if (t.id === 'mk-add') addMark(state.project.f0);
-    else if (t.dataset.del != null) change((p) => { const at = Number(t.dataset.del); p.fmarks.splice(at, 1); if (p.fmarkLabels) { p.fmarkLabels.splice(at, 1); if (!p.fmarkLabels.some(Boolean)) delete p.fmarkLabels; } });
+    else if (t.dataset.del != null) removeMark(Number(t.dataset.del));
     else if (t.dataset.dip != null) {
       const k = Number(t.dataset.dip);
       if (!model.sweep) { say(tr('Turn on the frequency sweep first.'), true); return; }
-      const f = net.nearestDip(model.sweep, state.project.fmarks[k]);
+      const t = traceForMark(state.project, k);
+      const f = net.nearestDip(t?.samples || model.sweep, state.project.fmarks[k]);
       if (Number.isFinite(f)) change((p) => { setMark(p, k, f); });
       else say(tr('No dip inside the sweep.'), true);
     }
@@ -8305,14 +8683,14 @@ const SmithChart = (() => {
     $('points-freq').textContent = tr('at {0}', eng.format(p.f0, 'Hz'));
     $('tbl-points').innerHTML = model.nodes.map((m, i) => {
       const sub = i === 0 ? describeLoad(p.load) : describe(p.elements[i - 1], p.f0);
-      return `<tr data-node="${i}" aria-selected="${state.selected === i}"><td>${nodeName(i)}<span class="sub">${esc(sub)}</span></td><td class="num">${esc(K.isFinite(m.z) ? fmtCx(m.z) : '∞')}</td><td class="num">${esc(sig(m.q, 3))}</td></tr>`;
+      return `<tr data-node="${i}" aria-selected="${state.selected === i}"><td>${esc(nodeName(i))}<span class="sub">${esc(sub)}</span></td><td class="num">${esc(K.isFinite(m.z) ? fmtCx(m.z) : '∞')}</td><td class="num">${esc(sig(m.q, 3))}</td></tr>`;
     }).join('');
     const lone = p.dps.length <= 1;
     $('tbl-dps').innerHTML = p.dps.map((z, k) => {
-      const name = `DP${k + 1}`;
+      const name = dpName(k);
       const sub = k === p.dp ? `<span class="sub">${esc(describeLoad(p.load))}</span>` : '';
-      return `<tr data-dp="${k}" aria-selected="${k === p.dp}"><td>${name}${sub}</td><td class="num">${esc(K.isFinite(z) ? fmtCx(z) : '∞')}</td>`
-        + `<td class="num"><button type="button" class="dp-del" data-del="${k}"${lone ? ' disabled' : ''} aria-label="${esc(tr('Remove {0}', name))}">×</button></td></tr>`;
+      return `<tr data-dp="${k}" aria-selected="${k === p.dp}"><td>${esc(name)}${z.locked ? ' 🔒' : ''}${sub}</td><td class="num">${esc(K.isFinite(z) ? fmtCx(z) : '∞')}</td>`
+        + `<td class="num"><button type="button" class="btn sm" data-dp-edit="${k}" aria-label="${esc(tr('Edit {0}', name))}">⋯</button> <button type="button" class="dp-del" data-del="${k}"${lone ? ' disabled' : ''} aria-label="${esc(tr('Remove {0}', name))}">×</button></td></tr>`;
     }).join('');
 
     const chips = (list, id, show = sig) => {
@@ -8371,10 +8749,12 @@ const SmithChart = (() => {
     sel.value = prefs.plots[n];
     sel.setAttribute('aria-label', tr('Format of plot {0}', n + 1));
     $(pl.id).setAttribute('aria-label', tr('{0} versus frequency', formatOf(n).title));
+    const fit = document.querySelector(`[data-fit-plot="${n}"]`);
+    fit.title = tr('Fit view');
   });
   PLOTS.forEach((pl, n) => {
     const sel = $(`fmt-${n}`);
-    sel.addEventListener('change', () => { prefs.plots[n] = sel.value; savePrefs(); drawPlots(); });
+    sel.addEventListener('change', () => { prefs.plots[n] = sel.value; plotVertical[n] = null; savePrefs(); drawPlots(); });
   });
 
   /* Vertical range of a plot: fixed for the classic formats; for the others,
@@ -8400,38 +8780,79 @@ const SmithChart = (() => {
     hi = Math.ceil(hi / step - 1e-9) * step;
     return { lo, hi, yt: CR.ticks(lo, hi, 4) };
   };
-  let plotGeo = null;
+  let plotGeo = [];
+  let plotZoom = null;
+  const plotVertical = [];
+  let plotFocus = -1;
+  const plotPanels = PLOTS.map(({ id }) => $(id).parentElement);
+  const frequencyAxis = (f, log) => log ? Math.log(f) : f;
+  const frequencyAt = (u, log) => log ? Math.exp(u) : u;
+  const resetPlotZoom = () => { plotZoom = null; plotVertical.length = 0; drawPlots(); };
+  const setPlotFocus = (n) => {
+    plotFocus = n;
+    if (n >= 0) {
+      activeDock.center = 'chart';
+      compactPanel = null;
+    }
+    plotPanels.forEach((panel, i) => {
+      $('plots').insertBefore(panel, $('plots-empty'));
+      const b = panel.querySelector('[data-focus-plot]');
+      b.firstElementChild.textContent = i === n ? '⤡' : '⤢';
+      b.setAttribute('aria-label', i === n ? tr('Restore plot') : tr('Enlarge plot'));
+      b.title = b.getAttribute('aria-label');
+    });
+    if (n >= 0) $('focused-plot').append(plotPanels[n]);
+    $('focused-plot').hidden = n < 0;
+    $('chart-box').hidden = n >= 0;
+    document.body.classList.toggle('plot-focused', n >= 0);
+    updateWorkspace();
+    drawPlots();
+  };
+  plotPanels.forEach((panel, i) => {
+    panel.querySelector('[data-focus-plot]').addEventListener('click', () => setPlotFocus(plotFocus === i ? -1 : i));
+    panel.querySelector('[data-fit-plot]').addEventListener('click', resetPlotZoom);
+  });
+  document.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Escape' && plotFocus >= 0 && !ev.defaultPrevented && !document.querySelector('dialog[open]')) setPlotFocus(-1);
+  });
   let plotFreeze = null;
-  const freezePlots = () => { if (!plotFreeze && plotGeo) plotFreeze = plotGeo.ys.map(({ lo, hi }) => ({ lo, hi })); };
+  const freezePlots = () => { if (!plotFreeze && plotGeo.length) plotFreeze = plotGeo.map(({ lo, hi }) => ({ lo, hi })); };
   const unfreezePlots = () => { if (plotFreeze) { plotFreeze = null; drawPlots(); } };
 
   const drawPlots = () => {
     const box = $('plots');
-    box.hidden = !state.plots;
-    if (!state.plots) return;
     const sw = model.sweep;
+    if (!sw && plotFocus >= 0) { setPlotFocus(-1); return; }
+    box.hidden = !state.plots || plotFocus >= 0;
+    if (!state.plots && plotFocus < 0) { plotGeo = []; return; }
     $('plots-empty').hidden = Boolean(sw);
-    for (const pl of PLOTS) $(pl.id).parentElement.hidden = !sw;
-    if (!sw) { plotGeo = null; return; }
-    const spec = state.project.sweep;
+    for (const panel of plotPanels) panel.hidden = !sw;
+    if (!sw) { plotGeo = []; return; }
+    const sweep = state.project.sweep;
+    const zoomKey = `${sweep.start}:${sweep.stop}:${sweep.scale}`;
+    if (plotZoom && plotZoom.key !== zoomKey) { plotZoom = null; plotVertical.length = 0; }
+    const spec = { ...sweep, ...(plotZoom?.range || {}) };
     const log = spec.scale === 'log' && spec.start > 0;
-    const W = $(PLOTS[0].id).clientWidth || 300;
-    const H = 150;
-    const mg = { l: 40, r: 12, t: 24, b: 22 };
-    const fx = (f) => mg.l + (log ? Math.log(f / spec.start) / Math.log(spec.stop / spec.start) : (f - spec.start) / (spec.stop - spec.start)) * (W - mg.l - mg.r);
+    const a = frequencyAxis(spec.start, log);
+    const b = frequencyAxis(spec.stop, log);
     let xt;
     if (log && spec.stop / spec.start >= 20) {
       xt = [];
       for (let e = Math.ceil(Math.log10(spec.start) - 1e-9); 10 ** e <= spec.stop * (1 + 1e-9); e += 1) xt.push(10 ** e);
     } else xt = CR.ticks(spec.start, spec.stop, 4);
-    plotGeo = { W, H, mg, fx, ys: [] };
+    plotGeo = [];
     // shown comparison traces, the part of each inside the sweep
     const overs = (model.overlays ? model.overlays.traces : []).map((trace, k) => {
-      const inside = trace ? trace.filter((m) => m.f >= spec.start && m.f <= spec.stop) : [];
+      const inside = trace ? trace.filter((m) => m.f >= sweep.start && m.f <= sweep.stop) : [];
       return inside.length ? { k, ms: inside, color: state.project.overlays[k].color } : null;
     }).filter(Boolean);
 
     PLOTS.forEach((pl, n) => {
+      const el = $(pl.id);
+      const W = Math.max(100, el.clientWidth || 300);
+      const H = Math.max(92, el.clientHeight || 150);
+      const mg = { l: 44, r: 16, t: 28, b: 22 };
+      const fx = (f) => mg.l + (frequencyAxis(f, log) - a) / (b - a) * (W - mg.l - mg.r);
       const fmt = formatOf(n);
       $(`fmt-${n}`).value = prefs.plots[n];
       $(pl.id).setAttribute('aria-label', tr('{0} versus frequency', fmt.title));
@@ -8452,8 +8873,13 @@ const SmithChart = (() => {
       // while a point or the slider is dragged, the vertical scale only widens: the curve moves, the axis does not
       const fz = plotFreeze && plotFreeze[n];
       if (fz) { lo = Math.min(lo, fz.lo); hi = Math.max(hi, fz.hi); yt = CR.ticks(lo, hi, 4); }
+      const baseRange = { lo, hi };
+      if (plotVertical[n]) {
+        ({ lo, hi } = plotVertical[n]);
+        yt = CR.ticks(lo, hi, 4);
+      }
       const fy = (v) => mg.t + (hi - v) / (hi - lo) * (H - mg.t - mg.b);
-      plotGeo.ys.push({ fy, vals, lo, hi, fmt, overs: overVals });
+      plotGeo.push({ W, H, mg, fx, fy, vals, lo, hi, fmt, overs: overVals, spec, baseRange });
       const span = hi - lo;
       const line = (ms, ys) => {
         let path = '';
@@ -8487,7 +8913,17 @@ const SmithChart = (() => {
       if (f0 >= spec.start && f0 <= spec.stop) s += `<line class="p-f0" x1="${fx(f0).toFixed(1)}" x2="${fx(f0).toFixed(1)}" y1="${mg.t}" y2="${H - mg.b}"/><text class="p-tick" x="${(fx(f0) + 4).toFixed(1)}" y="${mg.t + 9}">f₀</text>`;
       marksOf(state.project).forEach((f, k) => {
         if (f < spec.start || f > spec.stop) return;
-        s += `<line class="p-mark${isMarkActive(state.project, k) ? ' active' : ''}" x1="${fx(f).toFixed(1)}" x2="${fx(f).toFixed(1)}" y1="${mg.t}" y2="${H - mg.b}"/><text class="p-tick" x="${(fx(f) + 4).toFixed(1)}" y="${H - mg.b - 4}">${esc(markName(k))}</text>`;
+        const m = markerMetrics(state.project, k);
+        const t = traceForMark(state.project, k);
+        const series = t?.overlay ? overVals.find((o) => state.project.overlays[o.k] === t.owner) : { ms: sw, vals };
+        const val = !m ? null : !fmt.series ? fmt.value(m) : series?.vals[series.ms.reduce((nearest, row, j, list) =>
+          Math.abs(row.f - f) < Math.abs(list[nearest].f - f) ? j : nearest, 0)];
+        const x = fx(f);
+        const text = `${markName(k)}${markSettingsOf(state.project, k).locked ? ' 🔒' : ''} · ${markText(f)}${Number.isFinite(val) ? ' · ' + fmt.text(val) : ''}`;
+        const right = x > W / 2;
+        s += `<line class="p-mark${isMarkActive(state.project, k) ? ' active' : ''}" x1="${x}" x2="${x}" y1="${mg.t}" y2="${H - mg.b}"/>`;
+        if (Number.isFinite(val) && val >= lo && val <= hi) s += markDiamond({ x, y: fy(val) }, isMarkActive(state.project, k), 5);
+        s += `<text class="p-tick" x="${x + (right ? -5 : 5)}" y="${H - mg.b - 4 - (k % 3) * 12}" text-anchor="${right ? 'end' : 'start'}">${esc(text)}</text>`;
       });
       if (band) {
         const idx = band.map((b, i) => (b ? i : -1)).filter((i) => i >= 0);
@@ -8500,7 +8936,6 @@ const SmithChart = (() => {
       // legend of the comparison traces: their names, in their colours, right-aligned under the title line
       overVals.forEach((o, j) => { s += `<text class="p-tick" style="fill:${o.color}" x="${W - mg.r}" y="${14 + 11 * j}" text-anchor="end">${esc(overlayName(o.k))}</text>`; });
       s += `<g id="cur-${pl.id}"></g>`;
-      const el = $(pl.id);
       el.setAttribute('viewBox', `0 0 ${W} ${H}`);
       el.innerHTML = s;
     });
@@ -8508,28 +8943,29 @@ const SmithChart = (() => {
   };
 
   const drawPlotCursor = () => {
-    if (!plotGeo || !model.sweep) return;
-    const { W, H, mg, fx, ys } = plotGeo;
+    if (!plotGeo.length || !model.sweep) return;
     PLOTS.forEach((pl, n) => {
+      const { W, H, mg, fx, ...y } = plotGeo[n];
       const g = $(`cur-${pl.id}`);
       if (!g) return;
       const i = state.sweepIdx;
       if (i < 0) { g.innerHTML = ''; return; }
       const m = model.sweep[i];
       const x = fx(m.f);
-      const v = ys[n].vals[i];
-      const yv = Number.isFinite(v) ? Math.max(mg.t, Math.min(H - mg.b, ys[n].fy(v))) : null;
+      if (x < mg.l || x > W - mg.r) { g.innerHTML = ''; return; }
+      const v = y.vals[i];
+      const yv = Number.isFinite(v) ? Math.max(mg.t, Math.min(H - mg.b, y.fy(v))) : null;
       // comparison traces: their sample nearest to the cursor frequency
-      const dots = ys[n].overs.map((o) => {
+      const dots = y.overs.map((o) => {
         let lo = 0;
         let hi = o.ms.length - 1;
         while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (o.ms[mid].f <= m.f) lo = mid; else hi = mid; }
         const j = Math.abs(o.ms[hi].f - m.f) < Math.abs(o.ms[lo].f - m.f) ? hi : lo;
         const ov = o.vals[j];
         if (!Number.isFinite(ov)) return '';
-        return `<circle class="p-over-dot" style="fill:${o.color}" cx="${fx(o.ms[j].f).toFixed(1)}" cy="${Math.max(mg.t, Math.min(H - mg.b, ys[n].fy(ov))).toFixed(1)}" r="3.5"/>`;
+        return `<circle class="p-over-dot" style="fill:${o.color}" cx="${fx(o.ms[j].f).toFixed(1)}" cy="${Math.max(mg.t, Math.min(H - mg.b, y.fy(ov))).toFixed(1)}" r="3.5"/>`;
       }).join('');
-      g.innerHTML = `<line class="p-cross" x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${mg.t}" y2="${H - mg.b}"/>${dots}${yv == null ? '' : `<circle class="p-dot" cx="${x.toFixed(1)}" cy="${yv.toFixed(1)}" r="4"/>`}<text class="p-read" x="${W - mg.r}" y="14" text-anchor="end">${esc(Number.isFinite(v) ? ys[n].fmt.text(v) : '-')} · ${esc(eng.format(m.f, 'Hz'))}</text>`;
+      g.innerHTML = `<line class="p-cross" x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${mg.t}" y2="${H - mg.b}"/>${dots}${yv == null ? '' : `<circle class="p-dot" cx="${x.toFixed(1)}" cy="${yv.toFixed(1)}" r="4"/>`}<text class="p-read" x="${W - mg.r}" y="14" text-anchor="end">${esc(Number.isFinite(v) ? y.fmt.text(v) : '-')} · ${esc(eng.format(m.f, 'Hz'))}</text>`;
     });
   };
 
@@ -8538,64 +8974,117 @@ const SmithChart = (() => {
     state.sweepIdx = i;
     drawCursor(); drawPlotCursor(); showReadout();
   };
-  for (const pl of PLOTS) {
+  PLOTS.forEach((pl, n) => {
     const el = $(pl.id);
-    el.addEventListener('pointermove', (ev) => {
-      if (!plotGeo || !model.sweep) return;
+    const xOf = (ev, geo) => {
       const r = el.getBoundingClientRect();
-      const x = (ev.clientX - r.left) * (plotGeo.W / r.width);
-      let best = 0;
-      let dBest = Infinity;
-      model.sweep.forEach((m, i) => { const d = Math.abs(plotGeo.fx(m.f) - x); if (d < dBest) { dBest = d; best = i; } });
-      setSweepIdx(best);
+      return (ev.clientX - r.left) * geo.W / r.width;
+    };
+    const unit = (x, { W, mg }) => Math.max(0, Math.min(1, (x - mg.l) / (W - mg.l - mg.r)));
+    let held = -1;
+    let pressed = null;
+    const place = (ev, snap = true) => {
+      const geo = plotGeo[n];
+      const { spec, fx } = geo;
+      const x = xOf(ev, geo);
+      const log = spec.scale === 'log';
+      const a = frequencyAxis(spec.start, log);
+      const b = frequencyAxis(spec.stop, log);
+      let f = frequencyAt(a + (b - a) * unit(x, geo), log);
+      if (!snap) return { x, f };
+      const t = held >= 0 ? traceForMark(state.project, held) : null;
+      if (t) f = Math.max(t.samples[0].f, Math.min(t.samples.at(-1).f, f));
+      const dip = ev.shiftKey ? net.nearestDip(t?.samples || model.sweep, f) : NaN;
+      if (Number.isFinite(dip) && dip >= spec.start && dip <= spec.stop) return { x, f: dip };
+      if (prefs.magnet && !ev.altKey && !t) {
+        const p = state.project;
+        const pulls = [...activeBands(p).flatMap((band) => [band.start, band.stop]), ...(held >= 0 && isMarkActive(p, held) ? [] : [p.f0])]
+          .filter((v) => v >= spec.start && v <= spec.stop)
+          .sort((a, b) => Math.abs(fx(a) - x) - Math.abs(fx(b) - x));
+        if (pulls.length && Math.abs(fx(pulls[0]) - x) <= 6) f = pulls[0];
+      }
+      return { x, f };
+    };
+    el.addEventListener('pointermove', (ev) => {
+      if (!plotGeo[n] || !model.sweep) return;
+      const { x, f } = place(ev);
+      if (held >= 0 && (ev.buttons & 1)) {
+        if (markSettingsOf(state.project, held).locked || (pressed != null && Math.abs(x - pressed) < 4)) return;
+        pressed = null;
+        if (f > 0 && f !== state.project.fmarks[held]) change((p) => { setMark(p, held, f); }, `mark:${held}`);
+        return;
+      }
+      const i = model.sweep.reduce((nearest, m, j, arr) => Math.abs(m.f - f) < Math.abs(arr[nearest].f - f) ? j : nearest, 0);
+      setSweepIdx(i);
     });
     el.addEventListener('pointerleave', () => setSweepIdx(-1));
-    /* Press on a marker: move it. Press elsewhere: place a new one there. */
-    let held = -1;
-    let pressed = null;      // x of a press on an existing marker that has not moved yet
-    const place = (ev) => {
-      const spec = state.project.sweep;
-      const { W, mg } = plotGeo;
-      const r = el.getBoundingClientRect();
-      const x = (ev.clientX - r.left) * (W / r.width);
-      const u = Math.max(0, Math.min(1, (x - mg.l) / (W - mg.l - mg.r)));
-      let f = spec.scale === 'log' && spec.start > 0 ? spec.start * (spec.stop / spec.start) ** u : spec.start + (spec.stop - spec.start) * u;
-      const dip = net.nearestDip(model.sweep, f);
-      if (ev.shiftKey && Number.isFinite(dip)) return { x, f: dip };
-      if (!prefs.magnet || ev.altKey) return { x, f: Number(f.toPrecision(5)) };
-      // magnetic: a dip, a band edge or f0 within 6 px, else a round frequency
-      const p = state.project;
-      const own = held >= 0 && isMarkActive(p, held);      // f0 follows this marker: no pull from it
-      const pulls = [dip, ...activeBands(p).flatMap((b) => [b.start, b.stop]), ...(own ? [] : [p.f0])]
-        .filter((v) => v >= spec.start && v <= spec.stop)
-        .map((v) => [Math.abs(plotGeo.fx(v) - x), v]).sort((a, b) => a[0] - b[0]);
-      if (pulls.length && pulls[0][0] <= 6) return { x, f: pulls[0][1] };
-      const step = 10 ** Math.floor(Math.log10((spec.stop - spec.start) / 100));
-      return { x, f: Number(Math.max(spec.start, Math.round(f / step) * step).toPrecision(12)) };
+    const nearby = (x) => {
+      const { fx, spec } = plotGeo[n];
+      return marksOf(state.project).flatMap((f, k) => f >= spec.start && f <= spec.stop && Math.abs(fx(f) - x) <= 10
+        ? [{ kind: 'mark', index: k, name: markName(k) }] : []);
     };
-    el.addEventListener('pointerdown', (ev) => {
-      if (ev.button !== 0 || !plotGeo || !model.sweep) return;
+    el.addEventListener('contextmenu', (ev) => {
+      if (!plotGeo[n] || !model.sweep) return;
+      ev.preventDefault();
       const { x, f } = place(ev);
-      // the nearest marker within 14 px is taken
-      const near = marksOf(state.project).map((m, k) => [Math.abs(plotGeo.fx(m) - x), k]).sort((a, b) => a[0] - b[0])[0];
-      held = near && near[0] <= 14 ? near[1] : -1;
-      pressed = held >= 0 ? x : null;
-      if (held < 0) held = addMark(f);
-      history.key = null;
-      if (held >= 0) try { el.setPointerCapture(ev.pointerId); } catch (err) { /* no capture */ }
+      pointChoices(nearby(x), ev, { f, trace: markerTraces().find((t) => t.id === 'sweep') });
     });
-    el.addEventListener('pointermove', (ev) => {
-      if (held < 0 || !plotGeo || !model.sweep || !(ev.buttons & 1)) return;
+    el.addEventListener('pointerdown', (ev) => {
+      if (ev.button !== 0 || !plotGeo[n] || !model.sweep) return;
       const { x, f } = place(ev);
-      if (pressed != null && Math.abs(x - pressed) < 4) return;
-      pressed = null;
-      if (f > 0 && f !== state.project.fmarks[held]) change((p) => { setMark(p, held, f); }, `mark:${held}`);
+      const points = nearby(x);
+      const picked = points.find((p) => samePoint(state.pointPick, p)) || (points.length === 1 ? points[0] : null);
+      if (!picked && points.length) { pointChoices(points, ev); return; }
+      held = picked ? picked.index : addMark(f, markerTraces().find((t) => t.id === 'sweep'));
+      pressed = picked ? x : null;
+      history.key = null;
+      if (held >= 0) try { el.setPointerCapture(ev.pointerId); } catch (err) { /* pointer can still move within the plot */ }
     });
     const release = () => { held = -1; pressed = null; history.key = null; };
-    el.addEventListener('pointerup', () => { if (held >= 0 && pressed != null) selectMark(held); release(); });
+    el.addEventListener('pointerup', (ev) => {
+      if (held >= 0 && pressed != null) openMarkerControls('mark', held, ev.clientX, ev.clientY);
+      release();
+    });
     el.addEventListener('pointercancel', release);
-  }
-  $('btn-plots').addEventListener('click', () => setPanel('plots', !state.plots));
+    el.addEventListener('wheel', (ev) => {
+      if (!plotGeo[n] || !model.sweep) return;
+      ev.preventDefault();
+      const geo = plotGeo[n];
+      const factor = Math.exp(ev.deltaY * (ev.deltaMode === 1 ? 0.05 : 0.002));
+      if (ev.shiftKey) {
+        const r = el.getBoundingClientRect();
+        const y = (ev.clientY - r.top) * geo.H / r.height;
+        const u = Math.max(0, Math.min(1, 1 - (y - geo.mg.t) / (geo.H - geo.mg.t - geo.mg.b)));
+        const base = geo.baseRange;
+        const span = base.hi - base.lo;
+        const width = Math.max(span / 1000, Math.min(span, (geo.hi - geo.lo) * factor));
+        const lo = Math.max(base.lo, Math.min(base.hi - width, geo.lo + (geo.hi - geo.lo - width) * u));
+        plotVertical[n] = width < span ? { lo, hi: lo + width } : null;
+        drawPlots();
+        return;
+      }
+      const sweep = state.project.sweep;
+      const { spec } = geo;
+      const log = sweep.scale === 'log';
+      const min = frequencyAxis(sweep.start, log);
+      const max = frequencyAxis(sweep.stop, log);
+      const lo = frequencyAxis(spec.start, log);
+      const hi = frequencyAxis(spec.stop, log);
+      const u = unit(xOf(ev, geo), geo);
+      const width = Math.max((max - min) / 1000, Math.min(max - min, (hi - lo) * factor));
+      const low = Math.max(min, Math.min(max - width, lo + (hi - lo - width) * u));
+      plotZoom = { key: `${sweep.start}:${sweep.stop}:${sweep.scale}`, range: { start: Math.max(sweep.start, frequencyAt(low, log)), stop: Math.min(sweep.stop, frequencyAt(low + width, log)) } };
+      drawPlots();
+    }, { passive: false });
+  });
+  const plotResize = new ResizeObserver(perFrame(drawPlots));
+  for (const panel of plotPanels) plotResize.observe(panel);
+  $('btn-plots').addEventListener('click', () => {
+    if (!compact()) { setPanel('plots', !state.plots); return; }
+    if (plotFocus >= 0) { setPlotFocus(-1); return; }
+    if (compactPanel !== 'plots') setPanel('plots', true);
+    else { compactPanel = null; updateWorkspace(); }
+  });
 
   /* --- Side panels: matching and preferred values ------------------------------------------ */
 
@@ -8604,10 +9093,11 @@ const SmithChart = (() => {
   state.match = { family: 'L', rt: null, xt: 0, q: 5, zcLine: null, zcStub: null, spacing: 45, rlMin: 10, sort: 'bw', results: [], reason: '', preview: -1, previewPaths: null, formKey: '' };
   state.eseries = prefs.eseries;
 
+  const matchBase = (p) => ({ ...p, elements: p.elements.filter((el) => !el.matchCell) });
   const computeMatch = () => {
     const ms = state.match;
-    const p = state.project;
-    const zl = model.nodes[model.nodes.length - 1].z;
+    const p = matchBase(state.project);
+    const zl = net.inputAt(p, p.f0).z;
     const zt = K.make(ms.rt == null ? p.z0 : ms.rt, ms.xt);
     const res = match.synthesize(ms.family, { zl, zt, f: p.f0, q: ms.q, zcLine: ms.zcLine || p.z0, zcStub: ms.zcStub || p.z0, spacing: ms.spacing });
     ms.reason = res.reason || '';
@@ -8646,8 +9136,9 @@ const SmithChart = (() => {
       }
     }
 
-    const zinNow = model.nodes[model.nodes.length - 1].z;
-    let out = `<p class="info">${tr('From the current input ({0}): <b>{1}</b>. The network found is added on the source side.', nodeName(model.nodes.length - 1), esc(fmtZ(zinNow)))}</p>`;
+    const base = matchBase(p);
+    const zinNow = net.inputAt(base, p.f0).z;
+    let out = `<p class="info">${tr('Match from <b>{0}</b>. Applying a solution replaces the previous automatic π or T network.', esc(fmtZ(zinNow)))}</p>`;
     if (!ms.results.length) out += `<p class="info">${esc(ms.reason || tr('No solution.'))}</p>`;
     ms.results.forEach((r, i) => {
       const sc = r.score;
@@ -8661,7 +9152,15 @@ const SmithChart = (() => {
 
   const applySolution = (i) => {
     const els = io.parse(io.stringify(state.match.results[i].elements));
-    change((p) => { p.elements.push(...els); state.selected = -1; });
+    if (matchBase(state.project).elements.length + els.length > 200) {
+      say(tr('At most 200 elements.'), true);
+      return;
+    }
+    const cell = state.match.family === 'pi' || state.match.family === 'T';
+    change((p) => {
+      p.elements = [...matchBase(p).elements, ...els.map((el) => cell ? { ...el, matchCell: true } : el)];
+      state.selected = -1;
+    });
   };
   const setPreview = (i) => {
     const ms = state.match;
@@ -8669,7 +9168,7 @@ const SmithChart = (() => {
     ms.preview = i;
     ms.previewPaths = null;
     if (i >= 0 && ms.results[i]) {
-      const p = state.project;
+      const p = matchBase(state.project);
       const trial = { ...p, elements: [...p.elements, ...ms.results[i].elements] };
       ms.previewPaths = ms.results[i].elements.map((_, k) => net.trajectory(trial, p.elements.length + k).map((s) => s.gamma));
     }
@@ -9122,6 +9621,11 @@ const SmithChart = (() => {
   const sweepCsv = () => `f_Hz;R_ohm;X_ohm;G_S;B_S;gamma_module;gamma_phase_deg;VSWR;return_loss_dB;Q\n${model.sweep.map((m) => `${csvCell(m.f)};${csvRow(m)}`).join('\n')}\n`;
 
   const loadProject = (project, message) => {
+    closePointMenu();
+    state.pointPick = null;
+    state.anglePoints = [];
+    plotZoom = null;
+    plotVertical.length = 0;
     state.selected = -1;
     change(() => { state.project = project; });
     say(message);
@@ -9397,13 +9901,6 @@ const SmithChart = (() => {
     });
     return best;
   };
-  /** Inactive data point drawn within 9 px of (x, y), or -1. */
-  const nearestDataPoint = (x, y) => state.project.dps.findIndex((z, k) => {
-    const g = rf.zToGamma(z, state.project.z0);
-    if (k === state.project.dp || !K.isFinite(g)) return false;
-    const q = CR.toPx(state.view, g);
-    return Math.hypot(q.x - x, q.y - y) <= 9;
-  });
   /** Make data point k the load and open its editor. */
   const activateDataPoint = (k, at) => {
     const lost = k === state.project.dp ? '' : replacedLoadNote();
@@ -9432,46 +9929,109 @@ const SmithChart = (() => {
     return null;
   };
 
+  const pointCandidates = (x, y) => {
+    const p = state.project;
+    const groups = [
+      ['node', state.nodePx, nodeName, 9],
+      ['dp', state.dpPx, dpName, 9],
+      ['mark', state.markPx, markName, 13],
+      ['fixed', state.fixedMarkPx, (k) => p.markers[k].label || `M${k + 1}`, 9],
+    ];
+    return groups.flatMap(([kind, points, name, radius]) => (points || []).flatMap((q, index) => {
+      const distance = q ? Math.hypot(q.x - x, q.y - y) : Infinity;
+      return distance <= radius ? [{ kind, index, distance, name: name(index) }] : [];
+    })).sort((a, b) => a.distance - b.distance);
+  };
+  const pickPoint = (point, ev) => {
+    state.pointPick = point;
+    if (point.kind === 'node') edit(point.index, ev);
+    else if (point.kind === 'dp') openDataControls(point.index, ev.clientX, ev.clientY);
+    else openMarkerControls(point.kind, point.index, ev.clientX, ev.clientY);
+  };
+  const samePoint = (a, b) => a && a.kind === b.kind && a.index === b.index;
+  const placeOnCurve = (x, y, traces, maxDistance = Infinity) => {
+    let best = null;
+    let nearest = maxDistance;
+    for (const trace of traces) {
+      let previous = null;
+      for (const m of trace.samples) {
+        if (!K.isFinite(m.gamma) || !(m.f > 0)) { previous = null; continue; }
+        const q = CR.toPx(state.view, m.gamma);
+        const dx = previous ? q.x - previous.x : 0;
+        const dy = previous ? q.y - previous.y : 0;
+        const len2 = dx * dx + dy * dy;
+        const t = len2 ? Math.max(0, Math.min(1, ((x - previous.x) * dx + (y - previous.y) * dy) / len2)) : 0;
+        const px = len2 ? previous.x + t * dx : q.x;
+        const py = len2 ? previous.y + t * dy : q.y;
+        const d = Math.hypot(px - x, py - y);
+        if (d < nearest) {
+          nearest = d;
+          const f = !len2 ? m.f : trace.id === 'sweep' && state.project.sweep.scale === 'log'
+            ? previous.f * (m.f / previous.f) ** t : previous.f + t * (m.f - previous.f);
+          best = { f, trace };
+        }
+        previous = { ...q, f: m.f };
+      }
+    }
+    return best;
+  };
+  const pointChoices = (points, ev, placement = null) => openPointMenu(ev.clientX, ev.clientY, () => {
+    pointHeading(tr('Select a point'));
+    for (const point of points) pointButton(point.name, () => {
+      closePointMenu();
+      pickPoint(point, ev);
+    });
+    if (placement) pointButton(tr('Add a marker'), () => {
+      const k = addMark(placement.f, placement.trace);
+      if (k >= 0) openMarkerControls('mark', k, ev.clientX, ev.clientY);
+    });
+  });
+
   let drag = null;
   svg.addEventListener('pointerdown', (ev) => {
     if (ev.button !== 0) return;
     const { x, y } = localXY(ev);
-    const node = nearestNode(x, y);
-    drag = { x, y, ox: state.view.ox, oy: state.view.oy, moved: false, id: ev.pointerId, node, kind: node >= 0 ? dragKind(node) : null };
-    // a marker within 14 px wins over the curve, and over a point it is closer than,
-    // unless it is already selected (it then sits on the point at f0)
-    let mark = -1;
-    let dMark = 14;
-    (state.markPx || []).forEach((q, k) => {
-      const d = q ? Math.hypot(q.x - x, q.y - y) : Infinity;
-      if (d > dMark) return;
-      if (node >= 0 && (isMarkActive(state.project, k) || d >= Math.hypot(state.nodePx[node].x - x, state.nodePx[node].y - y))) return;
-      dMark = d; mark = k;
-    });
-    if (mark >= 0) { drag.kind = 'mark'; drag.mark = mark; drag.element = markElement(); }
-    try { svg.setPointerCapture(ev.pointerId); } catch (err) { /* no capture: the drag still works inside the chart */ }
+    const points = pointCandidates(x, y);
+    const chosen = points.find((p) => samePoint(state.pointPick, p)) || (points.length === 1 ? points[0] : null);
+    const node = chosen?.kind === 'node' ? chosen.index : -1;
+    const p = state.project;
+    let kind = node >= 0 ? dragKind(node) : chosen?.kind;
+    const k = chosen?.index;
+    const locked = kind === 'mark' ? markSettingsOf(p, k).locked
+      : kind === 'fixed' ? p.markers[k].locked : kind === 'dp' ? p.dps[k].locked
+        : node === 0 && p.dps[p.dp].locked;
+    if (locked || (!chosen && points.length) || state.measureAngle || ev.shiftKey) kind = 'hold';
+    drag = { x, y, ox: state.view.ox, oy: state.view.oy, moved: false, id: ev.pointerId, node, kind, chosen, points };
+    try { svg.setPointerCapture(ev.pointerId); } catch (err) { /* pointer can still move within the chart */ }
     svg.focus({ preventScroll: true });
+  });
+  svg.addEventListener('contextmenu', (ev) => {
+    ev.preventDefault();
+    const { x, y } = localXY(ev);
+    const points = pointCandidates(x, y);
+    pointChoices(points, ev, placeOnCurve(x, y, markerTraces(), 14) || { f: state.project.f0 });
   });
   const pointerMoved = perFrame((x, y) => {
     if (drag) {
       if (!drag.moved && Math.hypot(x - drag.x, y - drag.y) < 4) return;
-      if (!drag.moved && drag.kind && state.selected !== drag.node) { state.selected = drag.node; state.slider.center = null; }
+      if (!drag.moved && drag.node >= 0 && drag.kind !== 'hold' && state.selected !== drag.node) { state.selected = drag.node; state.slider.center = null; }
       if (!drag.moved) freezePlots();
       drag.moved = true;
       const g = CR.toGamma(state.view, x, y);
+      if (drag.kind === 'hold') return;
       if (drag.kind === 'mark') {
-        const i = drag.element;
-        if (i < 0) { say(tr('Add an element to move this marker.'), true); return; }
-        const el = state.project.elements[i];
-        const part = el.kind === 'RLC' ? dragPart(el) : null;
-        const f = state.project.fmarks[drag.mark];
-        const value = net.tuneToward(state.project, i, g, f, part, true);
-        drag.last = { x, y };
-        state.markDrag = { element: i, mark: drag.mark, part };
-        state.selected = i + 1;
-        state.hover = { x, y, gamma: g, node: -1 };
-        const key = part || net.primaryKey(el);
-        if (value != null) change((p) => { p.elements[i][key] = magnet(key, value); }, `drag:${i}:${part}`);
+        const k = drag.chosen.index;
+        const trace = traceForMark(state.project, k);
+        const traces = trace ? [trace] : markSettingsOf(state.project, k).trace ? [] : markerTraces().filter((t) => !t.overlay);
+        const place = placeOnCurve(x, y, traces);
+        if (place && place.f !== state.project.fmarks[k]) change((p) => { setMark(p, k, place.f); }, `mark:${k}`);
+      } else if (drag.kind === 'fixed' || drag.kind === 'dp') {
+        const k = drag.chosen.index;
+        const z = rf.gammaToZ(g, state.project.z0);
+        if (K.isFinite(z)) change((p) => {
+          if (drag.kind === 'fixed') p.markers[k].z = z;
+          else Object.assign(p.dps[k], z);
+        }, `${drag.kind}:${k}`);
       } else if (drag.kind === 'tune') {
         const i = drag.node - 1;
         const el = state.project.elements[i];
@@ -9503,35 +10063,35 @@ const SmithChart = (() => {
     pointerMoved.flush();
     if (!drag) return;
     const { x, y } = localXY(ev);
-    if (!drag.moved && ev.shiftKey) {
-      const f = curveFrequencyAt(x, y);
-      if (Number.isFinite(f)) addMark(f);
-    } else if (!drag.moved && drag.kind === 'mark') {
-      selectMark(drag.mark);
-      history.key = null;
+    if (!drag.moved && state.measureAngle) {
+      const g = CR.toGamma(state.view, x, y);
+      if (K.abs(g) > 1e-12) state.anglePoints = state.anglePoints?.length === 1 ? [...state.anglePoints, g] : [g];
+      drawCursor();
+    } else if (!drag.moved && ev.shiftKey) {
+      const place = placeOnCurve(x, y, markerTraces(), 14);
+      if (place) addMark(place.f, place.trace);
     } else if (!drag.moved) {
-      const node = nearestNode(x, y);
-      const dp = node < 0 ? nearestDataPoint(x, y) : -1;
-      if (dp >= 0) activateDataPoint(dp, ev);
-      else if (node < 0 || (node === state.selected && !pop.hidden)) select(-1);
-      else edit(node, ev);
-    } else history.key = null;
+      if (drag.points.length > 1 && !drag.chosen) pointChoices(drag.points, ev);
+      else if (drag.chosen) pickPoint(drag.chosen, ev);
+      else { state.pointPick = null; select(-1); }
+    }
+    history.key = null;
     try { svg.releasePointerCapture(drag.id); } catch (err) { /* was not captured */ }
     drag = null;
     unfreezePlots();
-    if (state.markDrag) { state.markDrag = null; drawData(); }
+
   });
   /* R, L or C pressed during a drag of an R-L-C point: that part moves from now on. */
   document.addEventListener('keydown', (ev) => {
-    if (!drag || (drag.kind !== 'tune' && drag.kind !== 'mark') || ev.ctrlKey || ev.metaKey) return;
-    const el = state.project.elements[drag.kind === 'mark' ? drag.element : drag.node - 1];
+    if (!drag || drag.kind !== 'tune' || ev.ctrlKey || ev.metaKey) return;
+    const el = state.project.elements[drag.node - 1];
     const part = ev.key.toLowerCase();
     if (!el || el.kind !== 'RLC' || !net.rlcPartsOf(el).includes(part)) return;
     ev.preventDefault();
     setDragPart(part);
     if (drag.last) pointerMoved(drag.last.x, drag.last.y);
   });
-  svg.addEventListener('pointercancel', () => { pointerMoved.flush(); drag = null; unfreezePlots(); if (state.markDrag) { state.markDrag = null; drawData(); } });
+  svg.addEventListener('pointercancel', () => { pointerMoved.flush(); drag = null; unfreezePlots(); });
   svg.addEventListener('pointerleave', () => {
     pointerMoved.flush();
     if (drag) return;
@@ -9547,29 +10107,15 @@ const SmithChart = (() => {
     wheelFactor *= Math.exp(-ev.deltaY * (ev.deltaMode === 1 ? 0.05 : 0.0016));
     wheelZoom(x, y);
   }, { passive: false });
-  /** Frequency of the curve point nearest to (x, y) within 9 px: sweep, band
-   *  traces or the whole measurement. NaN when no curve is that close. */
-  const curveFrequencyAt = (x, y) => {
-    let best = NaN;
-    let dBest = 9;
-    const traces = [model.sweep, model.context, ...(model.bands ? model.bands.traces : [])].filter(Boolean);
-    for (const trace of traces) {
-      for (const m of trace) {
-        if (!K.isFinite(m.gamma)) continue;
-        const q = CR.toPx(state.view, m.gamma);
-        const d = Math.hypot(q.x - x, q.y - y);
-        if (d <= dBest) { dBest = d; best = m.f; }
-      }
-    }
-    return best;
-  };
+  const curveFrequencyAt = (x, y) => placeOnCurve(x, y, markerTraces().filter((t) => !t.overlay), 9)?.f;
   /* Double-click: a new data point where the pointer is (zoom and pan included),
    * which becomes the load. Nothing outside the passive disc. Fit stays on "0".
    * A measured or R-L-C load is never replaced: a double-click on its curve moves
    * f0 to that frequency, which is where the match starts. */
   svg.addEventListener('dblclick', (ev) => {
-    if (ev.shiftKey) return;           // Shift+click places markers
+    if (ev.shiftKey || state.measureAngle || !pointMenu.hidden) return;
     const { x, y } = localXY(ev);
+    if (pointCandidates(x, y).length) return;
     if (state.project.load.kind !== 'z') {
       ev.preventDefault();
       const f = curveFrequencyAt(x, y);
@@ -9602,6 +10148,20 @@ const SmithChart = (() => {
     }
     ev.preventDefault();
   });
+  $('btn-complex').addEventListener('click', () => {
+    state.complex = !state.complex;
+    $('btn-complex').setAttribute('aria-pressed', String(state.complex));
+    $('btn-angle').hidden = !state.complex;
+    if (!state.complex && state.measureAngle) $('btn-angle').click();
+    drawAll();
+  });
+  $('btn-angle').addEventListener('click', () => {
+    state.measureAngle = !state.measureAngle;
+    state.anglePoints = [];
+    $('btn-angle').setAttribute('aria-pressed', String(state.measureAngle));
+    drawCursor();
+  });
+
   $('btn-zin').addEventListener('click', () => zoomAt(state.view.w / 2, state.view.h / 2, 1.4));
   $('btn-zout').addEventListener('click', () => zoomAt(state.view.w / 2, state.view.h / 2, 1 / 1.4));
   $('btn-zfit').addEventListener('click', () => { fitView(); drawAll(); });
@@ -9687,6 +10247,8 @@ const SmithChart = (() => {
     else edit(i, ev);
   });
   $('tbl-dps').addEventListener('click', (ev) => {
+    const controls = ev.target.closest('button[data-dp-edit]');
+    if (controls) { openDataControls(Number(controls.dataset.dpEdit), ev.clientX, ev.clientY); return; }
     const del = ev.target.closest('button[data-del]');
     if (del) {
       const k = Number(del.dataset.del);
@@ -9711,8 +10273,8 @@ const SmithChart = (() => {
     else if (mod && (ev.key === 's' || ev.key === 'S')) { ev.preventDefault(); FILE_ACTIONS['f-save'](); }
     else if (mod && (ev.key === 'o' || ev.key === 'O')) { ev.preventDefault(); FILE_ACTIONS['f-open'](); }
     else if (mod && ev.key === ',') { ev.preventDefault(); openPrefs(); }
-    else if (mod && ev.shiftKey && (ev.key === 'n' || ev.key === 'N') && desktop) { ev.preventDefault(); desktop.newWindow(); }
-    else if (!typing && !ev.defaultPrevented && !t.closest('#schem') && (ev.key === 'Delete' || ev.key === 'Backspace') && state.selected > 0) { ev.preventDefault(); removeElement(state.selected - 1); }
+    else if (mod && ev.shiftKey && (ev.key === 'n' || ev.key === 'N') && desktop) { ev.preventDefault(); desktop.newTab(); }
+    else if (!typing && !ev.defaultPrevented && !t.closest('#point-menu, dialog') && (ev.key === 'Delete' || ev.key === 'Backspace') && state.selected > 0) { ev.preventDefault(); removeElement(state.selected - 1); }
     else if (!typing && ev.key === 'Escape' && !pop.hidden) closePop();
     else if (!typing && ev.key === 'Escape' && state.selected >= 0) select(-1);
   });
@@ -9726,6 +10288,214 @@ const SmithChart = (() => {
     showPrefs();
   });
 
+  /* Panel positions are local to the workstation. Each dock can contain a group of tabs. */
+  const workspace = document.querySelector('.work');
+  const sides = ['left', 'right', 'top', 'bottom', 'center'];
+  const sideNames = () => [tr('Left'), tr('Right'), tr('Top'), tr('Bottom'), tr('Center')];
+  const panels = {
+    network: { el: document.querySelector('.strip'), name: () => tr('Network'), home: prefs.schemVertical ? 'left' : 'top' },
+    inspector: { el: document.querySelector('.inspector'), name: () => tr('Inspector'), home: 'right' },
+    plots: { el: $('plots'), name: () => tr('Frequency plots'), home: 'bottom' },
+  };
+  let savedLayout = {};
+  try { savedLayout = JSON.parse(localStorage.getItem('smith.workspace')) || {}; } catch (err) { /* use defaults */ }
+  const sizes = { left: 340, right: 340, top: 160, bottom: 185, ...savedLayout.sizes };
+  const activeDock = {};
+  let compactPanel = null;
+  let draggedPanel = '';
+  const dockAreas = {};
+  let snappedHalf = false;
+  const compact = () => snappedHalf || compactMedia.matches;
+  window.smithDesktop?.onCompactLayout((value) => {
+    if (snappedHalf === value) return;
+    snappedHalf = value;
+    document.body.classList.toggle('snapped-half', value);
+    updateWorkspace();
+    drawPlots();
+  });
+  const saveWorkspace = () => {
+    const positions = Object.fromEntries(Object.entries(panels).map(([id, v]) => [id, v.side]));
+    try { localStorage.setItem('smith.workspace', JSON.stringify({ positions, sizes })); } catch (err) { /* preference storage is optional */ }
+  };
+  const dockButton = (text, fn) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'btn sm';
+    b.textContent = text;
+    b.addEventListener('click', fn);
+    return b;
+  };
+  const panelVisible = (id) => id === 'network' ? isShown('palette') || isShown('schematic')
+    : id === 'inspector' ? sideShown() : state.plots && plotFocus < 0;
+  const dockPanel = (id, side) => {
+    if (!panels[id] || !sides.includes(side)) return;
+    panels[id].side = side;
+    activeDock[side] = id;
+    saveWorkspace();
+    updateWorkspace();
+  };
+  for (const side of sides) {
+    const region = document.createElement('section');
+    region.className = `dock dock-${side}`;
+    region.dataset.side = side;
+    region.dataset.i18nSkip = '';
+    const head = document.createElement('div');
+    head.className = 'dock-tabs';
+    const body = document.createElement('div');
+    body.className = 'dock-body';
+    region.append(head, body);
+    workspace.append(region);
+    let handle;
+    if (side !== 'center') {
+      handle = document.createElement('div');
+      handle.className = `dock-split split-${side}`;
+      handle.tabIndex = 0;
+      handle.setAttribute('role', 'separator');
+      const axis = side === 'left' || side === 'right' ? 'clientX' : 'clientY';
+      const dir = side === 'left' || side === 'top' ? 1 : -1;
+      const bound = (px) => Math.max(84, Math.min(px, (axis === 'clientX' ? workspace.clientWidth : workspace.clientHeight) * 0.43));
+      let drag;
+      handle.addEventListener('pointerdown', (ev) => {
+        if (ev.button !== 0) return;
+        drag = { origin: ev[axis], size: axis === 'clientX' ? region.clientWidth : region.clientHeight };
+        handle.setPointerCapture(ev.pointerId);
+      });
+      handle.addEventListener('pointermove', (ev) => {
+        if (!drag) return;
+        sizes[side] = bound(drag.size + dir * (ev[axis] - drag.origin));
+        applyDockSizes();
+      });
+      handle.addEventListener('lostpointercapture', () => { if (drag) saveWorkspace(); drag = null; });
+      handle.addEventListener('keydown', (ev) => {
+        const inc = axis === 'clientX' ? 'ArrowRight' : 'ArrowDown';
+        const dec = axis === 'clientX' ? 'ArrowLeft' : 'ArrowUp';
+        if (ev.key !== inc && ev.key !== dec) return;
+        ev.preventDefault();
+        sizes[side] = bound((axis === 'clientX' ? region.clientWidth : region.clientHeight) + dir * (ev.key === inc ? 20 : -20));
+        applyDockSizes();
+        saveWorkspace();
+      });
+      workspace.append(handle);
+    }
+    dockAreas[side] = { region, head, body, handle };
+  }
+  const dropOverlay = document.createElement('div');
+  dropOverlay.className = 'dock-targets';
+  dropOverlay.hidden = true;
+  dropOverlay.dataset.i18nSkip = '';
+  for (const side of sides) {
+    const target = document.createElement('div');
+    target.className = `target-${side}`;
+    target.addEventListener('dragover', (ev) => { if (draggedPanel) { ev.preventDefault(); ev.dataTransfer.dropEffect = 'move'; } });
+    target.addEventListener('drop', (ev) => {
+      if (!draggedPanel) return;
+      ev.preventDefault();
+      dockPanel(draggedPanel, side);
+      dropOverlay.hidden = true;
+      draggedPanel = '';
+    });
+    dropOverlay.append(target);
+  }
+  workspace.append(dropOverlay);
+  const compactBar = document.createElement('div');
+  compactBar.className = 'compact-panels';
+  compactBar.dataset.i18nSkip = '';
+  compactBar.hidden = true;
+  workspace.append(compactBar);
+  for (const [id, p] of Object.entries(panels)) {
+    const side = savedLayout.positions?.[id];
+    p.side = sides.includes(side) ? side : p.home;
+    dockAreas[p.side].body.append(p.el);
+  }
+  const applyDockSizes = () => {
+    const fitPair = (pair, available, chartMin) => {
+      const wanted = pair.map((side) => {
+        if (dockAreas[side].region.hidden) return 0;
+        const stored = sizes[side];
+        const size = typeof stored === 'number' && Number.isFinite(stored) ? Math.max(84, stored) : 160;
+        return Math.min(size, available * 0.42);
+      });
+      const sum = wanted[0] + wanted[1];
+      const scale = sum ? Math.min(1, Math.max(0, available - chartMin) / sum) : 1;
+      pair.forEach((side, i) => {
+        workspace.style.setProperty(`--dock-${side}`, `${wanted[i] * scale}px`);
+      });
+    };
+    fitPair(['left', 'right'], workspace.clientWidth, 360);
+    fitPair(['top', 'bottom'], workspace.clientHeight, 240);
+  };
+  function updateWorkspace() {
+    const small = compact();
+    if (!small) compactPanel = null;
+    compactBar.hidden = !small || compactPanel === null;
+    compactBar.replaceChildren();
+    $('btn-compact').setAttribute('aria-pressed', String(small && compactPanel !== null));
+    const names = sideNames();
+    [...dropOverlay.children].forEach((el, i) => { el.textContent = names[i]; });
+    if (small && compactPanel !== null) {
+      for (const [id, p] of Object.entries(panels)) {
+        const b = dockButton(p.name(), () => { compactPanel = id; updateWorkspace(); });
+        b.setAttribute('aria-pressed', String(compactPanel === id));
+        if (panelVisible(id)) compactBar.append(b);
+      }
+      compactBar.append(dockButton(tr('Close'), () => { compactPanel = null; updateWorkspace(); }));
+    }
+    for (const side of sides) {
+      const area = dockAreas[side];
+      const ids = Object.keys(panels).filter((id) => panelVisible(id) && (small ? side === 'center' && compactPanel === id : panels[id].side === side));
+      const active = small ? compactPanel : ids.includes(activeDock[side]) ? activeDock[side] : side === 'center' ? 'chart' : ids[0];
+      area.region.hidden = !ids.length;
+      if (area.handle) {
+        area.handle.hidden = !ids.length;
+        area.handle.setAttribute('aria-label', names[sides.indexOf(side)]);
+        area.handle.setAttribute('aria-orientation', side === 'left' || side === 'right' ? 'vertical' : 'horizontal');
+      }
+      area.head.replaceChildren();
+      if (side === 'center' && ids.length && !small) {
+        const b = dockButton(tr('Smith Chart'), () => { activeDock.center = 'chart'; updateWorkspace(); });
+        b.setAttribute('aria-pressed', String(active === 'chart'));
+        area.head.append(b);
+      }
+      for (const id of ids) {
+        const p = panels[id];
+        const b = dockButton(p.name(), () => { activeDock[side] = id; updateWorkspace(); });
+        b.setAttribute('aria-pressed', String(active === id));
+        b.draggable = !small;
+        b.addEventListener('dragstart', (ev) => {
+          draggedPanel = id;
+          ev.dataTransfer.setData('text/plain', id);
+          ev.dataTransfer.effectAllowed = 'move';
+          requestAnimationFrame(() => { if (draggedPanel) dropOverlay.hidden = false; });
+        });
+        b.addEventListener('dragend', () => { draggedPanel = ''; dropOverlay.hidden = true; });
+        area.head.append(b);
+        if (!small && active === id) {
+          const select = document.createElement('select');
+          select.setAttribute('aria-label', tr('Dock panel'));
+          sides.forEach((value, i) => select.add(new Option(names[i], value)));
+          select.value = side;
+          select.addEventListener('change', () => dockPanel(id, select.value));
+          area.head.append(select);
+        }
+      }
+      for (const [id, p] of Object.entries(panels)) {
+        const target = small && compactPanel === id ? 'center' : p.side;
+        if (target !== side) continue;
+        if (p.el.parentElement !== area.body) area.body.append(p.el);
+        p.el.classList.toggle('dock-inactive', !ids.includes(id) || id !== active);
+      }
+      if (side === 'center') area.region.classList.toggle('center-tabs-only', active === 'chart');
+    }
+    applyDockSizes();
+  }
+  $('btn-compact').addEventListener('click', () => {
+    if (!compact()) return;
+    compactPanel = compactPanel === null ? (['inspector', 'network', 'plots'].find(panelVisible) || '') : null;
+    updateWorkspace();
+  });
+  const compactMedia = matchMedia('(max-width: 1050px), (max-height: 620px)');
+  compactMedia.addEventListener('change', () => { updateWorkspace(); drawPlots(); });
+  new ResizeObserver(applyDockSizes).observe(workspace);
   /* --- Settings ----------------------------------------------------------------------------- */
 
   const COLOR_PREFS = [['z', 'pc-z', '--z'], ['y', 'pc-y', '--y'], ['sweep', 'pc-sweep', '--sweep'], ['traj', 'pc-traj', '--ink'], ['ring', 'pc-ring', '--ink-2']];
@@ -9767,6 +10537,7 @@ const SmithChart = (() => {
     // the column goes away when it is hidden or when all its cards are
     document.body.classList.toggle('no-side', !sideShown());
     showTab(tab);
+    updateWorkspace();
   };
   /** Show or hide one panel; showing a card also shows the column that holds it, and showing
    *  a column whose cards are all hidden shows them all again. */
@@ -9778,6 +10549,12 @@ const SmithChart = (() => {
       if (id === 'inspector' && CARD_PANELS.every((c) => off.has(c))) CARD_PANELS.forEach((c) => off.delete(c));
     } else off.add(id);
     prefs.hidden = io.PANELS.filter((p) => off.has(p));
+    if (show) {
+      const dock = id === 'plots' ? 'plots' : id === 'schematic' || id === 'palette' ? 'network' : 'inspector';
+      if (compact()) compactPanel = dock;
+      else activeDock[panels[dock].side] = dock;
+    }
+    if (id === 'plots' && !show && plotFocus >= 0) setPlotFocus(-1);
     applyPanels(); if (show && id.startsWith('card-')) showTab($(id).dataset.tab); savePrefs(); drawPanels(); drawPlots(); drawSchematic();
   };
   const showAllPanels = () => { prefs.hidden = []; applyPanels(); savePrefs(); drawPanels(); drawPlots(); drawSchematic(); };
@@ -9832,7 +10609,13 @@ const SmithChart = (() => {
     }
     if (k in prefs.optSeries) $(`pf-os-${k}`).addEventListener('change', (ev) => { prefs.optSeries[k] = ev.target.value || null; savePrefs(); });
   }
-  $('pf-vertical').addEventListener('change', (ev) => { prefs.schemVertical = ev.target.checked; applyPrefs(); savePrefs(); drawSchematic(); });
+  $('pf-vertical').addEventListener('change', (ev) => {
+    prefs.schemVertical = ev.target.checked;
+    const side = prefs.schemVertical ? 'left' : 'top';
+    if (panels.network.side === panels.network.home) dockPanel('network', side);
+    panels.network.home = side;
+    applyPrefs(); savePrefs(); drawSchematic();
+  });
   $('pf-symbols').addEventListener('change', (ev) => { prefs.symbols = ev.target.checked; applyPrefs(); savePrefs(); });
   $('pf-extended').addEventListener('change', (ev) => { prefs.extended = ev.target.checked; savePrefs(); fitView(); drawAll(); });
   $('pf-reset').addEventListener('click', () => {
@@ -9862,12 +10645,14 @@ const SmithChart = (() => {
   const applyLang = (code) => {
     SmithI18n.setLang(code);
     root.lang = SmithI18n.lang;
+    window.smithDesktop?.setTabLanguage(SmithI18n.lang);
     showTitle();
     langSelect.value = SmithI18n.lang;
     SmithI18n.applyStatic(document.body);
     // elements whose content is drawn by the code carry data-i18n-skip: their own label is set here
     $('schem').setAttribute('aria-label', tr('Network schematic'));
     labelPlots();
+    updateWorkspace();
     for (const hook of langHooks) hook();
   };
   let savedLang = null;
@@ -10314,7 +11099,7 @@ const SmithChart = (() => {
     denied: tr('Access refused.'),
     root: tr('The project folder has changed: the file was not written.'),
     write: tr('The file could not be written.'),
-    open: tr('This project is already open in another window.'),
+    open: tr('This project is already open in another tab.'),
   }[res && res.error] || tr('File error: {0}', (res && res.message) || '?'));
 
   const refreshMenus = () => { closeMenu(); MENUS = buildMenus(); renderMenubar(); };
@@ -10491,7 +11276,7 @@ const SmithChart = (() => {
   projectMenu = () => [
     [tr('Project properties…'), () => openProjectDialog('props'), { off: () => !projectFile.name }],
     ...(desktop ? [
-      [tr('New window'), () => desktop.newWindow(), { key: 'Ctrl+Shift+N' }],
+      [tr('New tab'), () => desktop.newTab(), { key: 'Ctrl+Shift+N' }],
       [tr('Open project folder…'), () => openFromDisk(() => desktop.project.open(true))],
       [tr('Show project folder'), () => desktop.project.reveal(), { off: () => !projectFile.dir }],
       ...(prefs.recent.length ? [null, ...prefs.recent.map((dir) => [`${folderLabel(dir)}  ·  ${dir}`, () => openRecent(dir)]),
@@ -10654,6 +11439,8 @@ const SmithChart = (() => {
     'Tools that change the project answer { ok, ... } in a few lines; pass verbose: true to get the computed values too.',
     'Names: every item may carry an optional label (60 characters), shown on the chart, the plots, the tables and the exports:',
     '  elements and dps entries { ..., label } (an element label names the point after it, TP2 by default; dps[k].label names DPk+1),',
+    '  dps entries accept label, color (#rrggbb), hidden and locked; elements may have matchCell: true for automatic π/T.',
+    '  fmarkSettings: [null | { trace?: "sweep" | "context" | traceId, locked?: boolean }], aligned with fmarks. Bands and overlays can carry a traceId.',
     '  bands.list[k].label, fmarkLabels: [..] (same order as fmarks, M1.. by default), circles.names: { "vswr:2": "spec" }',
     '  (key = kind:value), markers[k].label, overlays[k].name (T1.. by default; "label" is accepted as an alias on input).',
     'Values the application cannot read are dropped or corrected.',

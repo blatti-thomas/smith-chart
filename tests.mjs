@@ -1602,6 +1602,36 @@ test('project file: doubtful content cleaned, foreign content rejected', () => {
     ok(message.length > 0, `content wrongly accepted: ${bad}`);
   }
 });
+test('project file: point settings, marker curves and generated matching cells survive a save', () => {
+  const project = io.normalizeProject({
+    z0: 50, f0: 1e9, load: { kind: 'z', z: c(25, 10) },
+    dps: [{ ...c(25, 10), label: 'Feed', color: '#12AB34', hidden: true, locked: true }],
+    dp: 0,
+    elements: [{ kind: 'R', value: 15 }, { kind: 'L', value: 2e-9, matchCell: true }],
+    fmarks: [900e6, -7, 1100e6],
+    fmarkSettings: [{ trace: 'trace-example', locked: true }, { trace: 'lost-curve' }, { trace: 'sweep' }],
+    overlays: [{ name: 'Measurement', traceId: 'trace-example', points: [{ f: 900e6, z: c(40, 0) }] }],
+    markers: [{ label: 'Reference', z: c(25, 10), locked: true }],
+  });
+  const back = io.importProject(io.exportProject(project));
+  same(io.stringify(back.dps[0]), io.stringify({ ...c(25, 10), label: 'Feed', color: '#12ab34', hidden: true, locked: true }));
+  same(back.overlays[0].traceId, 'trace-example');
+  same(back.fmarkSettings[0].trace, back.overlays[0].traceId);
+  same(back.fmarkSettings[0].locked, true);
+  same(back.fmarkSettings[1].trace, 'sweep');
+  same(back.markers[0].locked, true);
+  same(back.elements[0].matchCell, undefined);
+  same(back.elements[1].matchCell, true);
+  Core.ops.duplicateElement(back, 1);
+  same(back.elements[2].matchCell, undefined);
+  Core.ops.editCollection(back, { collection: 'fmarks', action: 'remove', index: 0 });
+  same(back.fmarkSettings[0].trace, 'sweep');
+  Core.ops.editCollection(back, { collection: 'dps', action: 'update', index: 0, value: c(30, 0) });
+  net.syncDataPoints(back);
+  same(back.dps[0].locked, true);
+  same(back.dps[0].color, '#12ab34');
+  same(back.dps[0].re, 30);
+});
 test('link: round trip, URL-safe characters, damaged link rejected', () => {
   const p = fullProject();
   const link = io.encodeLink(p);

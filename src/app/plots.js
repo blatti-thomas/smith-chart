@@ -25,10 +25,12 @@
     sel.value = prefs.plots[n];
     sel.setAttribute('aria-label', tr('Format of plot {0}', n + 1));
     $(pl.id).setAttribute('aria-label', tr('{0} versus frequency', formatOf(n).title));
+    const fit = document.querySelector(`[data-fit-plot="${n}"]`);
+    fit.title = tr('Fit view');
   });
   PLOTS.forEach((pl, n) => {
     const sel = $(`fmt-${n}`);
-    sel.addEventListener('change', () => { prefs.plots[n] = sel.value; savePrefs(); drawPlots(); });
+    sel.addEventListener('change', () => { prefs.plots[n] = sel.value; plotVertical[n] = null; savePrefs(); drawPlots(); });
   });
 
   /* Vertical range of a plot: fixed for the classic formats; for the others,
@@ -54,38 +56,79 @@
     hi = Math.ceil(hi / step - 1e-9) * step;
     return { lo, hi, yt: CR.ticks(lo, hi, 4) };
   };
-  let plotGeo = null;
+  let plotGeo = [];
+  let plotZoom = null;
+  const plotVertical = [];
+  let plotFocus = -1;
+  const plotPanels = PLOTS.map(({ id }) => $(id).parentElement);
+  const frequencyAxis = (f, log) => log ? Math.log(f) : f;
+  const frequencyAt = (u, log) => log ? Math.exp(u) : u;
+  const resetPlotZoom = () => { plotZoom = null; plotVertical.length = 0; drawPlots(); };
+  const setPlotFocus = (n) => {
+    plotFocus = n;
+    if (n >= 0) {
+      activeDock.center = 'chart';
+      compactPanel = null;
+    }
+    plotPanels.forEach((panel, i) => {
+      $('plots').insertBefore(panel, $('plots-empty'));
+      const b = panel.querySelector('[data-focus-plot]');
+      b.firstElementChild.textContent = i === n ? '⤡' : '⤢';
+      b.setAttribute('aria-label', i === n ? tr('Restore plot') : tr('Enlarge plot'));
+      b.title = b.getAttribute('aria-label');
+    });
+    if (n >= 0) $('focused-plot').append(plotPanels[n]);
+    $('focused-plot').hidden = n < 0;
+    $('chart-box').hidden = n >= 0;
+    document.body.classList.toggle('plot-focused', n >= 0);
+    updateWorkspace();
+    drawPlots();
+  };
+  plotPanels.forEach((panel, i) => {
+    panel.querySelector('[data-focus-plot]').addEventListener('click', () => setPlotFocus(plotFocus === i ? -1 : i));
+    panel.querySelector('[data-fit-plot]').addEventListener('click', resetPlotZoom);
+  });
+  document.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Escape' && plotFocus >= 0 && !ev.defaultPrevented && !document.querySelector('dialog[open]')) setPlotFocus(-1);
+  });
   let plotFreeze = null;
-  const freezePlots = () => { if (!plotFreeze && plotGeo) plotFreeze = plotGeo.ys.map(({ lo, hi }) => ({ lo, hi })); };
+  const freezePlots = () => { if (!plotFreeze && plotGeo.length) plotFreeze = plotGeo.map(({ lo, hi }) => ({ lo, hi })); };
   const unfreezePlots = () => { if (plotFreeze) { plotFreeze = null; drawPlots(); } };
 
   const drawPlots = () => {
     const box = $('plots');
-    box.hidden = !state.plots;
-    if (!state.plots) return;
     const sw = model.sweep;
+    if (!sw && plotFocus >= 0) { setPlotFocus(-1); return; }
+    box.hidden = !state.plots || plotFocus >= 0;
+    if (!state.plots && plotFocus < 0) { plotGeo = []; return; }
     $('plots-empty').hidden = Boolean(sw);
-    for (const pl of PLOTS) $(pl.id).parentElement.hidden = !sw;
-    if (!sw) { plotGeo = null; return; }
-    const spec = state.project.sweep;
+    for (const panel of plotPanels) panel.hidden = !sw;
+    if (!sw) { plotGeo = []; return; }
+    const sweep = state.project.sweep;
+    const zoomKey = `${sweep.start}:${sweep.stop}:${sweep.scale}`;
+    if (plotZoom && plotZoom.key !== zoomKey) { plotZoom = null; plotVertical.length = 0; }
+    const spec = { ...sweep, ...(plotZoom?.range || {}) };
     const log = spec.scale === 'log' && spec.start > 0;
-    const W = $(PLOTS[0].id).clientWidth || 300;
-    const H = 150;
-    const mg = { l: 40, r: 12, t: 24, b: 22 };
-    const fx = (f) => mg.l + (log ? Math.log(f / spec.start) / Math.log(spec.stop / spec.start) : (f - spec.start) / (spec.stop - spec.start)) * (W - mg.l - mg.r);
+    const a = frequencyAxis(spec.start, log);
+    const b = frequencyAxis(spec.stop, log);
     let xt;
     if (log && spec.stop / spec.start >= 20) {
       xt = [];
       for (let e = Math.ceil(Math.log10(spec.start) - 1e-9); 10 ** e <= spec.stop * (1 + 1e-9); e += 1) xt.push(10 ** e);
     } else xt = CR.ticks(spec.start, spec.stop, 4);
-    plotGeo = { W, H, mg, fx, ys: [] };
+    plotGeo = [];
     // shown comparison traces, the part of each inside the sweep
     const overs = (model.overlays ? model.overlays.traces : []).map((trace, k) => {
-      const inside = trace ? trace.filter((m) => m.f >= spec.start && m.f <= spec.stop) : [];
+      const inside = trace ? trace.filter((m) => m.f >= sweep.start && m.f <= sweep.stop) : [];
       return inside.length ? { k, ms: inside, color: state.project.overlays[k].color } : null;
     }).filter(Boolean);
 
     PLOTS.forEach((pl, n) => {
+      const el = $(pl.id);
+      const W = Math.max(100, el.clientWidth || 300);
+      const H = Math.max(92, el.clientHeight || 150);
+      const mg = { l: 44, r: 16, t: 28, b: 22 };
+      const fx = (f) => mg.l + (frequencyAxis(f, log) - a) / (b - a) * (W - mg.l - mg.r);
       const fmt = formatOf(n);
       $(`fmt-${n}`).value = prefs.plots[n];
       $(pl.id).setAttribute('aria-label', tr('{0} versus frequency', fmt.title));
@@ -106,8 +149,13 @@
       // while a point or the slider is dragged, the vertical scale only widens: the curve moves, the axis does not
       const fz = plotFreeze && plotFreeze[n];
       if (fz) { lo = Math.min(lo, fz.lo); hi = Math.max(hi, fz.hi); yt = CR.ticks(lo, hi, 4); }
+      const baseRange = { lo, hi };
+      if (plotVertical[n]) {
+        ({ lo, hi } = plotVertical[n]);
+        yt = CR.ticks(lo, hi, 4);
+      }
       const fy = (v) => mg.t + (hi - v) / (hi - lo) * (H - mg.t - mg.b);
-      plotGeo.ys.push({ fy, vals, lo, hi, fmt, overs: overVals });
+      plotGeo.push({ W, H, mg, fx, fy, vals, lo, hi, fmt, overs: overVals, spec, baseRange });
       const span = hi - lo;
       const line = (ms, ys) => {
         let path = '';
@@ -141,7 +189,17 @@
       if (f0 >= spec.start && f0 <= spec.stop) s += `<line class="p-f0" x1="${fx(f0).toFixed(1)}" x2="${fx(f0).toFixed(1)}" y1="${mg.t}" y2="${H - mg.b}"/><text class="p-tick" x="${(fx(f0) + 4).toFixed(1)}" y="${mg.t + 9}">f₀</text>`;
       marksOf(state.project).forEach((f, k) => {
         if (f < spec.start || f > spec.stop) return;
-        s += `<line class="p-mark${isMarkActive(state.project, k) ? ' active' : ''}" x1="${fx(f).toFixed(1)}" x2="${fx(f).toFixed(1)}" y1="${mg.t}" y2="${H - mg.b}"/><text class="p-tick" x="${(fx(f) + 4).toFixed(1)}" y="${H - mg.b - 4}">${esc(markName(k))}</text>`;
+        const m = markerMetrics(state.project, k);
+        const t = traceForMark(state.project, k);
+        const series = t?.overlay ? overVals.find((o) => state.project.overlays[o.k] === t.owner) : { ms: sw, vals };
+        const val = !m ? null : !fmt.series ? fmt.value(m) : series?.vals[series.ms.reduce((nearest, row, j, list) =>
+          Math.abs(row.f - f) < Math.abs(list[nearest].f - f) ? j : nearest, 0)];
+        const x = fx(f);
+        const text = `${markName(k)}${markSettingsOf(state.project, k).locked ? ' 🔒' : ''} · ${markText(f)}${Number.isFinite(val) ? ' · ' + fmt.text(val) : ''}`;
+        const right = x > W / 2;
+        s += `<line class="p-mark${isMarkActive(state.project, k) ? ' active' : ''}" x1="${x}" x2="${x}" y1="${mg.t}" y2="${H - mg.b}"/>`;
+        if (Number.isFinite(val) && val >= lo && val <= hi) s += markDiamond({ x, y: fy(val) }, isMarkActive(state.project, k), 5);
+        s += `<text class="p-tick" x="${x + (right ? -5 : 5)}" y="${H - mg.b - 4 - (k % 3) * 12}" text-anchor="${right ? 'end' : 'start'}">${esc(text)}</text>`;
       });
       if (band) {
         const idx = band.map((b, i) => (b ? i : -1)).filter((i) => i >= 0);
@@ -154,7 +212,6 @@
       // legend of the comparison traces: their names, in their colours, right-aligned under the title line
       overVals.forEach((o, j) => { s += `<text class="p-tick" style="fill:${o.color}" x="${W - mg.r}" y="${14 + 11 * j}" text-anchor="end">${esc(overlayName(o.k))}</text>`; });
       s += `<g id="cur-${pl.id}"></g>`;
-      const el = $(pl.id);
       el.setAttribute('viewBox', `0 0 ${W} ${H}`);
       el.innerHTML = s;
     });
@@ -162,28 +219,29 @@
   };
 
   const drawPlotCursor = () => {
-    if (!plotGeo || !model.sweep) return;
-    const { W, H, mg, fx, ys } = plotGeo;
+    if (!plotGeo.length || !model.sweep) return;
     PLOTS.forEach((pl, n) => {
+      const { W, H, mg, fx, ...y } = plotGeo[n];
       const g = $(`cur-${pl.id}`);
       if (!g) return;
       const i = state.sweepIdx;
       if (i < 0) { g.innerHTML = ''; return; }
       const m = model.sweep[i];
       const x = fx(m.f);
-      const v = ys[n].vals[i];
-      const yv = Number.isFinite(v) ? Math.max(mg.t, Math.min(H - mg.b, ys[n].fy(v))) : null;
+      if (x < mg.l || x > W - mg.r) { g.innerHTML = ''; return; }
+      const v = y.vals[i];
+      const yv = Number.isFinite(v) ? Math.max(mg.t, Math.min(H - mg.b, y.fy(v))) : null;
       // comparison traces: their sample nearest to the cursor frequency
-      const dots = ys[n].overs.map((o) => {
+      const dots = y.overs.map((o) => {
         let lo = 0;
         let hi = o.ms.length - 1;
         while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (o.ms[mid].f <= m.f) lo = mid; else hi = mid; }
         const j = Math.abs(o.ms[hi].f - m.f) < Math.abs(o.ms[lo].f - m.f) ? hi : lo;
         const ov = o.vals[j];
         if (!Number.isFinite(ov)) return '';
-        return `<circle class="p-over-dot" style="fill:${o.color}" cx="${fx(o.ms[j].f).toFixed(1)}" cy="${Math.max(mg.t, Math.min(H - mg.b, ys[n].fy(ov))).toFixed(1)}" r="3.5"/>`;
+        return `<circle class="p-over-dot" style="fill:${o.color}" cx="${fx(o.ms[j].f).toFixed(1)}" cy="${Math.max(mg.t, Math.min(H - mg.b, y.fy(ov))).toFixed(1)}" r="3.5"/>`;
       }).join('');
-      g.innerHTML = `<line class="p-cross" x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${mg.t}" y2="${H - mg.b}"/>${dots}${yv == null ? '' : `<circle class="p-dot" cx="${x.toFixed(1)}" cy="${yv.toFixed(1)}" r="4"/>`}<text class="p-read" x="${W - mg.r}" y="14" text-anchor="end">${esc(Number.isFinite(v) ? ys[n].fmt.text(v) : '-')} · ${esc(eng.format(m.f, 'Hz'))}</text>`;
+      g.innerHTML = `<line class="p-cross" x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${mg.t}" y2="${H - mg.b}"/>${dots}${yv == null ? '' : `<circle class="p-dot" cx="${x.toFixed(1)}" cy="${yv.toFixed(1)}" r="4"/>`}<text class="p-read" x="${W - mg.r}" y="14" text-anchor="end">${esc(Number.isFinite(v) ? y.fmt.text(v) : '-')} · ${esc(eng.format(m.f, 'Hz'))}</text>`;
     });
   };
 
@@ -192,62 +250,115 @@
     state.sweepIdx = i;
     drawCursor(); drawPlotCursor(); showReadout();
   };
-  for (const pl of PLOTS) {
+  PLOTS.forEach((pl, n) => {
     const el = $(pl.id);
-    el.addEventListener('pointermove', (ev) => {
-      if (!plotGeo || !model.sweep) return;
+    const xOf = (ev, geo) => {
       const r = el.getBoundingClientRect();
-      const x = (ev.clientX - r.left) * (plotGeo.W / r.width);
-      let best = 0;
-      let dBest = Infinity;
-      model.sweep.forEach((m, i) => { const d = Math.abs(plotGeo.fx(m.f) - x); if (d < dBest) { dBest = d; best = i; } });
-      setSweepIdx(best);
+      return (ev.clientX - r.left) * geo.W / r.width;
+    };
+    const unit = (x, { W, mg }) => Math.max(0, Math.min(1, (x - mg.l) / (W - mg.l - mg.r)));
+    let held = -1;
+    let pressed = null;
+    const place = (ev, snap = true) => {
+      const geo = plotGeo[n];
+      const { spec, fx } = geo;
+      const x = xOf(ev, geo);
+      const log = spec.scale === 'log';
+      const a = frequencyAxis(spec.start, log);
+      const b = frequencyAxis(spec.stop, log);
+      let f = frequencyAt(a + (b - a) * unit(x, geo), log);
+      if (!snap) return { x, f };
+      const t = held >= 0 ? traceForMark(state.project, held) : null;
+      if (t) f = Math.max(t.samples[0].f, Math.min(t.samples.at(-1).f, f));
+      const dip = ev.shiftKey ? net.nearestDip(t?.samples || model.sweep, f) : NaN;
+      if (Number.isFinite(dip) && dip >= spec.start && dip <= spec.stop) return { x, f: dip };
+      if (prefs.magnet && !ev.altKey && !t) {
+        const p = state.project;
+        const pulls = [...activeBands(p).flatMap((band) => [band.start, band.stop]), ...(held >= 0 && isMarkActive(p, held) ? [] : [p.f0])]
+          .filter((v) => v >= spec.start && v <= spec.stop)
+          .sort((a, b) => Math.abs(fx(a) - x) - Math.abs(fx(b) - x));
+        if (pulls.length && Math.abs(fx(pulls[0]) - x) <= 6) f = pulls[0];
+      }
+      return { x, f };
+    };
+    el.addEventListener('pointermove', (ev) => {
+      if (!plotGeo[n] || !model.sweep) return;
+      const { x, f } = place(ev);
+      if (held >= 0 && (ev.buttons & 1)) {
+        if (markSettingsOf(state.project, held).locked || (pressed != null && Math.abs(x - pressed) < 4)) return;
+        pressed = null;
+        if (f > 0 && f !== state.project.fmarks[held]) change((p) => { setMark(p, held, f); }, `mark:${held}`);
+        return;
+      }
+      const i = model.sweep.reduce((nearest, m, j, arr) => Math.abs(m.f - f) < Math.abs(arr[nearest].f - f) ? j : nearest, 0);
+      setSweepIdx(i);
     });
     el.addEventListener('pointerleave', () => setSweepIdx(-1));
-    /* Press on a marker: move it. Press elsewhere: place a new one there. */
-    let held = -1;
-    let pressed = null;      // x of a press on an existing marker that has not moved yet
-    const place = (ev) => {
-      const spec = state.project.sweep;
-      const { W, mg } = plotGeo;
-      const r = el.getBoundingClientRect();
-      const x = (ev.clientX - r.left) * (W / r.width);
-      const u = Math.max(0, Math.min(1, (x - mg.l) / (W - mg.l - mg.r)));
-      let f = spec.scale === 'log' && spec.start > 0 ? spec.start * (spec.stop / spec.start) ** u : spec.start + (spec.stop - spec.start) * u;
-      const dip = net.nearestDip(model.sweep, f);
-      if (ev.shiftKey && Number.isFinite(dip)) return { x, f: dip };
-      if (!prefs.magnet || ev.altKey) return { x, f: Number(f.toPrecision(5)) };
-      // magnetic: a dip, a band edge or f0 within 6 px, else a round frequency
-      const p = state.project;
-      const own = held >= 0 && isMarkActive(p, held);      // f0 follows this marker: no pull from it
-      const pulls = [dip, ...activeBands(p).flatMap((b) => [b.start, b.stop]), ...(own ? [] : [p.f0])]
-        .filter((v) => v >= spec.start && v <= spec.stop)
-        .map((v) => [Math.abs(plotGeo.fx(v) - x), v]).sort((a, b) => a[0] - b[0]);
-      if (pulls.length && pulls[0][0] <= 6) return { x, f: pulls[0][1] };
-      const step = 10 ** Math.floor(Math.log10((spec.stop - spec.start) / 100));
-      return { x, f: Number(Math.max(spec.start, Math.round(f / step) * step).toPrecision(12)) };
+    const nearby = (x) => {
+      const { fx, spec } = plotGeo[n];
+      return marksOf(state.project).flatMap((f, k) => f >= spec.start && f <= spec.stop && Math.abs(fx(f) - x) <= 10
+        ? [{ kind: 'mark', index: k, name: markName(k) }] : []);
     };
-    el.addEventListener('pointerdown', (ev) => {
-      if (ev.button !== 0 || !plotGeo || !model.sweep) return;
+    el.addEventListener('contextmenu', (ev) => {
+      if (!plotGeo[n] || !model.sweep) return;
+      ev.preventDefault();
       const { x, f } = place(ev);
-      // the nearest marker within 14 px is taken
-      const near = marksOf(state.project).map((m, k) => [Math.abs(plotGeo.fx(m) - x), k]).sort((a, b) => a[0] - b[0])[0];
-      held = near && near[0] <= 14 ? near[1] : -1;
-      pressed = held >= 0 ? x : null;
-      if (held < 0) held = addMark(f);
-      history.key = null;
-      if (held >= 0) try { el.setPointerCapture(ev.pointerId); } catch (err) { /* no capture */ }
+      pointChoices(nearby(x), ev, { f, trace: markerTraces().find((t) => t.id === 'sweep') });
     });
-    el.addEventListener('pointermove', (ev) => {
-      if (held < 0 || !plotGeo || !model.sweep || !(ev.buttons & 1)) return;
+    el.addEventListener('pointerdown', (ev) => {
+      if (ev.button !== 0 || !plotGeo[n] || !model.sweep) return;
       const { x, f } = place(ev);
-      if (pressed != null && Math.abs(x - pressed) < 4) return;
-      pressed = null;
-      if (f > 0 && f !== state.project.fmarks[held]) change((p) => { setMark(p, held, f); }, `mark:${held}`);
+      const points = nearby(x);
+      const picked = points.find((p) => samePoint(state.pointPick, p)) || (points.length === 1 ? points[0] : null);
+      if (!picked && points.length) { pointChoices(points, ev); return; }
+      held = picked ? picked.index : addMark(f, markerTraces().find((t) => t.id === 'sweep'));
+      pressed = picked ? x : null;
+      history.key = null;
+      if (held >= 0) try { el.setPointerCapture(ev.pointerId); } catch (err) { /* pointer can still move within the plot */ }
     });
     const release = () => { held = -1; pressed = null; history.key = null; };
-    el.addEventListener('pointerup', () => { if (held >= 0 && pressed != null) selectMark(held); release(); });
+    el.addEventListener('pointerup', (ev) => {
+      if (held >= 0 && pressed != null) openMarkerControls('mark', held, ev.clientX, ev.clientY);
+      release();
+    });
     el.addEventListener('pointercancel', release);
-  }
-  $('btn-plots').addEventListener('click', () => setPanel('plots', !state.plots));
+    el.addEventListener('wheel', (ev) => {
+      if (!plotGeo[n] || !model.sweep) return;
+      ev.preventDefault();
+      const geo = plotGeo[n];
+      const factor = Math.exp(ev.deltaY * (ev.deltaMode === 1 ? 0.05 : 0.002));
+      if (ev.shiftKey) {
+        const r = el.getBoundingClientRect();
+        const y = (ev.clientY - r.top) * geo.H / r.height;
+        const u = Math.max(0, Math.min(1, 1 - (y - geo.mg.t) / (geo.H - geo.mg.t - geo.mg.b)));
+        const base = geo.baseRange;
+        const span = base.hi - base.lo;
+        const width = Math.max(span / 1000, Math.min(span, (geo.hi - geo.lo) * factor));
+        const lo = Math.max(base.lo, Math.min(base.hi - width, geo.lo + (geo.hi - geo.lo - width) * u));
+        plotVertical[n] = width < span ? { lo, hi: lo + width } : null;
+        drawPlots();
+        return;
+      }
+      const sweep = state.project.sweep;
+      const { spec } = geo;
+      const log = sweep.scale === 'log';
+      const min = frequencyAxis(sweep.start, log);
+      const max = frequencyAxis(sweep.stop, log);
+      const lo = frequencyAxis(spec.start, log);
+      const hi = frequencyAxis(spec.stop, log);
+      const u = unit(xOf(ev, geo), geo);
+      const width = Math.max((max - min) / 1000, Math.min(max - min, (hi - lo) * factor));
+      const low = Math.max(min, Math.min(max - width, lo + (hi - lo - width) * u));
+      plotZoom = { key: `${sweep.start}:${sweep.stop}:${sweep.scale}`, range: { start: Math.max(sweep.start, frequencyAt(low, log)), stop: Math.min(sweep.stop, frequencyAt(low + width, log)) } };
+      drawPlots();
+    }, { passive: false });
+  });
+  const plotResize = new ResizeObserver(perFrame(drawPlots));
+  for (const panel of plotPanels) plotResize.observe(panel);
+  $('btn-plots').addEventListener('click', () => {
+    if (!compact()) { setPanel('plots', !state.plots); return; }
+    if (plotFocus >= 0) { setPlotFocus(-1); return; }
+    if (compactPanel !== 'plots') setPanel('plots', true);
+    else { compactPanel = null; updateWorkspace(); }
+  });
 

@@ -2,9 +2,46 @@
 
   let marksShape = '';
   const markText = (f) => eng.format(f, 'Hz', 5);
-  const addMark = (f) => {
+  const markSettingsOf = (p, k) => p.fmarkSettings?.[k] || {};
+  const setMarkSettings = (p, k, values) => {
+    p.fmarkSettings ||= [];
+    p.fmarkSettings[k] = { ...markSettingsOf(p, k), ...values };
+  };
+  const markerTraces = () => {
+    const p = state.project;
+    const traces = [
+      { id: 'sweep', name: tr('Frequency sweep'), samples: model.sweep },
+      { id: 'context', name: tr('Measured load'), samples: model.context },
+      ...(model.bands?.traces || []).map((samples, i) => ({ owner: p.bands.list[i], name: bandName(i), samples })),
+      ...(model.overlays?.traces || []).map((samples, i) => ({ owner: p.overlays[i], name: overlayName(i), samples, overlay: true })),
+    ];
+    return traces.filter(({ samples }) => samples?.length).map((t) => ({ ...t, id: t.id || t.owner.traceId }));
+  };
+  const traceForMark = (p, k) => {
+    const { trace } = markSettingsOf(p, k);
+    return trace ? markerTraces().find((t) => t.id === trace) : null;
+  };
+  const markerMetrics = (p, k) => {
+    const f = marksOf(p)[k];
+    const t = traceForMark(p, k);
+    if (t?.overlay) return net.traceAt(t.owner.points, f, p.z0);
+    if (markSettingsOf(p, k).trace && (!t || f < t.samples[0].f || f > t.samples.at(-1).f)) return null;
+    return net.inputAt(p, f);
+  };
+  const setTrace = (p, k, t) => {
+    if (t?.owner) t.owner.traceId ||= 'trace-' + crypto.randomUUID();
+    setMarkSettings(p, k, { trace: t ? t.owner?.traceId || t.id : undefined });
+    if (t) {
+      const [lo, hi] = [t.samples[0].f, t.samples.at(-1).f];
+      setMark(p, k, Math.max(lo, Math.min(hi, p.fmarks[k])));
+    }
+  };
+  const addMark = (f, trace = null) => {
     if (marksOf(state.project).length >= net.MAX_MARKS) { say(tr('At most {0} markers.', net.MAX_MARKS), true); return -1; }
-    change((p) => { p.fmarks = [...marksOf(p), f]; });
+    change((p) => {
+      p.fmarks.push(f);
+      if (trace) setTrace(p, p.fmarks.length - 1, trace);
+    });
     return state.project.fmarks.length - 1;
   };
   const selectMark = (k) => {
@@ -12,14 +49,140 @@
     change((p) => { p.f0 = p.fmarks[k]; });
     say(tr('Marker M{0} selected: f0 = {1}.', k + 1, markText(state.project.f0)));
   };
-  /** Element tuned by dragging a marker: the selected one if it can be, else the last that can. */
-  const markElement = () => {
-    if (state.selected > 0 && dragKind(state.selected) === 'tune') return state.selected - 1;
-    for (let i = state.project.elements.length; i > 0; i -= 1) if (dragKind(i) === 'tune') return i - 1;
-    return -1;
+  const pointMenu = $('point-menu');
+  let pointMenuDraw = null;
+  const closePointMenu = () => { pointMenu.hidden = true; pointMenuDraw = null; };
+  const openPointMenu = (x, y, render) => {
+    closePop();
+    pointMenuDraw = render;
+    render();
+    pointMenu.hidden = false;
+    pointMenu.style.left = Math.max(4, Math.min(x, innerWidth - pointMenu.offsetWidth - 4)) + 'px';
+    pointMenu.style.top = Math.max(4, Math.min(y, innerHeight - pointMenu.offsetHeight - 4)) + 'px';
+    pointMenu.querySelector('button, input, select')?.focus({ preventScroll: true });
   };
+  const pointButton = (text, fn) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'btn sm';
+    button.textContent = text;
+    button.addEventListener('click', fn);
+    pointMenu.append(button);
+  };
+  const pointHeading = (text) => {
+    pointMenu.replaceChildren();
+    const title = document.createElement('strong');
+    title.textContent = text;
+    pointMenu.append(title);
+  };
+  const pointField = (text, field) => {
+    const label = document.createElement('label');
+    label.append(text, field);
+    pointMenu.append(label);
+  };
+  const removeMark = (k) => {
+    closePointMenu();
+    state.pointPick = null;
+    change((p) => { ops.editCollection(p, { collection: 'fmarks', action: 'remove', index: k }); });
+  };
+  const openDataControls = (k, x, y) => openPointMenu(x, y, () => {
+    const z = state.project.dps[k];
+    if (!z) { closePointMenu(); return; }
+    pointHeading(dpName(k));
+    const name = document.createElement('input');
+    name.value = z.label || '';
+    name.placeholder = `DP${k + 1}`;
+    name.maxLength = 60;
+    name.addEventListener('change', () => change((p) => { p.dps[k].label = name.value.trim(); }));
+    pointField(tr('Name'), name);
+    const color = document.createElement('input');
+    color.type = 'color';
+    color.value = z.color || themeColor('--ink');
+    color.addEventListener('change', () => change((p) => { p.dps[k].color = color.value; }));
+    pointField(tr('Color'), color);
+    for (const [field, text] of [['hidden', tr('Visible')], ['locked', tr('🔒 Lock movement')]]) {
+      const box = document.createElement('input');
+      box.type = 'checkbox';
+      box.checked = field === 'hidden' ? !z.hidden : Boolean(z.locked);
+      box.addEventListener('change', () => change((p) => { p.dps[k][field] = field === 'hidden' ? !box.checked : box.checked; }));
+      pointField(text, box);
+    }
+    pointButton(tr('Close'), closePointMenu);
+  });
+  const markValues = (m) => m ? `Z ${fmtZ(m.z)} · Γ ${sig(m.mag)} ∠ ${m.ang == null ? '–' : sig(m.ang, 5) + '°'}` : '–';
+  const openMarkerControls = (kind, k, x, y) => {
+    state.pointPick = { kind, index: k };
+    openPointMenu(x, y, () => {
+      const p = state.project;
+      const fixed = kind === 'fixed';
+      const z = fixed && p.markers[k];
+      if (fixed ? !z : !p.fmarks[k]) { closePointMenu(); return; }
+      pointHeading(fixed ? z.label || `M${k + 1}` : markName(k));
+      if (!fixed) {
+        const input = document.createElement('input');
+        input.value = markText(p.fmarks[k]);
+        input.addEventListener('change', () => {
+          const f = eng.parse(input.value, 'Hz');
+          const t = traceForMark(p, k);
+          if (!(f > 0 && Number.isFinite(f)) || (t && (f < t.samples[0].f || f > t.samples.at(-1).f))) {
+            input.setAttribute('aria-invalid', 'true');
+            return;
+          }
+          change((q) => { setMark(q, k, f); });
+          input.value = markText(f);
+          input.removeAttribute('aria-invalid');
+        });
+        input.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') input.blur(); });
+        pointField(tr('Frequency'), input);
+        const select = document.createElement('select');
+        const traces = markerTraces();
+        select.add(new Option(tr('Circuit input'), ''));
+        traces.forEach((t, i) => select.add(new Option(t.name, String(i))));
+        const at = traces.findIndex((t) => t.id && t.id === markSettingsOf(p, k).trace);
+        if (at >= 0) select.value = String(at);
+        else if (markSettingsOf(p, k).trace) {
+          select.add(new Option(tr('Curve unavailable'), 'unavailable'));
+          select.value = 'unavailable';
+        }
+        select.addEventListener('change', () => {
+          if (select.value === 'unavailable') return;
+          change((q) => { setTrace(q, k, select.value === '' ? null : traces[Number(select.value)]); });
+          pointMenuDraw?.();
+        });
+        pointField(tr('Curve'), select);
+      }
+      const output = document.createElement('output');
+      output.id = 'selected-marker-values';
+      output.textContent = markValues(fixed ? rf.metrics(rf.stFromGamma(rf.zToGamma(z.z, p.z0), p.z0), p.z0, p.f0) : markerMetrics(p, k));
+      pointMenu.append(output);
+      const lock = document.createElement('input');
+      lock.type = 'checkbox';
+      lock.checked = Boolean(fixed ? z.locked : markSettingsOf(p, k).locked);
+      lock.addEventListener('change', () => change((q) => {
+        if (fixed) q.markers[k].locked = lock.checked;
+        else setMarkSettings(q, k, { locked: lock.checked });
+      }));
+      pointField(tr('🔒 Lock movement'), lock);
+      if (!fixed && !traceForMark(p, k)?.overlay) pointButton(tr('Set as design frequency'), () => selectMark(k));
+      pointButton(tr('Delete'), () => {
+        if (!fixed) { removeMark(k); return; }
+        closePointMenu();
+        state.pointPick = null;
+        change((q) => { q.markers.splice(k, 1); });
+      });
+      pointButton(tr('Close'), closePointMenu);
+    });
+  };
+  document.addEventListener('pointerdown', (ev) => {
+    if (!pointMenu.contains(ev.target)) closePointMenu();
+  });
+  document.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Escape' && !pointMenu.hidden) { ev.preventDefault(); closePointMenu(); }
+  });
   const drawMarksBox = () => {
     const list = marksOf(state.project);
+    const readout = $('selected-marker-values');
+    if (readout && state.pointPick?.kind === 'mark') readout.textContent = markValues(markerMetrics(state.project, state.pointPick.index));
     const box = $('marks-box');
     const shape = `${list.length} ${SmithI18n.lang}`;
     if (shape !== marksShape || !box.firstChild) {
@@ -29,7 +192,7 @@
           + `<button type="button" class="btn sm" data-del="${k}" aria-label="${esc(tr('Remove marker {0}', k + 1))}">×</button></div>`).join('')
         + '<div id="marks-table"></div>'
         + `<div class="actions"><button type="button" class="btn sm" id="mk-add"${list.length >= net.MAX_MARKS ? ' disabled' : ''}>${tr('Add a marker')}</button></div>`
-        + `<p class="info">${tr('Click a frequency plot, or Shift+click the curve on the chart, to place a marker. Drag it on a plot to change its frequency (Shift: snap to a dip), or on the chart to tune the selected element at that frequency.')}</p>`;
+        + `<p class="info">${tr('Right-click a curve to add a marker. Drag the marker along its curve or click it to edit its frequency and curve.')}</p>`;
     }
     list.forEach((f, k) => {
       const input = $(`mk-f-${k}`);
@@ -39,8 +202,8 @@
     });
     $('marks-table').innerHTML = list.length ? `<table class="bands-table"><thead><tr><th></th><th class="num">Z (Ω)</th><th class="num">RL</th><th class="num">VSWR</th></tr></thead><tbody>`
       + list.map((f, k) => {
-        const m = net.inputAt(state.project, f);
-        return `<tr data-mark="${k}" class="${isMarkActive(state.project, k) ? 'active' : ''}"><td><button type="button" class="btn sm" aria-pressed="${isMarkActive(state.project, k)}">${esc(markName(k))}</button></td><td class="num">${esc(eng.formatCx(m.z, 3))}</td><td class="num">${esc(fmtRl(m.rl))}</td><td class="num">${esc(fmtVswr(m.vswr))}</td></tr>`;
+        const m = markerMetrics(state.project, k);
+        return `<tr data-mark="${k}" class="${isMarkActive(state.project, k) ? 'active' : ''}"><td><button type="button" class="btn sm" aria-pressed="${isMarkActive(state.project, k)}">${esc(markName(k))}</button></td><td class="num">${esc(m ? eng.formatCx(m.z, 3) : '–')}</td><td class="num">${esc(m ? fmtRl(m.rl) : '–')}</td><td class="num">${esc(m ? fmtVswr(m.vswr) : '–')}</td></tr>`;
       }).join('') + '</tbody></table>' : '';
   };
   $('marks-box').addEventListener('input', (ev) => { if (ev.target.classList.contains('vf')) ev.target.dataset.dirty = '1'; });
@@ -50,20 +213,22 @@
     if (!m) return;
     t.dataset.dirty = '';
     const v = eng.parse(t.value, 'Hz');
-    if (!(v > 0 && Number.isFinite(v))) { t.setAttribute('aria-invalid', 'true'); return; }
+    const trace = traceForMark(state.project, Number(m[1]));
+    if (!(v > 0 && Number.isFinite(v)) || (trace && (v < trace.samples[0].f || v > trace.samples.at(-1).f))) { t.setAttribute('aria-invalid', 'true'); return; }
     change((p) => { setMark(p, Number(m[1]), v); });
   });
   $('marks-box').addEventListener('click', (ev) => {
     const row = ev.target.closest('tr[data-mark]');
-    if (row) { selectMark(Number(row.dataset.mark)); return; }
+    if (row) { openMarkerControls('mark', Number(row.dataset.mark), ev.clientX, ev.clientY); return; }
     const t = ev.target.closest('button');
     if (!t) return;
     if (t.id === 'mk-add') addMark(state.project.f0);
-    else if (t.dataset.del != null) change((p) => { const at = Number(t.dataset.del); p.fmarks.splice(at, 1); if (p.fmarkLabels) { p.fmarkLabels.splice(at, 1); if (!p.fmarkLabels.some(Boolean)) delete p.fmarkLabels; } });
+    else if (t.dataset.del != null) removeMark(Number(t.dataset.del));
     else if (t.dataset.dip != null) {
       const k = Number(t.dataset.dip);
       if (!model.sweep) { say(tr('Turn on the frequency sweep first.'), true); return; }
-      const f = net.nearestDip(model.sweep, state.project.fmarks[k]);
+      const t = traceForMark(state.project, k);
+      const f = net.nearestDip(t?.samples || model.sweep, state.project.fmarks[k]);
       if (Number.isFinite(f)) change((p) => { setMark(p, k, f); });
       else say(tr('No dip inside the sweep.'), true);
     }
@@ -109,14 +274,14 @@
     $('points-freq').textContent = tr('at {0}', eng.format(p.f0, 'Hz'));
     $('tbl-points').innerHTML = model.nodes.map((m, i) => {
       const sub = i === 0 ? describeLoad(p.load) : describe(p.elements[i - 1], p.f0);
-      return `<tr data-node="${i}" aria-selected="${state.selected === i}"><td>${nodeName(i)}<span class="sub">${esc(sub)}</span></td><td class="num">${esc(K.isFinite(m.z) ? fmtCx(m.z) : '∞')}</td><td class="num">${esc(sig(m.q, 3))}</td></tr>`;
+      return `<tr data-node="${i}" aria-selected="${state.selected === i}"><td>${esc(nodeName(i))}<span class="sub">${esc(sub)}</span></td><td class="num">${esc(K.isFinite(m.z) ? fmtCx(m.z) : '∞')}</td><td class="num">${esc(sig(m.q, 3))}</td></tr>`;
     }).join('');
     const lone = p.dps.length <= 1;
     $('tbl-dps').innerHTML = p.dps.map((z, k) => {
-      const name = `DP${k + 1}`;
+      const name = dpName(k);
       const sub = k === p.dp ? `<span class="sub">${esc(describeLoad(p.load))}</span>` : '';
-      return `<tr data-dp="${k}" aria-selected="${k === p.dp}"><td>${name}${sub}</td><td class="num">${esc(K.isFinite(z) ? fmtCx(z) : '∞')}</td>`
-        + `<td class="num"><button type="button" class="dp-del" data-del="${k}"${lone ? ' disabled' : ''} aria-label="${esc(tr('Remove {0}', name))}">×</button></td></tr>`;
+      return `<tr data-dp="${k}" aria-selected="${k === p.dp}"><td>${esc(name)}${z.locked ? ' 🔒' : ''}${sub}</td><td class="num">${esc(K.isFinite(z) ? fmtCx(z) : '∞')}</td>`
+        + `<td class="num"><button type="button" class="btn sm" data-dp-edit="${k}" aria-label="${esc(tr('Edit {0}', name))}">⋯</button> <button type="button" class="dp-del" data-del="${k}"${lone ? ' disabled' : ''} aria-label="${esc(tr('Remove {0}', name))}">×</button></td></tr>`;
     }).join('');
 
     const chips = (list, id, show = sig) => {

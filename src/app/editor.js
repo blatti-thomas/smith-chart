@@ -436,6 +436,7 @@
     if (first) { first.focus(); first.select(); }
   };
   const removeElement = (i) => {
+    if (!Number.isInteger(i) || i < 0 || i >= state.project.elements.length) return;
     change((p) => {
       p.elements.splice(i, 1);
       state.selected = Math.min(i, p.elements.length);
