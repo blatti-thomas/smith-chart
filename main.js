@@ -80,8 +80,15 @@ app.whenReady().then(() => {
   setupUpdates(currentWindow);
   const windowOf = (contents) => BrowserWindow.fromWebContents(contents);
   const isAppWindow = (win) => windows.has(win);
-  const { rootOf } = setupProjectFiles({ windowOf, isAppWindow });
-  setupMcp({ windows: () => windows, isAppWindow, windowOf, rootOf, sameDocument, indexFile: INDEX, userData: app.getPath('userData') });
+  const { rootOf, prepareOpen, allowParent } = setupProjectFiles({ windowOf, isAppWindow });
+  setupMcp({
+    windows: () => windows, isAppWindow, windowOf, rootOf, sameDocument, indexFile: INDEX, userData: app.getPath('userData'), prepareOpen, allowParent,
+    openWindow: () => {
+      if (windows.size >= MAX_WINDOWS) throw new Error(`At most ${MAX_WINDOWS} windows.`);
+      return createWindow().webContents.id;
+    },
+    closeWindow: (id) => { for (const w of windows) if (!w.isDestroyed() && w.webContents.id === id) w.close(); },
+  });
   // "New window" of the File menu: only the application page may ask for it.
   ipcMain.handle('window:new', (event) => {
     const win = BrowserWindow.fromWebContents(event.sender);

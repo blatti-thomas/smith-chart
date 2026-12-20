@@ -39,7 +39,26 @@ const HOST_TOOLS = [{
   description: 'List the open windows of Smith Chart: id, project name, project folder. One window holds one project; pass its id as "window" to any other tool.',
   inputSchema: { type: 'object', properties: {}, additionalProperties: false },
   write: false,
+}, {
+  name: 'new_window',
+  description: 'Opens a new Smith Chart window with an empty project and returns its id. Pass the id as "window" to the other tools. At most 12 windows.',
+  inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+  write: true,
+}, {
+  name: 'close_window',
+  description: 'Closes a window (its id comes from list_windows). The last window cannot be closed. A project with a folder is saved by the application when it closes.',
+  inputSchema: { type: 'object', properties: { window: { type: 'integer', description: 'Id of the window to close (required).' } }, required: ['window'], additionalProperties: false },
+  write: true,
+}, {
+  name: 'open_project',
+  description: 'Opens a project in a window from the folder shared with agents: path is a project folder or its .json file (absolute, or relative to the shared folder). The current project of the window is replaced (its pending save is written first). A project already open in another window is refused.',
+  inputSchema: { type: 'object', properties: { window: { type: 'integer' }, path: { type: 'string' } }, required: ['path'], additionalProperties: false },
+  write: true,
 }];
+/** Page-side tools the host calls itself: never offered to an agent, never callable by one. */
+const isInternal = (name) => name.startsWith('_');
+/** Tools that cannot run inside a batch: they need the host or leave the project file or the window. */
+const BATCH_REFUSED = new Set(['batch', 'undo', 'redo', 'save_project', 'open_project', 'new_window', 'close_window', 'list_windows', 'export_data']);
 
 /* --- Files: an agent reaches only the folder the user shared in the settings ----------------- */
 
@@ -114,7 +133,7 @@ const sameToken = (a, b) => {
  *  windows(): [{ id, title, project (folder or null), focused }]
  *  callWindow(id, message): promise of the answer of that window's page
  *  getSettings(): { enabled, allowWrite } */
-function createMcpHost({ token, windows, callWindow, getSettings, svgToPdf }) {
+function createMcpHost({ token, windows, callWindow, getSettings, svgToPdf, prepareOpen, allowParent, openWindow, closeWindow, readyTries = 60 }) {
   const pick = (wanted) => {
     const list = windows();
     if (wanted !== undefined && wanted !== null) {
@@ -144,17 +163,71 @@ function createMcpHost({ token, windows, callWindow, getSettings, svgToPdf }) {
         let tools = [];
         if (windows().length) {
           const answer = await callWindow(pick(req.window).id, { op: 'list' });
-          tools = (answer.tools || []).map(withWindowProp);
+          tools = (answer.tools || []).filter((t) => !isInternal(t.name)).map(withWindowProp);
         }
         return { id, ok: true, result: { tools: [...HOST_TOOLS, ...tools], allowWrite: Boolean(settings.allowWrite) } };
       }
       if (req.op === 'call') {
         if (typeof req.tool !== 'string') throw new Error('Missing tool name.');
         if (req.tool === 'list_windows') return { id, ok: true, result: windows().map(({ id: wid, title, project, focused }) => ({ id: wid, title, project, focused })) };
+        if (isInternal(req.tool)) throw new Error(`Unknown tool: ${req.tool}`);
         const args = req.args && typeof req.args === 'object' && !Array.isArray(req.args) ? { ...req.args } : {};
+        const needWrite = () => { if (!settings.allowWrite) throw new Error('Changes by agents are not allowed: the user turns this on in the settings of Smith Chart (MCP).'); };
+        if (req.tool === 'new_window') {
+          needWrite();
+          if (!openWindow) throw new Error('Not available here.');
+          const wid = await openWindow();
+          let last = null;
+          for (let i = 0; i < readyTries; i += 1) {        // the page answers once its script has run
+            try { await callWindow(wid, { op: 'list' }); last = null; break; } catch (err) { last = err; await new Promise((r) => setTimeout(r, 250)); }
+          }
+          if (last) throw new Error('The new window did not start.');
+          return { id, ok: true, result: { window: wid } };
+        }
+        if (req.tool === 'close_window') {
+          needWrite();
+          const list = windows();
+          if (!Number.isInteger(args.window) || !list.some((w) => w.id === args.window)) throw new Error(`No window ${args.window}: use list_windows.`);
+          if (list.length < 2) throw new Error('The last window cannot be closed.');
+          if (!closeWindow) throw new Error('Not available here.');
+          closeWindow(args.window);
+          return { id, ok: true, result: { closed: args.window } };
+        }
         const target = pick(args.window !== undefined ? args.window : req.window);
         delete args.window;
+        if (req.tool === 'open_project') {
+          needWrite();
+          if (!prepareOpen) throw new Error('Not available here.');
+          if (typeof args.path !== 'string' || !args.path) throw new Error('path: the project folder or its .json file.');
+          const read = prepareOpen(target.id, sharedPath(settings.allowedDir, args.path, false));
+          if (!read || !read.ok) throw new Error(read && read.error === 'none' ? 'No project there (a folder with its .json file, or a .json file).' : 'The project could not be read.');
+          const opened = await callWindow(target.id, { op: 'call', tool: '_open_project', internal: true, args: { dir: read.dir, name: read.name, text: read.text }, allowWrite: true });
+          return { id, ok: true, result: opened };
+        }
+        if (req.tool === 'save_project') {
+          delete args.parent;
+          delete args.name;
+          if (args.path !== undefined) {
+            needWrite();
+            if (!allowParent) throw new Error('Not available here.');
+            const full = sharedPath(settings.allowedDir, args.path, true);
+            allowParent(target.id, path.dirname(full));
+            delete args.path;
+            args.parent = path.dirname(full);
+            args.name = path.basename(full);
+          }
+        }
         if (READ_TOOLS.has(req.tool)) readInto(args, settings.allowedDir);
+        if (req.tool === 'batch' && Array.isArray(args.calls)) {
+          args.calls = args.calls.map((c) => {
+            if (!c || typeof c !== 'object' || typeof c.tool !== 'string') throw new Error('Each call of a batch is { tool, args }.');
+            if (isInternal(c.tool) || BATCH_REFUSED.has(c.tool)) throw new Error(`${c.tool} cannot be used inside a batch.`);
+            const inner = c.args && typeof c.args === 'object' && !Array.isArray(c.args) ? { ...c.args } : {};
+            delete inner.window;
+            if (READ_TOOLS.has(c.tool)) readInto(inner, settings.allowedDir);
+            return { tool: c.tool, args: inner };
+          });
+        }
         let outFile = null;
         if (req.tool === 'export_data' && args.path !== undefined) {
           outFile = sharedPath(settings.allowedDir, args.path, true);
@@ -226,7 +299,7 @@ const snippets = (bridge) => ({
   json: JSON.stringify({ mcpServers: { 'smith-chart': { command: 'node', args: [bridge] } } }, null, 2),
 });
 
-function setupMcp({ windows, isAppWindow, rootOf, windowOf, sameDocument, indexFile, userData }) {
+function setupMcp({ windows, isAppWindow, rootOf, windowOf, sameDocument, indexFile, userData, prepareOpen, allowParent, openWindow, closeWindow }) {
   const { BrowserWindow, app, ipcMain, dialog } = require('electron');
   const settingsFile = path.join(userData, 'mcp-settings.json');
   const readSettings = () => {
@@ -297,7 +370,7 @@ function setupMcp({ windows, isAppWindow, rootOf, windowOf, sameDocument, indexF
   const start = async () => {
     if (running) return;
     token = crypto.randomBytes(32).toString('hex');
-    const handle = createMcpHost({ token, windows: listWindows, callWindow, getSettings: () => settings, svgToPdf });
+    const handle = createMcpHost({ token, windows: listWindows, callWindow, getSettings: () => settings, svgToPdf, prepareOpen, allowParent, openWindow, closeWindow });
     running = await listen(handle);
     // the bridge inside the application archive cannot be run by an agent: keep a copy
     fs.mkdirSync(SHARED_DIR(), { recursive: true, mode: 0o700 });

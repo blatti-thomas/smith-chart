@@ -308,17 +308,18 @@ function setupProjectFiles({ windowOf, isAppWindow }) {
     }
     return null;
   };
-  const entryOf = (event) => {
-    const id = event.sender.id;
+  const entryFor = (contents) => {
+    const id = contents.id;
     let entry = stores.get(id);
     if (!entry) {
-      const win = windowOf(event.sender);
+      const win = windowOf(contents);
       entry = { win, store: createProjectStore({ recents, isOpenElsewhere: (dir) => Boolean(holderOf(dir, id)) }) };
       stores.set(id, entry);
       if (win) win.once('closed', () => stores.delete(id));
     }
     return entry;
   };
+  const entryOf = (event) => entryFor(event.sender);
 
   const owner = (event) => {
     const win = windowOf(event.sender);
@@ -409,7 +410,21 @@ function setupProjectFiles({ windowOf, isAppWindow }) {
   });
 
   // the folder open in a window, for the MCP window list
-  return { rootOf: (id) => (stores.has(id) ? stores.get(id).store.root : null) };
+  return {
+    rootOf: (id) => (stores.has(id) ? stores.get(id).store.root : null),
+    /** For the MCP host, which checked that `target` is inside the folder shared with agents: reads a project
+     *  for the window `id`; the page then opens it with project:activate, as for a file the user picked. */
+    prepareOpen(id, target) {
+      const contents = require('electron').webContents.fromId(id);
+      if (!contents || contents.isDestroyed()) return { ok: false, error: 'none' };
+      try { return entryFor(contents).store.read(target); } catch (err) { return fail(err); }
+    },
+    /** A folder inside the shared folder where an agent may create a project for the window `id`. */
+    allowParent(id, dir) {
+      const contents = require('electron').webContents.fromId(id);
+      if (contents && !contents.isDestroyed()) entryFor(contents).store.addParent(dir);
+    },
+  };
 }
 
 module.exports = {

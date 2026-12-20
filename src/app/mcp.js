@@ -26,6 +26,7 @@
     'Lines (TL, STUB) can be given by length_mm with er or eps_eff (effective relative permittivity) and fref instead of deg; they are',
     '  stored as deg at fref, and the tools return both (deg, lengthMm, velocityFactor, epsEff). L and C loss: esr (ohm) or q with qf (Hz, default f0).',
     'Overlays also carry style: { width: 0.4 to 4, dash: "solid"|"dashed"|"dotted", markers: boolean }.',
+    'Windows: list_windows, new_window, close_window; open_project and save_project (with path) work inside the folder shared with agents. batch runs several calls as one undo step, all or nothing.',
     'Tools that change the project answer { ok, ... } in a few lines; pass verbose: true to get the computed values too.',
     'Names: every item may carry an optional label (60 characters), shown on the chart, the plots, the tables and the exports:',
     '  elements and dps entries { ..., label } (an element label names the point after it, TP2 by default; dps[k].label names DPk+1),',
@@ -665,12 +666,77 @@
     },
     {
       name: 'save_project', write: true, covers: ['f-save'],
-      description: 'Saves the project in its folder (Name.json and the exports). The project must already have a folder: the application saves by itself a moment after every change.',
-      inputSchema: { type: 'object', properties: {}, additionalProperties: false },
-      run: async () => {
+      description: 'Saves the project in its folder (Name.json and the exports). The application saves by itself a moment after every change. With path (inside the folder shared with agents, absolute or relative to it; its parent folder must exist) the project gets a new folder of that name there, named after it, and is saved in it. Without path the project must already have a folder.',
+      inputSchema: { type: 'object', properties: { path: { type: 'string', description: 'Folder of the new project, inside the shared folder.' } }, additionalProperties: false },
+      run: async (args) => {
+        if (args.parent !== undefined) {                  // set by the host after it checked the path
+          await flushSave();
+          const res = await desktop.project.create(args.parent, args.name);
+          if (!res || !res.ok) throw new Error(fileError(res));
+          change((p) => { p.name = args.name; });
+          setProjectFile(args.name, res.dir);
+          await saveProject();
+          return { saved: true, folder: res.dir };
+        }
         if (!projectFile.name || !projectFile.dir) throw new Error('This project has no folder yet: the user creates it in the application (File, New project).');
         await saveProject();
         return { saved: true, folder: projectFile.dir };
+      },
+    },
+    {
+      name: '_open_project', write: true, covers: [],
+      description: 'Internal: opens a project read by the host (open_project).',
+      inputSchema: { type: 'object', properties: { dir: { type: 'string' }, name: { type: 'string' }, text: { type: 'string' } }, required: ['dir', 'name', 'text'], additionalProperties: false },
+      run: async (args) => {
+        const r = await openFromDisk(async () => ({ ok: true, dir: args.dir, name: args.name, text: args.text }));
+        if (r !== true) throw new Error(r === 'open' ? 'This project is already open in another window.' : `The project could not be opened (${r}).`);
+        return mcpDone(args, { opened: true, name: args.name, folder: args.dir });
+      },
+    },
+    {
+      name: 'batch', write: true, covers: [],
+      description: 'Runs several tool calls one after the other as ONE undo step, all or nothing: if a call fails, the project is put back as it was and the error names the call. calls: [{ tool, args }] (50 at most). Not allowed inside: batch, undo, redo, save_project, export_data and the window tools. Each call answers as it would alone (add verbose to the last one only if you want the values).',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          calls: { type: 'array', minItems: 1, maxItems: 50, items: { type: 'object', properties: { tool: { type: 'string' }, args: { type: 'object' } }, required: ['tool'], additionalProperties: false } },
+        },
+        required: ['calls'],
+        additionalProperties: false,
+      },
+      run: async (args) => {
+        const REFUSED = ['batch', 'undo', 'redo', 'save_project', 'open_project', '_open_project', 'export_data', 'new_window', 'close_window', 'list_windows'];
+        if (!Array.isArray(args.calls) || !args.calls.length || args.calls.length > 50) throw new Error('calls: 1 to 50 calls of { tool, args }.');
+        const todo = args.calls.map((c, k) => {
+          const tool = c && MCP_TOOLS.find((t) => t.name === c.tool);
+          if (!tool || REFUSED.includes(c.tool)) throw new Error(`Call ${k + 1}: ${c && c.tool} cannot be used in a batch.`);
+          return { tool, args: c.args && typeof c.args === 'object' ? c.args : {} };
+        });
+        const before = io.stringify(state.project);
+        const undoCopy = history.undo.slice();
+        const redoCopy = history.redo.slice();
+        const selected = state.selected;
+        const results = [];
+        let k = 0;
+        try {
+          for (; k < todo.length; k += 1) results.push(await todo[k].tool.run(todo[k].args));
+        } catch (err) {
+          state.project = io.parse(before);
+          history.undo.length = 0; history.undo.push(...undoCopy);
+          history.redo.length = 0; history.redo.push(...redoCopy);
+          history.key = null;
+          state.selected = selected;
+          state.optResult = null;
+          state.tolerance = null;
+          refresh();
+          onEdit();
+          throw new Error(`Call ${k + 1} (${todo[k].tool.name}) failed, nothing was changed: ${err.message}`);
+        }
+        // the calls made one undo step each: they become a single one
+        history.undo.length = 0; history.undo.push(...undoCopy);
+        if (io.stringify(state.project) !== before) { history.undo.push(before); if (history.undo.length > 200) history.undo.shift(); }
+        history.key = null;
+        return { ok: true, count: results.length, results };
       },
     },
   ];
@@ -679,10 +745,10 @@
     const byName = new Map(MCP_TOOLS.map((t) => [t.name, t]));
     desktop.mcp.onRequest(async (message) => {
       if (message.op === 'list') {
-        return { tools: MCP_TOOLS.map(({ name, description, inputSchema, write }) => ({ name, description: write ? `${description} (changes the project)` : description, inputSchema, write })) };
+        return { tools: MCP_TOOLS.filter((t) => !t.name.startsWith('_')).map(({ name, description, inputSchema, write }) => ({ name, description: write ? `${description} (changes the project)` : description, inputSchema, write })) };
       }
       const tool = byName.get(message.tool);
-      if (!tool) throw new Error(`Unknown tool: ${message.tool}`);
+      if (!tool || (message.tool.startsWith('_') && message.internal !== true)) throw new Error(`Unknown tool: ${message.tool}`);
       if (tool.write && !message.allowWrite) throw new Error('Changes by agents are not allowed: the user turns this on in the settings of Smith Chart (MCP).');
       return tool.run(message.args || {});
     });

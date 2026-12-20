@@ -7,7 +7,7 @@ réseau, lance l'optimiseur et récupère les exports.
 ## L'activer
 
 1. **Réglages → Serveur MCP** : cocher *Activer le serveur MCP*. Il est désactivé par défaut.
-2. Cocher *Autoriser les agents à modifier les projets* si l'agent peut changer un projet. Sans cela, il ne peut que lire.
+2. Cocher *Autoriser les agents à modifier les projets* si l'agent peut changer un projet. Sans cela, il ne peut que lire : tout outil marqué *oui* ci-dessous est refusé, `batch` compris. Le réglage vaut pour toutes les fenêtres, il est désactivé par défaut et vous pouvez le retirer à tout moment.
 3. Copier la configuration de votre agent avec les boutons sous les options, puis la coller dans l'agent :
 
 | Agent | Marche à suivre |
@@ -32,7 +32,9 @@ Une fenêtre contient un projet : l'agent liste les fenêtres (`list_windows`) e
 | `tolerance` | non | Dispersion de la réponse selon les tolérances des composants (coins ou Monte-Carlo à graine, `rel` ou `abs`), tracée sur l'abaque et les courbes |
 | `optimize_discrete` | oui | Meilleures valeurs parmi E12 / E24 / E96 ou une liste à vous, pour les éléments choisis |
 | `set_project`, `update_project`, `add_element`, `update_element`, `remove_element` | oui | Modifier le projet |
-| `optimize`, `import_measurement`, `undo`, `redo`, `save_project` | oui | Optimiseur, charge mesurée, historique, sauvegarde |
+| `optimize`, `import_measurement`, `undo`, `redo`, `save_project` | oui | Optimiseur, charge mesurée, historique, sauvegarde (avec `path` : un nouveau dossier de projet dans le dossier partagé) |
+| `new_window`, `close_window`, `open_project` | oui | Ouvrir ou fermer une fenêtre, ouvrir un projet du dossier partagé (un projet déjà ouvert dans une autre fenêtre est refusé) |
+| `batch` | oui | Plusieurs appels en une seule étape d'annulation, tout ou rien |
 | `add_overlay` | oui | Trace de comparaison sur l'abaque et les graphes ; ses écarts sont dans `get_results` |
 | `move_element`, `reorder_elements`, `duplicate_element` | oui | Déplacer, réordonner ou copier des éléments |
 | `update_overlay`, `remove_overlay` | oui | Nom, couleur, style (épaisseur, trait, marqueurs), référence, suppression d'une trace de comparaison (jusqu'à 16) |

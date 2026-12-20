@@ -7,7 +7,7 @@ red, ejecuta el optimizador y obtiene las exportaciones.
 ## Activarlo
 
 1. **Ajustes → Servidor MCP**: marcar *Activar el servidor MCP*. Está desactivado por defecto.
-2. Marcar *Permitir que los agentes modifiquen los proyectos* si el agente puede cambiar un proyecto. Sin ello, solo puede leer.
+2. Marcar *Permitir que los agentes modifiquen los proyectos* si el agente puede cambiar un proyecto. Sin ello, solo puede leer: toda herramienta marcada *sí* abajo se rechaza, incluido `batch`. El ajuste vale para todas las ventanas, está desactivado por defecto y puede quitarse en cualquier momento.
 3. Copiar la configuración para su agente con los botones bajo las opciones y pegarla en el agente:
 
 | Agente | Qué hacer |
@@ -32,7 +32,9 @@ Una ventana contiene un proyecto: el agente lista las ventanas (`list_windows`) 
 | `tolerance` | no | Dispersión de la respuesta con las tolerancias de los componentes (esquinas o Monte-Carlo con semilla, `rel` o `abs`), dibujada en la carta y en las curvas |
 | `optimize_discrete` | sí | Mejores valores entre E12 / E24 / E96 o una lista propia, para los elementos elegidos |
 | `set_project`, `update_project`, `add_element`, `update_element`, `remove_element` | sí | Editar el proyecto |
-| `optimize`, `import_measurement`, `undo`, `redo`, `save_project` | sí | Optimizador, carga medida, historial, guardado |
+| `optimize`, `import_measurement`, `undo`, `redo`, `save_project` | sí | Optimizador, carga medida, historial, guardado (con `path`: una nueva carpeta de proyecto en la carpeta compartida) |
+| `new_window`, `close_window`, `open_project` | sí | Abrir o cerrar una ventana, abrir un proyecto de la carpeta compartida (un proyecto ya abierto en otra ventana se rechaza) |
+| `batch` | sí | Varias llamadas en un solo paso de deshacer, todo o nada |
 | `add_overlay` | sí | Traza de comparación sobre la carta y los gráficos; sus diferencias están en `get_results` |
 | `move_element`, `reorder_elements`, `duplicate_element` | sí | Mover, reordenar o copiar elementos |
 | `update_overlay`, `remove_overlay` | sí | Nombre, color, estilo (grosor, trazo, marcadores), referencia, eliminación de una traza de comparación (hasta 16) |

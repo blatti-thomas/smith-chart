@@ -7,7 +7,7 @@ rete, avvia l'ottimizzatore e recupera le esportazioni.
 ## Attivarlo
 
 1. **Impostazioni → Server MCP**: spuntare *Attiva il server MCP*. È disattivato per impostazione predefinita.
-2. Spuntare *Consenti agli agenti di modificare i progetti* se l'agente può cambiare un progetto. Senza, può solo leggere.
+2. Spuntare *Consenti agli agenti di modificare i progetti* se l'agente può cambiare un progetto. Senza, può solo leggere: ogni strumento segnato *sì* qui sotto è rifiutato, `batch` compreso. L'impostazione vale per tutte le finestre, è disattivata di default e si può togliere in qualsiasi momento.
 3. Copiare la configurazione per il proprio agente con i pulsanti sotto le opzioni e incollarla nell'agente:
 
 | Agente | Cosa fare |
@@ -32,7 +32,9 @@ Una finestra contiene un progetto: l'agente elenca le finestre (`list_windows`) 
 | `tolerance` | no | Dispersione della risposta con le tolleranze dei componenti (angoli o Monte-Carlo con seed, `rel` o `abs`), disegnata sulla carta e sui grafici |
 | `optimize_discrete` | sì | Migliori valori da E12 / E24 / E96 o da un elenco proprio, per gli elementi scelti |
 | `set_project`, `update_project`, `add_element`, `update_element`, `remove_element` | sì | Modificare il progetto |
-| `optimize`, `import_measurement`, `undo`, `redo`, `save_project` | sì | Ottimizzatore, carico misurato, cronologia, salvataggio |
+| `optimize`, `import_measurement`, `undo`, `redo`, `save_project` | sì | Ottimizzatore, carico misurato, cronologia, salvataggio (con `path`: una nuova cartella di progetto nella cartella condivisa) |
+| `new_window`, `close_window`, `open_project` | sì | Aprire o chiudere una finestra, aprire un progetto della cartella condivisa (un progetto già aperto in un'altra finestra è rifiutato) |
+| `batch` | sì | Più chiamate in un solo passo di annullamento, tutto o niente |
 | `add_overlay` | sì | Traccia di confronto sulla carta e sui grafici; i suoi scarti sono in `get_results` |
 | `move_element`, `reorder_elements`, `duplicate_element` | sì | Spostare, riordinare o copiare elementi |
 | `update_overlay`, `remove_overlay` | sì | Nome, colore, stile (spessore, tratto, marcatori), riferimento, rimozione di una traccia di confronto (fino a 16) |

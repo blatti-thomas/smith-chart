@@ -106,9 +106,9 @@ await test('host: the list adds list_windows and a window argument to every tool
   const { handle } = makeHost({ enabled: true, allowWrite: false }, [W1, W2]);
   const res = await handle({ id: 7, token: TOKEN, op: 'list' });
   ok(res.ok && res.id === 7, 'ok');
-  same(res.result.tools.map((t) => t.name), ['list_windows', 'get_project', 'add_element']);
-  ok(res.result.tools[1].inputSchema.properties.window.type === 'integer', 'window argument');
-  ok(res.result.tools[2].inputSchema.properties.kind, 'own arguments kept');
+  same(res.result.tools.map((t) => t.name), ['list_windows', 'new_window', 'close_window', 'open_project', 'get_project', 'add_element']);
+  ok(res.result.tools[4].inputSchema.properties.window.type === 'integer', 'window argument');
+  ok(res.result.tools[5].inputSchema.properties.kind, 'own arguments kept');
 });
 
 await test('host: window choice (named, focused, only one) and list_windows', async () => {
@@ -207,7 +207,7 @@ await test('bridge: initialize, tools/list and tools/call go through the applica
     b.notify('notifications/initialized');
     same((await b.rpc('ping')).result, {}, 'ping');
     const list = await b.rpc('tools/list');
-    same(list.result.tools.map((t) => t.name), ['list_windows', 'get_project', 'add_element']);
+    same(list.result.tools.map((t) => t.name), ['list_windows', 'new_window', 'close_window', 'open_project', 'get_project', 'add_element']);
     ok(!('write' in list.result.tools[1]), 'only the MCP fields are sent to the client');
     const call = await b.rpc('tools/call', { name: 'get_project', arguments: { window: 1 } });
     same(JSON.parse(call.result.content[0].text).echo, 'get_project', 'result as JSON text');
@@ -302,6 +302,70 @@ await test('host: export_data with a path writes the file in the shared folder (
   }
   ok(!fsx.existsSync(join(outside, 'x.png')), 'nothing written outside');
 });
+
+/* --- windows, open_project, save_project path, batch ------------------------------------------- */
+
+const winHost = (settings, extra = {}) => {
+  const calls = []; const hostCalls = [];
+  const handle = createMcpHost({
+    token: TOKEN, windows: () => [W1, W2], getSettings: () => settings,
+    callWindow: async (id, message) => { calls.push({ id, ...message }); return message.op === 'list' ? { tools: [{ name: 'batch', write: true }, { name: 'save_project', write: true }, { name: '_open_project', write: true }, { name: 'get_project', write: false }] } : { ok: true }; },
+    prepareOpen: (id, file) => { hostCalls.push(['prepareOpen', id, file]); return { ok: true, dir: join(share, 'P'), name: 'P', text: '{}' }; },
+    allowParent: (id, dir) => hostCalls.push(['allowParent', id, dir]),
+    openWindow: () => { hostCalls.push(['openWindow']); return 9; },
+    closeWindow: (id) => hostCalls.push(['closeWindow', id]),
+    readyTries: 2, ...extra,
+  });
+  const run = (tool, args) => handle({ id: 1, token: TOKEN, op: 'call', tool, args });
+  return { run, calls, hostCalls };
+};
+fsx.mkdirSync(join(share, 'P'), { recursive: true });
+
+await test('host: new_window, close_window and open_project need the write permission and the shared folder', async () => {
+  const off = winHost({ enabled: true, allowWrite: false, allowedDir: share });
+  for (const [t, a] of [['new_window', {}], ['close_window', { window: W2.id }], ['open_project', { path: 'P' }], ['batch', { calls: [{ tool: 'get_project' }] }]]) {
+    const r = await off.run(t, a);
+    ok(!r.ok && /not allowed/.test(r.error), `${t} refused without the permission: ${r.error}`);
+  }
+  const on = winHost({ enabled: true, allowWrite: true, allowedDir: share });
+  same((await on.run('new_window', {})).result, { window: 9 });
+  ok((await on.run('close_window', { window: W2.id })).ok && on.hostCalls.some((c) => c[0] === 'closeWindow' && c[1] === W2.id), 'closed');
+  ok(/No window/.test((await on.run('close_window', { window: 77 })).error), 'unknown window');
+  const opened = await on.run('open_project', { path: 'P', window: W2.id });
+  ok(opened.ok, opened.error);
+  const call = on.calls.find((c) => c.tool === '_open_project');
+  ok(call && call.internal === true && call.args.name === 'P' && call.id === W2.id, 'the page is told to open what the host read');
+  ok(!(await on.run('open_project', { path: join(outside, 'secret.s1p') })).ok, 'outside the shared folder');
+  ok(/Unknown tool/.test((await on.run('_open_project', { dir: 'x', name: 'x', text: '{}' })).error), 'internal tool refused for agents');
+});
+
+await test('host: the last window cannot be closed', async () => {
+  const one = winHost({ enabled: true, allowWrite: true, allowedDir: share }, { windows: () => [W1] });
+  ok(/last window/.test((await one.run('close_window', { window: W1.id })).error));
+});
+
+await test('host: save_project path becomes parent and name; an agent cannot give them itself', async () => {
+  const h = winHost({ enabled: true, allowWrite: true, allowedDir: share });
+  ok((await h.run('save_project', { path: 'New' })).ok);
+  const c = h.calls.filter((x) => x.op === 'call').pop();
+  same(c.args.name, 'New'); same(c.args.parent, fsx.realpathSync(share)); ok(!('path' in c.args), 'path removed');
+  ok(h.hostCalls.some((x) => x[0] === 'allowParent'), 'parent allowed for the window');
+  await h.run('save_project', { parent: outside, name: 'x' });
+  const d = h.calls.filter((x) => x.op === 'call').pop();
+  ok(!('parent' in d.args) && !('name' in d.args), 'parent and name dropped');
+  ok(!(await h.run('save_project', { path: join(outside, 'x') })).ok, 'outside the shared folder');
+});
+
+await test('host: batch calls read files from the shared folder and refuse what cannot be batched', async () => {
+  const h = winHost({ enabled: true, allowWrite: true, allowedDir: share });
+  const r = await h.run('batch', { calls: [{ tool: 'add_overlay', args: { path: 'ant.s1p', window: 5 } }, { tool: 'get_project' }] });
+  ok(r.ok, r.error);
+  const c = h.calls.filter((x) => x.op === 'call').pop().args.calls;
+  ok(c[0].args.text.startsWith('# GHZ') && !('path' in c[0].args) && !('window' in c[0].args), 'file read by the host');
+  for (const t of ['batch', 'export_data', 'save_project', 'undo', '_open_project']) ok(!(await h.run('batch', { calls: [{ tool: t }] })).ok, `${t} refused in a batch`);
+  ok(!(await h.run('batch', { calls: [{ tool: 'add_overlay', args: { path: join(outside, 'secret.s1p') } }] })).ok, 'outside path refused in a batch');
+});
+
 
 fsx.rmSync(share, { recursive: true, force: true }); fsx.rmSync(outside, { recursive: true, force: true });
 await server.close();

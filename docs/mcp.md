@@ -7,7 +7,7 @@ network, runs the optimizer and fetches the exports.
 ## Turn it on
 
 1. **Settings → MCP server**: tick *Turn on the MCP server*. It is off by default.
-2. Tick *Allow agents to modify projects* if the agent may change a project. Without it, the agent can only read.
+2. Tick *Allow agents to modify projects* if the agent may change a project. Without it, the agent can only read: every tool marked *yes* below is refused, and so is a `batch`. The setting is global (all windows), off by default, and you can turn it off at any moment.
 3. Copy the configuration for your agent with the buttons below the options, and paste it into the agent:
 
 | Agent | What to do |
@@ -32,7 +32,9 @@ One window holds one project: the agent lists the windows (`list_windows`) and n
 | `tolerance` | no | Spread of the response under component tolerances (corners or seeded Monte-Carlo, `rel` or `abs`), drawn on the chart and the plots |
 | `optimize_discrete` | yes | Best values from E12 / E24 / E96 or from a list of your own, for chosen elements |
 | `set_project`, `update_project`, `add_element`, `update_element`, `remove_element` | yes | Edit the project |
-| `optimize`, `import_measurement`, `undo`, `redo`, `save_project` | yes | Optimizer, measured load, history, save |
+| `optimize`, `import_measurement`, `undo`, `redo`, `save_project` | yes | Optimizer, measured load, history, save (with `path`: a new project folder in the shared folder) |
+| `new_window`, `close_window`, `open_project` | yes | Open or close a window, open a project of the shared folder (a project open in another window is refused) |
+| `batch` | yes | Several calls as one undo step, all or nothing |
 | `add_overlay` | yes | Comparison trace over the chart and the plots; its gaps are in `get_results` |
 | `move_element`, `reorder_elements`, `duplicate_element` | yes | Move, reorder or copy elements |
 | `update_overlay`, `remove_overlay` | yes | Name, colour, style (width, dash, markers), reference, removal of a comparison trace (up to 16) |

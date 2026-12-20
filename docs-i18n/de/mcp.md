@@ -7,7 +7,7 @@ Netzwerk, startet den Optimierer und holt die Exporte.
 ## Einschalten
 
 1. **Einstellungen → MCP-Server**: *MCP-Server aktivieren* ankreuzen. Standardmässig ist er aus.
-2. *Agenten dürfen Projekte ändern* ankreuzen, wenn der Agent ein Projekt ändern darf. Ohne dies kann er nur lesen.
+2. *Agenten dürfen Projekte ändern* ankreuzen, wenn der Agent ein Projekt ändern darf. Ohne dies kann er nur lesen: jedes unten mit *ja* markierte Werkzeug wird abgelehnt, auch `batch`. Die Einstellung gilt für alle Fenster, ist standardmässig aus und kann jederzeit entfernt werden.
 3. Die Konfiguration für Ihren Agenten mit den Schaltflächen unter den Optionen kopieren und im Agenten einfügen:
 
 | Agent | Vorgehen |
@@ -32,7 +32,9 @@ Ein Fenster enthält ein Projekt: Der Agent listet die Fenster (`list_windows`) 
 | `tolerance` | nein | Streuung der Antwort bei Bauteiltoleranzen (Ecken oder Monte-Carlo mit Seed, `rel` oder `abs`), im Diagramm und in den Kurven gezeichnet |
 | `optimize_discrete` | ja | Beste Werte aus E12 / E24 / E96 oder aus einer eigenen Liste für gewählte Elemente |
 | `set_project`, `update_project`, `add_element`, `update_element`, `remove_element` | ja | Das Projekt bearbeiten |
-| `optimize`, `import_measurement`, `undo`, `redo`, `save_project` | ja | Optimierer, gemessene Last, Verlauf, Speichern |
+| `optimize`, `import_measurement`, `undo`, `redo`, `save_project` | ja | Optimierer, gemessene Last, Verlauf, Speichern (mit `path`: neuer Projektordner im geteilten Ordner) |
+| `new_window`, `close_window`, `open_project` | ja | Fenster öffnen oder schließen, ein Projekt des geteilten Ordners öffnen (ein in einem anderen Fenster offenes Projekt wird abgelehnt) |
+| `batch` | ja | Mehrere Aufrufe als ein Rückgängig-Schritt, ganz oder gar nicht |
 | `add_overlay` | ja | Vergleichskurve über Diagramm und Plots; ihre Abweichungen stehen in `get_results` |
 | `move_element`, `reorder_elements`, `duplicate_element` | ja | Elemente verschieben, neu ordnen oder kopieren |
 | `update_overlay`, `remove_overlay` | ja | Name, Farbe, Stil (Breite, Strich, Marker), Referenz, Entfernen einer Vergleichskurve (bis zu 16) |
