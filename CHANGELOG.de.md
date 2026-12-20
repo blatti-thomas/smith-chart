@@ -2,6 +2,13 @@
 
 Änderungen jeder Version, die neueste zuerst.
 
+## 0.10.0 - 2026-12-21
+
+- Projekt-Tabs, andockbare und größenverstellbare Bereiche und ein automatisches Kompaktlayout
+- Zoom und Großansicht für Sweep-Diagramme, komplexe Ebene und Winkelmessung
+- Kurvengebundene Marker mit Frequenzeinstellung, Punktsichtbarkeit und Verschiebesperren
+- Ersetzen automatischer π/T-Netzwerke und Löschen von Bauteilen mit Entf
+
 ## 0.9.0 - 2026-12-20
 
 - Optionale Beschriftungen für Punkte, Elemente, Marker, Kreise, Bänder und Vergleichskurven, bis zu 16 Kurven

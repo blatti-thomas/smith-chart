@@ -2,6 +2,13 @@
 
 Changes of each version, newest first.
 
+## 0.10.0 - 2026-12-21
+
+- Project tabs, resizable dockable panels and an automatic compact layout
+- Sweep plot zoom, enlarged plots, a complex plane and angle measurements
+- Curve-snapped markers with frequency controls, point visibility and movement locks
+- Replacement of automatic π/T networks and component removal with Delete
+
 ## 0.9.0 - 2026-12-20
 
 - Optional labels on points, elements, markers, circles, bands and comparison traces, up to 16 traces

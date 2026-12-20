@@ -2,6 +2,13 @@
 
 Modifiche di ogni versione, dalla più recente alla più vecchia.
 
+## 0.10.0 - 2026-12-21
+
+- Schede di progetto, pannelli agganciabili e ridimensionabili e layout compatto automatico
+- Zoom e ingrandimento dei grafici di sweep, piano complesso e misure angolari
+- Marcatori agganciati alle curve con frequenza regolabile, visibilità e blocco dei punti
+- Sostituzione delle reti automatiche a π/T e rimozione dei componenti con Canc
+
 ## 0.9.0 - 2026-12-20
 
 - Etichette facoltative su punti, elementi, marcatori, cerchi, bande e tracce di confronto, fino a 16 tracce

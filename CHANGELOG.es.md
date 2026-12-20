@@ -2,6 +2,13 @@
 
 Cambios de cada versión, de la más reciente a la más antigua.
 
+## 0.10.0 - 2026-12-21
+
+- Pestañas de proyecto, paneles acoplables y redimensionables y diseño compacto automático
+- Zoom y ampliación de gráficos de barrido, plano complejo y medición de ángulos
+- Marcadores anclados a las curvas con ajuste de frecuencia, visibilidad y bloqueo de puntos
+- Sustitución de redes automáticas en π/T y eliminación de componentes con Supr
+
 ## 0.9.0 - 2026-12-20
 
 - Etiquetas opcionales en puntos, elementos, marcadores, círculos, bandas y trazas de comparación, hasta 16 trazas

@@ -2,6 +2,13 @@
 
 Changements de chaque version, de la plus récente à la plus ancienne.
 
+## 0.10.0 - 2026-12-21
+
+- Onglets de projet, panneaux ancrables et redimensionnables et affichage compact automatique
+- Zoom et agrandissement des graphes de balayage, plan complexe et mesure des angles
+- Marqueurs aimantés aux courbes avec réglage de la fréquence, visibilité et verrouillage des points
+- Remplacement des réseaux automatiques en π/T et suppression des composants avec Suppr
+
 ## 0.9.0 - 2026-12-20
 
 - Libellés facultatifs sur les points, éléments, marqueurs, cercles, bandes et traces de comparaison, jusqu'à 16 traces
