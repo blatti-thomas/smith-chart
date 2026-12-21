@@ -70,6 +70,11 @@
     [tr('LTspice netlist (.cir)'), () => FILE_ACTIONS['f-cir'](), { icon: 'netlist' }],
     [tr('Smith-format netlist (.ckt)'), () => FILE_ACTIONS['f-ckt'](), { icon: 'netlist' }],
   ];
+  const panelMenuShown = (id) => {
+    if (!panelShown(id) || !compact()) return panelShown(id);
+    const group = id === 'plots' ? 'plots' : id === 'schematic' || id === 'palette' ? 'network' : 'inspector';
+    return compactPanel === group && (!id.startsWith('card-') || $(id).dataset.tab === tab);
+  };
   const buildMenus = () => [
     [tr('File'), [
       [tr('New project'), press('btn-new'), { icon: 'new' }],
@@ -101,19 +106,19 @@
       [tr('Extended chart'), press('pf-extended'), { on: () => prefs.extended }],
       [tr('Vertical schematic'), press('pf-vertical'), { on: () => prefs.schemVertical }],
       [tr('Flip schematic'), press('btn-flip'), { on: () => Boolean(state.flip) }],
-      [tr('Course mode'), press('btn-course'), { on: () => Boolean(state.course) }],
+      [tr('Course mode'), toggleCourse, { on: () => Boolean(state.course) }],
       null,
       [tr('Fit view'), () => { fitView(); drawAll(); }, { key: '0' }],
-      [tr('Dark theme'), press('btn-theme'), { on: isDark }],
+      [tr('Dark theme'), toggleTheme, { on: isDark }],
     ]],
     [tr('Panels'), [
       ...[['schematic', tr('Schematic')], ['palette', tr('Element palette')], ['plots', tr('Frequency plots')], ['inspector', tr('Right-hand column')]]
-        .map(([id, label]) => [label, () => setPanel(id, !panelShown(id)), { on: () => panelShown(id) }]),
+        .map(([id, label]) => [label, () => setPanel(id, !panelMenuShown(id)), { on: () => panelMenuShown(id) }]),
       null,
       ...[['card-cursor', tr('Cursor')], ['card-points', tr('Points')], ['card-match', tr('Automatic matching')],
         ['card-eseries', tr('Preferred values')], ['card-sweep', tr('Frequency sweep')], ['card-bands', tr('Multi-band')], ['card-marks', tr('Markers')], ['card-circles', tr('Circles')],
         ['card-amp', tr('Amplifier (S-parameters)')], ['card-files', tr('Files and exports')], ['card-compare', tr('Comparison')]]
-        .map(([id, label]) => [label, () => setPanel(id, !panelShown(id)), { on: () => panelShown(id) }]),
+        .map(([id, label]) => [label, () => setPanel(id, !panelMenuShown(id)), { on: () => panelMenuShown(id) }]),
       null,
       [tr('Show all panels'), showAllPanels, { off: () => !prefs.hidden.length }],
     ]],

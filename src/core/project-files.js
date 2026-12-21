@@ -57,7 +57,7 @@
     if (l && l.kind === 'rlc') return { kind: 'rlc', topology: l.topology === 'parallel' ? 'parallel' : 'series', r: part(l.r), l: part(l.l), c: part(l.c) };
     if (l && l.kind === 'table') {
       const points = cleanPoints(l.points);
-      if (points.length) return { kind: 'table', points };
+      if (points.length) return { kind: 'table', points, ...(labelOf(l.name) ? { name: labelOf(l.name) } : {}), ...(l.hidden === true ? { hidden: true } : {}) };
     }
     return { kind: 'z', z: cxOf(l && l.z, { re: z0, im: 0 }) };
   };

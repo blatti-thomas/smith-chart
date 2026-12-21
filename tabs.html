@@ -1,20 +1,25 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="auto">
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
 <title>Smith Chart</title>
 <style>
-  :root { color-scheme: light dark; font: 13px system-ui, sans-serif; }
-  body { margin: 0; display: flex; align-items: center; gap: 4px; box-sizing: border-box; height: 38px; padding: 3px 7px; border-bottom: 1px solid GrayText; }
+  :root { color-scheme: light; font: 13px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; --panel: #fff; --ink: #0b0b0b; --muted: #52514e; --hair: #e1e0d9; --wash: #f3f3f0; --sep: #c9c8bf; }
+  @media (prefers-color-scheme: dark) {
+    :root[data-theme="auto"] { color-scheme: dark; --panel: #201f1e; --ink: #f0efec; --muted: #c3c2b7; --hair: #2c2c2a; --wash: #1a1a19; --sep: #45443f; }
+  }
+  :root[data-theme="dark"] { color-scheme: dark; --panel: #201f1e; --ink: #f0efec; --muted: #c3c2b7; --hair: #2c2c2a; --wash: #1a1a19; --sep: #45443f; }
+  body { margin: 0; display: flex; align-items: center; gap: 4px; box-sizing: border-box; height: 38px; padding: 3px 7px; border-bottom: 1px solid var(--hair); background: var(--panel); color: var(--muted); }
   nav { display: flex; gap: 3px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
   button { border: 0; padding: 4px 7px; height: 28px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
-  button:hover { background: color-mix(in srgb, CanvasText 12%, transparent); }
-  button:focus-visible { outline: 2px solid Highlight; outline-offset: -2px; }
+  button:hover { background: var(--wash); }
+  button:focus-visible { outline: 2px solid var(--muted); outline-offset: -2px; }
   button:disabled { opacity: .45; cursor: default; }
-  .tab { display: flex; min-width: 0; flex: 0 0 auto; border-radius: 5px; background: color-mix(in srgb, CanvasText 6%, transparent); }
-  .tab.active { background: color-mix(in srgb, Highlight 19%, Canvas); box-shadow: inset 0 -2px Highlight; }
+  .tab { display: flex; min-width: 0; flex: 0 0 auto; border: 1px solid transparent; border-radius: 6px; }
+  .tab.active { color: var(--ink); background: var(--wash); border-color: var(--hair); font-weight: 600; box-shadow: inset 0 -1px var(--sep); }
   .tab button:first-child { max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .dirty::after { content: ""; display: inline-block; margin-left: 7px; width: 5px; height: 5px; border-radius: 50%; background: currentColor; vertical-align: middle; }
   .close, #add { font-size: 17px; }
 </style>
 </head>

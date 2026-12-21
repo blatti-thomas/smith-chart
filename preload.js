@@ -27,6 +27,8 @@ contextBridge.exposeInMainWorld('smithDesktop', {
   },
   newTab: () => ipcRenderer.invoke('window:new'),
   setTabLanguage: (lang) => ipcRenderer.send('tabs:language', lang),
+  setTabTheme: (theme) => ipcRenderer.send('tabs:theme', theme),
+  setTabProject: (name, dirty) => ipcRenderer.send('tabs:project', name, dirty),
   onCompactLayout: (callback) => ipcRenderer.on('tabs:compact', (_event, compact) => callback(compact)),
   // Project folder (project-files.js): every call answers { ok, ... } or { ok: false, error }.
   project: {

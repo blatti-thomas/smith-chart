@@ -27,7 +27,7 @@
     edit(0, at);
   };
   const nearestSweep = (x, y) => {
-    if (!model.sweep) return -1;
+    if (!model.sweep || measuredLoadHidden()) return -1;
     let best = -1;
     let dBest = 9;
     model.sweep.forEach((m, i) => {

@@ -83,8 +83,6 @@
 
   $('btn-new').addEventListener('click', () => openProjectDialog('new'));
 
-  $('btn-undo').addEventListener('click', undo);
-  $('btn-redo').addEventListener('click', redo);
   document.addEventListener('keydown', (ev) => {
     const t = ev.target;
     const typing = t instanceof HTMLElement && (t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || (t.tagName === 'INPUT' && t.type !== 'range' && t.type !== 'checkbox'));
@@ -103,10 +101,11 @@
 
   const root = document.documentElement;
   try { const saved = localStorage.getItem('smith.theme'); if (saved === 'light' || saved === 'dark') root.dataset.theme = saved; } catch (err) { /* storage unavailable */ }
-  $('btn-theme').addEventListener('click', () => {
+  const toggleTheme = () => {
     const dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
     root.dataset.theme = dark ? 'light' : 'dark';
     try { localStorage.setItem('smith.theme', root.dataset.theme); } catch (err) { /* storage unavailable */ }
+    window.smithDesktop?.setTabTheme(root.dataset.theme);
     showPrefs();
-  });
+  };
 

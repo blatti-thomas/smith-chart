@@ -113,6 +113,9 @@
     return `<text class="pt-label ${cls}" x="${(p.x + pick[0]).toFixed(1)}" y="${(p.y + pick[1]).toFixed(1)}" text-anchor="${pick[2]}">${esc(text)}</text>`;
   };
 
+  const LOCK_PATH = '<path d="M5 7V5a3 3 0 0 1 6 0v2M8 10v2"/><rect x="3.5" y="7" width="9" height="7" rx="1.5"/>';
+  const ICON_LOCK = `<svg viewBox="0 0 16 16" class="lock-icon" aria-hidden="true">${LOCK_PATH}</svg>`;
+  const chartLock = (q) => `<g class="lock-icon" transform="translate(${q.x + 8} ${q.y + 3}) scale(.75)">${LOCK_PATH}</g>`;
   const markDiamond = (q, active, radius = 8) =>
     `<path class="fmark${active ? ' active' : ''}" d="M${q.x.toFixed(1)} ${(q.y - radius).toFixed(1)}l${radius} ${radius}-${radius} ${radius}-${radius}-${radius}z"/>`;
 
@@ -146,8 +149,8 @@
       const step = Math.max(1, Math.ceil((runs.length - 1) / 60));
       for (let r = 1; r < runs.length; r += step) sweep += `<path class="tol-run" d="${CR.polyD(v, runs[r].map((m) => m.gamma))}"/>`;
     }
-    if (model.context) sweep += `<path class="sweep thin" d="${CR.polyD(v, model.context.map((m) => m.gamma))}"/>`;
-    if (model.sweep) {
+    if (!measuredLoadHidden(p) && model.context) sweep += `<path class="sweep thin" d="${CR.polyD(v, model.context.map((m) => m.gamma))}"/>`;
+    if (!measuredLoadHidden(p) && model.sweep) {
       const gammas = model.sweep.map((m) => m.gamma);
       // once a band is set, what lies outside the bands is drawn at minimal width
       sweep += `<path class="sweep${model.bands ? ' thin' : ''}" d="${CR.polyD(v, gammas)}"/>`;
@@ -156,7 +159,7 @@
         sweep += `<path class="sweep-head" d="${CR.arrowD(at, 11)}"/><text class="ring-label" x="${(at.x + 10).toFixed(1)}" y="${(at.y - 8).toFixed(1)}">${tr('f increasing')}</text>`;
       }
     }
-    if (model.bands) {
+    if (!measuredLoadHidden(p) && model.bands) {
       model.bands.traces.forEach((trace, k) => {
         const gammas = trace.map((m) => m.gamma);
         const { color, width = 1, dash } = activeBands(state.project)[k];
@@ -206,7 +209,7 @@
     let pts = '';
     const boxes = [];
     const reserve = (q) => boxes.push({ x0: q.x - 6, x1: q.x + 6, y0: q.y - 6, y1: q.y + 6 });
-    const nodePx = model.nodes.map((m, i) => (K.isFinite(m.gamma) && (i !== 0 || !p.dps[p.dp].hidden) ? CR.toPx(v, m.gamma) : null));
+    const nodePx = model.nodes.map((m, i) => (K.isFinite(m.gamma) && (i !== 0 || (!p.dps[p.dp].hidden && !measuredLoadHidden(p))) ? CR.toPx(v, m.gamma) : null));
     nodePx.forEach((q) => q && reserve(q));
     const markerPx = p.markers.map((mk) => {
       const g = rf.zToGamma(mk.z, p.z0);
@@ -217,7 +220,8 @@
     p.markers.forEach((mk, i) => {
       const q = markerPx[i];
       if (!q) return;
-      pts += `<circle class="pt-mark" cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="4"/>${placeLabel(boxes, q, (mk.label || `M${i + 1}`) + (mk.locked ? ' 🔒' : ''), 'dim')}`;
+      if (mk.locked) pts += chartLock(q);
+      pts += `<circle class="pt-mark" cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="4"/>${placeLabel(boxes, q, mk.label || `M${i + 1}`, 'dim')}`;
     });
     // data points other than the active one: hollow squares in ink, labelled DPk
     const dpPx = p.dps.map((z, k) => {
@@ -230,7 +234,8 @@
     dpPx.forEach((q, k) => {
       if (!q) return;
       pts += `<rect class="pt-mark"${p.dps[k].color ? ` style="stroke:${p.dps[k].color}"` : ''} x="${(q.x - 4).toFixed(1)}" y="${(q.y - 4).toFixed(1)}" width="8" height="8"/>`;
-      if (state.labels.dp) pts += placeLabel(boxes, q, (dpName(k) + (p.dps[k].locked ? ' 🔒' : '')), 'dim');
+      if (p.dps[k].locked) pts += chartLock(q);
+      if (state.labels.dp) pts += placeLabel(boxes, q, dpName(k), 'dim');
     });
     model.nodes.forEach((m, i) => {
       const q = nodePx[i];
@@ -239,7 +244,8 @@
       pts += i === 0
         ? `<rect class="${cls}"${p.dps[p.dp].color ? ` style="stroke:${p.dps[p.dp].color};fill:${p.dps[p.dp].color}"` : ''} x="${(q.x - 4.5).toFixed(1)}" y="${(q.y - 4.5).toFixed(1)}" width="9" height="9"/>`
         : `<circle class="${cls}" cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="4.5"/>`;
-      if (i === 0 ? state.labels.dp : state.labels.tp) pts += placeLabel(boxes, q, (state.course ? courseLabel(i) : nodeName(i)) + (i === 0 && p.dps[p.dp].locked ? ' 🔒' : ''), '');
+      if (i === 0 && p.dps[p.dp].locked) pts += chartLock(q);
+      if (i === 0 ? state.labels.dp : state.labels.tp) pts += placeLabel(boxes, q, state.course ? courseLabel(i) : nodeName(i), '');
     });
     state.markPx = marksOf(p).map((_, k) => {
       const m = markerMetrics(p, k);
@@ -247,7 +253,8 @@
     });
     state.markPx.forEach((q, k) => {
       if (!q) return;
-      pts += `${markDiamond(q, isMarkActive(p, k))}${placeLabel(boxes, q, `${markName(k)}${markSettingsOf(p, k).locked ? ' 🔒' : ''} · ${markText(p.fmarks[k])} · ${markValues(markerMetrics(p, k))}`, '')}`;
+      if (markSettingsOf(p, k).locked) pts += chartLock(q);
+      pts += `${markDiamond(q, isMarkActive(p, k))}${placeLabel(boxes, q, `${markName(k)} · ${markText(p.fmarks[k])} · ${markValues(markerMetrics(p, k))}`, '')}`;
     });
     $('l-points').innerHTML = pts;
     state.nodePx = nodePx;
@@ -274,7 +281,7 @@
     coords.textContent = (g ? `Γ ${fmtCx(g)} · ∠ ${K.abs(g) ? sig(angle(g), 5) + '°' : '–'}${state.complex ? '' : ' · ' + grid}` : '')
       + (delta === null ? '' : `${g ? ' · ' : ''}Δ∠ ${sig(delta, 5)}°`);
     let out = '';
-    if (state.sweepIdx >= 0 && model.sweep) {
+    if (state.sweepIdx >= 0 && model.sweep && !measuredLoadHidden()) {
       const g = model.sweep[state.sweepIdx].gamma;
       if (K.isFinite(g)) {
         const q = CR.toPx(v, g);

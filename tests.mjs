@@ -1632,6 +1632,18 @@ test('project file: point settings, marker curves and generated matching cells s
   same(back.dps[0].color, '#12ab34');
   same(back.dps[0].re, 30);
 });
+test('measured load visibility survives saving and preserves the calculated impedance', () => {
+  const project = io.normalizeProject({
+    load: { kind: 'table', name: 'fixture.s1p', points: [{ f: 1e9, z: c(25, 12) }] },
+  });
+  const before = net.inputAt(project, 1e9).z;
+  project.load.hidden = true;
+  const saved = io.importProject(io.exportProject(project));
+  same(saved.load.name, 'fixture.s1p');
+  same(saved.load.hidden, true);
+  close(net.inputAt(saved, 1e9).z, before, EXACT);
+  same(io.normalizeProject({ load: { ...project.load, hidden: 'yes' } }).load.hidden, undefined);
+});
 test('link: round trip, URL-safe characters, damaged link rejected', () => {
   const p = fullProject();
   const link = io.encodeLink(p);

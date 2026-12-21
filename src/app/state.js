@@ -141,6 +141,7 @@
   let model = { nodes: [], paths: [], steps: [], sweep: null, bands: null, overlays: null };
   /** Bands of the project that are drawn and assessed, or [] when they are off. */
   const activeBands = (p) => (p.bands && p.bands.on ? p.bands.list : []);
+  const measuredLoadHidden = (p = state.project) => p.load.kind === 'table' && p.load.hidden === true;
   const marksOf = (p) => p.fmarks || [];
   /** The selected marker is the one at f0: the match starts from it. */
   const isMarkActive = (p, k) => {

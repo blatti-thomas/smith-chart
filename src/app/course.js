@@ -37,5 +37,5 @@
     }
     layer.innerHTML = out;
   };
-  $('btn-course').addEventListener('click', () => { state.course = !state.course; $('btn-course').setAttribute('aria-pressed', String(state.course)); drawData(); });
+  const toggleCourse = () => { state.course = !state.course; drawData(); };
 

@@ -27,10 +27,11 @@ function externalOnly(contents) {
 function publishTabs() {
   if (!host || host.isDestroyed() || host.webContents.isLoadingMainFrame()) return;
   host.webContents.send('tabs:state', {
-    tabs: [...tabs.values()].map((t) => ({ id: t.webContents.id, title: t.getTitle() })),
+    tabs: [...tabs.values()].map((t) => ({ id: t.webContents.id, name: t.name, dirty: t.dirty })),
     active: selected?.webContents.id,
     full: tabs.size >= MAX_TABS,
     lang: selected?.lang || app.getLocale(),
+    theme: selected?.theme || 'auto',
   });
 }
 
@@ -169,6 +170,18 @@ app.whenReady().then(() => {
     if (!fromTab(event) || !['en', 'fr', 'de', 'it', 'es'].includes(lang)) return;
     windowOf(event.sender).lang = lang;
     publishTabs();
+  });
+  ipcMain.on('tabs:project', (event, name, dirty) => {
+    if (!fromTab(event) || typeof name !== 'string') return;
+    const tab = windowOf(event.sender);
+    tab.name = name.slice(0, 100);
+    tab.dirty = dirty === true;
+    publishTabs();
+  });
+  ipcMain.on('tabs:theme', (event, theme) => {
+    if (!fromTab(event) || !['auto', 'light', 'dark'].includes(theme)) return;
+    windowOf(event.sender).theme = theme;
+    if (selected === windowOf(event.sender)) publishTabs();
   });
   createHost();
   app.on('activate', createHost);

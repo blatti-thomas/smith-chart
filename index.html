@@ -541,8 +541,8 @@ body.plot-focused .work > .focused-plot { display: flex; }
 .dock-center.center-tabs-only .dock-body { display: none; }
 .work:has(.dock-center.center-tabs-only:not([hidden])) > :is(.chart-box,.focused-plot) { margin-top: 36px; }
 .dock-tabs { display: flex; flex: none; gap: 4px; padding: 4px 8px; border-bottom: 1px solid var(--hair); overflow-x: auto; }
-.dock-tabs :is(button, select) { white-space: nowrap; }
-.dock-tabs select { margin-left: auto; background: var(--panel); border: 1px solid var(--border); border-radius: 5px; }
+.dock-tabs button { white-space: nowrap; }
+.dock-tabs .dock-hide { margin-left: auto; color: var(--muted); }
 .dock-body { flex: 1; min-height: 0; overflow: auto; }
 .dock-body > .inspector { height: 100%; border: 0; }
 .dock-body > .strip { padding-bottom: 8px; }
@@ -559,20 +559,20 @@ body.plot-focused .work > .focused-plot { display: flex; }
 .split-top { grid-row: 1; align-self: end; }
 .split-bottom { grid-row: 3; align-self: start; }
 .dock-targets { position: absolute; inset: 4px; display: grid; grid-template: 1fr 1.3fr 1fr / 1fr 1.3fr 1fr; gap: 6px; z-index: 10; grid-template-areas: "top top top" "left center right" "bottom bottom bottom"; pointer-events: none; }
-.dock-targets > div { pointer-events: auto; display: grid; place-items: center; min-width: 0; border: 1px solid var(--focus); border-radius: 5px; background: color-mix(in srgb, var(--panel) 82%, transparent); color: var(--ink); }
-.dock-targets > div:hover { background: var(--focus); color: var(--panel); }
+.dock-targets > div { pointer-events: auto; display: grid; place-items: center; min-width: 0; border: 1px solid var(--sep); border-radius: 5px; background: color-mix(in srgb, var(--muted) 20%, transparent); }
+.dock-targets > div:hover { background: color-mix(in srgb, var(--muted) 43%, transparent); }
 .target-left { grid-area: left; } .target-right { grid-area: right; }
 .target-top { grid-area: top; } .target-bottom { grid-area: bottom; } .target-center { grid-area: center; }
 #btn-compact { display: none; }
 body.snapped-half #btn-compact { display: inline-block; }
 .compact-panels { position: absolute; z-index: 4; bottom: 0; inset-inline: 0; display: flex; gap: 4px; padding: 5px 8px; background: var(--panel); border-top: 1px solid var(--hair); }
 .work:has(.compact-panels:not([hidden])) .dock-center { margin-bottom: 36px; }
-@media (max-width: 1050px), (max-height: 620px) {
+@media (max-width: 1050px), (max-height: 730px) {
   #btn-compact { display: inline-block; }
   .topbar h1 { display: none; }
 }
 @media (max-width: 650px) {
-  .topbar > .field:last-of-type, .topbar > #seg-units, .topbar > #btn-course, .topbar > #btn-theme { display: none; }
+  .topbar > .field:last-of-type, .topbar > #seg-units { display: none; }
   .chart-box, .focused-plot { margin: 5px; }
   .chart-box .hint { display: none; }
 }
@@ -589,6 +589,14 @@ body.snapped-half #btn-compact { display: inline-block; }
 .gl-y { fill: var(--y-text); }
 .plot-tools { position: absolute; right: 4px; top: 3px; display: flex; gap: 3px; }
 .plot .p-read { paint-order: stroke; stroke: var(--surface); stroke-width: 3px; }
+
+.measured-load { display: flex; align-items: center; gap: 7px; padding: 5px 0; overflow-wrap: anywhere; }
+.icon-control svg, svg.lock-icon { display: inline-block; width: 14px; height: 14px; vertical-align: middle; }
+.icon-control svg, .lock-icon { color: var(--ink-2); stroke: currentColor; fill: none; stroke-width: 1.25; stroke-linecap: round; stroke-linejoin: round; }
+.icon-control[aria-pressed="true"] .slash { display: none; }
+.point-menu .lock-icon { margin-right: 3px; flex: none; }
+.dps .lock-icon { margin-left: 3px; }
+.compact-panels { flex-wrap: wrap; }
 </style>
 </head>
 <body>
@@ -605,13 +613,7 @@ body.snapped-half #btn-compact { display: inline-block; }
     </div>
     <button type="button" class="btn" id="btn-new" title="Create a new project: name, Z0, f0, starting load and template">New project</button>
     <label class="field">Language <select id="sel-lang" aria-label="Language"></select></label>
-    <span class="spacer"></span>
-    <button type="button" class="btn" id="btn-course" aria-pressed="false" title="Shows the r or g circle followed by each element, its Δx or Δb, and the impedance / admittance symmetry">Course mode</button>
-    <button type="button" class="btn" id="btn-undo" title="Undo (Ctrl+Z)">Undo</button>
-    <button type="button" class="btn" id="btn-redo" title="Redo (Ctrl+Y)">Redo</button>
-    <button type="button" class="btn" id="btn-plots" aria-pressed="true" title="Show or hide the frequency plots">Plots</button>
     <button type="button" class="btn" id="btn-compact" aria-pressed="false">Panels</button>
-    <button type="button" class="btn" id="btn-theme" aria-label="Switch between light and dark theme">Theme</button>
   </header>
 
   <main class="work">
@@ -690,6 +692,10 @@ body.snapped-half #btn-compact { display: inline-block; }
         <thead><tr><th>Point</th><th class="num">Z (Ω)</th><th class="num">Q</th></tr></thead>
         <tbody id="tbl-points" data-i18n-skip></tbody>
       </table>
+      <div class="measured-load" data-measured-load hidden>
+        <button type="button" class="btn sm icon-control" data-measured-visibility data-i18n-skip></button>
+        <span data-measured-name data-i18n-skip></span>
+      </div>
       <table class="dps">
         <thead><tr><th>Data point</th><th class="num">Z (Ω)</th><th></th></tr></thead>
         <tbody id="tbl-dps" data-i18n-skip></tbody>
@@ -747,6 +753,10 @@ body.snapped-half #btn-compact { display: inline-block; }
         <div class="sub-head">Load from a file</div>
         <div class="file-group">
           <button type="button" class="btn sm" data-file="f-import">Import a file…</button>
+          <div class="measured-load" data-measured-load hidden>
+            <button type="button" class="btn sm icon-control" data-measured-visibility data-i18n-skip></button>
+            <span data-measured-name data-i18n-skip></span>
+          </div>
           <select id="sel-port" class="narrow" aria-label="Parameter used for a two-port file">
             <option value="1">S11 of the .s2p</option>
             <option value="2">S22 of the .s2p</option>
@@ -977,16 +987,9 @@ SmithI18n.register('fr', {
   'Normalized graduations': 'Graduations normalisées',
   'Graduations in ohms and siemens': 'Graduations en ohms et en siemens',
   'New project': 'Nouveau projet',
-  'Shows the r or g circle followed by each element, its Δx or Δb, and the impedance / admittance symmetry': 'Affiche le cercle r ou g suivi par chaque élément, son Δx ou Δb, et la symétrie impédance / admittance',
   'Course mode': 'Mode cours',
-  'Undo (Ctrl+Z)': 'Annuler (Ctrl+Z)',
   'Undo': 'Annuler',
-  'Redo (Ctrl+Y)': 'Rétablir (Ctrl+Y)',
   'Redo': 'Rétablir',
-  'Show or hide the frequency plots': 'Afficher ou masquer les graphes en fréquence',
-  'Plots': 'Graphes',
-  'Switch between light and dark theme': 'Basculer entre thème clair et thème sombre',
-  'Theme': 'Thème',
   'Network': 'Réseau',
   'Network schematic': 'Schéma du réseau',
   'The first element touches the load; the input impedance is seen after the last element. A new element is inserted after the selected element, on the source side.': 'Le premier élément touche la charge ; l\'impédance d\'entrée est vue après le dernier élément. Un nouvel élément s\'insère après l\'élément sélectionné, côté source.',
@@ -1526,7 +1529,7 @@ SmithI18n.register('fr', {
   "Name": "Nom",
   "Color": "Couleur",
   "Visible": "Visible",
-  "🔒 Lock movement": "🔒 Verrouiller le déplacement",
+  "Lock movement": "Verrouiller le déplacement",
   "Frequency": "Fréquence",
   "Circuit input": "Entrée du circuit",
   "Curve unavailable": "Courbe indisponible",
@@ -1543,7 +1546,6 @@ SmithI18n.register('fr', {
   "Top": "Haut",
   "Bottom": "Bas",
   "Center": "Centre",
-  "Dock panel": "Ancrer le panneau",
   "This project is already open in another tab.": "Ce projet est déjà ouvert dans un autre onglet.",
   "New tab": "Nouvel onglet",
   "Complex plane": "Plan complexe",
@@ -1565,16 +1567,9 @@ SmithI18n.register('de', {
   'Normalized graduations': 'Normierte Skalenteilung',
   'Graduations in ohms and siemens': 'Skalenteilung in Ohm und Siemens',
   'New project': 'Neues Projekt',
-  'Shows the r or g circle followed by each element, its Δx or Δb, and the impedance / admittance symmetry': 'Zeigt den r- oder g-Kreis, dem jedes Element folgt, dessen Δx oder Δb sowie die Impedanz-/Admittanz-Symmetrie',
   'Course mode': 'Vorlesungsmodus',
-  'Undo (Ctrl+Z)': 'Rückgängig (Strg+Z)',
   'Undo': 'Rückgängig',
-  'Redo (Ctrl+Y)': 'Wiederholen (Strg+Y)',
   'Redo': 'Wiederholen',
-  'Show or hide the frequency plots': 'Frequenzdiagramme ein- oder ausblenden',
-  'Plots': 'Diagramme',
-  'Switch between light and dark theme': 'Zwischen hellem und dunklem Design wechseln',
-  'Theme': 'Design',
   'Network': 'Netzwerk',
   'Network schematic': 'Netzwerkschaltplan',
   'The first element touches the load; the input impedance is seen after the last element. A new element is inserted after the selected element, on the source side.': 'Das erste Element liegt an der Last; die Eingangsimpedanz wird nach dem letzten Element gesehen. Ein neues Element wird hinter dem gewählten Element auf der Quellenseite eingefügt.',
@@ -2114,7 +2109,7 @@ SmithI18n.register('de', {
   "Name": "Name",
   "Color": "Farbe",
   "Visible": "Sichtbar",
-  "🔒 Lock movement": "🔒 Verschieben sperren",
+  "Lock movement": "Verschieben sperren",
   "Frequency": "Frequenz",
   "Circuit input": "Schaltungseingang",
   "Curve unavailable": "Kurve nicht verfügbar",
@@ -2131,7 +2126,6 @@ SmithI18n.register('de', {
   "Top": "Oben",
   "Bottom": "Unten",
   "Center": "Mitte",
-  "Dock panel": "Panel andocken",
   "This project is already open in another tab.": "Dieses Projekt ist bereits in einem anderen Tab geöffnet.",
   "New tab": "Neuer Tab",
   "Complex plane": "Komplexe Ebene",
@@ -2153,16 +2147,9 @@ SmithI18n.register('it', {
   'Normalized graduations': 'Graduazioni normalizzate',
   'Graduations in ohms and siemens': 'Graduazioni in ohm e siemens',
   'New project': 'Nuovo progetto',
-  'Shows the r or g circle followed by each element, its Δx or Δb, and the impedance / admittance symmetry': 'Mostra il cerchio r o g seguito da ogni elemento, il suo Δx o Δb e la simmetria impedenza / ammettenza',
   'Course mode': 'Modalità corso',
-  'Undo (Ctrl+Z)': 'Annulla (Ctrl+Z)',
   'Undo': 'Annulla',
-  'Redo (Ctrl+Y)': 'Ripeti (Ctrl+Y)',
   'Redo': 'Ripeti',
-  'Show or hide the frequency plots': 'Mostra o nasconde i grafici in frequenza',
-  'Plots': 'Grafici',
-  'Switch between light and dark theme': 'Passa dal tema chiaro al tema scuro',
-  'Theme': 'Tema',
   'Network': 'Rete',
   'Network schematic': 'Schema della rete',
   'The first element touches the load; the input impedance is seen after the last element. A new element is inserted after the selected element, on the source side.': 'Il primo elemento è collegato al carico; l\'impedenza d\'ingresso si vede dopo l\'ultimo elemento. Un nuovo elemento viene inserito dopo l\'elemento selezionato, lato sorgente.',
@@ -2702,7 +2689,7 @@ SmithI18n.register('it', {
   "Name": "Nome",
   "Color": "Colore",
   "Visible": "Visibile",
-  "🔒 Lock movement": "🔒 Blocca lo spostamento",
+  "Lock movement": "Blocca lo spostamento",
   "Frequency": "Frequenza",
   "Circuit input": "Ingresso del circuito",
   "Curve unavailable": "Curva non disponibile",
@@ -2719,7 +2706,6 @@ SmithI18n.register('it', {
   "Top": "Alto",
   "Bottom": "Basso",
   "Center": "Centro",
-  "Dock panel": "Aggancia pannello",
   "This project is already open in another tab.": "Questo progetto è già aperto in un’altra scheda.",
   "New tab": "Nuova scheda",
   "Complex plane": "Piano complesso",
@@ -2741,16 +2727,9 @@ SmithI18n.register('es', {
   'Normalized graduations': 'Graduaciones normalizadas',
   'Graduations in ohms and siemens': 'Graduaciones en ohmios y siemens',
   'New project': 'Nuevo proyecto',
-  'Shows the r or g circle followed by each element, its Δx or Δb, and the impedance / admittance symmetry': 'Muestra el círculo r o g seguido por cada elemento, su Δx o Δb y la simetría impedancia / admitancia',
   'Course mode': 'Modo curso',
-  'Undo (Ctrl+Z)': 'Deshacer (Ctrl+Z)',
   'Undo': 'Deshacer',
-  'Redo (Ctrl+Y)': 'Rehacer (Ctrl+Y)',
   'Redo': 'Rehacer',
-  'Show or hide the frequency plots': 'Mostrar u ocultar los gráficos en frecuencia',
-  'Plots': 'Gráficos',
-  'Switch between light and dark theme': 'Cambiar entre tema claro y oscuro',
-  'Theme': 'Tema',
   'Network': 'Red',
   'Network schematic': 'Esquema de la red',
   'The first element touches the load; the input impedance is seen after the last element. A new element is inserted after the selected element, on the source side.': 'El primer elemento toca la carga; la impedancia de entrada se ve después del último elemento. Un elemento nuevo se inserta después del elemento seleccionado, del lado de la fuente.',
@@ -3290,7 +3269,7 @@ SmithI18n.register('es', {
   "Name": "Nombre",
   "Color": "Color",
   "Visible": "Visible",
-  "🔒 Lock movement": "🔒 Bloquear el movimiento",
+  "Lock movement": "Bloquear el movimiento",
   "Frequency": "Frecuencia",
   "Circuit input": "Entrada del circuito",
   "Curve unavailable": "Curva no disponible",
@@ -3307,7 +3286,6 @@ SmithI18n.register('es', {
   "Top": "Arriba",
   "Bottom": "Abajo",
   "Center": "Centro",
-  "Dock panel": "Acoplar panel",
   "This project is already open in another tab.": "Este proyecto ya está abierto en otra pestaña.",
   "New tab": "Nueva pestaña",
   "Complex plane": "Plano complejo",
@@ -5822,7 +5800,7 @@ const SmithCore = (() => {
     if (l && l.kind === 'rlc') return { kind: 'rlc', topology: l.topology === 'parallel' ? 'parallel' : 'series', r: part(l.r), l: part(l.l), c: part(l.c) };
     if (l && l.kind === 'table') {
       const points = cleanPoints(l.points);
-      if (points.length) return { kind: 'table', points };
+      if (points.length) return { kind: 'table', points, ...(labelOf(l.name) ? { name: labelOf(l.name) } : {}), ...(l.hidden === true ? { hidden: true } : {}) };
     }
     return { kind: 'z', z: cxOf(l && l.z, { re: z0, im: 0 }) };
   };
@@ -7126,6 +7104,7 @@ const SmithChart = (() => {
   let model = { nodes: [], paths: [], steps: [], sweep: null, bands: null, overlays: null };
   /** Bands of the project that are drawn and assessed, or [] when they are off. */
   const activeBands = (p) => (p.bands && p.bands.on ? p.bands.list : []);
+  const measuredLoadHidden = (p = state.project) => p.load.kind === 'table' && p.load.hidden === true;
   const marksOf = (p) => p.fmarks || [];
   /** The selected marker is the one at f0: the match starts from it. */
   const isMarkActive = (p, k) => {
@@ -7346,6 +7325,9 @@ const SmithChart = (() => {
     return `<text class="pt-label ${cls}" x="${(p.x + pick[0]).toFixed(1)}" y="${(p.y + pick[1]).toFixed(1)}" text-anchor="${pick[2]}">${esc(text)}</text>`;
   };
 
+  const LOCK_PATH = '<path d="M5 7V5a3 3 0 0 1 6 0v2M8 10v2"/><rect x="3.5" y="7" width="9" height="7" rx="1.5"/>';
+  const ICON_LOCK = `<svg viewBox="0 0 16 16" class="lock-icon" aria-hidden="true">${LOCK_PATH}</svg>`;
+  const chartLock = (q) => `<g class="lock-icon" transform="translate(${q.x + 8} ${q.y + 3}) scale(.75)">${LOCK_PATH}</g>`;
   const markDiamond = (q, active, radius = 8) =>
     `<path class="fmark${active ? ' active' : ''}" d="M${q.x.toFixed(1)} ${(q.y - radius).toFixed(1)}l${radius} ${radius}-${radius} ${radius}-${radius}-${radius}z"/>`;
 
@@ -7379,8 +7361,8 @@ const SmithChart = (() => {
       const step = Math.max(1, Math.ceil((runs.length - 1) / 60));
       for (let r = 1; r < runs.length; r += step) sweep += `<path class="tol-run" d="${CR.polyD(v, runs[r].map((m) => m.gamma))}"/>`;
     }
-    if (model.context) sweep += `<path class="sweep thin" d="${CR.polyD(v, model.context.map((m) => m.gamma))}"/>`;
-    if (model.sweep) {
+    if (!measuredLoadHidden(p) && model.context) sweep += `<path class="sweep thin" d="${CR.polyD(v, model.context.map((m) => m.gamma))}"/>`;
+    if (!measuredLoadHidden(p) && model.sweep) {
       const gammas = model.sweep.map((m) => m.gamma);
       // once a band is set, what lies outside the bands is drawn at minimal width
       sweep += `<path class="sweep${model.bands ? ' thin' : ''}" d="${CR.polyD(v, gammas)}"/>`;
@@ -7389,7 +7371,7 @@ const SmithChart = (() => {
         sweep += `<path class="sweep-head" d="${CR.arrowD(at, 11)}"/><text class="ring-label" x="${(at.x + 10).toFixed(1)}" y="${(at.y - 8).toFixed(1)}">${tr('f increasing')}</text>`;
       }
     }
-    if (model.bands) {
+    if (!measuredLoadHidden(p) && model.bands) {
       model.bands.traces.forEach((trace, k) => {
         const gammas = trace.map((m) => m.gamma);
         const { color, width = 1, dash } = activeBands(state.project)[k];
@@ -7439,7 +7421,7 @@ const SmithChart = (() => {
     let pts = '';
     const boxes = [];
     const reserve = (q) => boxes.push({ x0: q.x - 6, x1: q.x + 6, y0: q.y - 6, y1: q.y + 6 });
-    const nodePx = model.nodes.map((m, i) => (K.isFinite(m.gamma) && (i !== 0 || !p.dps[p.dp].hidden) ? CR.toPx(v, m.gamma) : null));
+    const nodePx = model.nodes.map((m, i) => (K.isFinite(m.gamma) && (i !== 0 || (!p.dps[p.dp].hidden && !measuredLoadHidden(p))) ? CR.toPx(v, m.gamma) : null));
     nodePx.forEach((q) => q && reserve(q));
     const markerPx = p.markers.map((mk) => {
       const g = rf.zToGamma(mk.z, p.z0);
@@ -7450,7 +7432,8 @@ const SmithChart = (() => {
     p.markers.forEach((mk, i) => {
       const q = markerPx[i];
       if (!q) return;
-      pts += `<circle class="pt-mark" cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="4"/>${placeLabel(boxes, q, (mk.label || `M${i + 1}`) + (mk.locked ? ' 🔒' : ''), 'dim')}`;
+      if (mk.locked) pts += chartLock(q);
+      pts += `<circle class="pt-mark" cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="4"/>${placeLabel(boxes, q, mk.label || `M${i + 1}`, 'dim')}`;
     });
     // data points other than the active one: hollow squares in ink, labelled DPk
     const dpPx = p.dps.map((z, k) => {
@@ -7463,7 +7446,8 @@ const SmithChart = (() => {
     dpPx.forEach((q, k) => {
       if (!q) return;
       pts += `<rect class="pt-mark"${p.dps[k].color ? ` style="stroke:${p.dps[k].color}"` : ''} x="${(q.x - 4).toFixed(1)}" y="${(q.y - 4).toFixed(1)}" width="8" height="8"/>`;
-      if (state.labels.dp) pts += placeLabel(boxes, q, (dpName(k) + (p.dps[k].locked ? ' 🔒' : '')), 'dim');
+      if (p.dps[k].locked) pts += chartLock(q);
+      if (state.labels.dp) pts += placeLabel(boxes, q, dpName(k), 'dim');
     });
     model.nodes.forEach((m, i) => {
       const q = nodePx[i];
@@ -7472,7 +7456,8 @@ const SmithChart = (() => {
       pts += i === 0
         ? `<rect class="${cls}"${p.dps[p.dp].color ? ` style="stroke:${p.dps[p.dp].color};fill:${p.dps[p.dp].color}"` : ''} x="${(q.x - 4.5).toFixed(1)}" y="${(q.y - 4.5).toFixed(1)}" width="9" height="9"/>`
         : `<circle class="${cls}" cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="4.5"/>`;
-      if (i === 0 ? state.labels.dp : state.labels.tp) pts += placeLabel(boxes, q, (state.course ? courseLabel(i) : nodeName(i)) + (i === 0 && p.dps[p.dp].locked ? ' 🔒' : ''), '');
+      if (i === 0 && p.dps[p.dp].locked) pts += chartLock(q);
+      if (i === 0 ? state.labels.dp : state.labels.tp) pts += placeLabel(boxes, q, state.course ? courseLabel(i) : nodeName(i), '');
     });
     state.markPx = marksOf(p).map((_, k) => {
       const m = markerMetrics(p, k);
@@ -7480,7 +7465,8 @@ const SmithChart = (() => {
     });
     state.markPx.forEach((q, k) => {
       if (!q) return;
-      pts += `${markDiamond(q, isMarkActive(p, k))}${placeLabel(boxes, q, `${markName(k)}${markSettingsOf(p, k).locked ? ' 🔒' : ''} · ${markText(p.fmarks[k])} · ${markValues(markerMetrics(p, k))}`, '')}`;
+      if (markSettingsOf(p, k).locked) pts += chartLock(q);
+      pts += `${markDiamond(q, isMarkActive(p, k))}${placeLabel(boxes, q, `${markName(k)} · ${markText(p.fmarks[k])} · ${markValues(markerMetrics(p, k))}`, '')}`;
     });
     $('l-points').innerHTML = pts;
     state.nodePx = nodePx;
@@ -7507,7 +7493,7 @@ const SmithChart = (() => {
     coords.textContent = (g ? `Γ ${fmtCx(g)} · ∠ ${K.abs(g) ? sig(angle(g), 5) + '°' : '–'}${state.complex ? '' : ' · ' + grid}` : '')
       + (delta === null ? '' : `${g ? ' · ' : ''}Δ∠ ${sig(delta, 5)}°`);
     let out = '';
-    if (state.sweepIdx >= 0 && model.sweep) {
+    if (state.sweepIdx >= 0 && model.sweep && !measuredLoadHidden()) {
       const g = model.sweep[state.sweepIdx].gamma;
       if (K.isFinite(g)) {
         const q = CR.toPx(v, g);
@@ -8419,9 +8405,9 @@ const SmithChart = (() => {
   const markerTraces = () => {
     const p = state.project;
     const traces = [
-      { id: 'sweep', name: tr('Frequency sweep'), samples: model.sweep },
-      { id: 'context', name: tr('Measured load'), samples: model.context },
-      ...(model.bands?.traces || []).map((samples, i) => ({ owner: p.bands.list[i], name: bandName(i), samples })),
+      { id: 'sweep', name: tr('Frequency sweep'), samples: measuredLoadHidden(p) ? null : model.sweep },
+      { id: 'context', name: tr('Measured load'), samples: measuredLoadHidden(p) ? null : model.context },
+      ...(measuredLoadHidden(p) ? [] : model.bands?.traces || []).map((samples, i) => ({ owner: p.bands.list[i], name: bandName(i), samples })),
       ...(model.overlays?.traces || []).map((samples, i) => ({ owner: p.overlays[i], name: overlayName(i), samples, overlay: true })),
     ];
     return traces.filter(({ samples }) => samples?.length).map((t) => ({ ...t, id: t.id || t.owner.traceId }));
@@ -8434,6 +8420,7 @@ const SmithChart = (() => {
     const f = marksOf(p)[k];
     const t = traceForMark(p, k);
     if (t?.overlay) return net.traceAt(t.owner.points, f, p.z0);
+    if (measuredLoadHidden(p)) return null;
     if (markSettingsOf(p, k).trace && (!t || f < t.samples[0].f || f > t.samples.at(-1).f)) return null;
     return net.inputAt(p, f);
   };
@@ -8484,8 +8471,9 @@ const SmithChart = (() => {
     title.textContent = text;
     pointMenu.append(title);
   };
-  const pointField = (text, field) => {
+  const pointField = (text, field, locked = false) => {
     const label = document.createElement('label');
+    if (locked) label.insertAdjacentHTML('beforeend', ICON_LOCK);
     label.append(text, field);
     pointMenu.append(label);
   };
@@ -8509,12 +8497,12 @@ const SmithChart = (() => {
     color.value = z.color || themeColor('--ink');
     color.addEventListener('change', () => change((p) => { p.dps[k].color = color.value; }));
     pointField(tr('Color'), color);
-    for (const [field, text] of [['hidden', tr('Visible')], ['locked', tr('🔒 Lock movement')]]) {
+    for (const [field, text] of [['hidden', tr('Visible')], ['locked', tr('Lock movement')]]) {
       const box = document.createElement('input');
       box.type = 'checkbox';
       box.checked = field === 'hidden' ? !z.hidden : Boolean(z.locked);
       box.addEventListener('change', () => change((p) => { p.dps[k][field] = field === 'hidden' ? !box.checked : box.checked; }));
-      pointField(text, box);
+      pointField(text, box, field === 'locked');
     }
     pointButton(tr('Close'), closePointMenu);
   });
@@ -8571,7 +8559,7 @@ const SmithChart = (() => {
         if (fixed) q.markers[k].locked = lock.checked;
         else setMarkSettings(q, k, { locked: lock.checked });
       }));
-      pointField(tr('🔒 Lock movement'), lock);
+      pointField(tr('Lock movement'), lock, true);
       if (!fixed && !traceForMark(p, k)?.overlay) pointButton(tr('Set as design frequency'), () => selectMark(k));
       pointButton(tr('Delete'), () => {
         if (!fixed) { removeMark(k); return; }
@@ -8685,11 +8673,20 @@ const SmithChart = (() => {
       const sub = i === 0 ? describeLoad(p.load) : describe(p.elements[i - 1], p.f0);
       return `<tr data-node="${i}" aria-selected="${state.selected === i}"><td>${esc(nodeName(i))}<span class="sub">${esc(sub)}</span></td><td class="num">${esc(K.isFinite(m.z) ? fmtCx(m.z) : '∞')}</td><td class="num">${esc(sig(m.q, 3))}</td></tr>`;
     }).join('');
+    for (const measured of document.querySelectorAll('[data-measured-load]')) {
+      measured.hidden = p.load.kind !== 'table';
+      if (measured.hidden) continue;
+      measured.querySelector('[data-measured-name]').textContent = p.load.name || tr('Measured load');
+      const eye = measured.querySelector('[data-measured-visibility]');
+      eye.setAttribute('aria-pressed', String(!measuredLoadHidden(p)));
+      eye.setAttribute('aria-label', tr('Shown'));
+      eye.title = tr('Shown');
+    }
     const lone = p.dps.length <= 1;
     $('tbl-dps').innerHTML = p.dps.map((z, k) => {
       const name = dpName(k);
       const sub = k === p.dp ? `<span class="sub">${esc(describeLoad(p.load))}</span>` : '';
-      return `<tr data-dp="${k}" aria-selected="${k === p.dp}"><td>${esc(name)}${z.locked ? ' 🔒' : ''}${sub}</td><td class="num">${esc(K.isFinite(z) ? fmtCx(z) : '∞')}</td>`
+      return `<tr data-dp="${k}" aria-selected="${k === p.dp}"><td>${esc(name)}${z.locked ? ICON_LOCK : ''}${sub}</td><td class="num">${esc(K.isFinite(z) ? fmtCx(z) : '∞')}</td>`
         + `<td class="num"><button type="button" class="btn sm" data-dp-edit="${k}" aria-label="${esc(tr('Edit {0}', name))}">⋯</button> <button type="button" class="dp-del" data-del="${k}"${lone ? ' disabled' : ''} aria-label="${esc(tr('Remove {0}', name))}">×</button></td></tr>`;
     }).join('');
 
@@ -8715,9 +8712,6 @@ const SmithChart = (() => {
     }
     for (const b of $('seg-mode').children) b.setAttribute('aria-pressed', String(b.dataset.mode === state.mode));
     for (const b of $('seg-units').children) b.setAttribute('aria-pressed', String(b.dataset.units === state.units));
-    $('btn-undo').disabled = !history.undo.length;
-    $('btn-redo').disabled = !history.redo.length;
-    $('btn-plots').setAttribute('aria-pressed', String(state.plots));
     drawSweepBox();
     drawBandsBox();
   };
@@ -8868,7 +8862,7 @@ const SmithChart = (() => {
         });
       }
       const bandVals = band ? band.filter(Boolean).flatMap((b) => [b.lo, b.hi]) : [];
-      const finite = [...vals, ...overVals.flatMap((o) => o.vals), ...bandVals].filter((v) => Number.isFinite(v));
+      const finite = [...(measuredLoadHidden() ? [] : vals), ...overVals.flatMap((o) => o.vals), ...(measuredLoadHidden() ? [] : bandVals)].filter((v) => Number.isFinite(v));
       let { lo, hi, yt } = plotRange(fmt.range, finite);
       // while a point or the slider is dragged, the vertical scale only widens: the curve moves, the axis does not
       const fz = plotFreeze && plotFreeze[n];
@@ -8915,22 +8909,26 @@ const SmithChart = (() => {
         if (f < spec.start || f > spec.stop) return;
         const m = markerMetrics(state.project, k);
         const t = traceForMark(state.project, k);
+        if (measuredLoadHidden() && !t?.overlay) return;
         const series = t?.overlay ? overVals.find((o) => state.project.overlays[o.k] === t.owner) : { ms: sw, vals };
         const val = !m ? null : !fmt.series ? fmt.value(m) : series?.vals[series.ms.reduce((nearest, row, j, list) =>
           Math.abs(row.f - f) < Math.abs(list[nearest].f - f) ? j : nearest, 0)];
         const x = fx(f);
-        const text = `${markName(k)}${markSettingsOf(state.project, k).locked ? ' 🔒' : ''} · ${markText(f)}${Number.isFinite(val) ? ' · ' + fmt.text(val) : ''}`;
+        const text = `${markName(k)} · ${markText(f)}${Number.isFinite(val) ? ' · ' + fmt.text(val) : ''}`;
         const right = x > W / 2;
         s += `<line class="p-mark${isMarkActive(state.project, k) ? ' active' : ''}" x1="${x}" x2="${x}" y1="${mg.t}" y2="${H - mg.b}"/>`;
-        if (Number.isFinite(val) && val >= lo && val <= hi) s += markDiamond({ x, y: fy(val) }, isMarkActive(state.project, k), 5);
+        if (Number.isFinite(val) && val >= lo && val <= hi) {
+          s += markDiamond({ x, y: fy(val) }, isMarkActive(state.project, k), 5);
+          if (markSettingsOf(state.project, k).locked) s += chartLock({ x, y: fy(val) });
+        }
         s += `<text class="p-tick" x="${x + (right ? -5 : 5)}" y="${H - mg.b - 4 - (k % 3) * 12}" text-anchor="${right ? 'end' : 'start'}">${esc(text)}</text>`;
       });
-      if (band) {
+      if (band && !measuredLoadHidden()) {
         const idx = band.map((b, i) => (b ? i : -1)).filter((i) => i >= 0);
         const pts = (key, list) => list.map((i) => `${fx(sw[i].f).toFixed(1)} ${fy(Math.max(lo - 2 * span, Math.min(hi + 2 * span, band[i][key]))).toFixed(1)}`);
         if (idx.length > 1) s += `<path class="p-env" clip-path="url(#clip-${pl.id})" d="M${pts('hi', idx).join('L')}L${pts('lo', idx.slice().reverse()).join('L')}Z"/>`;
       }
-      s += `<path class="p-line" clip-path="url(#clip-${pl.id})" d="${d}"/>`;
+      if (!measuredLoadHidden()) s += `<path class="p-line" clip-path="url(#clip-${pl.id})" d="${d}"/>`;
       for (const o of overVals) s += `<path class="p-over" style="${overlayStroke(state.project.overlays[o.k])}" clip-path="url(#clip-${pl.id})" d="${line(o.ms, o.vals)}"/>`;
       s += `<text class="p-title" x="${mg.l}" y="14">${esc(fmt.title)}</text>`;
       // legend of the comparison traces: their names, in their colours, right-aligned under the title line
@@ -8953,7 +8951,7 @@ const SmithChart = (() => {
       const m = model.sweep[i];
       const x = fx(m.f);
       if (x < mg.l || x > W - mg.r) { g.innerHTML = ''; return; }
-      const v = y.vals[i];
+      const v = measuredLoadHidden() ? NaN : y.vals[i];
       const yv = Number.isFinite(v) ? Math.max(mg.t, Math.min(H - mg.b, y.fy(v))) : null;
       // comparison traces: their sample nearest to the cursor frequency
       const dots = y.overs.map((o) => {
@@ -9079,13 +9077,6 @@ const SmithChart = (() => {
   });
   const plotResize = new ResizeObserver(perFrame(drawPlots));
   for (const panel of plotPanels) plotResize.observe(panel);
-  $('btn-plots').addEventListener('click', () => {
-    if (!compact()) { setPanel('plots', !state.plots); return; }
-    if (plotFocus >= 0) { setPlotFocus(-1); return; }
-    if (compactPanel !== 'plots') setPanel('plots', true);
-    else { compactPanel = null; updateWorkspace(); }
-  });
-
   /* --- Side panels: matching and preferred values ------------------------------------------ */
 
   const families = () => [['L', tr('L network')], ['pi', tr('π network, specified Q')], ['T', tr('T network, specified Q')], ['stub', tr('Line + stub')], ['stub2', tr('Double stub')], ['quarter', tr('Quarter-wave')], ['line', tr('Line + reactance')]];
@@ -9496,7 +9487,7 @@ const SmithChart = (() => {
     }
     layer.innerHTML = out;
   };
-  $('btn-course').addEventListener('click', () => { state.course = !state.course; $('btn-course').setAttribute('aria-pressed', String(state.course)); drawData(); });
+  const toggleCourse = () => { state.course = !state.course; drawData(); };
 
   /* --- Files, exports, link (section "io") -------------------------------------------------- */
 
@@ -9644,12 +9635,13 @@ const SmithChart = (() => {
   /** Window title: the project name, followed by a dot while changes are not saved. */
   const showTitle = () => {
     document.title = projectFile.name ? `${projectFile.name}${projectFile.dirty ? ' •' : ''} - ${tr('Smith Chart')}` : tr('Smith Chart');
+    window.smithDesktop?.setTabProject(projectFile.name || state.project.name || '', projectFile.dirty);
     const box = $('save-state');
     box.hidden = !projectFile.name;
     if (!projectFile.name) return;
-    const state = projectFile.failed ? 'error' : projectFile.busy ? 'saving' : projectFile.dirty ? 'dirty' : 'saved';
-    const label = { error: tr('Save failed'), saving: tr('Saving…'), dirty: tr('Unsaved changes'), saved: tr('Saved') }[state];
-    box.dataset.state = state;
+    const status = projectFile.failed ? 'error' : projectFile.busy ? 'saving' : projectFile.dirty ? 'dirty' : 'saved';
+    const label = { error: tr('Save failed'), saving: tr('Saving…'), dirty: tr('Unsaved changes'), saved: tr('Saved') }[status];
+    box.dataset.state = status;
     box.title = `${projectFile.dir || projectFile.name}: ${label}`;
     box.innerHTML = `<i></i><b>${esc(projectFile.name)}</b><span>${esc(label)}</span>`;
   };
@@ -9681,7 +9673,7 @@ const SmithChart = (() => {
     if (r.ports) state.device = r.device;
     state.selected = 0;
     change((p) => {
-      p.load = { kind: 'table', points };
+      p.load = { kind: 'table', points, name: String(name || '').slice(0, 60) };
       const lo = points[0].f;
       const hi = points[points.length - 1].f;
       if (p.f0 < lo || p.f0 > hi) p.f0 = points[Math.floor(points.length / 2)].f;
@@ -9813,6 +9805,12 @@ const SmithChart = (() => {
   // 16 x 16 stroke icons: eye (the slash only shows while the trace is hidden) and target (reference trace)
   const ICON_EYE = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 8s2.5-4.5 7-4.5S15 8 15 8s-2.5 4.5-7 4.5S1 8 1 8z"/><circle cx="8" cy="8" r="2"/><path class="slash" d="M2.5 13.5l11-11"/></svg>';
   const ICON_TARGET = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><circle cx="8" cy="8" r="1.8"/><path d="M8 .5v3M8 12.5v3M.5 8h3M12.5 8h3"/></svg>';
+  for (const button of document.querySelectorAll('[data-measured-visibility]')) {
+    button.innerHTML = ICON_EYE;
+    button.addEventListener('click', () => {
+      if (state.project.load.kind === 'table') change((p) => { p.load.hidden = !p.load.hidden; });
+    });
+  }
   let compareShape = '';
   const drawCompareBox = () => {
     const p = state.project;
@@ -9909,7 +9907,7 @@ const SmithChart = (() => {
     edit(0, at);
   };
   const nearestSweep = (x, y) => {
-    if (!model.sweep) return -1;
+    if (!model.sweep || measuredLoadHidden()) return -1;
     let best = -1;
     let dBest = 9;
     model.sweep.forEach((m, i) => {
@@ -10261,8 +10259,6 @@ const SmithChart = (() => {
 
   $('btn-new').addEventListener('click', () => openProjectDialog('new'));
 
-  $('btn-undo').addEventListener('click', undo);
-  $('btn-redo').addEventListener('click', redo);
   document.addEventListener('keydown', (ev) => {
     const t = ev.target;
     const typing = t instanceof HTMLElement && (t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || (t.tagName === 'INPUT' && t.type !== 'range' && t.type !== 'checkbox'));
@@ -10281,12 +10277,13 @@ const SmithChart = (() => {
 
   const root = document.documentElement;
   try { const saved = localStorage.getItem('smith.theme'); if (saved === 'light' || saved === 'dark') root.dataset.theme = saved; } catch (err) { /* storage unavailable */ }
-  $('btn-theme').addEventListener('click', () => {
+  const toggleTheme = () => {
     const dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
     root.dataset.theme = dark ? 'light' : 'dark';
     try { localStorage.setItem('smith.theme', root.dataset.theme); } catch (err) { /* storage unavailable */ }
+    window.smithDesktop?.setTabTheme(root.dataset.theme);
     showPrefs();
-  });
+  };
 
   /* Panel positions are local to the workstation. Each dock can contain a group of tabs. */
   const workspace = document.querySelector('.work');
@@ -10301,6 +10298,20 @@ const SmithChart = (() => {
   try { savedLayout = JSON.parse(localStorage.getItem('smith.workspace')) || {}; } catch (err) { /* use defaults */ }
   const sizes = { left: 340, right: 340, top: 160, bottom: 185, ...savedLayout.sizes };
   const activeDock = {};
+  const dockLimits = {
+    network: { width: [230, 460], height: [115, 240] },
+    inspector: { width: [310, 520], height: [165, 340] },
+    plots: { width: [235, 560], height: [165, 380] },
+  };
+  const docked = (side) => Object.keys(panels).filter((id) => panels[id].side === side && panelVisible(id));
+  const sizeLimits = (side) => {
+    const axis = side === 'left' || side === 'right' ? 'width' : 'height';
+    const ids = docked(side);
+    return [
+      Math.max(0, ...ids.map((id) => dockLimits[id][axis][0])),
+      Math.max(0, ...ids.map((id) => dockLimits[id][axis][1])),
+    ];
+  };
   let compactPanel = null;
   let draggedPanel = '';
   const dockAreas = {};
@@ -10353,7 +10364,10 @@ const SmithChart = (() => {
       handle.setAttribute('role', 'separator');
       const axis = side === 'left' || side === 'right' ? 'clientX' : 'clientY';
       const dir = side === 'left' || side === 'top' ? 1 : -1;
-      const bound = (px) => Math.max(84, Math.min(px, (axis === 'clientX' ? workspace.clientWidth : workspace.clientHeight) * 0.43));
+      const bound = (px) => {
+        const [min, max] = sizeLimits(side);
+        return Math.max(min, Math.min(max, px));
+      };
       let drag;
       handle.addEventListener('pointerdown', (ev) => {
         if (ev.button !== 0) return;
@@ -10409,16 +10423,17 @@ const SmithChart = (() => {
   }
   const applyDockSizes = () => {
     const fitPair = (pair, available, chartMin) => {
-      const wanted = pair.map((side) => {
-        if (dockAreas[side].region.hidden) return 0;
-        const stored = sizes[side];
-        const size = typeof stored === 'number' && Number.isFinite(stored) ? Math.max(84, stored) : 160;
-        return Math.min(size, available * 0.42);
+      const minima = pair.map((side) => dockAreas[side].region.hidden ? 0 : sizeLimits(side)[0]);
+      const extras = pair.map((side, i) => {
+        if (!minima[i]) return 0;
+        const desired = Number.isFinite(sizes[side]) ? sizes[side] : minima[i];
+        return Math.max(0, Math.min(desired, sizeLimits(side)[1]) - minima[i]);
       });
-      const sum = wanted[0] + wanted[1];
-      const scale = sum ? Math.min(1, Math.max(0, available - chartMin) / sum) : 1;
+      const room = Math.max(0, available - chartMin - minima[0] - minima[1]);
+      const extra = extras[0] + extras[1];
+      const scale = extra ? Math.min(1, room / extra) : 0;
       pair.forEach((side, i) => {
-        workspace.style.setProperty(`--dock-${side}`, `${wanted[i] * scale}px`);
+        workspace.style.setProperty(`--dock-${side}`, `${minima[i] + extras[i] * scale}px`);
       });
     };
     fitPair(['left', 'right'], workspace.clientWidth, 360);
@@ -10431,7 +10446,6 @@ const SmithChart = (() => {
     compactBar.replaceChildren();
     $('btn-compact').setAttribute('aria-pressed', String(small && compactPanel !== null));
     const names = sideNames();
-    [...dropOverlay.children].forEach((el, i) => { el.textContent = names[i]; });
     if (small && compactPanel !== null) {
       for (const [id, p] of Object.entries(panels)) {
         const b = dockButton(p.name(), () => { compactPanel = id; updateWorkspace(); });
@@ -10469,13 +10483,26 @@ const SmithChart = (() => {
         });
         b.addEventListener('dragend', () => { draggedPanel = ''; dropOverlay.hidden = true; });
         area.head.append(b);
+        b.addEventListener('keydown', (ev) => {
+          const destinations = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'top', ArrowDown: 'bottom', Enter: 'center' };
+          if (small || !ev.altKey || !destinations[ev.key]) return;
+          ev.preventDefault();
+          const side = destinations[ev.key];
+          dockPanel(id, side);
+          dockAreas[side].head.querySelector(`[data-panel="${id}"]`)?.focus();
+        });
+        b.dataset.panel = id;
         if (!small && active === id) {
-          const select = document.createElement('select');
-          select.setAttribute('aria-label', tr('Dock panel'));
-          sides.forEach((value, i) => select.add(new Option(names[i], value)));
-          select.value = side;
-          select.addEventListener('change', () => dockPanel(id, select.value));
-          area.head.append(select);
+          const hide = dockButton('×', () => {
+            if (id === 'network') {
+              setPanel('schematic', false);
+              setPanel('palette', false);
+            } else setPanel(id, false);
+          });
+          hide.classList.add('dock-hide');
+          hide.setAttribute('aria-label', tr('Close') + ' · ' + p.name());
+          hide.title = hide.getAttribute('aria-label');
+          area.head.append(hide);
         }
       }
       for (const [id, p] of Object.entries(panels)) {
@@ -10493,7 +10520,7 @@ const SmithChart = (() => {
     compactPanel = compactPanel === null ? (['inspector', 'network', 'plots'].find(panelVisible) || '') : null;
     updateWorkspace();
   });
-  const compactMedia = matchMedia('(max-width: 1050px), (max-height: 620px)');
+  const compactMedia = matchMedia('(max-width: 1050px), (max-height: 730px)');
   compactMedia.addEventListener('change', () => { updateWorkspace(); drawPlots(); });
   new ResizeObserver(applyDockSizes).observe(workspace);
   /* --- Settings ----------------------------------------------------------------------------- */
@@ -10646,6 +10673,7 @@ const SmithChart = (() => {
     SmithI18n.setLang(code);
     root.lang = SmithI18n.lang;
     window.smithDesktop?.setTabLanguage(SmithI18n.lang);
+    window.smithDesktop?.setTabTheme(root.dataset.theme || 'auto');
     showTitle();
     langSelect.value = SmithI18n.lang;
     SmithI18n.applyStatic(document.body);
@@ -10670,6 +10698,16 @@ const SmithChart = (() => {
   langSelect.addEventListener('change', () => {
     try { localStorage.setItem('smith.lang', langSelect.value); } catch (err) { /* storage unavailable */ }
     relabel(langSelect.value);
+  });
+
+  window.addEventListener('storage', (ev) => {
+    if (ev.key === 'smith.lang' && SmithI18n.supported(ev.newValue) && ev.newValue !== SmithI18n.lang) relabel(ev.newValue);
+    if (ev.key === 'smith.theme') {
+      if (ev.newValue === 'light' || ev.newValue === 'dark') root.dataset.theme = ev.newValue;
+      else delete root.dataset.theme;
+      window.smithDesktop?.setTabTheme(root.dataset.theme || 'auto');
+      showPrefs();
+    }
   });
 
   // Settings: shunt connections called "parallel" or "shunt"; without a choice, the usual word of the language.
@@ -10761,6 +10799,11 @@ const SmithChart = (() => {
     [tr('LTspice netlist (.cir)'), () => FILE_ACTIONS['f-cir'](), { icon: 'netlist' }],
     [tr('Smith-format netlist (.ckt)'), () => FILE_ACTIONS['f-ckt'](), { icon: 'netlist' }],
   ];
+  const panelMenuShown = (id) => {
+    if (!panelShown(id) || !compact()) return panelShown(id);
+    const group = id === 'plots' ? 'plots' : id === 'schematic' || id === 'palette' ? 'network' : 'inspector';
+    return compactPanel === group && (!id.startsWith('card-') || $(id).dataset.tab === tab);
+  };
   const buildMenus = () => [
     [tr('File'), [
       [tr('New project'), press('btn-new'), { icon: 'new' }],
@@ -10792,19 +10835,19 @@ const SmithChart = (() => {
       [tr('Extended chart'), press('pf-extended'), { on: () => prefs.extended }],
       [tr('Vertical schematic'), press('pf-vertical'), { on: () => prefs.schemVertical }],
       [tr('Flip schematic'), press('btn-flip'), { on: () => Boolean(state.flip) }],
-      [tr('Course mode'), press('btn-course'), { on: () => Boolean(state.course) }],
+      [tr('Course mode'), toggleCourse, { on: () => Boolean(state.course) }],
       null,
       [tr('Fit view'), () => { fitView(); drawAll(); }, { key: '0' }],
-      [tr('Dark theme'), press('btn-theme'), { on: isDark }],
+      [tr('Dark theme'), toggleTheme, { on: isDark }],
     ]],
     [tr('Panels'), [
       ...[['schematic', tr('Schematic')], ['palette', tr('Element palette')], ['plots', tr('Frequency plots')], ['inspector', tr('Right-hand column')]]
-        .map(([id, label]) => [label, () => setPanel(id, !panelShown(id)), { on: () => panelShown(id) }]),
+        .map(([id, label]) => [label, () => setPanel(id, !panelMenuShown(id)), { on: () => panelMenuShown(id) }]),
       null,
       ...[['card-cursor', tr('Cursor')], ['card-points', tr('Points')], ['card-match', tr('Automatic matching')],
         ['card-eseries', tr('Preferred values')], ['card-sweep', tr('Frequency sweep')], ['card-bands', tr('Multi-band')], ['card-marks', tr('Markers')], ['card-circles', tr('Circles')],
         ['card-amp', tr('Amplifier (S-parameters)')], ['card-files', tr('Files and exports')], ['card-compare', tr('Comparison')]]
-        .map(([id, label]) => [label, () => setPanel(id, !panelShown(id)), { on: () => panelShown(id) }]),
+        .map(([id, label]) => [label, () => setPanel(id, !panelMenuShown(id)), { on: () => panelMenuShown(id) }]),
       null,
       [tr('Show all panels'), showAllPanels, { off: () => !prefs.hidden.length }],
     ]],
@@ -11439,6 +11482,7 @@ const SmithChart = (() => {
     'Tools that change the project answer { ok, ... } in a few lines; pass verbose: true to get the computed values too.',
     'Names: every item may carry an optional label (60 characters), shown on the chart, the plots, the tables and the exports:',
     '  elements and dps entries { ..., label } (an element label names the point after it, TP2 by default; dps[k].label names DPk+1),',
+    '  A measured load (kind: table) may carry name and hidden; hidden controls display only.',
     '  dps entries accept label, color (#rrggbb), hidden and locked; elements may have matchCell: true for automatic π/T.',
     '  fmarkSettings: [null | { trace?: "sweep" | "context" | traceId, locked?: boolean }], aligned with fmarks. Bands and overlays can carry a traceId.',
     '  bands.list[k].label, fmarkLabels: [..] (same order as fmarks, M1.. by default), circles.names: { "vswr:2": "spec" }',

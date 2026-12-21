@@ -144,12 +144,13 @@
   /** Window title: the project name, followed by a dot while changes are not saved. */
   const showTitle = () => {
     document.title = projectFile.name ? `${projectFile.name}${projectFile.dirty ? ' •' : ''} - ${tr('Smith Chart')}` : tr('Smith Chart');
+    window.smithDesktop?.setTabProject(projectFile.name || state.project.name || '', projectFile.dirty);
     const box = $('save-state');
     box.hidden = !projectFile.name;
     if (!projectFile.name) return;
-    const state = projectFile.failed ? 'error' : projectFile.busy ? 'saving' : projectFile.dirty ? 'dirty' : 'saved';
-    const label = { error: tr('Save failed'), saving: tr('Saving…'), dirty: tr('Unsaved changes'), saved: tr('Saved') }[state];
-    box.dataset.state = state;
+    const status = projectFile.failed ? 'error' : projectFile.busy ? 'saving' : projectFile.dirty ? 'dirty' : 'saved';
+    const label = { error: tr('Save failed'), saving: tr('Saving…'), dirty: tr('Unsaved changes'), saved: tr('Saved') }[status];
+    box.dataset.state = status;
     box.title = `${projectFile.dir || projectFile.name}: ${label}`;
     box.innerHTML = `<i></i><b>${esc(projectFile.name)}</b><span>${esc(label)}</span>`;
   };
@@ -181,7 +182,7 @@
     if (r.ports) state.device = r.device;
     state.selected = 0;
     change((p) => {
-      p.load = { kind: 'table', points };
+      p.load = { kind: 'table', points, name: String(name || '').slice(0, 60) };
       const lo = points[0].f;
       const hi = points[points.length - 1].f;
       if (p.f0 < lo || p.f0 > hi) p.f0 = points[Math.floor(points.length / 2)].f;

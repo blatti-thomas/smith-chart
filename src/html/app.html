@@ -11,13 +11,7 @@
     </div>
     <button type="button" class="btn" id="btn-new" title="Create a new project: name, Z0, f0, starting load and template">New project</button>
     <label class="field">Language <select id="sel-lang" aria-label="Language"></select></label>
-    <span class="spacer"></span>
-    <button type="button" class="btn" id="btn-course" aria-pressed="false" title="Shows the r or g circle followed by each element, its Δx or Δb, and the impedance / admittance symmetry">Course mode</button>
-    <button type="button" class="btn" id="btn-undo" title="Undo (Ctrl+Z)">Undo</button>
-    <button type="button" class="btn" id="btn-redo" title="Redo (Ctrl+Y)">Redo</button>
-    <button type="button" class="btn" id="btn-plots" aria-pressed="true" title="Show or hide the frequency plots">Plots</button>
     <button type="button" class="btn" id="btn-compact" aria-pressed="false">Panels</button>
-    <button type="button" class="btn" id="btn-theme" aria-label="Switch between light and dark theme">Theme</button>
   </header>
 
   <main class="work">
@@ -96,6 +90,10 @@
         <thead><tr><th>Point</th><th class="num">Z (Ω)</th><th class="num">Q</th></tr></thead>
         <tbody id="tbl-points" data-i18n-skip></tbody>
       </table>
+      <div class="measured-load" data-measured-load hidden>
+        <button type="button" class="btn sm icon-control" data-measured-visibility data-i18n-skip></button>
+        <span data-measured-name data-i18n-skip></span>
+      </div>
       <table class="dps">
         <thead><tr><th>Data point</th><th class="num">Z (Ω)</th><th></th></tr></thead>
         <tbody id="tbl-dps" data-i18n-skip></tbody>
@@ -153,6 +151,10 @@
         <div class="sub-head">Load from a file</div>
         <div class="file-group">
           <button type="button" class="btn sm" data-file="f-import">Import a file…</button>
+          <div class="measured-load" data-measured-load hidden>
+            <button type="button" class="btn sm icon-control" data-measured-visibility data-i18n-skip></button>
+            <span data-measured-name data-i18n-skip></span>
+          </div>
           <select id="sel-port" class="narrow" aria-label="Parameter used for a two-port file">
             <option value="1">S11 of the .s2p</option>
             <option value="2">S22 of the .s2p</option>

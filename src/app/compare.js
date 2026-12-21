@@ -37,6 +37,12 @@
   // 16 x 16 stroke icons: eye (the slash only shows while the trace is hidden) and target (reference trace)
   const ICON_EYE = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 8s2.5-4.5 7-4.5S15 8 15 8s-2.5 4.5-7 4.5S1 8 1 8z"/><circle cx="8" cy="8" r="2"/><path class="slash" d="M2.5 13.5l11-11"/></svg>';
   const ICON_TARGET = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><circle cx="8" cy="8" r="1.8"/><path d="M8 .5v3M8 12.5v3M.5 8h3M12.5 8h3"/></svg>';
+  for (const button of document.querySelectorAll('[data-measured-visibility]')) {
+    button.innerHTML = ICON_EYE;
+    button.addEventListener('click', () => {
+      if (state.project.load.kind === 'table') change((p) => { p.load.hidden = !p.load.hidden; });
+    });
+  }
   let compareShape = '';
   const drawCompareBox = () => {
     const p = state.project;

@@ -11,6 +11,20 @@
   try { savedLayout = JSON.parse(localStorage.getItem('smith.workspace')) || {}; } catch (err) { /* use defaults */ }
   const sizes = { left: 340, right: 340, top: 160, bottom: 185, ...savedLayout.sizes };
   const activeDock = {};
+  const dockLimits = {
+    network: { width: [230, 460], height: [115, 240] },
+    inspector: { width: [310, 520], height: [165, 340] },
+    plots: { width: [235, 560], height: [165, 380] },
+  };
+  const docked = (side) => Object.keys(panels).filter((id) => panels[id].side === side && panelVisible(id));
+  const sizeLimits = (side) => {
+    const axis = side === 'left' || side === 'right' ? 'width' : 'height';
+    const ids = docked(side);
+    return [
+      Math.max(0, ...ids.map((id) => dockLimits[id][axis][0])),
+      Math.max(0, ...ids.map((id) => dockLimits[id][axis][1])),
+    ];
+  };
   let compactPanel = null;
   let draggedPanel = '';
   const dockAreas = {};
@@ -63,7 +77,10 @@
       handle.setAttribute('role', 'separator');
       const axis = side === 'left' || side === 'right' ? 'clientX' : 'clientY';
       const dir = side === 'left' || side === 'top' ? 1 : -1;
-      const bound = (px) => Math.max(84, Math.min(px, (axis === 'clientX' ? workspace.clientWidth : workspace.clientHeight) * 0.43));
+      const bound = (px) => {
+        const [min, max] = sizeLimits(side);
+        return Math.max(min, Math.min(max, px));
+      };
       let drag;
       handle.addEventListener('pointerdown', (ev) => {
         if (ev.button !== 0) return;
@@ -119,16 +136,17 @@
   }
   const applyDockSizes = () => {
     const fitPair = (pair, available, chartMin) => {
-      const wanted = pair.map((side) => {
-        if (dockAreas[side].region.hidden) return 0;
-        const stored = sizes[side];
-        const size = typeof stored === 'number' && Number.isFinite(stored) ? Math.max(84, stored) : 160;
-        return Math.min(size, available * 0.42);
+      const minima = pair.map((side) => dockAreas[side].region.hidden ? 0 : sizeLimits(side)[0]);
+      const extras = pair.map((side, i) => {
+        if (!minima[i]) return 0;
+        const desired = Number.isFinite(sizes[side]) ? sizes[side] : minima[i];
+        return Math.max(0, Math.min(desired, sizeLimits(side)[1]) - minima[i]);
       });
-      const sum = wanted[0] + wanted[1];
-      const scale = sum ? Math.min(1, Math.max(0, available - chartMin) / sum) : 1;
+      const room = Math.max(0, available - chartMin - minima[0] - minima[1]);
+      const extra = extras[0] + extras[1];
+      const scale = extra ? Math.min(1, room / extra) : 0;
       pair.forEach((side, i) => {
-        workspace.style.setProperty(`--dock-${side}`, `${wanted[i] * scale}px`);
+        workspace.style.setProperty(`--dock-${side}`, `${minima[i] + extras[i] * scale}px`);
       });
     };
     fitPair(['left', 'right'], workspace.clientWidth, 360);
@@ -141,7 +159,6 @@
     compactBar.replaceChildren();
     $('btn-compact').setAttribute('aria-pressed', String(small && compactPanel !== null));
     const names = sideNames();
-    [...dropOverlay.children].forEach((el, i) => { el.textContent = names[i]; });
     if (small && compactPanel !== null) {
       for (const [id, p] of Object.entries(panels)) {
         const b = dockButton(p.name(), () => { compactPanel = id; updateWorkspace(); });
@@ -179,13 +196,26 @@
         });
         b.addEventListener('dragend', () => { draggedPanel = ''; dropOverlay.hidden = true; });
         area.head.append(b);
+        b.addEventListener('keydown', (ev) => {
+          const destinations = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'top', ArrowDown: 'bottom', Enter: 'center' };
+          if (small || !ev.altKey || !destinations[ev.key]) return;
+          ev.preventDefault();
+          const side = destinations[ev.key];
+          dockPanel(id, side);
+          dockAreas[side].head.querySelector(`[data-panel="${id}"]`)?.focus();
+        });
+        b.dataset.panel = id;
         if (!small && active === id) {
-          const select = document.createElement('select');
-          select.setAttribute('aria-label', tr('Dock panel'));
-          sides.forEach((value, i) => select.add(new Option(names[i], value)));
-          select.value = side;
-          select.addEventListener('change', () => dockPanel(id, select.value));
-          area.head.append(select);
+          const hide = dockButton('×', () => {
+            if (id === 'network') {
+              setPanel('schematic', false);
+              setPanel('palette', false);
+            } else setPanel(id, false);
+          });
+          hide.classList.add('dock-hide');
+          hide.setAttribute('aria-label', tr('Close') + ' · ' + p.name());
+          hide.title = hide.getAttribute('aria-label');
+          area.head.append(hide);
         }
       }
       for (const [id, p] of Object.entries(panels)) {
@@ -203,6 +233,6 @@
     compactPanel = compactPanel === null ? (['inspector', 'network', 'plots'].find(panelVisible) || '') : null;
     updateWorkspace();
   });
-  const compactMedia = matchMedia('(max-width: 1050px), (max-height: 620px)');
+  const compactMedia = matchMedia('(max-width: 1050px), (max-height: 730px)');
   compactMedia.addEventListener('change', () => { updateWorkspace(); drawPlots(); });
   new ResizeObserver(applyDockSizes).observe(workspace);

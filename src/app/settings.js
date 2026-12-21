@@ -148,6 +148,7 @@
     SmithI18n.setLang(code);
     root.lang = SmithI18n.lang;
     window.smithDesktop?.setTabLanguage(SmithI18n.lang);
+    window.smithDesktop?.setTabTheme(root.dataset.theme || 'auto');
     showTitle();
     langSelect.value = SmithI18n.lang;
     SmithI18n.applyStatic(document.body);
@@ -172,6 +173,16 @@
   langSelect.addEventListener('change', () => {
     try { localStorage.setItem('smith.lang', langSelect.value); } catch (err) { /* storage unavailable */ }
     relabel(langSelect.value);
+  });
+
+  window.addEventListener('storage', (ev) => {
+    if (ev.key === 'smith.lang' && SmithI18n.supported(ev.newValue) && ev.newValue !== SmithI18n.lang) relabel(ev.newValue);
+    if (ev.key === 'smith.theme') {
+      if (ev.newValue === 'light' || ev.newValue === 'dark') root.dataset.theme = ev.newValue;
+      else delete root.dataset.theme;
+      window.smithDesktop?.setTabTheme(root.dataset.theme || 'auto');
+      showPrefs();
+    }
   });
 
   // Settings: shunt connections called "parallel" or "shunt"; without a choice, the usual word of the language.

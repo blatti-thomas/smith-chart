@@ -144,7 +144,7 @@
         });
       }
       const bandVals = band ? band.filter(Boolean).flatMap((b) => [b.lo, b.hi]) : [];
-      const finite = [...vals, ...overVals.flatMap((o) => o.vals), ...bandVals].filter((v) => Number.isFinite(v));
+      const finite = [...(measuredLoadHidden() ? [] : vals), ...overVals.flatMap((o) => o.vals), ...(measuredLoadHidden() ? [] : bandVals)].filter((v) => Number.isFinite(v));
       let { lo, hi, yt } = plotRange(fmt.range, finite);
       // while a point or the slider is dragged, the vertical scale only widens: the curve moves, the axis does not
       const fz = plotFreeze && plotFreeze[n];
@@ -191,22 +191,26 @@
         if (f < spec.start || f > spec.stop) return;
         const m = markerMetrics(state.project, k);
         const t = traceForMark(state.project, k);
+        if (measuredLoadHidden() && !t?.overlay) return;
         const series = t?.overlay ? overVals.find((o) => state.project.overlays[o.k] === t.owner) : { ms: sw, vals };
         const val = !m ? null : !fmt.series ? fmt.value(m) : series?.vals[series.ms.reduce((nearest, row, j, list) =>
           Math.abs(row.f - f) < Math.abs(list[nearest].f - f) ? j : nearest, 0)];
         const x = fx(f);
-        const text = `${markName(k)}${markSettingsOf(state.project, k).locked ? ' 🔒' : ''} · ${markText(f)}${Number.isFinite(val) ? ' · ' + fmt.text(val) : ''}`;
+        const text = `${markName(k)} · ${markText(f)}${Number.isFinite(val) ? ' · ' + fmt.text(val) : ''}`;
         const right = x > W / 2;
         s += `<line class="p-mark${isMarkActive(state.project, k) ? ' active' : ''}" x1="${x}" x2="${x}" y1="${mg.t}" y2="${H - mg.b}"/>`;
-        if (Number.isFinite(val) && val >= lo && val <= hi) s += markDiamond({ x, y: fy(val) }, isMarkActive(state.project, k), 5);
+        if (Number.isFinite(val) && val >= lo && val <= hi) {
+          s += markDiamond({ x, y: fy(val) }, isMarkActive(state.project, k), 5);
+          if (markSettingsOf(state.project, k).locked) s += chartLock({ x, y: fy(val) });
+        }
         s += `<text class="p-tick" x="${x + (right ? -5 : 5)}" y="${H - mg.b - 4 - (k % 3) * 12}" text-anchor="${right ? 'end' : 'start'}">${esc(text)}</text>`;
       });
-      if (band) {
+      if (band && !measuredLoadHidden()) {
         const idx = band.map((b, i) => (b ? i : -1)).filter((i) => i >= 0);
         const pts = (key, list) => list.map((i) => `${fx(sw[i].f).toFixed(1)} ${fy(Math.max(lo - 2 * span, Math.min(hi + 2 * span, band[i][key]))).toFixed(1)}`);
         if (idx.length > 1) s += `<path class="p-env" clip-path="url(#clip-${pl.id})" d="M${pts('hi', idx).join('L')}L${pts('lo', idx.slice().reverse()).join('L')}Z"/>`;
       }
-      s += `<path class="p-line" clip-path="url(#clip-${pl.id})" d="${d}"/>`;
+      if (!measuredLoadHidden()) s += `<path class="p-line" clip-path="url(#clip-${pl.id})" d="${d}"/>`;
       for (const o of overVals) s += `<path class="p-over" style="${overlayStroke(state.project.overlays[o.k])}" clip-path="url(#clip-${pl.id})" d="${line(o.ms, o.vals)}"/>`;
       s += `<text class="p-title" x="${mg.l}" y="14">${esc(fmt.title)}</text>`;
       // legend of the comparison traces: their names, in their colours, right-aligned under the title line
@@ -229,7 +233,7 @@
       const m = model.sweep[i];
       const x = fx(m.f);
       if (x < mg.l || x > W - mg.r) { g.innerHTML = ''; return; }
-      const v = y.vals[i];
+      const v = measuredLoadHidden() ? NaN : y.vals[i];
       const yv = Number.isFinite(v) ? Math.max(mg.t, Math.min(H - mg.b, y.fy(v))) : null;
       // comparison traces: their sample nearest to the cursor frequency
       const dots = y.overs.map((o) => {
@@ -355,10 +359,3 @@
   });
   const plotResize = new ResizeObserver(perFrame(drawPlots));
   for (const panel of plotPanels) plotResize.observe(panel);
-  $('btn-plots').addEventListener('click', () => {
-    if (!compact()) { setPanel('plots', !state.plots); return; }
-    if (plotFocus >= 0) { setPlotFocus(-1); return; }
-    if (compactPanel !== 'plots') setPanel('plots', true);
-    else { compactPanel = null; updateWorkspace(); }
-  });
-

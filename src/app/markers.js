@@ -10,9 +10,9 @@
   const markerTraces = () => {
     const p = state.project;
     const traces = [
-      { id: 'sweep', name: tr('Frequency sweep'), samples: model.sweep },
-      { id: 'context', name: tr('Measured load'), samples: model.context },
-      ...(model.bands?.traces || []).map((samples, i) => ({ owner: p.bands.list[i], name: bandName(i), samples })),
+      { id: 'sweep', name: tr('Frequency sweep'), samples: measuredLoadHidden(p) ? null : model.sweep },
+      { id: 'context', name: tr('Measured load'), samples: measuredLoadHidden(p) ? null : model.context },
+      ...(measuredLoadHidden(p) ? [] : model.bands?.traces || []).map((samples, i) => ({ owner: p.bands.list[i], name: bandName(i), samples })),
       ...(model.overlays?.traces || []).map((samples, i) => ({ owner: p.overlays[i], name: overlayName(i), samples, overlay: true })),
     ];
     return traces.filter(({ samples }) => samples?.length).map((t) => ({ ...t, id: t.id || t.owner.traceId }));
@@ -25,6 +25,7 @@
     const f = marksOf(p)[k];
     const t = traceForMark(p, k);
     if (t?.overlay) return net.traceAt(t.owner.points, f, p.z0);
+    if (measuredLoadHidden(p)) return null;
     if (markSettingsOf(p, k).trace && (!t || f < t.samples[0].f || f > t.samples.at(-1).f)) return null;
     return net.inputAt(p, f);
   };
@@ -75,8 +76,9 @@
     title.textContent = text;
     pointMenu.append(title);
   };
-  const pointField = (text, field) => {
+  const pointField = (text, field, locked = false) => {
     const label = document.createElement('label');
+    if (locked) label.insertAdjacentHTML('beforeend', ICON_LOCK);
     label.append(text, field);
     pointMenu.append(label);
   };
@@ -100,12 +102,12 @@
     color.value = z.color || themeColor('--ink');
     color.addEventListener('change', () => change((p) => { p.dps[k].color = color.value; }));
     pointField(tr('Color'), color);
-    for (const [field, text] of [['hidden', tr('Visible')], ['locked', tr('🔒 Lock movement')]]) {
+    for (const [field, text] of [['hidden', tr('Visible')], ['locked', tr('Lock movement')]]) {
       const box = document.createElement('input');
       box.type = 'checkbox';
       box.checked = field === 'hidden' ? !z.hidden : Boolean(z.locked);
       box.addEventListener('change', () => change((p) => { p.dps[k][field] = field === 'hidden' ? !box.checked : box.checked; }));
-      pointField(text, box);
+      pointField(text, box, field === 'locked');
     }
     pointButton(tr('Close'), closePointMenu);
   });
@@ -162,7 +164,7 @@
         if (fixed) q.markers[k].locked = lock.checked;
         else setMarkSettings(q, k, { locked: lock.checked });
       }));
-      pointField(tr('🔒 Lock movement'), lock);
+      pointField(tr('Lock movement'), lock, true);
       if (!fixed && !traceForMark(p, k)?.overlay) pointButton(tr('Set as design frequency'), () => selectMark(k));
       pointButton(tr('Delete'), () => {
         if (!fixed) { removeMark(k); return; }
@@ -276,11 +278,20 @@
       const sub = i === 0 ? describeLoad(p.load) : describe(p.elements[i - 1], p.f0);
       return `<tr data-node="${i}" aria-selected="${state.selected === i}"><td>${esc(nodeName(i))}<span class="sub">${esc(sub)}</span></td><td class="num">${esc(K.isFinite(m.z) ? fmtCx(m.z) : '∞')}</td><td class="num">${esc(sig(m.q, 3))}</td></tr>`;
     }).join('');
+    for (const measured of document.querySelectorAll('[data-measured-load]')) {
+      measured.hidden = p.load.kind !== 'table';
+      if (measured.hidden) continue;
+      measured.querySelector('[data-measured-name]').textContent = p.load.name || tr('Measured load');
+      const eye = measured.querySelector('[data-measured-visibility]');
+      eye.setAttribute('aria-pressed', String(!measuredLoadHidden(p)));
+      eye.setAttribute('aria-label', tr('Shown'));
+      eye.title = tr('Shown');
+    }
     const lone = p.dps.length <= 1;
     $('tbl-dps').innerHTML = p.dps.map((z, k) => {
       const name = dpName(k);
       const sub = k === p.dp ? `<span class="sub">${esc(describeLoad(p.load))}</span>` : '';
-      return `<tr data-dp="${k}" aria-selected="${k === p.dp}"><td>${esc(name)}${z.locked ? ' 🔒' : ''}${sub}</td><td class="num">${esc(K.isFinite(z) ? fmtCx(z) : '∞')}</td>`
+      return `<tr data-dp="${k}" aria-selected="${k === p.dp}"><td>${esc(name)}${z.locked ? ICON_LOCK : ''}${sub}</td><td class="num">${esc(K.isFinite(z) ? fmtCx(z) : '∞')}</td>`
         + `<td class="num"><button type="button" class="btn sm" data-dp-edit="${k}" aria-label="${esc(tr('Edit {0}', name))}">⋯</button> <button type="button" class="dp-del" data-del="${k}"${lone ? ' disabled' : ''} aria-label="${esc(tr('Remove {0}', name))}">×</button></td></tr>`;
     }).join('');
 
@@ -306,9 +317,6 @@
     }
     for (const b of $('seg-mode').children) b.setAttribute('aria-pressed', String(b.dataset.mode === state.mode));
     for (const b of $('seg-units').children) b.setAttribute('aria-pressed', String(b.dataset.units === state.units));
-    $('btn-undo').disabled = !history.undo.length;
-    $('btn-redo').disabled = !history.redo.length;
-    $('btn-plots').setAttribute('aria-pressed', String(state.plots));
     drawSweepBox();
     drawBandsBox();
   };
