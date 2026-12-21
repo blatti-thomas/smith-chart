@@ -10,14 +10,14 @@
       <button type="button" data-units="abs" title="Graduations in ohms and siemens">Ω, mS</button>
     </div>
     <button type="button" class="btn" id="btn-new" title="Create a new project: name, Z0, f0, starting load and template">New project</button>
-    <label class="field">Language <select id="sel-lang" aria-label="Language"></select></label>
     <button type="button" class="btn" id="btn-compact" aria-pressed="false">Panels</button>
   </header>
 
   <main class="work">
-    <section class="strip" aria-label="Network">
+    <section class="strip" aria-label="Schematic">
       <div class="schem-scroll"><svg id="schem" data-i18n-skip role="group" aria-label="Network schematic"></svg></div>
       <div class="palette" id="palette">
+        <div class="palette-track" tabindex="0" role="group" aria-label="Element palette">
         <span class="convention" title="The first element touches the load; the input impedance is seen after the last element. A new element is inserted after the selected element, on the source side.">Build order: load → source</span>
         <span class="grp" role="group" aria-label="Add a series element">Series
           <button type="button" class="btn sm" data-add="R:series" title="Series resistor"><span class="ic" aria-hidden="true"></span><span class="lt">R</span></button>
@@ -35,8 +35,12 @@
           <button type="button" class="btn sm" data-add="STUB:short" title="Shunt short-circuit stub"><span class="ic" aria-hidden="true"></span><span class="lt">Short stub</span></button>
           <button type="button" class="btn sm" data-add="RLC:shunt" title="Series R-L-C inserted in shunt"><span class="ic" aria-hidden="true"></span><span class="lt">RLC</span></button>
         </span>
+        </div>
+        <div class="palette-actions">
         <button type="button" class="btn sm" id="btn-magnet" aria-pressed="true" title="Magnetic steps while dragging: preferred values (E series), lines every 5°, transformer ratio 0.1. Hold Alt to drag freely.">Snap</button>
         <button type="button" class="btn sm" id="btn-flip" title="Load on the right or on the left (as in Smith V3.10)">Flip schematic</button>
+        </div>
+        <button type="button" class="btn sm" id="btn-palette-more" aria-haspopup="true" aria-expanded="false">More</button>
       </div>
     </section>
     <section class="chart-box" id="chart-box">
@@ -86,7 +90,8 @@
     </details>
     <details class="card" id="card-points" data-tab="points" open>
       <summary>Points <small id="points-freq" data-i18n-skip></small></summary>
-      <table>
+      <table class="point-table">
+        <colgroup><col><col class="point-value"><col class="point-tail"></colgroup>
         <thead><tr><th>Point</th><th class="num">Z (Ω)</th><th class="num">Q</th></tr></thead>
         <tbody id="tbl-points" data-i18n-skip></tbody>
       </table>
@@ -94,7 +99,8 @@
         <button type="button" class="btn sm icon-control" data-measured-visibility data-i18n-skip></button>
         <span data-measured-name data-i18n-skip></span>
       </div>
-      <table class="dps">
+      <table class="point-table dps">
+        <colgroup><col><col class="point-value"><col class="point-tail"></colgroup>
         <thead><tr><th>Data point</th><th class="num">Z (Ω)</th><th></th></tr></thead>
         <tbody id="tbl-dps" data-i18n-skip></tbody>
       </table>

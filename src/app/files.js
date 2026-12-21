@@ -95,7 +95,7 @@
     }
     return { text: `<?xml version="1.0" encoding="UTF-8"?>\n${new XMLSerializer().serializeToString(clone)}`, w, h };
   };
-  const chartSvg = (opts) => standaloneSvg(svg, '#l-cursor *, #l-preview *', '--surface', opts);
+  const chartSvg = (opts) => standaloneSvg(svg, '#l-cursor *, #l-preview *', '--panel', opts);
   const svgToPng = ({ text, w, h }, scale = 2) => new Promise((resolve, reject) => {
     const img = new Image();
     const url = URL.createObjectURL(new Blob([text], { type: 'image/svg+xml' }));

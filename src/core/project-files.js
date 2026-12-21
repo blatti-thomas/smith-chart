@@ -135,7 +135,7 @@
   const PLOT_FORMATS = ['logmag', 'linmag', 'phase', 'vswr', 'rl', 'ml', 'zre', 'zim', 'zmag', 'gd'];
   const PLOT_DEFAULT = ['logmag', 'vswr', 'phase'];
   /** Panels that the Panels menu can hide: work area, right-hand column, and each card of the column. */
-  const PANELS = ['schematic', 'palette', 'plots', 'inspector', 'card-cursor', 'card-points', 'card-match', 'card-eseries', 'card-sweep', 'card-bands', 'card-marks', 'card-circles', 'card-amp', 'card-files', 'card-compare'];
+  const PANELS = ['schematic', 'plots', 'inspector', 'card-cursor', 'card-points', 'card-match', 'card-eseries', 'card-sweep', 'card-bands', 'card-marks', 'card-circles', 'card-amp', 'card-files', 'card-compare'];
   /** User preferences, kept apart from the project. `normalizePrefs` keeps
    *  only known fields with valid values, so that stored preferences written
    *  by another version (or damaged) can never break the tool. A colour of
@@ -163,7 +163,6 @@
       mode: pick(src.mode, ['z', 'y', 'zy'], 'zy'),
       units: pick(src.units, ['norm', 'abs'], 'norm'),
       labels: { dp: flag(labels.dp), tp: flag(labels.tp), rings: flag(labels.rings) },
-      schemVertical: src.schemVertical === true,
       symbols: src.symbols !== false,   // component symbols in the palette instead of letters
       extended: src.extended === true,
       shuntWord: pick(src.shuntWord, ['parallel', 'shunt'], null),   // null: the usual word of the language

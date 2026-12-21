@@ -246,7 +246,7 @@ input[aria-invalid="true"] { border-color: var(--crit); }
 }
 .chain .node.end { background: transparent; color: var(--ink-2); }
 .chain .wire { color: var(--muted); }
-.chart-box { position: relative; min-height: 0; margin: 10px 14px 14px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+.chart-box { --surface: var(--panel); position: relative; min-height: 0; margin: 10px 14px 14px; background: var(--surface); border: 1px solid var(--hair); border-radius: 10px; overflow: hidden; }
 #chart { display: block; width: 100%; height: 100%; touch-action: none; cursor: crosshair; user-select: none; }
 #chart:focus-visible { outline-offset: -3px; }
 .zoom { position: absolute; top: 10px; right: 10px; display: flex; gap: 4px; }
@@ -315,7 +315,7 @@ input[aria-invalid="true"] { border-color: var(--crit); }
 .card:last-child, .inspector > .card:not(:has(~ .card:not([hidden]))) { border-bottom: 0; }
 .card h2 { font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-2); margin-bottom: 8px; }
 .card h2 small { text-transform: none; letter-spacing: 0; font-weight: 400; color: var(--muted); margin-left: 6px; }
-.kv { display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; margin: 0; font-variant-numeric: tabular-nums; }
+.kv { display: grid; grid-template-columns: minmax(0, 1fr) max-content; align-items: baseline; gap: 3px 12px; margin: 0; font-variant-numeric: tabular-nums; }
 .kv dt { color: var(--ink-2); }
 .kv dd { margin: 0; text-align: right; white-space: nowrap; }
 .flag { display: inline-block; margin-top: 8px; padding: 2px 8px; border: 1px solid var(--crit); border-radius: 999px; color: var(--crit); font-size: 12px; }
@@ -327,12 +327,18 @@ tbody tr { cursor: pointer; }
 tbody tr:hover { background: var(--wash); }
 tbody tr[aria-selected="true"] { background: var(--wash-2); }
 td .sub { display: block; color: var(--muted); font-size: 11px; }
-/* the element description may be long (German, Spanish): it wraps instead of widening the table */
-#tbl-points td:first-child { white-space: normal; }
+/* Point values share the same columns as the circuit table, even when the inspector grows. */
+.point-table { table-layout: fixed; }
+.point-value { width: 10ch; }
+.point-tail { width: 34px; }
+.point-table td:first-child { overflow-wrap: anywhere; white-space: normal; }
+.point-table td.num { white-space: normal; overflow-wrap: anywhere; }
+.point-table th.num:last-child, .point-table td.num:last-child { text-align: center; }
 table.dps { margin-top: 10px; }
-.dp-del { width: 20px; height: 20px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--ink-2); cursor: pointer; line-height: 1; }
-.dp-del:hover:not(:disabled) { background: var(--wash-2); color: var(--ink); }
-.dp-del:disabled { visibility: hidden; }
+.point-actions { text-align: center; padding-inline: 2px; }
+.point-options { display: inline-grid; place-items: center; vertical-align: middle; width: 24px; height: 24px; padding: 0; border: 1px solid transparent; border-radius: 5px; background: transparent; color: var(--ink-2); cursor: pointer; }
+.point-options:hover, .point-options:focus-visible { border-color: var(--border); background: var(--panel); color: var(--ink); }
+.point-options svg { width: 14px; height: 14px; fill: currentColor; }
 .row { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
 .row label { flex: none; width: 46px; color: var(--ink-2); line-height: 1.25; overflow-wrap: break-word; hyphens: auto; }
 .mini-input { width: 70px; }
@@ -349,7 +355,6 @@ table.dps { margin-top: 10px; }
 /* -------------------------------------------------------------- schematic */
 .schem-scroll { overflow-x: auto; background: var(--panel); border: 1px solid var(--border); border-radius: 10px; }
 #schem { display: block; }
-body.schem-v .schem-scroll { max-height: 50vh; overflow: auto; }
 
 .s-wire { fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .s-sym { fill: var(--panel); stroke: var(--ink); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
@@ -371,7 +376,22 @@ body.schem-v .schem-scroll { max-height: 50vh; overflow: auto; }
 .dnd-ghost { position: fixed; z-index: 60; pointer-events: none; padding: 2px 8px; font-size: 12px; background: var(--panel); border: 1px solid var(--ink-2); border-radius: 6px; }
 .dnd-bar { position: fixed; z-index: 59; pointer-events: none; background: var(--sweep); border-radius: 2px; }
 .s-hit.drop { fill: var(--wash-2); stroke: var(--sweep); stroke-width: 2; }
-.palette { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 8px; font-size: 12px; color: var(--ink-2); }
+.palette { display: flex; container-type: inline-size; align-items: center; gap: 8px; margin-top: 8px; font-size: 12px; color: var(--ink-2); }
+.palette-track { display: flex; flex: 1 1 auto; align-items: center; gap: 12px; min-width: 0; overflow-x: auto; overflow-y: hidden; white-space: nowrap; padding: 2px; scrollbar-width: thin; }
+.palette-track > *, .palette .grp > button { flex: none; }
+.palette-actions { display: flex; flex: none; gap: 4px; white-space: nowrap; }
+#btn-palette-more { display: none; flex: none; align-self: center; }
+@container (max-width: 1100px) {
+  .palette .convention { display: none; }
+  .palette-track { gap: 7px; }
+  body.sym .palette button[data-add] { padding-inline: 5px; }
+  body.sym .palette .ic svg { width: 23px; }
+  body.sym .palette .grp { gap: 4px; }
+}
+@container (max-width: 820px) {
+  .palette-actions { display: none; }
+  #btn-palette-more { display: inline-block; }
+}
 .palette .ic { display: none; }
 .palette .ic svg { display: block; width: 28px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1; stroke-linecap: round; stroke-linejoin: round; }
 body.sym .palette .ic { display: inline-flex; }
@@ -521,12 +541,15 @@ body.dropping .chart-wrap, body.dropping #chart { outline: 2px dashed var(--mute
 }
 .app, body.no-side .app { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); grid-template-areas: "top" "work"; }
 .work {
+  --dock-split-size: 5px;
   position: relative;
+  overflow: clip;
   grid-template-columns: var(--dock-left, 0px) minmax(0, 1fr) var(--dock-right, 0px);
   grid-template-rows: var(--dock-top, 0px) minmax(0, 1fr) var(--dock-bottom, 0px);
   grid-template-areas: "left top right" "left main right" "left bottom right";
 }
 .work > .chart-box, .focused-plot, .dock-center { grid-area: main; }
+.work::before { content: ""; grid-area: main; background: var(--panel); }
 body.plot-focused .work > .focused-plot { display: flex; }
 .focused-plot { min-width: 0; min-height: 0; margin: 10px 14px 14px; }
 .focused-plot .plot { flex: 1; min-width: 0; }
@@ -534,39 +557,93 @@ body.plot-focused .work > .focused-plot { display: flex; }
 .dock { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--panel); overflow: hidden; }
 .dock-left { grid-area: left; }
 .dock-right { grid-area: right; }
-.dock-top { grid-area: top; }
-.dock-bottom { grid-area: bottom; }
+.dock-top { grid-area: top; padding-bottom: var(--dock-split-size); }
+.dock-bottom { grid-area: bottom; padding-top: var(--dock-split-size); }
 .dock-center { z-index: 2; }
 .dock-center.center-tabs-only { align-self: start; }
 .dock-center.center-tabs-only .dock-body { display: none; }
 .work:has(.dock-center.center-tabs-only:not([hidden])) > :is(.chart-box,.focused-plot) { margin-top: 36px; }
-.dock-tabs { display: flex; flex: none; gap: 4px; padding: 4px 8px; border-bottom: 1px solid var(--hair); overflow-x: auto; }
-.dock-tabs button { white-space: nowrap; }
-.dock-tabs .dock-hide { margin-left: auto; color: var(--muted); }
+.dock-tabs { display: flex; flex: none; align-items: center; gap: 6px; padding: 4px 8px; border-bottom: 1px solid var(--hair); }
+.dock-tab-list { display: flex; align-items: center; gap: 4px; min-width: 0; overflow: auto; scrollbar-width: thin; }
+.dock-tab { display: flex; align-items: center; flex: none; padding-right: 3px; border: 1px solid transparent; border-radius: 6px; }
+.dock-tab > [data-panel], .dock-tab-list > .dock-chart-tab { flex: none; white-space: nowrap; padding-inline: 8px; border: 0; border-radius: 5px; background: transparent; color: var(--ink-2); }
+.dock-tab:hover, .dock-tab-list > .dock-chart-tab:hover { background: var(--wash); }
+.dock-tab-list > .dock-chart-tab { border: 1px solid transparent; }
+.dock-tab[data-active="true"], .dock-tab-list > .dock-chart-tab[aria-pressed="true"] { border-color: var(--hair); }
+.dock-tab[data-active="true"] > [data-panel], .dock-tab-list > .dock-chart-tab[aria-pressed="true"] { font-weight: 600; color: var(--ink); }
+.dock-tab-list button:focus-visible { outline-offset: -2px; }
+.dock-tabs .dock-hide { display: grid; place-items: center; flex: none; width: 18px; height: 18px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--muted); }
+.dock-tabs .dock-hide:hover { background: var(--wash-2); color: var(--ink); }
+.dock-hide svg { width: 11px; height: 11px; fill: none; stroke: currentColor; stroke-width: 1.25; stroke-linecap: round; }
 .dock-body { flex: 1; min-height: 0; overflow: auto; }
 .dock-body > .inspector { height: 100%; border: 0; }
-.dock-body > .strip { padding-bottom: 8px; }
+.dock-body > .strip {
+  display: flex;
+  flex-direction: column;
+  height: calc(100% - 16px);
+  margin: 8px 14px;
+  padding: 0;
+  border: 1px solid var(--hair);
+  border-radius: 10px;
+  background: var(--panel);
+  overflow: hidden;
+}
+.dock-body > .strip .schem-scroll {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  border: 0;
+  border-radius: 0;
+}
+.dock-body > .strip #schem { width: auto; height: 100%; max-width: none; }
+.dock-body > .strip .palette {
+  flex: none;
+  min-width: 0;
+  margin: 0;
+  padding: 4px 6px;
+  border-top: 1px solid var(--hair);
+}
 .dock-body > .plots { margin: 8px; min-height: calc(100% - 16px); grid-template-columns: repeat(3, minmax(100px, 1fr)); }
 :is(.dock-left, .dock-right, .dock-center) .plots { grid-template-columns: minmax(0, 1fr); }
 .dock-body > .plots svg { height: 100%; min-height: 120px; }
 .dock-inactive { display: none !important; }
 .dock-split { z-index: 3; touch-action: none; background: var(--hair); }
 .dock-split:hover, .dock-split:focus-visible { background: var(--focus); }
-.split-left, .split-right { grid-row: 1 / -1; width: 5px; cursor: col-resize; }
+.split-left, .split-right { grid-row: 1 / -1; width: var(--dock-split-size); cursor: col-resize; }
 .split-left { grid-column: 1; justify-self: end; }
 .split-right { grid-column: 3; justify-self: start; }
-.split-top, .split-bottom { grid-column: 2; height: 5px; cursor: row-resize; }
+.split-top, .split-bottom { grid-column: 2; height: var(--dock-split-size); cursor: row-resize; }
 .split-top { grid-row: 1; align-self: end; }
 .split-bottom { grid-row: 3; align-self: start; }
 .dock-targets { position: absolute; inset: 4px; display: grid; grid-template: 1fr 1.3fr 1fr / 1fr 1.3fr 1fr; gap: 6px; z-index: 10; grid-template-areas: "top top top" "left center right" "bottom bottom bottom"; pointer-events: none; }
-.dock-targets > div { pointer-events: auto; display: grid; place-items: center; min-width: 0; border: 1px solid var(--sep); border-radius: 5px; background: color-mix(in srgb, var(--muted) 20%, transparent); }
-.dock-targets > div:hover { background: color-mix(in srgb, var(--muted) 43%, transparent); }
+/* During a drag the live grid and the destination outline use the same timing. */
+.work.dock-animating {
+  --dock-motion: 240ms cubic-bezier(.2, .75, .25, 1);
+  transition: grid-template-columns var(--dock-motion), grid-template-rows var(--dock-motion);
+}
+.dock-targets > div { pointer-events: auto; min-width: 0; border: 1px solid var(--hair); border-radius: 8px; background: color-mix(in srgb, var(--panel) 20%, transparent); }
+.dock-targets > div:hover { border-color: var(--sep); background: color-mix(in srgb, var(--muted) 15%, transparent); }
+.dock-preview {
+  position: absolute; z-index: 11; pointer-events: none;
+  border: 1px solid var(--sep); border-radius: 10px;
+  background: color-mix(in srgb, var(--panel) 72%, transparent);
+  box-shadow: 0 2px 10px var(--border);
+  opacity: 0;
+  transition: left var(--dock-motion), top var(--dock-motion), width var(--dock-motion), height var(--dock-motion), opacity 150ms ease;
+}
+.dock-preview.visible { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .work.dock-animating, .dock-preview { transition: none; }
+}
 .target-left { grid-area: left; } .target-right { grid-area: right; }
 .target-top { grid-area: top; } .target-bottom { grid-area: bottom; } .target-center { grid-area: center; }
 #btn-compact { display: none; }
 body.snapped-half #btn-compact { display: inline-block; }
 .compact-panels { position: absolute; z-index: 4; bottom: 0; inset-inline: 0; display: flex; gap: 4px; padding: 5px 8px; background: var(--panel); border-top: 1px solid var(--hair); }
 .work:has(.compact-panels:not([hidden])) .dock-center { margin-bottom: 36px; }
+.work.compact-layout:has(.compact-panels:not([hidden])) > :is(.chart-box, .focused-plot) { margin-bottom: 46px; }
 @media (max-width: 1050px), (max-height: 730px) {
   #btn-compact { display: inline-block; }
   .topbar h1 { display: none; }
@@ -612,14 +689,14 @@ body.snapped-half #btn-compact { display: inline-block; }
       <button type="button" data-units="abs" title="Graduations in ohms and siemens">Ω, mS</button>
     </div>
     <button type="button" class="btn" id="btn-new" title="Create a new project: name, Z0, f0, starting load and template">New project</button>
-    <label class="field">Language <select id="sel-lang" aria-label="Language"></select></label>
     <button type="button" class="btn" id="btn-compact" aria-pressed="false">Panels</button>
   </header>
 
   <main class="work">
-    <section class="strip" aria-label="Network">
+    <section class="strip" aria-label="Schematic">
       <div class="schem-scroll"><svg id="schem" data-i18n-skip role="group" aria-label="Network schematic"></svg></div>
       <div class="palette" id="palette">
+        <div class="palette-track" tabindex="0" role="group" aria-label="Element palette">
         <span class="convention" title="The first element touches the load; the input impedance is seen after the last element. A new element is inserted after the selected element, on the source side.">Build order: load → source</span>
         <span class="grp" role="group" aria-label="Add a series element">Series
           <button type="button" class="btn sm" data-add="R:series" title="Series resistor"><span class="ic" aria-hidden="true"></span><span class="lt">R</span></button>
@@ -637,8 +714,12 @@ body.snapped-half #btn-compact { display: inline-block; }
           <button type="button" class="btn sm" data-add="STUB:short" title="Shunt short-circuit stub"><span class="ic" aria-hidden="true"></span><span class="lt">Short stub</span></button>
           <button type="button" class="btn sm" data-add="RLC:shunt" title="Series R-L-C inserted in shunt"><span class="ic" aria-hidden="true"></span><span class="lt">RLC</span></button>
         </span>
+        </div>
+        <div class="palette-actions">
         <button type="button" class="btn sm" id="btn-magnet" aria-pressed="true" title="Magnetic steps while dragging: preferred values (E series), lines every 5°, transformer ratio 0.1. Hold Alt to drag freely.">Snap</button>
         <button type="button" class="btn sm" id="btn-flip" title="Load on the right or on the left (as in Smith V3.10)">Flip schematic</button>
+        </div>
+        <button type="button" class="btn sm" id="btn-palette-more" aria-haspopup="true" aria-expanded="false">More</button>
       </div>
     </section>
     <section class="chart-box" id="chart-box">
@@ -688,7 +769,8 @@ body.snapped-half #btn-compact { display: inline-block; }
     </details>
     <details class="card" id="card-points" data-tab="points" open>
       <summary>Points <small id="points-freq" data-i18n-skip></small></summary>
-      <table>
+      <table class="point-table">
+        <colgroup><col><col class="point-value"><col class="point-tail"></colgroup>
         <thead><tr><th>Point</th><th class="num">Z (Ω)</th><th class="num">Q</th></tr></thead>
         <tbody id="tbl-points" data-i18n-skip></tbody>
       </table>
@@ -696,7 +778,8 @@ body.snapped-half #btn-compact { display: inline-block; }
         <button type="button" class="btn sm icon-control" data-measured-visibility data-i18n-skip></button>
         <span data-measured-name data-i18n-skip></span>
       </div>
-      <table class="dps">
+      <table class="point-table dps">
+        <colgroup><col><col class="point-value"><col class="point-tail"></colgroup>
         <thead><tr><th>Data point</th><th class="num">Z (Ω)</th><th></th></tr></thead>
         <tbody id="tbl-dps" data-i18n-skip></tbody>
       </table>
@@ -835,7 +918,6 @@ body.snapped-half #btn-compact { display: inline-block; }
       </div>
       </div>
       <label class="check"><input type="checkbox" id="pf-symbols"> Component symbols in the palette</label>
-      <label class="check"><input type="checkbox" id="pf-vertical"> Vertical schematic</label>
       <label class="check"><input type="checkbox" id="pf-extended"> Extended chart (r &lt; 0, up to |Γ| = 2)</label>
       <div class="row"><label for="pf-shunt">Shunt or parallel wording</label><select id="pf-shunt" data-i18n-skip></select></div>
       <div class="sub-head">Colors</div>
@@ -1024,9 +1106,7 @@ SmithI18n.register('fr', {
   'Wheel: zoom · drag background: pan · drag a point: tune · double-click: add a data point': 'Molette : zoom · glisser le fond : déplacer · glisser un point : régler · double-clic : ajouter un point de données',
   'Frequency plots': 'Graphes en fréquence',
   'Panels': 'Panneaux',
-  'Schematic': 'Schéma',
   'Element palette': 'Palette des éléments',
-  'Right-hand column': 'Colonne de droite',
   'Show all panels': 'Afficher tous les panneaux',
   'The <b>Panels</b> menu shows or hides the schematic, the element palette, the frequency plots, the right-hand column and each of its panels; the chart takes the space left free. The choice is kept on this computer.': 'Le menu <b>Panneaux</b> affiche ou masque le schéma, la palette des éléments, les graphes en fréquence, la colonne de droite et chacun de ses panneaux ; l\'abaque occupe la place libérée. Le choix est enregistré sur cet ordinateur.',
   'Turn on the sweep (right panel) to plot |S11|, VSWR, phase, Zin, group delay… versus frequency (format chosen on each plot).': 'Activez le sweep (panneau de droite) pour tracer en fonction de la fréquence |S11|, le VSWR, la phase, Zin, le retard de groupe… (format au choix sur chaque graphe).',
@@ -1039,7 +1119,7 @@ SmithI18n.register('fr', {
   'Cursor': 'Curseur',
   'Points': 'Points',
   'Data point': 'Point de données',
-  'Double-click inside the chart to add a data point. Click a row to make it the load.': 'Un double-clic dans l\'abaque ajoute un point de données. Un clic sur une ligne en fait la charge.',
+  'Double-click inside the chart to add a data point. Click a row to make it the load.': 'Double-cliquez dans l’abaque pour ajouter un point de données. Cliquez sur sa ligne pour l’utiliser comme charge.',
   'At most {0} data points.': 'Au plus {0} points de données.',
   '{0} added: {1}.': '{0} ajouté : {1}.',
   'The {0} load was replaced by a fixed impedance. Undo restores it.': 'La charge {0} a été remplacée par une impédance fixe. Annuler la rétablit.',
@@ -1311,7 +1391,6 @@ SmithI18n.register('fr', {
   'Y plane': 'Plan Y',
   'Z and Y planes': 'Plans Z et Y',
   'Extended chart': 'Abaque étendu',
-  'Vertical schematic': 'Schéma vertical',
   'Component symbols in the palette': 'Symboles des composants dans la palette',
   'Fit view': 'Ajuster la vue',
   'Dark theme': 'Thème sombre',
@@ -1369,7 +1448,7 @@ SmithI18n.register('fr', {
   '<b>Measurements</b>: Touchstone .s1p and .s2p files, CITI files, or a CSV table "frequency, R, X". The measurement becomes the load of the project.': '<b>Mesures</b> : fichiers Touchstone .s1p et .s2p, fichiers CITI, ou table CSV « fréquence, R, X ». La mesure devient la charge du projet.',
   '<b>Exports</b>: chart as SVG or PNG, schematic as SVG, points, sweep and circles as CSV, LTspice netlist (.cir) and Smith-format netlist (.ckt).': '<b>Exports</b> : abaque en SVG ou PNG, schéma en SVG, points, sweep et cercles en CSV, netlist LTspice (.cir) et netlist au format Smith (.ckt).',
   'A file dropped on the window opens directly: .json as a project, anything else as a measurement.': 'Un fichier déposé sur la fenêtre s\'ouvre directement : .json comme projet, tout le reste comme mesure.',
-  'The "Settings" panel (Options menu) sets the Z0 and frequency of a new project, the vertical schematic, the extended chart, the colors, the line widths, the slider range and the default E series. Settings are stored on this computer, not in the project. "Reset to defaults" returns to the starting palette, chosen to stay readable with color-vision deficiency.': 'Le panneau « Réglages » (menu Options) fixe le Z0 et la fréquence d\'un nouveau projet, le schéma vertical, l\'abaque étendu, les couleurs, les épaisseurs de trait, la plage du curseur et la série E par défaut. Les réglages sont enregistrés sur cet ordinateur, pas dans le projet. « Rétablir les valeurs par défaut » revient à la palette de départ, choisie pour rester lisible en cas de déficience de la vision des couleurs.',
+  'The "Settings" panel (Options menu) sets the Z0 and frequency of a new project, the extended chart, the colors, the line widths, the slider range and the default E series. Settings are stored on this computer, not in the project. "Reset to defaults" returns to the starting palette, chosen to stay readable with color-vision deficiency.': 'Le panneau « Réglages » (menu Options) fixe le Z0 et la fréquence d\'un nouveau projet, l\'abaque étendu, les couleurs, les épaisseurs de trait, la plage du curseur et la série E par défaut. Les réglages sont enregistrés sur cet ordinateur, pas dans le projet. « Rétablir les valeurs par défaut » revient à la palette de départ, choisie pour rester lisible en cas de déficience de la vision des couleurs.',
   'Key': 'Touche',
   'Action': 'Action',
   'Undo, redo': 'Annuler, rétablir',
@@ -1552,6 +1631,8 @@ SmithI18n.register('fr', {
   "Measure angle": "Mesurer un angle",
   "Point and marker controls": "Réglages des points et marqueurs",
   "At most 200 elements.": "200 éléments au maximum.",
+  'More': 'Plus',
+  'Schematic': 'Schéma',
 });
 
 // Deutsch
@@ -1604,9 +1685,7 @@ SmithI18n.register('de', {
   'Wheel: zoom · drag background: pan · drag a point: tune · double-click: add a data point': 'Mausrad: Zoom · Hintergrund ziehen: verschieben · Punkt ziehen: abstimmen · Doppelklick: Datenpunkt hinzufügen',
   'Frequency plots': 'Frequenzdiagramme',
   'Panels': 'Felder',
-  'Schematic': 'Schaltplan',
   'Element palette': 'Bauteilleiste',
-  'Right-hand column': 'Rechte Spalte',
   'Show all panels': 'Alle Felder anzeigen',
   'The <b>Panels</b> menu shows or hides the schematic, the element palette, the frequency plots, the right-hand column and each of its panels; the chart takes the space left free. The choice is kept on this computer.': 'Das Menü <b>Felder</b> blendet den Schaltplan, die Bauteilleiste, die Frequenzdiagramme, die rechte Spalte und jedes ihrer Felder ein oder aus; das Diagramm nutzt den frei gewordenen Platz. Die Auswahl wird auf diesem Computer gespeichert.',
   'Turn on the sweep (right panel) to plot |S11|, VSWR, phase, Zin, group delay… versus frequency (format chosen on each plot).': 'Frequenzdurchlauf (rechtes Feld) einschalten, um |S11|, VSWR, Phase, Zin, Gruppenlaufzeit… über der Frequenz darzustellen (Format in jedem Diagramm wählbar).',
@@ -1891,7 +1970,6 @@ SmithI18n.register('de', {
   'Y plane': 'Y-Ebene',
   'Z and Y planes': 'Z- und Y-Ebene',
   'Extended chart': 'Erweitertes Diagramm',
-  'Vertical schematic': 'Vertikaler Schaltplan',
   'Component symbols in the palette': 'Bauteilsymbole in der Palette',
   'Fit view': 'Ansicht anpassen',
   'Dark theme': 'Dunkles Design',
@@ -1949,7 +2027,7 @@ SmithI18n.register('de', {
   '<b>Measurements</b>: Touchstone .s1p and .s2p files, CITI files, or a CSV table "frequency, R, X". The measurement becomes the load of the project.': '<b>Messungen</b>: Touchstone-Dateien .s1p und .s2p, CITI-Dateien oder eine CSV-Tabelle „Frequenz, R, X“. Die Messung wird zur Last des Projekts.',
   '<b>Exports</b>: chart as SVG or PNG, schematic as SVG, points, sweep and circles as CSV, LTspice netlist (.cir) and Smith-format netlist (.ckt).': '<b>Exporte</b>: Diagramm als SVG oder PNG, Schaltplan als SVG, Punkte, Durchlauf und Kreise als CSV, LTspice-Netzliste (.cir) und Netzliste im Smith-Format (.ckt).',
   'A file dropped on the window opens directly: .json as a project, anything else as a measurement.': 'Eine auf das Fenster gezogene Datei wird direkt geöffnet: .json als Projekt, alles andere als Messung.',
-  'The "Settings" panel (Options menu) sets the Z0 and frequency of a new project, the vertical schematic, the extended chart, the colors, the line widths, the slider range and the default E series. Settings are stored on this computer, not in the project. "Reset to defaults" returns to the starting palette, chosen to stay readable with color-vision deficiency.': 'Das Feld „Einstellungen“ (Menü Optionen) legt Z0 und Frequenz eines neuen Projekts, den vertikalen Schaltplan, das erweiterte Diagramm, die Farben, die Linienstärken, den Reglerbereich und die Standard-E-Reihe fest. Die Einstellungen werden auf diesem Computer gespeichert, nicht im Projekt. „Auf Standard zurücksetzen“ stellt die Ausgangspalette wieder her, die auch bei Farbsehschwäche gut lesbar bleiben soll.',
+  'The "Settings" panel (Options menu) sets the Z0 and frequency of a new project, the extended chart, the colors, the line widths, the slider range and the default E series. Settings are stored on this computer, not in the project. "Reset to defaults" returns to the starting palette, chosen to stay readable with color-vision deficiency.': 'Das Feld „Einstellungen“ (Menü Optionen) legt Z0 und Frequenz eines neuen Projekts, das erweiterte Diagramm, die Farben, die Linienstärken, den Reglerbereich und die Standard-E-Reihe fest. Die Einstellungen werden auf diesem Computer gespeichert, nicht im Projekt. „Auf Standard zurücksetzen“ stellt die Ausgangspalette wieder her, die auch bei Farbsehschwäche gut lesbar bleiben soll.',
   'Key': 'Taste',
   'Action': 'Aktion',
   'Undo, redo': 'Rückgängig, Wiederholen',
@@ -2132,6 +2210,8 @@ SmithI18n.register('de', {
   "Measure angle": "Winkel messen",
   "Point and marker controls": "Punkt- und Markereinstellungen",
   "At most 200 elements.": "Höchstens 200 Bauteile.",
+  'More': 'Mehr',
+  'Schematic': 'Schaltplan',
 });
 
 // italiano
@@ -2184,9 +2264,7 @@ SmithI18n.register('it', {
   'Wheel: zoom · drag background: pan · drag a point: tune · double-click: add a data point': 'Rotellina: zoom · trascina lo sfondo: sposta · trascina un punto: regola · doppio clic: aggiungi un punto dati',
   'Frequency plots': 'Grafici in frequenza',
   'Panels': 'Pannelli',
-  'Schematic': 'Schema',
   'Element palette': 'Tavolozza degli elementi',
-  'Right-hand column': 'Colonna di destra',
   'Show all panels': 'Mostra tutti i pannelli',
   'The <b>Panels</b> menu shows or hides the schematic, the element palette, the frequency plots, the right-hand column and each of its panels; the chart takes the space left free. The choice is kept on this computer.': 'Il menu <b>Pannelli</b> mostra o nasconde lo schema, la tavolozza degli elementi, i grafici in frequenza, la colonna di destra e ciascuno dei suoi pannelli; la carta occupa lo spazio liberato. La scelta è salvata su questo computer.',
   'Turn on the sweep (right panel) to plot |S11|, VSWR, phase, Zin, group delay… versus frequency (format chosen on each plot).': 'Attiva lo sweep (pannello di destra) per tracciare |S11|, VSWR, fase, Zin, ritardo di gruppo… in funzione della frequenza (formato a scelta su ogni grafico).',
@@ -2471,7 +2549,6 @@ SmithI18n.register('it', {
   'Y plane': 'Piano Y',
   'Z and Y planes': 'Piani Z e Y',
   'Extended chart': 'Carta estesa',
-  'Vertical schematic': 'Schema verticale',
   'Component symbols in the palette': 'Simboli dei componenti nella tavolozza',
   'Fit view': 'Adatta la vista',
   'Dark theme': 'Tema scuro',
@@ -2529,7 +2606,7 @@ SmithI18n.register('it', {
   '<b>Measurements</b>: Touchstone .s1p and .s2p files, CITI files, or a CSV table "frequency, R, X". The measurement becomes the load of the project.': '<b>Misure</b>: file Touchstone .s1p e .s2p, file CITI o una tabella CSV «frequenza, R, X». La misura diventa il carico del progetto.',
   '<b>Exports</b>: chart as SVG or PNG, schematic as SVG, points, sweep and circles as CSV, LTspice netlist (.cir) and Smith-format netlist (.ckt).': '<b>Esportazioni</b>: carta in SVG o PNG, schema in SVG, punti, sweep e cerchi in CSV, netlist LTspice (.cir) e netlist in formato Smith (.ckt).',
   'A file dropped on the window opens directly: .json as a project, anything else as a measurement.': 'Un file rilasciato sulla finestra si apre direttamente: .json come progetto, tutto il resto come misura.',
-  'The "Settings" panel (Options menu) sets the Z0 and frequency of a new project, the vertical schematic, the extended chart, the colors, the line widths, the slider range and the default E series. Settings are stored on this computer, not in the project. "Reset to defaults" returns to the starting palette, chosen to stay readable with color-vision deficiency.': 'Il pannello «Impostazioni» (menu Opzioni) definisce lo Z0 e la frequenza di un nuovo progetto, lo schema verticale, la carta estesa, i colori, gli spessori delle linee, l\'intervallo del cursore e la serie E predefinita. Le impostazioni sono salvate su questo computer, non nel progetto. «Ripristina i valori predefiniti» ripristina la tavolozza iniziale, scelta per restare leggibile anche con deficit della visione dei colori.',
+  'The "Settings" panel (Options menu) sets the Z0 and frequency of a new project, the extended chart, the colors, the line widths, the slider range and the default E series. Settings are stored on this computer, not in the project. "Reset to defaults" returns to the starting palette, chosen to stay readable with color-vision deficiency.': 'Il pannello «Impostazioni» (menu Opzioni) definisce lo Z0 e la frequenza di un nuovo progetto, la carta estesa, i colori, gli spessori delle linee, l\'intervallo del cursore e la serie E predefinita. Le impostazioni sono salvate su questo computer, non nel progetto. «Ripristina i valori predefiniti» ripristina la tavolozza iniziale, scelta per restare leggibile anche con deficit della visione dei colori.',
   'Key': 'Tasto',
   'Action': 'Azione',
   'Undo, redo': 'Annulla, ripeti',
@@ -2712,6 +2789,8 @@ SmithI18n.register('it', {
   "Measure angle": "Misura angolo",
   "Point and marker controls": "Controlli di punti e marcatori",
   "At most 200 elements.": "Al massimo 200 componenti.",
+  'More': 'Altro',
+  'Schematic': 'Schema',
 });
 
 // español
@@ -2764,9 +2843,7 @@ SmithI18n.register('es', {
   'Wheel: zoom · drag background: pan · drag a point: tune · double-click: add a data point': 'Rueda: zoom · arrastrar el fondo: desplazar · arrastrar un punto: ajustar · doble clic: añadir un punto de datos',
   'Frequency plots': 'Gráficos en frecuencia',
   'Panels': 'Paneles',
-  'Schematic': 'Esquema',
   'Element palette': 'Paleta de elementos',
-  'Right-hand column': 'Columna derecha',
   'Show all panels': 'Mostrar todos los paneles',
   'The <b>Panels</b> menu shows or hides the schematic, the element palette, the frequency plots, the right-hand column and each of its panels; the chart takes the space left free. The choice is kept on this computer.': 'El menú <b>Paneles</b> muestra u oculta el esquema, la paleta de elementos, los gráficos en frecuencia, la columna derecha y cada uno de sus paneles; la carta ocupa el espacio liberado. La elección se guarda en este equipo.',
   'Turn on the sweep (right panel) to plot |S11|, VSWR, phase, Zin, group delay… versus frequency (format chosen on each plot).': 'Active el barrido (panel derecho) para trazar |S11|, VSWR, fase, Zin, retardo de grupo… en función de la frecuencia (formato a elegir en cada gráfico).',
@@ -3051,7 +3128,6 @@ SmithI18n.register('es', {
   'Y plane': 'Plano Y',
   'Z and Y planes': 'Planos Z e Y',
   'Extended chart': 'Carta extendida',
-  'Vertical schematic': 'Esquema vertical',
   'Component symbols in the palette': 'Símbolos de los componentes en la paleta',
   'Fit view': 'Ajustar la vista',
   'Dark theme': 'Tema oscuro',
@@ -3109,7 +3185,7 @@ SmithI18n.register('es', {
   '<b>Measurements</b>: Touchstone .s1p and .s2p files, CITI files, or a CSV table "frequency, R, X". The measurement becomes the load of the project.': '<b>Medidas</b>: archivos Touchstone .s1p y .s2p, archivos CITI o una tabla CSV «frecuencia, R, X». La medida pasa a ser la carga del proyecto.',
   '<b>Exports</b>: chart as SVG or PNG, schematic as SVG, points, sweep and circles as CSV, LTspice netlist (.cir) and Smith-format netlist (.ckt).': '<b>Exportaciones</b>: carta como SVG o PNG, esquema como SVG, puntos, barrido y círculos como CSV, netlist de LTspice (.cir) y netlist en formato Smith (.ckt).',
   'A file dropped on the window opens directly: .json as a project, anything else as a measurement.': 'Un archivo soltado sobre la ventana se abre directamente: .json como proyecto, cualquier otro como medida.',
-  'The "Settings" panel (Options menu) sets the Z0 and frequency of a new project, the vertical schematic, the extended chart, the colors, the line widths, the slider range and the default E series. Settings are stored on this computer, not in the project. "Reset to defaults" returns to the starting palette, chosen to stay readable with color-vision deficiency.': 'El panel «Ajustes» (menú Opciones) fija la Z0 y la frecuencia de un proyecto nuevo, el esquema vertical, la carta extendida, los colores, los grosores de línea, el rango del deslizador y la serie E por defecto. Los ajustes se guardan en este ordenador, no en el proyecto. «Restablecer valores por defecto» devuelve la paleta inicial, elegida para seguir siendo legible con deficiencia de visión del color.',
+  'The "Settings" panel (Options menu) sets the Z0 and frequency of a new project, the extended chart, the colors, the line widths, the slider range and the default E series. Settings are stored on this computer, not in the project. "Reset to defaults" returns to the starting palette, chosen to stay readable with color-vision deficiency.': 'El panel «Ajustes» (menú Opciones) fija la Z0 y la frecuencia de un proyecto nuevo, la carta extendida, los colores, los grosores de línea, el rango del deslizador y la serie E por defecto. Los ajustes se guardan en este ordenador, no en el proyecto. «Restablecer valores por defecto» devuelve la paleta inicial, elegida para seguir siendo legible con deficiencia de visión del color.',
   'Key': 'Tecla',
   'Action': 'Acción',
   'Undo, redo': 'Deshacer, rehacer',
@@ -3292,6 +3368,8 @@ SmithI18n.register('es', {
   "Measure angle": "Medir ángulo",
   "Point and marker controls": "Controles de puntos y marcadores",
   "At most 200 elements.": "Como máximo 200 componentes.",
+  'More': 'Más',
+  'Schematic': 'Esquema',
 });
 
 // Project folder (new project dialog, full save, zip download).
@@ -5878,7 +5956,7 @@ const SmithCore = (() => {
   const PLOT_FORMATS = ['logmag', 'linmag', 'phase', 'vswr', 'rl', 'ml', 'zre', 'zim', 'zmag', 'gd'];
   const PLOT_DEFAULT = ['logmag', 'vswr', 'phase'];
   /** Panels that the Panels menu can hide: work area, right-hand column, and each card of the column. */
-  const PANELS = ['schematic', 'palette', 'plots', 'inspector', 'card-cursor', 'card-points', 'card-match', 'card-eseries', 'card-sweep', 'card-bands', 'card-marks', 'card-circles', 'card-amp', 'card-files', 'card-compare'];
+  const PANELS = ['schematic', 'plots', 'inspector', 'card-cursor', 'card-points', 'card-match', 'card-eseries', 'card-sweep', 'card-bands', 'card-marks', 'card-circles', 'card-amp', 'card-files', 'card-compare'];
   /** User preferences, kept apart from the project. `normalizePrefs` keeps
    *  only known fields with valid values, so that stored preferences written
    *  by another version (or damaged) can never break the tool. A colour of
@@ -5906,7 +5984,6 @@ const SmithCore = (() => {
       mode: pick(src.mode, ['z', 'y', 'zy'], 'zy'),
       units: pick(src.units, ['norm', 'abs'], 'norm'),
       labels: { dp: flag(labels.dp), tp: flag(labels.tp), rings: flag(labels.rings) },
-      schemVertical: src.schemVertical === true,
       symbols: src.symbols !== false,   // component symbols in the palette instead of letters
       extended: src.extended === true,
       shuntWord: pick(src.shuntWord, ['parallel', 'shunt'], null),   // null: the usual word of the language
@@ -7599,27 +7676,11 @@ const SmithChart = (() => {
     body += `<text class="s-name" x="${xPort}" y="${TOP - 10}" text-anchor="middle">${tr('input')}</text>`;
 
     const el = $('schem');
-    if (prefs.schemVertical) {
-      // Quarter turn: the chain runs downwards, the top rail ends up on the right.
-      // Every text is turned back; what was above the top rail now extends to the
-      // right, what was below the bottom rail to the left.
-      const LEFT = 104; const RIGHT = 74;
-      const upright = body.replace(/<text ([^>]*?)x="(-?[\d.]+)" y="(-?[\d.]+)"([^>]*)>/g, (m, pre, x, y, post) => {
-        const side = Number(y) < TOP ? 'start' : Number(y) > BOT ? 'end' : 'middle';
-        const rest = `${pre}${post}`.replace(/\s*text-anchor="[^"]*"/, '').replace(/\s*transform="[^"]*"/, '');
-        return `<text ${rest.trim()} x="${x}" y="${y}" text-anchor="${side}" dominant-baseline="central" transform="rotate(-90 ${x} ${y})">`;
-      });
-      el.setAttribute('width', H + LEFT + RIGHT);
-      el.setAttribute('height', total);
-      el.setAttribute('viewBox', `0 0 ${H + LEFT + RIGHT} ${total}`);
-      el.innerHTML = `<g transform="matrix(0 1 -1 0 ${H + LEFT} 0)">${hits}<g pointer-events="none">${upright}</g>${dels}</g>`;
-    } else {
-      el.setAttribute('width', total);
-      el.setAttribute('height', H);
-      el.setAttribute('viewBox', `0 0 ${total} ${H}`);
-      // the drawing sits above the hit areas but lets the pointer through to them
-      el.innerHTML = `${hits}<g pointer-events="none">${body}</g>${dels}`;
-    }
+    el.setAttribute('width', total);
+    el.setAttribute('height', H);
+    el.setAttribute('viewBox', `0 0 ${total} ${H}`);
+    // The drawing sits above the hit areas but lets the pointer through to them.
+    el.innerHTML = `${hits}<g pointer-events="none">${body}</g>${dels}`;
     if (had != null) {
       const again = el.querySelector(`[data-node="${had}"]`);
       if (again) again.focus();
@@ -8104,23 +8165,36 @@ const SmithChart = (() => {
   /** What a release at (x, y) would do. */
   const dropAt = (x, y) => {
     const area = schem.parentElement.getBoundingClientRect();
-    if (x < area.left - 30 || x > area.right + 30 || y < area.top - 30 || y > area.bottom + 30) return dnd.from >= 0 ? { type: 'remove' } : null;
-    const vertical = prefs.schemVertical;
+    const dock = schem.closest('.dock-body').getBoundingClientRect();
+    const bounds = {
+      left: Math.max(area.left, dock.left),
+      right: Math.min(area.right, dock.right),
+      top: Math.max(area.top, dock.top),
+      bottom: Math.min(area.bottom, dock.bottom),
+    };
+    const margin = dnd.from < 0 ? 0 : 30;
+    if (x < bounds.left - margin || x > bounds.right + margin || y < bounds.top - margin || y > bounds.bottom + margin) {
+      return dnd.from >= 0 ? { type: 'remove' } : null;
+    }
     const dir = state.flip ? 1 : -1;                    // from the load towards the source
     const cells = state.project.elements.map((_, i) => schem.querySelector(`.s-hit[data-node="${i + 1}"]`));
     const rects = cells.map((c) => c.getBoundingClientRect());
-    const along = (r, u) => (vertical ? r.top + u * r.height : r.left + u * r.width);
-    const at = vertical ? y : x;
+    const along = (r, u) => r.left + u * r.width;
     if (dnd.from < 0) {
       // the middle half of an element: replace it
-      const over = rects.findIndex((r) => x >= r.left && x <= r.right && y >= r.top && y <= r.bottom && Math.abs(at - along(r, 0.5)) < (along(r, 1) - along(r, 0)) / 4);
+      const over = rects.findIndex((r) => x >= r.left && x <= r.right && y >= r.top && y <= r.bottom && Math.abs(x - along(r, 0.5)) < (along(r, 1) - along(r, 0)) / 4);
       if (over >= 0) return { type: 'replace', index: over, cell: cells[over] };
     }
-    const to = rects.filter((r) => dir * (at - along(r, 0.5)) > 0).length;
+    const to = rects.filter((r) => dir * (x - along(r, 0.5)) > 0).length;
     const ref = to > 0 ? rects[to - 1] : rects[0] || schem.querySelector('.s-hit[data-node="0"]').getBoundingClientRect();
     // the source-side edge of the element before the gap, or the load-side edge of the first one
     const edge = along(ref, (to > 0 || !rects.length) === (dir > 0) ? 1 : 0);
-    return { type: 'insert', to, bar: vertical ? { left: ref.left, top: edge - 2, width: ref.width, height: 4 } : { left: edge - 2, top: ref.top, width: 4, height: ref.height } };
+    const left = Math.max(edge - 2, bounds.left);
+    const top = Math.max(ref.top, bounds.top);
+    const right = Math.min(edge + 2, bounds.right);
+    const bottom = Math.min(ref.bottom, bounds.bottom);
+    const bar = right > left && bottom > top ? { left, top, width: right - left, height: bottom - top } : null;
+    return { type: 'insert', to, bar };
   };
   const dndMove = (ev) => {
     if (!dnd) return;
@@ -8134,8 +8208,9 @@ const SmithChart = (() => {
     const drop = dropAt(ev.clientX, ev.clientY);
     dnd.ghost.textContent = drop && drop.type === 'remove' ? `${tr('Delete')} ${dnd.label}` : dnd.label;
     Object.assign(dnd.ghost.style, { left: `${ev.clientX + 12}px`, top: `${ev.clientY + 12}px` });
-    dnd.bar.hidden = !(drop && drop.type === 'insert');
-    if (drop && drop.type === 'insert') for (const [k, v] of Object.entries(drop.bar)) dnd.bar.style[k] = `${v}px`;
+    dnd.ghost.hidden = !drop && dnd.from < 0;
+    dnd.bar.hidden = !drop?.bar;
+    if (drop?.bar) for (const [k, v] of Object.entries(drop.bar)) dnd.bar.style[k] = `${v}px`;
     if (drop && drop.type === 'replace') drop.cell.classList.add('drop');
   };
   /** The click that follows a drag must not act. */
@@ -8504,6 +8579,11 @@ const SmithChart = (() => {
       box.addEventListener('change', () => change((p) => { p.dps[k][field] = field === 'hidden' ? !box.checked : box.checked; }));
       pointField(text, box, field === 'locked');
     }
+    if (state.project.dps.length > 1) pointButton(tr('Remove {0}', dpName(k)), () => {
+      closePointMenu();
+      state.pointPick = null;
+      change((p) => { net.removeDataPoint(p, k); });
+    });
     pointButton(tr('Close'), closePointMenu);
   });
   const markValues = (m) => m ? `Z ${fmtZ(m.z)} · Γ ${sig(m.mag)} ∠ ${m.ang == null ? '–' : sig(m.ang, 5) + '°'}` : '–';
@@ -8682,12 +8762,11 @@ const SmithChart = (() => {
       eye.setAttribute('aria-label', tr('Shown'));
       eye.title = tr('Shown');
     }
-    const lone = p.dps.length <= 1;
     $('tbl-dps').innerHTML = p.dps.map((z, k) => {
       const name = dpName(k);
       const sub = k === p.dp ? `<span class="sub">${esc(describeLoad(p.load))}</span>` : '';
       return `<tr data-dp="${k}" aria-selected="${k === p.dp}"><td>${esc(name)}${z.locked ? ICON_LOCK : ''}${sub}</td><td class="num">${esc(K.isFinite(z) ? fmtCx(z) : '∞')}</td>`
-        + `<td class="num"><button type="button" class="btn sm" data-dp-edit="${k}" aria-label="${esc(tr('Edit {0}', name))}">⋯</button> <button type="button" class="dp-del" data-del="${k}"${lone ? ' disabled' : ''} aria-label="${esc(tr('Remove {0}', name))}">×</button></td></tr>`;
+        + `<td class="point-actions"><button type="button" class="point-options" data-dp-edit="${k}" title="${esc(tr('Edit {0}', name))}" aria-label="${esc(tr('Edit {0}', name))}"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="3" cy="8" r="1.15"/><circle cx="8" cy="8" r="1.15"/><circle cx="13" cy="8" r="1.15"/></svg></button></td></tr>`;
     }).join('');
 
     const chips = (list, id, show = sig) => {
@@ -9586,7 +9665,7 @@ const SmithChart = (() => {
     }
     return { text: `<?xml version="1.0" encoding="UTF-8"?>\n${new XMLSerializer().serializeToString(clone)}`, w, h };
   };
-  const chartSvg = (opts) => standaloneSvg(svg, '#l-cursor *, #l-preview *', '--surface', opts);
+  const chartSvg = (opts) => standaloneSvg(svg, '#l-cursor *, #l-preview *', '--panel', opts);
   const svgToPng = ({ text, w, h }, scale = 2) => new Promise((resolve, reject) => {
     const img = new Image();
     const url = URL.createObjectURL(new Blob([text], { type: 'image/svg+xml' }));
@@ -10247,12 +10326,6 @@ const SmithChart = (() => {
   $('tbl-dps').addEventListener('click', (ev) => {
     const controls = ev.target.closest('button[data-dp-edit]');
     if (controls) { openDataControls(Number(controls.dataset.dpEdit), ev.clientX, ev.clientY); return; }
-    const del = ev.target.closest('button[data-del]');
-    if (del) {
-      const k = Number(del.dataset.del);
-      if (state.project.dps.length > 1) change((p) => { net.removeDataPoint(p, k); });
-      return;
-    }
     const row = ev.target.closest('tr[data-dp]');
     if (row) activateDataPoint(Number(row.dataset.dp), ev);
   });
@@ -10290,30 +10363,55 @@ const SmithChart = (() => {
   const sides = ['left', 'right', 'top', 'bottom', 'center'];
   const sideNames = () => [tr('Left'), tr('Right'), tr('Top'), tr('Bottom'), tr('Center')];
   const panels = {
-    network: { el: document.querySelector('.strip'), name: () => tr('Network'), home: prefs.schemVertical ? 'left' : 'top' },
+    network: { el: document.querySelector('.strip'), name: () => tr('Schematic'), home: 'top' },
     inspector: { el: document.querySelector('.inspector'), name: () => tr('Inspector'), home: 'right' },
     plots: { el: $('plots'), name: () => tr('Frequency plots'), home: 'bottom' },
   };
   let savedLayout = {};
   try { savedLayout = JSON.parse(localStorage.getItem('smith.workspace')) || {}; } catch (err) { /* use defaults */ }
-  const sizes = { left: 340, right: 340, top: 160, bottom: 185, ...savedLayout.sizes };
+  const sizes = { left: 340, right: 340, top: 226, bottom: 185, ...savedLayout.sizes };
   const activeDock = {};
+  const panelOrder = [...new Set([
+    ...(Array.isArray(savedLayout.order) ? savedLayout.order.filter((id) => Object.hasOwn(panels, id)) : []),
+    ...Object.keys(panels),
+  ])];
   const dockLimits = {
-    network: { width: [230, 460], height: [115, 240] },
-    inspector: { width: [310, 520], height: [165, 340] },
+    network: { height: [226, 310] },
+    inspector: { width: [310, 520] },
     plots: { width: [235, 560], height: [165, 380] },
   };
-  const docked = (side) => Object.keys(panels).filter((id) => panels[id].side === side && panelVisible(id));
-  const sizeLimits = (side) => {
+  const panelPlacement = (moving, destination) =>
+    Object.fromEntries(panelOrder.map((id) => [id, id === moving ? destination : panels[id].side]));
+  const docked = (side, positions = panelPlacement()) => panelOrder
+    .filter((id) => positions[id] === side && panelVisible(id));
+  const networkMinHeight = () => {
+    const strip = panels.network.el;
+    const dock = strip.closest('.dock');
+    if (!dock || !strip.offsetHeight) return dockLimits.network.height[0];
+    const vertical = (style, names) => names.reduce((sum, name) => sum + Number.parseFloat(style[name]), 0);
+    const frame = vertical(getComputedStyle(dock), ['paddingTop', 'paddingBottom']);
+    const surround = vertical(getComputedStyle(strip), ['marginTop', 'marginBottom', 'borderTopWidth', 'borderBottomWidth']);
+    const scroller = strip.querySelector('.schem-scroll');
+    const drawing = Number($('schem').getAttribute('height'));
+    if (!drawing) return dockLimits.network.height[0];
+    const scrollbar = scroller.offsetHeight - scroller.clientHeight;
+    const palette = $('palette').getBoundingClientRect().height;
+    const header = dock.querySelector('.dock-tabs').getBoundingClientRect().height;
+    return Math.ceil(frame + surround + drawing + scrollbar + palette + header);
+  };
+  const networkHeightLimits = () => {
+    const min = networkMinHeight();
+    return [min, Math.max(min, dockLimits.network.height[1])];
+  };
+  const sizeLimits = (side, ids = docked(side)) => {
     const axis = side === 'left' || side === 'right' ? 'width' : 'height';
-    const ids = docked(side);
-    return [
-      Math.max(0, ...ids.map((id) => dockLimits[id][axis][0])),
-      Math.max(0, ...ids.map((id) => dockLimits[id][axis][1])),
-    ];
+    const limits = ids.map((id) => id === 'network' ? networkHeightLimits() : dockLimits[id][axis]);
+    return [Math.max(0, ...limits.map(([min]) => min)), Math.max(0, ...limits.map(([, max]) => max))];
   };
   let compactPanel = null;
   let draggedPanel = '';
+  let hoverDock = '';
+  let settleTimer = 0;
   const dockAreas = {};
   let snappedHalf = false;
   const compact = () => snappedHalf || compactMedia.matches;
@@ -10326,7 +10424,7 @@ const SmithChart = (() => {
   });
   const saveWorkspace = () => {
     const positions = Object.fromEntries(Object.entries(panels).map(([id, v]) => [id, v.side]));
-    try { localStorage.setItem('smith.workspace', JSON.stringify({ positions, sizes })); } catch (err) { /* preference storage is optional */ }
+    try { localStorage.setItem('smith.workspace', JSON.stringify({ positions, sizes, order: panelOrder })); } catch (err) { /* preference storage is optional */ }
   };
   const dockButton = (text, fn) => {
     const b = document.createElement('button');
@@ -10336,11 +10434,28 @@ const SmithChart = (() => {
     b.addEventListener('click', fn);
     return b;
   };
-  const panelVisible = (id) => id === 'network' ? isShown('palette') || isShown('schematic')
-    : id === 'inspector' ? sideShown() : state.plots && plotFocus < 0;
+  const panelVisible = (id) => id === 'network' ? isShown('schematic') : id === 'inspector' ? sideShown() : state.plots && plotFocus < 0;
+  const canDock = (id, side) => {
+    if (!panels[id] || !sides.includes(side)) return false;
+    if (id === 'network') return side === 'top' || side === 'bottom';
+    if (id === 'inspector') return side === 'left' || side === 'right' || side === 'center';
+    return true;
+  };
+  const selectDockNeighbor = (side, id) => {
+    const ids = docked(side);
+    const index = ids.indexOf(id);
+    activeDock[side] = ids[index + 1] || ids[index - 1] || (side === 'center' ? 'chart' : undefined);
+  };
   const dockPanel = (id, side) => {
-    if (!panels[id] || !sides.includes(side)) return;
-    panels[id].side = side;
+    if (!canDock(id, side)) return;
+    const previous = panels[id].side;
+    if (previous !== side) {
+      if (activeDock[previous] === id) selectDockNeighbor(previous, id);
+      panelOrder.splice(panelOrder.indexOf(id), 1);
+      panelOrder.push(id);
+      const positions = panelPlacement(id, side);
+      for (const [panel, position] of Object.entries(positions)) panels[panel].side = position;
+    }
     activeDock[side] = id;
     saveWorkspace();
     updateWorkspace();
@@ -10349,9 +10464,12 @@ const SmithChart = (() => {
     const region = document.createElement('section');
     region.className = `dock dock-${side}`;
     region.dataset.side = side;
-    region.dataset.i18nSkip = '';
     const head = document.createElement('div');
+    head.dataset.i18nSkip = '';
     head.className = 'dock-tabs';
+    const tabs = document.createElement('div');
+    tabs.className = 'dock-tab-list';
+    head.append(tabs);
     const body = document.createElement('div');
     body.className = 'dock-body';
     region.append(head, body);
@@ -10365,7 +10483,7 @@ const SmithChart = (() => {
       const axis = side === 'left' || side === 'right' ? 'clientX' : 'clientY';
       const dir = side === 'left' || side === 'top' ? 1 : -1;
       const bound = (px) => {
-        const [min, max] = sizeLimits(side);
+        const [min, max] = compact() && side === 'top' ? networkHeightLimits() : sizeLimits(side);
         return Math.max(min, Math.min(max, px));
       };
       let drag;
@@ -10391,26 +10509,50 @@ const SmithChart = (() => {
       });
       workspace.append(handle);
     }
-    dockAreas[side] = { region, head, body, handle };
+    dockAreas[side] = { region, head, tabs, body, handle };
   }
   const dropOverlay = document.createElement('div');
   dropOverlay.className = 'dock-targets';
   dropOverlay.hidden = true;
   dropOverlay.dataset.i18nSkip = '';
+  const dockPreview = document.createElement('div');
+  dockPreview.className = 'dock-preview';
+  dockPreview.hidden = true;
+  dockPreview.setAttribute('aria-hidden', 'true');
+  const clearDockPreview = () => {
+    hoverDock = '';
+    applyDockSizes();
+  };
+  const endDockDrag = () => {
+    if (!draggedPanel) return;
+    draggedPanel = '';
+    dropOverlay.hidden = true;
+    dockPreview.hidden = true;
+    clearDockPreview();
+    settleTimer = setTimeout(() => { workspace.classList.remove('dock-animating'); }, 260);
+  };
   for (const side of sides) {
     const target = document.createElement('div');
     target.className = `target-${side}`;
-    target.addEventListener('dragover', (ev) => { if (draggedPanel) { ev.preventDefault(); ev.dataTransfer.dropEffect = 'move'; } });
+    target.addEventListener('dragover', (ev) => {
+      if (!canDock(draggedPanel, side)) return;
+      ev.preventDefault();
+      ev.dataTransfer.dropEffect = 'move';
+      if (hoverDock !== side) {
+        hoverDock = side;
+        applyDockSizes();
+      }
+    });
+    target.addEventListener('dragleave', () => { if (hoverDock === side) clearDockPreview(); });
     target.addEventListener('drop', (ev) => {
-      if (!draggedPanel) return;
+      if (!canDock(draggedPanel, side)) return;
       ev.preventDefault();
       dockPanel(draggedPanel, side);
-      dropOverlay.hidden = true;
-      draggedPanel = '';
+      endDockDrag();
     });
     dropOverlay.append(target);
   }
-  workspace.append(dropOverlay);
+  workspace.append(dropOverlay, dockPreview);
   const compactBar = document.createElement('div');
   compactBar.className = 'compact-panels';
   compactBar.dataset.i18nSkip = '';
@@ -10418,30 +10560,59 @@ const SmithChart = (() => {
   workspace.append(compactBar);
   for (const [id, p] of Object.entries(panels)) {
     const side = savedLayout.positions?.[id];
-    p.side = sides.includes(side) ? side : p.home;
-    dockAreas[p.side].body.append(p.el);
+    p.side = canDock(id, side) ? side : p.home;
   }
-  const applyDockSizes = () => {
+  for (const [id, side] of Object.entries(panelPlacement())) {
+    panels[id].side = side;
+    dockAreas[side].body.append(panels[id].el);
+  }
+  const dockSizes = (width, height, members) => {
     const fitPair = (pair, available, chartMin) => {
-      const minima = pair.map((side) => dockAreas[side].region.hidden ? 0 : sizeLimits(side)[0]);
+      const limits = pair.map((side) => sizeLimits(side, members[side]));
+      const minima = limits.map(([min]) => min);
       const extras = pair.map((side, i) => {
-        if (!minima[i]) return 0;
-        const desired = Number.isFinite(sizes[side]) ? sizes[side] : minima[i];
-        return Math.max(0, Math.min(desired, sizeLimits(side)[1]) - minima[i]);
+        const [min, max] = limits[i];
+        const desired = Number.isFinite(sizes[side]) ? sizes[side] : min;
+        return Math.max(0, Math.min(desired, max) - min);
       });
       const room = Math.max(0, available - chartMin - minima[0] - minima[1]);
       const extra = extras[0] + extras[1];
       const scale = extra ? Math.min(1, room / extra) : 0;
-      pair.forEach((side, i) => {
-        workspace.style.setProperty(`--dock-${side}`, `${minima[i] + extras[i] * scale}px`);
-      });
+      return minima.map((min, i) => min + extras[i] * scale);
     };
-    fitPair(['left', 'right'], workspace.clientWidth, 360);
-    fitPair(['top', 'bottom'], workspace.clientHeight, 240);
+    const [left, right] = fitPair(['left', 'right'], width, 360);
+    const [top, bottom] = fitPair(['top', 'bottom'], height, 240);
+    return { left, right, top, bottom };
+  };
+  const positionDockPreview = (side, size, width, height) => {
+    const wide = side === 'left' || side === 'right';
+    const x = side === 'left' ? 0 : side === 'right' ? width - size.right : size.left;
+    const y = wide || side === 'top' ? 0 : side === 'bottom' ? height - size.bottom : size.top;
+    const w = wide ? size[side] : width - size.left - size.right;
+    const h = wide ? height : side === 'center' ? height - size.top - size.bottom : size[side];
+    Object.assign(dockPreview.style, {
+      left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${h}px`,
+    });
+  };
+  const applyDockSizes = () => {
+    const w = workspace.clientWidth;
+    const h = workspace.clientHeight;
+    const previewing = !compact() && canDock(draggedPanel, hoverDock);
+    const positions = panelPlacement(previewing ? draggedPanel : '', hoverDock);
+    const [min, max] = compact() ? networkHeightLimits() : [0, 0];
+    const savedTop = Number.isFinite(sizes.top) ? sizes.top : min;
+    const boxes = compact()
+      ? { left: 0, right: 0, top: panelVisible('network') ? Math.max(min, Math.min(savedTop, max, Math.floor(h * 0.42))) : 0, bottom: 0 }
+      : dockSizes(w, h, Object.fromEntries(sides.map((side) => [side, docked(side, positions)])));
+    for (const [side, size] of Object.entries(boxes)) workspace.style.setProperty(`--dock-${side}`, `${size}px`);
+    dockPreview.classList.toggle('visible', previewing);
+    if (draggedPanel) positionDockPreview(previewing ? hoverDock : panels[draggedPanel].side, boxes, w, h);
   };
   function updateWorkspace() {
     const small = compact();
     if (!small) compactPanel = null;
+    else if (draggedPanel) endDockDrag();
+    workspace.classList.toggle('compact-layout', small);
     compactBar.hidden = !small || compactPanel === null;
     compactBar.replaceChildren();
     $('btn-compact').setAttribute('aria-pressed', String(small && compactPanel !== null));
@@ -10450,25 +10621,28 @@ const SmithChart = (() => {
       for (const [id, p] of Object.entries(panels)) {
         const b = dockButton(p.name(), () => { compactPanel = id; updateWorkspace(); });
         b.setAttribute('aria-pressed', String(compactPanel === id));
-        if (panelVisible(id)) compactBar.append(b);
+        if (id !== 'network' && panelVisible(id)) compactBar.append(b);
       }
       compactBar.append(dockButton(tr('Close'), () => { compactPanel = null; updateWorkspace(); }));
     }
     for (const side of sides) {
       const area = dockAreas[side];
-      const ids = Object.keys(panels).filter((id) => panelVisible(id) && (small ? side === 'center' && compactPanel === id : panels[id].side === side));
-      const active = small ? compactPanel : ids.includes(activeDock[side]) ? activeDock[side] : side === 'center' ? 'chart' : ids[0];
+      const compactIds = side === 'top' && panelVisible('network') ? ['network'] : side === 'center' && compactPanel && panelVisible(compactPanel) ? [compactPanel] : [];
+      const ids = small ? compactIds : docked(side);
+      const active = small ? ids[0] : ids.includes(activeDock[side]) ? activeDock[side] : side === 'center' ? 'chart' : ids[0];
       area.region.hidden = !ids.length;
       if (area.handle) {
-        area.handle.hidden = !ids.length;
+        area.handle.hidden = !ids.length || (small && side !== 'top');
         area.handle.setAttribute('aria-label', names[sides.indexOf(side)]);
         area.handle.setAttribute('aria-orientation', side === 'left' || side === 'right' ? 'vertical' : 'horizontal');
       }
-      area.head.replaceChildren();
+      area.head.replaceChildren(area.tabs);
+      area.tabs.replaceChildren();
       if (side === 'center' && ids.length && !small) {
         const b = dockButton(tr('Smith Chart'), () => { activeDock.center = 'chart'; updateWorkspace(); });
         b.setAttribute('aria-pressed', String(active === 'chart'));
-        area.head.append(b);
+        b.classList.add('dock-chart-tab');
+        area.tabs.append(b);
       }
       for (const id of ids) {
         const p = panels[id];
@@ -10476,37 +10650,49 @@ const SmithChart = (() => {
         b.setAttribute('aria-pressed', String(active === id));
         b.draggable = !small;
         b.addEventListener('dragstart', (ev) => {
+          clearTimeout(settleTimer);
           draggedPanel = id;
+          hoverDock = '';
+          workspace.classList.add('dock-animating');
+          applyDockSizes();
+          dockPreview.hidden = false;
+          sides.forEach((side, i) => { dropOverlay.children[i].hidden = !canDock(id, side); });
           ev.dataTransfer.setData('text/plain', id);
           ev.dataTransfer.effectAllowed = 'move';
           requestAnimationFrame(() => { if (draggedPanel) dropOverlay.hidden = false; });
         });
-        b.addEventListener('dragend', () => { draggedPanel = ''; dropOverlay.hidden = true; });
-        area.head.append(b);
+        b.addEventListener('dragend', endDockDrag);
+        const tab = document.createElement('div');
+        tab.className = 'dock-tab';
+        tab.dataset.active = String(active === id);
+        tab.append(b);
+        const close = dockButton('', () => {
+          if (active === id) selectDockNeighbor(side, id);
+          if (compactPanel === id) compactPanel = null;
+          setPanel(id === 'network' ? 'schematic' : id, false);
+          const next = area.tabs.querySelector('[aria-pressed="true"]');
+          if (next?.getClientRects().length) next.focus();
+          else if (small) $('btn-compact').focus();
+        });
+        close.classList.add('dock-hide');
+        close.innerHTML = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="m3 3 6 6m0-6L3 9"/></svg>';
+        const label = tr('Close') + ' · ' + p.name();
+        close.setAttribute('aria-label', label);
+        close.title = label;
+        tab.append(close);
+        area.tabs.append(tab);
         b.addEventListener('keydown', (ev) => {
           const destinations = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'top', ArrowDown: 'bottom', Enter: 'center' };
-          if (small || !ev.altKey || !destinations[ev.key]) return;
+          if (small || !ev.altKey || !canDock(id, destinations[ev.key])) return;
           ev.preventDefault();
           const side = destinations[ev.key];
           dockPanel(id, side);
           dockAreas[side].head.querySelector(`[data-panel="${id}"]`)?.focus();
         });
         b.dataset.panel = id;
-        if (!small && active === id) {
-          const hide = dockButton('×', () => {
-            if (id === 'network') {
-              setPanel('schematic', false);
-              setPanel('palette', false);
-            } else setPanel(id, false);
-          });
-          hide.classList.add('dock-hide');
-          hide.setAttribute('aria-label', tr('Close') + ' · ' + p.name());
-          hide.title = hide.getAttribute('aria-label');
-          area.head.append(hide);
-        }
       }
       for (const [id, p] of Object.entries(panels)) {
-        const target = small && compactPanel === id ? 'center' : p.side;
+        const target = small && id === 'network' ? 'top' : small && compactPanel === id ? 'center' : p.side;
         if (target !== side) continue;
         if (p.el.parentElement !== area.body) area.body.append(p.el);
         p.el.classList.toggle('dock-inactive', !ids.includes(id) || id !== active);
@@ -10517,12 +10703,16 @@ const SmithChart = (() => {
   }
   $('btn-compact').addEventListener('click', () => {
     if (!compact()) return;
-    compactPanel = compactPanel === null ? (['inspector', 'network', 'plots'].find(panelVisible) || '') : null;
+    compactPanel = compactPanel === null ? (['inspector', 'plots'].find(panelVisible) || '') : null;
     updateWorkspace();
   });
   const compactMedia = matchMedia('(max-width: 1050px), (max-height: 730px)');
   compactMedia.addEventListener('change', () => { updateWorkspace(); drawPlots(); });
-  new ResizeObserver(applyDockSizes).observe(workspace);
+  const dockResize = new ResizeObserver(perFrame(applyDockSizes));
+  dockResize.observe(workspace);
+  dockResize.observe(panels.network.el);
+  dockResize.observe(panels.network.el.querySelector('.schem-scroll'));
+  dockResize.observe($('palette'));
   /* --- Settings ----------------------------------------------------------------------------- */
 
   const COLOR_PREFS = [['z', 'pc-z', '--z'], ['y', 'pc-y', '--y'], ['sweep', 'pc-sweep', '--sweep'], ['traj', 'pc-traj', '--ink'], ['ring', 'pc-ring', '--ink-2']];
@@ -10536,7 +10726,6 @@ const SmithChart = (() => {
     setVar('--y', c.y); setVar('--y-text', c.y);
     setVar('--sweep', c.sweep); setVar('--traj-c', c.traj); setVar('--ring-c', c.ring);
     for (const key of WIDTH_PREFS) setVar(`--w-${key}`, prefs.widths[key] === 1 ? null : String(prefs.widths[key]));
-    document.body.classList.toggle('schem-v', prefs.schemVertical);
     document.body.classList.toggle('sym', prefs.symbols);
   };
   /* Panels hidden from the Panels menu; the chart takes the space they leave. */
@@ -10558,9 +10747,6 @@ const SmithChart = (() => {
   const applyPanels = () => {
     state.plots = isShown('plots');
     for (const id of CARD_PANELS) $(id).hidden = !isShown(id);
-    document.querySelector('.schem-scroll').hidden = !isShown('schematic');
-    $('palette').hidden = !isShown('palette');
-    document.querySelector('.strip').hidden = !isShown('schematic') && !isShown('palette');
     // the column goes away when it is hidden or when all its cards are
     document.body.classList.toggle('no-side', !sideShown());
     showTab(tab);
@@ -10577,9 +10763,10 @@ const SmithChart = (() => {
     } else off.add(id);
     prefs.hidden = io.PANELS.filter((p) => off.has(p));
     if (show) {
-      const dock = id === 'plots' ? 'plots' : id === 'schematic' || id === 'palette' ? 'network' : 'inspector';
-      if (compact()) compactPanel = dock;
-      else activeDock[panels[dock].side] = dock;
+      const dock = id === 'schematic' ? 'network' : id === 'plots' ? 'plots' : 'inspector';
+      if (compact()) {
+        if (dock !== 'network') compactPanel = dock;
+      } else activeDock[panels[dock].side] = dock;
     }
     if (id === 'plots' && !show && plotFocus >= 0) setPlotFocus(-1);
     applyPanels(); if (show && id.startsWith('card-')) showTab($(id).dataset.tab); savePrefs(); drawPanels(); drawPlots(); drawSchematic();
@@ -10608,7 +10795,7 @@ const SmithChart = (() => {
       $(`pf-os-${k}`).innerHTML = [['', tr('Continuous')], ['E12', 'E12'], ['E24', 'E24'], ['E96', 'E96']].map(([v, name]) => `<option value="${v}">${esc(name)}</option>`).join('');
       $(`pf-os-${k}`).value = prefs.optSeries[k] || '';
     }
-    $('pf-vertical').checked = prefs.schemVertical; $('pf-extended').checked = prefs.extended; $('pf-symbols').checked = prefs.symbols;
+    $('pf-extended').checked = prefs.extended; $('pf-symbols').checked = prefs.symbols;
     $('lab-dp').checked = state.labels.dp; $('lab-tp').checked = state.labels.tp; $('lab-rings').checked = state.labels.rings;
   }
   for (const [id, key, unit] of [['pf-z0', 'z0', 'Ω'], ['pf-f0', 'f0', 'Hz']]) {
@@ -10636,13 +10823,6 @@ const SmithChart = (() => {
     }
     if (k in prefs.optSeries) $(`pf-os-${k}`).addEventListener('change', (ev) => { prefs.optSeries[k] = ev.target.value || null; savePrefs(); });
   }
-  $('pf-vertical').addEventListener('change', (ev) => {
-    prefs.schemVertical = ev.target.checked;
-    const side = prefs.schemVertical ? 'left' : 'top';
-    if (panels.network.side === panels.network.home) dockPanel('network', side);
-    panels.network.home = side;
-    applyPrefs(); savePrefs(); drawSchematic();
-  });
   $('pf-symbols').addEventListener('change', (ev) => { prefs.symbols = ev.target.checked; applyPrefs(); savePrefs(); });
   $('pf-extended').addEventListener('change', (ev) => { prefs.extended = ev.target.checked; savePrefs(); fitView(); drawAll(); });
   $('pf-reset').addEventListener('click', () => {
@@ -10666,8 +10846,6 @@ const SmithChart = (() => {
 
   /* --- Language ---------------------------------------------------------------------------- */
 
-  const langSelect = $('sel-lang');
-  langSelect.innerHTML = SmithI18n.LANGS.map(([code, name]) => `<option value="${code}">${esc(name)}</option>`).join('');
   const langHooks = [];             // run after each language change (menus, documentation)
   const applyLang = (code) => {
     SmithI18n.setLang(code);
@@ -10675,7 +10853,6 @@ const SmithChart = (() => {
     window.smithDesktop?.setTabLanguage(SmithI18n.lang);
     window.smithDesktop?.setTabTheme(root.dataset.theme || 'auto');
     showTitle();
-    langSelect.value = SmithI18n.lang;
     SmithI18n.applyStatic(document.body);
     // elements whose content is drawn by the code carry data-i18n-skip: their own label is set here
     $('schem').setAttribute('aria-label', tr('Network schematic'));
@@ -10695,10 +10872,10 @@ const SmithChart = (() => {
     drawEditor(true);                  // the editor is cached by editorKey
     drawSide(true);
   }
-  langSelect.addEventListener('change', () => {
-    try { localStorage.setItem('smith.lang', langSelect.value); } catch (err) { /* storage unavailable */ }
-    relabel(langSelect.value);
-  });
+  const chooseLanguage = (code) => {
+    try { localStorage.setItem('smith.lang', code); } catch (err) { /* storage unavailable */ }
+    relabel(code);
+  };
 
   window.addEventListener('storage', (ev) => {
     if (ev.key === 'smith.lang' && SmithI18n.supported(ev.newValue) && ev.newValue !== SmithI18n.lang) relabel(ev.newValue);
@@ -10800,8 +10977,8 @@ const SmithChart = (() => {
     [tr('Smith-format netlist (.ckt)'), () => FILE_ACTIONS['f-ckt'](), { icon: 'netlist' }],
   ];
   const panelMenuShown = (id) => {
-    if (!panelShown(id) || !compact()) return panelShown(id);
-    const group = id === 'plots' ? 'plots' : id === 'schematic' || id === 'palette' ? 'network' : 'inspector';
+    if (id === 'schematic' || !panelShown(id) || !compact()) return panelShown(id);
+    const group = id === 'plots' ? 'plots' : 'inspector';
     return compactPanel === group && (!id.startsWith('card-') || $(id).dataset.tab === tab);
   };
   const buildMenus = () => [
@@ -10833,7 +11010,6 @@ const SmithChart = (() => {
       [tr('Graduations in ohms and siemens'), pickSeg('seg-units', 'units', 'abs'), { on: () => state.units === 'abs' }],
       null,
       [tr('Extended chart'), press('pf-extended'), { on: () => prefs.extended }],
-      [tr('Vertical schematic'), press('pf-vertical'), { on: () => prefs.schemVertical }],
       [tr('Flip schematic'), press('btn-flip'), { on: () => Boolean(state.flip) }],
       [tr('Course mode'), toggleCourse, { on: () => Boolean(state.course) }],
       null,
@@ -10841,7 +11017,7 @@ const SmithChart = (() => {
       [tr('Dark theme'), toggleTheme, { on: isDark }],
     ]],
     [tr('Panels'), [
-      ...[['schematic', tr('Schematic')], ['palette', tr('Element palette')], ['plots', tr('Frequency plots')], ['inspector', tr('Right-hand column')]]
+      ...[['schematic', tr('Schematic')], ['plots', tr('Frequency plots')], ['inspector', tr('Inspector')]]
         .map(([id, label]) => [label, () => setPanel(id, !panelMenuShown(id)), { on: () => panelMenuShown(id) }]),
       null,
       ...[['card-cursor', tr('Cursor')], ['card-points', tr('Points')], ['card-match', tr('Automatic matching')],
@@ -10853,6 +11029,7 @@ const SmithChart = (() => {
     ]],
     [tr('Options'), [
       [tr('Settings…'), openPrefs, { key: 'Ctrl+,', icon: 'settings' }],
+      [tr('Language'), null, { sub: SmithI18n.LANGS.map(([code, name]) => [name, () => chooseLanguage(code), { on: () => SmithI18n.lang === code }]) }],
       [tr('Reset to defaults'), press('pf-reset'), { icon: 'reset' }],
     ]],
     [tr('Help'), [
@@ -10870,7 +11047,8 @@ const SmithChart = (() => {
   const menuPop = $('menu-pop');
   let menuOpen = -1;
   const menuSub = $('menu-sub');
-  let subItems = null;      // entries shown in the submenu (an entry's sub, or the export list of the panel)
+  let subItems = null;
+  let standaloneMenuOwner = null;      // entries shown in the submenu (an entry's sub, or the export list of the panel)
   const itemsHtml = (items) => items.map((item, n) => {
     if (!item) return '<hr>';
     const [label, , opt = {}] = item;
@@ -10883,7 +11061,8 @@ const SmithChart = (() => {
     menuSub.hidden = true;
     subItems = null;
     for (const b of menuPop.querySelectorAll('[aria-haspopup]')) b.setAttribute('aria-expanded', 'false');
-    const owner = $('btn-export'); if (owner) owner.setAttribute('aria-expanded', 'false');
+    standaloneMenuOwner?.setAttribute('aria-expanded', 'false');
+    standaloneMenuOwner = null;
   };
   const placeSub = (items, left, top, focusFirst) => {
     subItems = items;
@@ -10912,14 +11091,24 @@ const SmithChart = (() => {
     const pr = menuPop.getBoundingClientRect();
     placeSub(entry[2].sub, pr.right - 2, r.top - 4, focusFirst);
   };
-  /** The "Export" button of the Files panel opens the same list under itself. */
-  const openExportPop = (focusFirst = false) => {
+  const paletteMenu = () => [
+    [tr('Snap'), press('btn-magnet'), { on: () => prefs.magnet }],
+    [tr('Flip schematic'), press('btn-flip'), { on: () => state.flip }],
+  ];
+  const openControlMenu = (button, items, focusFirst = false) => {
     closeMenu();
-    const b = $('btn-export');
-    const r = b.getBoundingClientRect();
-    b.setAttribute('aria-expanded', 'true');
-    placeSub(exportMenu(), r.left, r.bottom + 2, focusFirst);
+    standaloneMenuOwner = button;
+    const r = button.getBoundingClientRect();
+    button.setAttribute('aria-expanded', 'true');
+    placeSub(items, r.left, r.bottom + 2, false);
+    const below = window.innerHeight - r.bottom - 8;
+    if (menuSub.scrollHeight > below && r.top > below) {
+      menuSub.style.maxHeight = `${Math.max(0, r.top - 8)}px`;
+      menuSub.style.top = `${Math.max(4, r.top - menuSub.offsetHeight - 2)}px`;
+    }
+    if (focusFirst) menuSub.querySelector('button:not(:disabled)')?.focus();
   };
+  const controlMenus = { 'btn-export': exportMenu, 'btn-palette-more': paletteMenu };
   const openMenu = (index, focusFirst = false) => {
     closeMenu();
     const head = menubar.children[index];
@@ -10966,8 +11155,14 @@ const SmithChart = (() => {
     closeMenu();
     action();
   });
-  $('btn-export').addEventListener('click', () => { if (menuSub.hidden || menuOpen >= 0) openExportPop(); else closeMenu(); });
-  document.addEventListener('pointerdown', (ev) => { if ((menuOpen >= 0 || !menuSub.hidden) && !ev.target.closest('#menubar, #menu-pop, #menu-sub, #btn-export')) closeMenu(); });
+  for (const [id, entries] of Object.entries(controlMenus)) {
+    const b = $(id);
+    b.addEventListener('click', () => {
+      if (standaloneMenuOwner === b) closeMenu();
+      else openControlMenu(b, entries());
+    });
+  }
+  document.addEventListener('pointerdown', (ev) => { if ((menuOpen >= 0 || !menuSub.hidden) && !ev.target.closest('#menubar, #menu-pop, #menu-sub, #btn-export, #btn-palette-more')) closeMenu(); });
   window.addEventListener('blur', closeMenu);
   window.addEventListener('resize', closeMenu);
   document.addEventListener('keydown', (ev) => {
@@ -10976,13 +11171,13 @@ const SmithChart = (() => {
       if (!menuSub.hidden) {   // the export list of the Files panel
         const subLive = [...menuSub.querySelectorAll('button:not(:disabled)')];
         const i = subLive.indexOf(document.activeElement);
-        if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); closeMenu(); $('btn-export').focus(); }
+        if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); const owner = standaloneMenuOwner; closeMenu(); owner?.focus(); }
         else if (ev.key === 'ArrowDown') { ev.preventDefault(); (subLive[(i + 1) % subLive.length] || subLive[0]).focus(); }
         else if (ev.key === 'ArrowUp') { ev.preventDefault(); (subLive[(i - 1 + subLive.length) % subLive.length] || subLive[0]).focus(); }
         return;
       }
       if (ev.target.closest && ev.target.closest('#menubar') && (ev.key === 'ArrowDown' || ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); openMenu(Number(ev.target.dataset.menu), true); }
-      else if (ev.target.id === 'btn-export' && (ev.key === 'ArrowDown')) { ev.preventDefault(); openExportPop(true); }
+      else if (Object.hasOwn(controlMenus, ev.target.id) && ev.key === 'ArrowDown') { ev.preventDefault(); openControlMenu(ev.target, controlMenus[ev.target.id](), true); }
       return;
     }
     if (!menuSub.hidden) {     // keyboard inside a submenu
@@ -11077,7 +11272,7 @@ const SmithChart = (() => {
       ]),
 
       H('h-prefs', tr('Settings')),
-      P(tr('The "Settings" panel (Options menu) sets the Z0 and frequency of a new project, the vertical schematic, the extended chart, the colors, the line widths, the slider range and the default E series. Settings are stored on this computer, not in the project. "Reset to defaults" returns to the starting palette, chosen to stay readable with color-vision deficiency.')),
+      P(tr('The "Settings" panel (Options menu) sets the Z0 and frequency of a new project, the extended chart, the colors, the line widths, the slider range and the default E series. Settings are stored on this computer, not in the project. "Reset to defaults" returns to the starting palette, chosen to stay readable with color-vision deficiency.')),
 
       H('h-updates', tr('Updates')),
       P(tr('The desktop application checks for a new version at startup; <b>Help, Check for updates…</b> checks on demand. With the Windows installer and the Linux AppImage, "Install" downloads the update and "Restart now" installs it. On macOS and with the portable versions, "Download" opens the download page.')),

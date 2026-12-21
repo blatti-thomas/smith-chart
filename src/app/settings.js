@@ -11,7 +11,6 @@
     setVar('--y', c.y); setVar('--y-text', c.y);
     setVar('--sweep', c.sweep); setVar('--traj-c', c.traj); setVar('--ring-c', c.ring);
     for (const key of WIDTH_PREFS) setVar(`--w-${key}`, prefs.widths[key] === 1 ? null : String(prefs.widths[key]));
-    document.body.classList.toggle('schem-v', prefs.schemVertical);
     document.body.classList.toggle('sym', prefs.symbols);
   };
   /* Panels hidden from the Panels menu; the chart takes the space they leave. */
@@ -33,9 +32,6 @@
   const applyPanels = () => {
     state.plots = isShown('plots');
     for (const id of CARD_PANELS) $(id).hidden = !isShown(id);
-    document.querySelector('.schem-scroll').hidden = !isShown('schematic');
-    $('palette').hidden = !isShown('palette');
-    document.querySelector('.strip').hidden = !isShown('schematic') && !isShown('palette');
     // the column goes away when it is hidden or when all its cards are
     document.body.classList.toggle('no-side', !sideShown());
     showTab(tab);
@@ -52,9 +48,10 @@
     } else off.add(id);
     prefs.hidden = io.PANELS.filter((p) => off.has(p));
     if (show) {
-      const dock = id === 'plots' ? 'plots' : id === 'schematic' || id === 'palette' ? 'network' : 'inspector';
-      if (compact()) compactPanel = dock;
-      else activeDock[panels[dock].side] = dock;
+      const dock = id === 'schematic' ? 'network' : id === 'plots' ? 'plots' : 'inspector';
+      if (compact()) {
+        if (dock !== 'network') compactPanel = dock;
+      } else activeDock[panels[dock].side] = dock;
     }
     if (id === 'plots' && !show && plotFocus >= 0) setPlotFocus(-1);
     applyPanels(); if (show && id.startsWith('card-')) showTab($(id).dataset.tab); savePrefs(); drawPanels(); drawPlots(); drawSchematic();
@@ -83,7 +80,7 @@
       $(`pf-os-${k}`).innerHTML = [['', tr('Continuous')], ['E12', 'E12'], ['E24', 'E24'], ['E96', 'E96']].map(([v, name]) => `<option value="${v}">${esc(name)}</option>`).join('');
       $(`pf-os-${k}`).value = prefs.optSeries[k] || '';
     }
-    $('pf-vertical').checked = prefs.schemVertical; $('pf-extended').checked = prefs.extended; $('pf-symbols').checked = prefs.symbols;
+    $('pf-extended').checked = prefs.extended; $('pf-symbols').checked = prefs.symbols;
     $('lab-dp').checked = state.labels.dp; $('lab-tp').checked = state.labels.tp; $('lab-rings').checked = state.labels.rings;
   }
   for (const [id, key, unit] of [['pf-z0', 'z0', 'Ω'], ['pf-f0', 'f0', 'Hz']]) {
@@ -111,13 +108,6 @@
     }
     if (k in prefs.optSeries) $(`pf-os-${k}`).addEventListener('change', (ev) => { prefs.optSeries[k] = ev.target.value || null; savePrefs(); });
   }
-  $('pf-vertical').addEventListener('change', (ev) => {
-    prefs.schemVertical = ev.target.checked;
-    const side = prefs.schemVertical ? 'left' : 'top';
-    if (panels.network.side === panels.network.home) dockPanel('network', side);
-    panels.network.home = side;
-    applyPrefs(); savePrefs(); drawSchematic();
-  });
   $('pf-symbols').addEventListener('change', (ev) => { prefs.symbols = ev.target.checked; applyPrefs(); savePrefs(); });
   $('pf-extended').addEventListener('change', (ev) => { prefs.extended = ev.target.checked; savePrefs(); fitView(); drawAll(); });
   $('pf-reset').addEventListener('click', () => {
@@ -141,8 +131,6 @@
 
   /* --- Language ---------------------------------------------------------------------------- */
 
-  const langSelect = $('sel-lang');
-  langSelect.innerHTML = SmithI18n.LANGS.map(([code, name]) => `<option value="${code}">${esc(name)}</option>`).join('');
   const langHooks = [];             // run after each language change (menus, documentation)
   const applyLang = (code) => {
     SmithI18n.setLang(code);
@@ -150,7 +138,6 @@
     window.smithDesktop?.setTabLanguage(SmithI18n.lang);
     window.smithDesktop?.setTabTheme(root.dataset.theme || 'auto');
     showTitle();
-    langSelect.value = SmithI18n.lang;
     SmithI18n.applyStatic(document.body);
     // elements whose content is drawn by the code carry data-i18n-skip: their own label is set here
     $('schem').setAttribute('aria-label', tr('Network schematic'));
@@ -170,10 +157,10 @@
     drawEditor(true);                  // the editor is cached by editorKey
     drawSide(true);
   }
-  langSelect.addEventListener('change', () => {
-    try { localStorage.setItem('smith.lang', langSelect.value); } catch (err) { /* storage unavailable */ }
-    relabel(langSelect.value);
-  });
+  const chooseLanguage = (code) => {
+    try { localStorage.setItem('smith.lang', code); } catch (err) { /* storage unavailable */ }
+    relabel(code);
+  };
 
   window.addEventListener('storage', (ev) => {
     if (ev.key === 'smith.lang' && SmithI18n.supported(ev.newValue) && ev.newValue !== SmithI18n.lang) relabel(ev.newValue);

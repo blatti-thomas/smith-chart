@@ -17,10 +17,14 @@
   button:focus-visible { outline: 2px solid var(--muted); outline-offset: -2px; }
   button:disabled { opacity: .45; cursor: default; }
   .tab { display: flex; min-width: 0; flex: 0 0 auto; border: 1px solid transparent; border-radius: 6px; }
-  .tab.active { color: var(--ink); background: var(--wash); border-color: var(--hair); font-weight: 600; box-shadow: inset 0 -1px var(--sep); }
+  .tab.active { color: var(--ink); background: var(--wash); border-color: var(--hair); font-weight: 600; }
   .tab button:first-child { max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .dirty::after { content: ""; display: inline-block; margin-left: 7px; width: 5px; height: 5px; border-radius: 50%; background: currentColor; vertical-align: middle; }
-  .close, #add { font-size: 17px; }
+  .tab { align-items: center; padding-right: 4px; }
+  .tab .close { display: grid; place-items: center; flex: 0 0 20px; width: 20px; height: 20px; padding: 0; border-radius: 50%; }
+  .tab .close:hover { background: var(--hair); }
+  .tab .close svg { display: block; width: 11px; height: 11px; }
+  #add { font-size: 17px; }
 </style>
 </head>
 <body>

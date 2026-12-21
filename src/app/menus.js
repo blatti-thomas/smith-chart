@@ -71,8 +71,8 @@
     [tr('Smith-format netlist (.ckt)'), () => FILE_ACTIONS['f-ckt'](), { icon: 'netlist' }],
   ];
   const panelMenuShown = (id) => {
-    if (!panelShown(id) || !compact()) return panelShown(id);
-    const group = id === 'plots' ? 'plots' : id === 'schematic' || id === 'palette' ? 'network' : 'inspector';
+    if (id === 'schematic' || !panelShown(id) || !compact()) return panelShown(id);
+    const group = id === 'plots' ? 'plots' : 'inspector';
     return compactPanel === group && (!id.startsWith('card-') || $(id).dataset.tab === tab);
   };
   const buildMenus = () => [
@@ -104,7 +104,6 @@
       [tr('Graduations in ohms and siemens'), pickSeg('seg-units', 'units', 'abs'), { on: () => state.units === 'abs' }],
       null,
       [tr('Extended chart'), press('pf-extended'), { on: () => prefs.extended }],
-      [tr('Vertical schematic'), press('pf-vertical'), { on: () => prefs.schemVertical }],
       [tr('Flip schematic'), press('btn-flip'), { on: () => Boolean(state.flip) }],
       [tr('Course mode'), toggleCourse, { on: () => Boolean(state.course) }],
       null,
@@ -112,7 +111,7 @@
       [tr('Dark theme'), toggleTheme, { on: isDark }],
     ]],
     [tr('Panels'), [
-      ...[['schematic', tr('Schematic')], ['palette', tr('Element palette')], ['plots', tr('Frequency plots')], ['inspector', tr('Right-hand column')]]
+      ...[['schematic', tr('Schematic')], ['plots', tr('Frequency plots')], ['inspector', tr('Inspector')]]
         .map(([id, label]) => [label, () => setPanel(id, !panelMenuShown(id)), { on: () => panelMenuShown(id) }]),
       null,
       ...[['card-cursor', tr('Cursor')], ['card-points', tr('Points')], ['card-match', tr('Automatic matching')],
@@ -124,6 +123,7 @@
     ]],
     [tr('Options'), [
       [tr('Settings…'), openPrefs, { key: 'Ctrl+,', icon: 'settings' }],
+      [tr('Language'), null, { sub: SmithI18n.LANGS.map(([code, name]) => [name, () => chooseLanguage(code), { on: () => SmithI18n.lang === code }]) }],
       [tr('Reset to defaults'), press('pf-reset'), { icon: 'reset' }],
     ]],
     [tr('Help'), [
@@ -141,7 +141,8 @@
   const menuPop = $('menu-pop');
   let menuOpen = -1;
   const menuSub = $('menu-sub');
-  let subItems = null;      // entries shown in the submenu (an entry's sub, or the export list of the panel)
+  let subItems = null;
+  let standaloneMenuOwner = null;      // entries shown in the submenu (an entry's sub, or the export list of the panel)
   const itemsHtml = (items) => items.map((item, n) => {
     if (!item) return '<hr>';
     const [label, , opt = {}] = item;
@@ -154,7 +155,8 @@
     menuSub.hidden = true;
     subItems = null;
     for (const b of menuPop.querySelectorAll('[aria-haspopup]')) b.setAttribute('aria-expanded', 'false');
-    const owner = $('btn-export'); if (owner) owner.setAttribute('aria-expanded', 'false');
+    standaloneMenuOwner?.setAttribute('aria-expanded', 'false');
+    standaloneMenuOwner = null;
   };
   const placeSub = (items, left, top, focusFirst) => {
     subItems = items;
@@ -183,14 +185,24 @@
     const pr = menuPop.getBoundingClientRect();
     placeSub(entry[2].sub, pr.right - 2, r.top - 4, focusFirst);
   };
-  /** The "Export" button of the Files panel opens the same list under itself. */
-  const openExportPop = (focusFirst = false) => {
+  const paletteMenu = () => [
+    [tr('Snap'), press('btn-magnet'), { on: () => prefs.magnet }],
+    [tr('Flip schematic'), press('btn-flip'), { on: () => state.flip }],
+  ];
+  const openControlMenu = (button, items, focusFirst = false) => {
     closeMenu();
-    const b = $('btn-export');
-    const r = b.getBoundingClientRect();
-    b.setAttribute('aria-expanded', 'true');
-    placeSub(exportMenu(), r.left, r.bottom + 2, focusFirst);
+    standaloneMenuOwner = button;
+    const r = button.getBoundingClientRect();
+    button.setAttribute('aria-expanded', 'true');
+    placeSub(items, r.left, r.bottom + 2, false);
+    const below = window.innerHeight - r.bottom - 8;
+    if (menuSub.scrollHeight > below && r.top > below) {
+      menuSub.style.maxHeight = `${Math.max(0, r.top - 8)}px`;
+      menuSub.style.top = `${Math.max(4, r.top - menuSub.offsetHeight - 2)}px`;
+    }
+    if (focusFirst) menuSub.querySelector('button:not(:disabled)')?.focus();
   };
+  const controlMenus = { 'btn-export': exportMenu, 'btn-palette-more': paletteMenu };
   const openMenu = (index, focusFirst = false) => {
     closeMenu();
     const head = menubar.children[index];
@@ -237,8 +249,14 @@
     closeMenu();
     action();
   });
-  $('btn-export').addEventListener('click', () => { if (menuSub.hidden || menuOpen >= 0) openExportPop(); else closeMenu(); });
-  document.addEventListener('pointerdown', (ev) => { if ((menuOpen >= 0 || !menuSub.hidden) && !ev.target.closest('#menubar, #menu-pop, #menu-sub, #btn-export')) closeMenu(); });
+  for (const [id, entries] of Object.entries(controlMenus)) {
+    const b = $(id);
+    b.addEventListener('click', () => {
+      if (standaloneMenuOwner === b) closeMenu();
+      else openControlMenu(b, entries());
+    });
+  }
+  document.addEventListener('pointerdown', (ev) => { if ((menuOpen >= 0 || !menuSub.hidden) && !ev.target.closest('#menubar, #menu-pop, #menu-sub, #btn-export, #btn-palette-more')) closeMenu(); });
   window.addEventListener('blur', closeMenu);
   window.addEventListener('resize', closeMenu);
   document.addEventListener('keydown', (ev) => {
@@ -247,13 +265,13 @@
       if (!menuSub.hidden) {   // the export list of the Files panel
         const subLive = [...menuSub.querySelectorAll('button:not(:disabled)')];
         const i = subLive.indexOf(document.activeElement);
-        if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); closeMenu(); $('btn-export').focus(); }
+        if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); const owner = standaloneMenuOwner; closeMenu(); owner?.focus(); }
         else if (ev.key === 'ArrowDown') { ev.preventDefault(); (subLive[(i + 1) % subLive.length] || subLive[0]).focus(); }
         else if (ev.key === 'ArrowUp') { ev.preventDefault(); (subLive[(i - 1 + subLive.length) % subLive.length] || subLive[0]).focus(); }
         return;
       }
       if (ev.target.closest && ev.target.closest('#menubar') && (ev.key === 'ArrowDown' || ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); openMenu(Number(ev.target.dataset.menu), true); }
-      else if (ev.target.id === 'btn-export' && (ev.key === 'ArrowDown')) { ev.preventDefault(); openExportPop(true); }
+      else if (Object.hasOwn(controlMenus, ev.target.id) && ev.key === 'ArrowDown') { ev.preventDefault(); openControlMenu(ev.target, controlMenus[ev.target.id](), true); }
       return;
     }
     if (!menuSub.hidden) {     // keyboard inside a submenu

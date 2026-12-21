@@ -71,12 +71,6 @@
   $('tbl-dps').addEventListener('click', (ev) => {
     const controls = ev.target.closest('button[data-dp-edit]');
     if (controls) { openDataControls(Number(controls.dataset.dpEdit), ev.clientX, ev.clientY); return; }
-    const del = ev.target.closest('button[data-del]');
-    if (del) {
-      const k = Number(del.dataset.del);
-      if (state.project.dps.length > 1) change((p) => { net.removeDataPoint(p, k); });
-      return;
-    }
     const row = ev.target.closest('tr[data-dp]');
     if (row) activateDataPoint(Number(row.dataset.dp), ev);
   });

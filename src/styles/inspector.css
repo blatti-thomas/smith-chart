@@ -11,7 +11,7 @@
 .card:last-child, .inspector > .card:not(:has(~ .card:not([hidden]))) { border-bottom: 0; }
 .card h2 { font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-2); margin-bottom: 8px; }
 .card h2 small { text-transform: none; letter-spacing: 0; font-weight: 400; color: var(--muted); margin-left: 6px; }
-.kv { display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; margin: 0; font-variant-numeric: tabular-nums; }
+.kv { display: grid; grid-template-columns: minmax(0, 1fr) max-content; align-items: baseline; gap: 3px 12px; margin: 0; font-variant-numeric: tabular-nums; }
 .kv dt { color: var(--ink-2); }
 .kv dd { margin: 0; text-align: right; white-space: nowrap; }
 .flag { display: inline-block; margin-top: 8px; padding: 2px 8px; border: 1px solid var(--crit); border-radius: 999px; color: var(--crit); font-size: 12px; }
@@ -23,12 +23,18 @@ tbody tr { cursor: pointer; }
 tbody tr:hover { background: var(--wash); }
 tbody tr[aria-selected="true"] { background: var(--wash-2); }
 td .sub { display: block; color: var(--muted); font-size: 11px; }
-/* the element description may be long (German, Spanish): it wraps instead of widening the table */
-#tbl-points td:first-child { white-space: normal; }
+/* Point values share the same columns as the circuit table, even when the inspector grows. */
+.point-table { table-layout: fixed; }
+.point-value { width: 10ch; }
+.point-tail { width: 34px; }
+.point-table td:first-child { overflow-wrap: anywhere; white-space: normal; }
+.point-table td.num { white-space: normal; overflow-wrap: anywhere; }
+.point-table th.num:last-child, .point-table td.num:last-child { text-align: center; }
 table.dps { margin-top: 10px; }
-.dp-del { width: 20px; height: 20px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--ink-2); cursor: pointer; line-height: 1; }
-.dp-del:hover:not(:disabled) { background: var(--wash-2); color: var(--ink); }
-.dp-del:disabled { visibility: hidden; }
+.point-actions { text-align: center; padding-inline: 2px; }
+.point-options { display: inline-grid; place-items: center; vertical-align: middle; width: 24px; height: 24px; padding: 0; border: 1px solid transparent; border-radius: 5px; background: transparent; color: var(--ink-2); cursor: pointer; }
+.point-options:hover, .point-options:focus-visible { border-color: var(--border); background: var(--panel); color: var(--ink); }
+.point-options svg { width: 14px; height: 14px; fill: currentColor; }
 .row { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
 .row label { flex: none; width: 46px; color: var(--ink-2); line-height: 1.25; overflow-wrap: break-word; hyphens: auto; }
 .mini-input { width: 70px; }

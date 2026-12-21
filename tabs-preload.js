@@ -36,7 +36,7 @@ window.addEventListener('DOMContentLoaded', () => {
       button.addEventListener('click', () => ipcRenderer.send('tabs:activate', tab.id));
       const dismiss = document.createElement('button');
       dismiss.className = 'close';
-      dismiss.textContent = '×';
+      dismiss.innerHTML = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="m3 3 6 6m0-6L3 9" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/></svg>';
       dismiss.title = close;
       dismiss.setAttribute('aria-label', `${close} · ${button.textContent}`);
       dismiss.addEventListener('click', () => ipcRenderer.send('tabs:close', tab.id));

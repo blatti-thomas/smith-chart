@@ -1,7 +1,6 @@
 /* -------------------------------------------------------------- schematic */
 .schem-scroll { overflow-x: auto; background: var(--panel); border: 1px solid var(--border); border-radius: 10px; }
 #schem { display: block; }
-body.schem-v .schem-scroll { max-height: 50vh; overflow: auto; }
 
 .s-wire { fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .s-sym { fill: var(--panel); stroke: var(--ink); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
@@ -23,7 +22,22 @@ body.schem-v .schem-scroll { max-height: 50vh; overflow: auto; }
 .dnd-ghost { position: fixed; z-index: 60; pointer-events: none; padding: 2px 8px; font-size: 12px; background: var(--panel); border: 1px solid var(--ink-2); border-radius: 6px; }
 .dnd-bar { position: fixed; z-index: 59; pointer-events: none; background: var(--sweep); border-radius: 2px; }
 .s-hit.drop { fill: var(--wash-2); stroke: var(--sweep); stroke-width: 2; }
-.palette { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 8px; font-size: 12px; color: var(--ink-2); }
+.palette { display: flex; container-type: inline-size; align-items: center; gap: 8px; margin-top: 8px; font-size: 12px; color: var(--ink-2); }
+.palette-track { display: flex; flex: 1 1 auto; align-items: center; gap: 12px; min-width: 0; overflow-x: auto; overflow-y: hidden; white-space: nowrap; padding: 2px; scrollbar-width: thin; }
+.palette-track > *, .palette .grp > button { flex: none; }
+.palette-actions { display: flex; flex: none; gap: 4px; white-space: nowrap; }
+#btn-palette-more { display: none; flex: none; align-self: center; }
+@container (max-width: 1100px) {
+  .palette .convention { display: none; }
+  .palette-track { gap: 7px; }
+  body.sym .palette button[data-add] { padding-inline: 5px; }
+  body.sym .palette .ic svg { width: 23px; }
+  body.sym .palette .grp { gap: 4px; }
+}
+@container (max-width: 820px) {
+  .palette-actions { display: none; }
+  #btn-palette-more { display: inline-block; }
+}
 .palette .ic { display: none; }
 .palette .ic svg { display: block; width: 28px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1; stroke-linecap: round; stroke-linejoin: round; }
 body.sym .palette .ic { display: inline-flex; }

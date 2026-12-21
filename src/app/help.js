@@ -65,7 +65,7 @@
       ]),
 
       H('h-prefs', tr('Settings')),
-      P(tr('The "Settings" panel (Options menu) sets the Z0 and frequency of a new project, the vertical schematic, the extended chart, the colors, the line widths, the slider range and the default E series. Settings are stored on this computer, not in the project. "Reset to defaults" returns to the starting palette, chosen to stay readable with color-vision deficiency.')),
+      P(tr('The "Settings" panel (Options menu) sets the Z0 and frequency of a new project, the extended chart, the colors, the line widths, the slider range and the default E series. Settings are stored on this computer, not in the project. "Reset to defaults" returns to the starting palette, chosen to stay readable with color-vision deficiency.')),
 
       H('h-updates', tr('Updates')),
       P(tr('The desktop application checks for a new version at startup; <b>Help, Check for updates…</b> checks on demand. With the Windows installer and the Linux AppImage, "Install" downloads the update and "Restart now" installs it. On macOS and with the portable versions, "Download" opens the download page.')),

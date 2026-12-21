@@ -109,6 +109,11 @@
       box.addEventListener('change', () => change((p) => { p.dps[k][field] = field === 'hidden' ? !box.checked : box.checked; }));
       pointField(text, box, field === 'locked');
     }
+    if (state.project.dps.length > 1) pointButton(tr('Remove {0}', dpName(k)), () => {
+      closePointMenu();
+      state.pointPick = null;
+      change((p) => { net.removeDataPoint(p, k); });
+    });
     pointButton(tr('Close'), closePointMenu);
   });
   const markValues = (m) => m ? `Z ${fmtZ(m.z)} · Γ ${sig(m.mag)} ∠ ${m.ang == null ? '–' : sig(m.ang, 5) + '°'}` : '–';
@@ -287,12 +292,11 @@
       eye.setAttribute('aria-label', tr('Shown'));
       eye.title = tr('Shown');
     }
-    const lone = p.dps.length <= 1;
     $('tbl-dps').innerHTML = p.dps.map((z, k) => {
       const name = dpName(k);
       const sub = k === p.dp ? `<span class="sub">${esc(describeLoad(p.load))}</span>` : '';
       return `<tr data-dp="${k}" aria-selected="${k === p.dp}"><td>${esc(name)}${z.locked ? ICON_LOCK : ''}${sub}</td><td class="num">${esc(K.isFinite(z) ? fmtCx(z) : '∞')}</td>`
-        + `<td class="num"><button type="button" class="btn sm" data-dp-edit="${k}" aria-label="${esc(tr('Edit {0}', name))}">⋯</button> <button type="button" class="dp-del" data-del="${k}"${lone ? ' disabled' : ''} aria-label="${esc(tr('Remove {0}', name))}">×</button></td></tr>`;
+        + `<td class="point-actions"><button type="button" class="point-options" data-dp-edit="${k}" title="${esc(tr('Edit {0}', name))}" aria-label="${esc(tr('Edit {0}', name))}"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="3" cy="8" r="1.15"/><circle cx="8" cy="8" r="1.15"/><circle cx="13" cy="8" r="1.15"/></svg></button></td></tr>`;
     }).join('');
 
     const chips = (list, id, show = sig) => {

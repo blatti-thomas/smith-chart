@@ -86,27 +86,11 @@
     body += `<text class="s-name" x="${xPort}" y="${TOP - 10}" text-anchor="middle">${tr('input')}</text>`;
 
     const el = $('schem');
-    if (prefs.schemVertical) {
-      // Quarter turn: the chain runs downwards, the top rail ends up on the right.
-      // Every text is turned back; what was above the top rail now extends to the
-      // right, what was below the bottom rail to the left.
-      const LEFT = 104; const RIGHT = 74;
-      const upright = body.replace(/<text ([^>]*?)x="(-?[\d.]+)" y="(-?[\d.]+)"([^>]*)>/g, (m, pre, x, y, post) => {
-        const side = Number(y) < TOP ? 'start' : Number(y) > BOT ? 'end' : 'middle';
-        const rest = `${pre}${post}`.replace(/\s*text-anchor="[^"]*"/, '').replace(/\s*transform="[^"]*"/, '');
-        return `<text ${rest.trim()} x="${x}" y="${y}" text-anchor="${side}" dominant-baseline="central" transform="rotate(-90 ${x} ${y})">`;
-      });
-      el.setAttribute('width', H + LEFT + RIGHT);
-      el.setAttribute('height', total);
-      el.setAttribute('viewBox', `0 0 ${H + LEFT + RIGHT} ${total}`);
-      el.innerHTML = `<g transform="matrix(0 1 -1 0 ${H + LEFT} 0)">${hits}<g pointer-events="none">${upright}</g>${dels}</g>`;
-    } else {
-      el.setAttribute('width', total);
-      el.setAttribute('height', H);
-      el.setAttribute('viewBox', `0 0 ${total} ${H}`);
-      // the drawing sits above the hit areas but lets the pointer through to them
-      el.innerHTML = `${hits}<g pointer-events="none">${body}</g>${dels}`;
-    }
+    el.setAttribute('width', total);
+    el.setAttribute('height', H);
+    el.setAttribute('viewBox', `0 0 ${total} ${H}`);
+    // The drawing sits above the hit areas but lets the pointer through to them.
+    el.innerHTML = `${hits}<g pointer-events="none">${body}</g>${dels}`;
     if (had != null) {
       const again = el.querySelector(`[data-node="${had}"]`);
       if (again) again.focus();

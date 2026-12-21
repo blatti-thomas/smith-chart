@@ -476,23 +476,36 @@
   /** What a release at (x, y) would do. */
   const dropAt = (x, y) => {
     const area = schem.parentElement.getBoundingClientRect();
-    if (x < area.left - 30 || x > area.right + 30 || y < area.top - 30 || y > area.bottom + 30) return dnd.from >= 0 ? { type: 'remove' } : null;
-    const vertical = prefs.schemVertical;
+    const dock = schem.closest('.dock-body').getBoundingClientRect();
+    const bounds = {
+      left: Math.max(area.left, dock.left),
+      right: Math.min(area.right, dock.right),
+      top: Math.max(area.top, dock.top),
+      bottom: Math.min(area.bottom, dock.bottom),
+    };
+    const margin = dnd.from < 0 ? 0 : 30;
+    if (x < bounds.left - margin || x > bounds.right + margin || y < bounds.top - margin || y > bounds.bottom + margin) {
+      return dnd.from >= 0 ? { type: 'remove' } : null;
+    }
     const dir = state.flip ? 1 : -1;                    // from the load towards the source
     const cells = state.project.elements.map((_, i) => schem.querySelector(`.s-hit[data-node="${i + 1}"]`));
     const rects = cells.map((c) => c.getBoundingClientRect());
-    const along = (r, u) => (vertical ? r.top + u * r.height : r.left + u * r.width);
-    const at = vertical ? y : x;
+    const along = (r, u) => r.left + u * r.width;
     if (dnd.from < 0) {
       // the middle half of an element: replace it
-      const over = rects.findIndex((r) => x >= r.left && x <= r.right && y >= r.top && y <= r.bottom && Math.abs(at - along(r, 0.5)) < (along(r, 1) - along(r, 0)) / 4);
+      const over = rects.findIndex((r) => x >= r.left && x <= r.right && y >= r.top && y <= r.bottom && Math.abs(x - along(r, 0.5)) < (along(r, 1) - along(r, 0)) / 4);
       if (over >= 0) return { type: 'replace', index: over, cell: cells[over] };
     }
-    const to = rects.filter((r) => dir * (at - along(r, 0.5)) > 0).length;
+    const to = rects.filter((r) => dir * (x - along(r, 0.5)) > 0).length;
     const ref = to > 0 ? rects[to - 1] : rects[0] || schem.querySelector('.s-hit[data-node="0"]').getBoundingClientRect();
     // the source-side edge of the element before the gap, or the load-side edge of the first one
     const edge = along(ref, (to > 0 || !rects.length) === (dir > 0) ? 1 : 0);
-    return { type: 'insert', to, bar: vertical ? { left: ref.left, top: edge - 2, width: ref.width, height: 4 } : { left: edge - 2, top: ref.top, width: 4, height: ref.height } };
+    const left = Math.max(edge - 2, bounds.left);
+    const top = Math.max(ref.top, bounds.top);
+    const right = Math.min(edge + 2, bounds.right);
+    const bottom = Math.min(ref.bottom, bounds.bottom);
+    const bar = right > left && bottom > top ? { left, top, width: right - left, height: bottom - top } : null;
+    return { type: 'insert', to, bar };
   };
   const dndMove = (ev) => {
     if (!dnd) return;
@@ -506,8 +519,9 @@
     const drop = dropAt(ev.clientX, ev.clientY);
     dnd.ghost.textContent = drop && drop.type === 'remove' ? `${tr('Delete')} ${dnd.label}` : dnd.label;
     Object.assign(dnd.ghost.style, { left: `${ev.clientX + 12}px`, top: `${ev.clientY + 12}px` });
-    dnd.bar.hidden = !(drop && drop.type === 'insert');
-    if (drop && drop.type === 'insert') for (const [k, v] of Object.entries(drop.bar)) dnd.bar.style[k] = `${v}px`;
+    dnd.ghost.hidden = !drop && dnd.from < 0;
+    dnd.bar.hidden = !drop?.bar;
+    if (drop?.bar) for (const [k, v] of Object.entries(drop.bar)) dnd.bar.style[k] = `${v}px`;
     if (drop && drop.type === 'replace') drop.cell.classList.add('drop');
   };
   /** The click that follows a drag must not act. */
