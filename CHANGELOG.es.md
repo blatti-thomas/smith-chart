@@ -2,6 +2,13 @@
 
 Cambios de cada versión, de la más reciente a la más antigua.
 
+## 0.10.1 - 2026-12-21
+
+- Vista previa animada del acoplamiento, paneles agrupables en pestañas y controles para el diseño compacto
+- Panel del esquema redimensionable con paleta de componentes integrada
+- Control de visibilidad de las cargas medidas importadas e iconos de bloqueo más claros
+- Pestañas de proyecto uniformes, paneles traducidos y selección de idioma en el menú Opciones
+
 ## 0.10.0 - 2026-12-21
 
 - Pestañas de proyecto, paneles acoplables y redimensionables y diseño compacto automático

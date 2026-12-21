@@ -2,6 +2,13 @@
 
 Änderungen jeder Version, die neueste zuerst.
 
+## 0.10.1 - 2026-12-21
+
+- Animierte Andockvorschau, gruppierbare Panel-Tabs und Bedienelemente für das Kompaktlayout
+- Größenverstellbarer Schaltplanbereich mit integrierter Bauteilpalette
+- Sichtbarkeit importierter Messlasten einstellbar und besser erkennbare Schlosssymbole
+- Einheitliche Projekt-Tabs, übersetzte Bereiche und Sprachauswahl im Menü Optionen
+
 ## 0.10.0 - 2026-12-21
 
 - Projekt-Tabs, andockbare und größenverstellbare Bereiche und ein automatisches Kompaktlayout

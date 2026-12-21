@@ -2,6 +2,13 @@
 
 Changes of each version, newest first.
 
+## 0.10.1 - 2026-12-21
+
+- Animated dock previews, grouped panel tabs and clearer controls for compact layouts
+- A resizable schematic panel with an integrated component palette
+- Visibility controls for imported measured loads and clearer lock icons
+- Consistent project tabs, localized panels and language selection in the Options menu
+
 ## 0.10.0 - 2026-12-21
 
 - Project tabs, resizable dockable panels and an automatic compact layout

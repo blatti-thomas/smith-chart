@@ -2,6 +2,13 @@
 
 Modifiche di ogni versione, dalla più recente alla più vecchia.
 
+## 0.10.1 - 2026-12-21
+
+- Anteprima animata dell’aggancio, pannelli raggruppabili in schede e comandi per il layout compatto
+- Pannello dello schema ridimensionabile con tavolozza dei componenti integrata
+- Controllo della visibilità dei carichi misurati importati e icone di blocco più leggibili
+- Schede di progetto uniformi, pannelli tradotti e scelta della lingua nel menu Opzioni
+
 ## 0.10.0 - 2026-12-21
 
 - Schede di progetto, pannelli agganciabili e ridimensionabili e layout compatto automatico

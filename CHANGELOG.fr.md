@@ -2,6 +2,13 @@
 
 Changements de chaque version, de la plus récente à la plus ancienne.
 
+## 0.10.1 - 2026-12-21
+
+- Aperçu animé de l’ancrage, panneaux regroupables en onglets et commandes adaptées au mode compact
+- Panneau Schéma redimensionnable avec palette de composants intégrée
+- Réglage de la visibilité des charges mesurées importées et icônes de verrouillage plus lisibles
+- Onglets de projet harmonisés, panneaux traduits et choix de la langue dans le menu Options
+
 ## 0.10.0 - 2026-12-21
 
 - Onglets de projet, panneaux ancrables et redimensionnables et affichage compact automatique
