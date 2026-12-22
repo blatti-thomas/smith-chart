@@ -2,6 +2,13 @@
 
 Cambios de cada versión, de la más reciente a la más antigua.
 
+## 0.11.0 - 2026-12-22
+
+- Planos de Smith, Z, Y y Γ que proyectan las trayectorias, el barrido, los círculos y los puntos, no solo los ejes
+- Cursores de medida A y B en la carta y los gráficos, ajustados a una curva o libres, con diferencias, pendiente, extremos, media y banda
+- Curvas calculadas a partir de S11, Z, Y y las trazas de comparación, dibujadas en los gráficos
+- MCP: nueva herramienta measure, y la primera solicitud enviada a una pestaña de proyecto ya recibe respuesta
+
 ## 0.10.1 - 2026-12-21
 
 - Vista previa animada del acoplamiento, paneles agrupables en pestañas y controles para el diseño compacto

@@ -2,6 +2,13 @@
 
 Changements de chaque version, de la plus récente à la plus ancienne.
 
+## 0.11.0 - 2026-12-22
+
+- Plans de Smith, Z, Y et Γ qui projettent les trajectoires, le sweep, les cercles et les points, et plus seulement les axes
+- Curseurs de mesure A et B sur l’abaque et les graphes, aimantés à une courbe ou libres, avec écarts, pente, extrêmes, moyenne et bande
+- Traces calculées à partir de S11, Z, Y et des traces de comparaison, affichées sur les graphes
+- MCP : nouvel outil measure, et la première requête envoyée à un onglet de projet reçoit maintenant une réponse
+
 ## 0.10.1 - 2026-12-21
 
 - Aperçu animé de l’ancrage, panneaux regroupables en onglets et commandes adaptées au mode compact

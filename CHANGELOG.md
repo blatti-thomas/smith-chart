@@ -2,6 +2,13 @@
 
 Changes of each version, newest first.
 
+## 0.11.0 - 2026-12-22
+
+- Smith, Z, Y and Γ planes that project the trajectories, sweep, circles and points, not only the axes
+- Measurement cursors A and B on the chart and plots, snapped to a curve or free, with differences, slope, extremes, mean and band
+- Math traces computed from S11, Z, Y and the comparison traces, drawn on the plots
+- MCP: new measure tool, and the first request sent to a project tab is now answered
+
 ## 0.10.1 - 2026-12-21
 
 - Animated dock previews, grouped panel tabs and clearer controls for compact layouts

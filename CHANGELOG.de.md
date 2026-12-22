@@ -2,6 +2,13 @@
 
 Änderungen jeder Version, die neueste zuerst.
 
+## 0.11.0 - 2026-12-22
+
+- Smith-, Z-, Y- und Γ-Ebene, die Verläufe, Sweep, Kreise und Punkte projizieren, nicht nur die Achsen
+- Messcursor A und B im Smith-Diagramm und in den Frequenzdiagrammen, an einer Kurve eingerastet oder frei, mit Differenzen, Steigung, Extremwerten, Mittelwert und Band
+- Berechnete Kurven aus S11, Z, Y und den Vergleichskurven, dargestellt in den Frequenzdiagrammen
+- MCP: neues Werkzeug measure, und die erste Anfrage an einen Projekt-Tab wird jetzt beantwortet
+
 ## 0.10.1 - 2026-12-21
 
 - Animierte Andockvorschau, gruppierbare Panel-Tabs und Bedienelemente für das Kompaktlayout

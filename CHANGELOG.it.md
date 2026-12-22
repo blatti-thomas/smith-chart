@@ -2,6 +2,13 @@
 
 Modifiche di ogni versione, dalla più recente alla più vecchia.
 
+## 0.11.0 - 2026-12-22
+
+- Piani di Smith, Z, Y e Γ che proiettano le traiettorie, lo sweep, i cerchi e i punti, non solo gli assi
+- Cursori di misura A e B sulla carta e sui grafici, agganciati a una curva o liberi, con differenze, pendenza, estremi, media e banda
+- Curve calcolate a partire da S11, Z, Y e dalle tracce di confronto, disegnate sui grafici
+- MCP: nuovo strumento measure, e la prima richiesta inviata a una scheda di progetto riceve ora una risposta
+
 ## 0.10.1 - 2026-12-21
 
 - Anteprima animata dell’aggancio, pannelli raggruppabili in schede e comandi per il layout compatto
