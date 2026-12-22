@@ -27,7 +27,7 @@ Una ventana contiene un proyecto: el agente lista las ventanas (`list_windows`) 
 |---|---|---|
 | `list_windows`, `get_schema`, `get_project`, `get_results` | no | Ventanas y proyectos abiertos, formato de un proyecto, valores calculados (Z, Γ, VSWR, RL, Q, bandas, barrido) |
 | `export_data` | no | Puntos, barrido y círculos (CSV), netlists LTspice y Smith, gráfico, curvas y esquema en SVG, PNG (ancho, alto, dpi, transparente, recorte, leyenda) o PDF vectorial, enlace; `path` escribe en la carpeta compartida |
-| `set_view` | no | Solo visualización: ajuste, zoom, centro, plano (Smith, Z, Y, Γ), rejillas Z / Y, unidades, etiquetas, carta extendida, tema, curvas |
+| `set_view` | no | Solo visualización: ajuste, zoom, centro, plano (Smith, Z, Y, Γ polar), escala de los ejes, rejillas Z / Y, unidades, etiquetas, carta extendida, tema, curvas |
 | `analyze` | no | S11 y VSWR en el mejor y el peor punto, frecuencia del mínimo, bandas donde la pérdida de retorno alcanza un objetivo (fmin, fmax, ancho), para la red o una traza de comparación |
 | `measure` | no | Valores de una curva a dos frecuencias, diferencia, pendiente, mínimo, máximo, media, pico a pico y banda en un umbral, para la red, una traza de comparación o una expresión matemática |
 | `tolerance` | no | Dispersión de la respuesta con las tolerancias de los componentes (esquinas o Monte-Carlo con semilla, `rel` o `abs`), dibujada en la carta y en las curvas |

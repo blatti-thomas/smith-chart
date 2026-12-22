@@ -27,7 +27,7 @@ One window holds one project: the agent lists the windows (`list_windows`) and n
 |---|---|---|
 | `list_windows`, `get_schema`, `get_project`, `get_results` | no | Windows and projects open, format of a project, computed values (Z, Γ, VSWR, RL, Q, bands, sweep) |
 | `export_data` | no | Points, sweep and circles (CSV), LTspice and Smith netlists, chart, plots and schematic as SVG, PNG (width, height, dpi, transparent, crop, legend) or vector PDF, link; `path` writes into the shared folder |
-| `set_view` | no | Display only: fit, zoom, centre, plane (Smith, Z, Y, Γ), Z / Y grids, units, labels, extended chart, theme, plots |
+| `set_view` | no | Display only: fit, zoom, centre, plane (Smith, Z, Y, polar Γ), axis scales, Z / Y grids, units, labels, extended chart, theme, plots |
 | `analyze` | no | S11 and VSWR at the best match and the worst point, frequency of the minimum, bands where the return loss reaches a goal (fmin, fmax, width), for the network or a comparison trace |
 | `measure` | no | Values of a curve at two frequencies, difference, slope, minimum, maximum, mean, peak to peak and band at a threshold, for the network, a comparison trace or a math expression |
 | `tolerance` | no | Spread of the response under component tolerances (corners or seeded Monte-Carlo, `rel` or `abs`), drawn on the chart and the plots |

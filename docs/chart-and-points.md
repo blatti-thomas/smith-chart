@@ -5,9 +5,16 @@
 The chart shows the Z plane, the Y plane, or both superimposed (both by default; the choice is in Options → Settings, Displayed planes). The grid density adapts to the
 zoom level. Labels are normalized or in Ω / mS.
 
-The Smith / Z / Y / Γ buttons above the chart change the plane itself. Z, Y and Γ are Cartesian planes
-(R and X, G and B, Re Γ and Im Γ): the trajectories, the sweep, the circles and the points are all
-projected onto them, and points are dragged there as on the Smith chart.
+The Smith / Z (R, X) / Y (G, B) / Polar (Γ) buttons above the chart change the plane itself. The trajectories,
+the sweep, the circles and the points are all projected onto it, and points are dragged there as on the
+Smith chart. A marker shows the coordinates of the plane first.
+
+- Z and Y are Cartesian planes: R and X, G and B. Each axis fills the window, so circles may look like
+  ellipses. The 1:1 button gives both axes the same scale.
+- Polar shows Γ, as the Polar format of a network analyzer: circles of constant
+  |Γ| and rays of constant phase. The Smith chart is the same plane under another grid, so a curve has the
+  same shape on both. The axes are graduated in Re Γ and Im Γ, the rim in degrees, and a marker gives the real
+  part, the imaginary part and the angle.
 
 The "Extended chart" option shows the chart up to |Γ| = 2, with the grid of the r < 0 region. Points with
 |Γ| > 1 are flagged "active / unstable".

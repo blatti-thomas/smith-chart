@@ -175,6 +175,77 @@
     return out;
   };
 
+  /** Polar grid of the gamma plane, as on a network analyzer: circles of constant
+   *  |gamma| up to `limit` and rays of constant phase, in degrees. Both get finer
+   *  with the zoom; the labels stay in the view. */
+  const RAY_STEPS = [30, 10, 5, 2, 1, 0.5, 0.2, 0.1, 0.05, 0.02, 0.01];
+  const polarGrid = (view, limit = 1) => {
+    const { w, h, ox, oy, k } = view;
+    const out = { d: '', labels: [] };
+    const full = limit * k;
+    const near = Math.hypot(Math.max(0, -ox, ox - w), Math.max(0, -oy, oy - h));     // distances from gamma = 0, in pixels
+    const far = Math.min(full, Math.max(...[[0, 0], [w, 0], [0, h], [w, h]].map(([x, y]) => Math.hypot(x - ox, y - oy))));
+    if (near >= far) return out;
+    const point = (a, d) => ({ x: ox + d * Math.cos(a), y: oy - d * Math.sin(a) });
+    /** Part of the ray at angle a inside the view less a margin: [from, to], or null. */
+    const span = (a, pad) => {
+      let from = 0;
+      let to = Infinity;
+      for (const [o, dir, size] of [[ox, Math.cos(a), w], [oy, -Math.sin(a), h]]) {
+        if (Math.abs(dir) < 1e-12) { if (o < pad || o > size - pad) return null; continue; }
+        const t = [(pad - o) / dir, (size - pad - o) / dir].sort((p, q) => p - q);
+        from = Math.max(from, t[0]);
+        to = Math.min(to, t[1]);
+      }
+      return from < to ? [from, to] : null;
+    };
+
+    // circles: Re gamma along the horizontal axis, j Im gamma along the vertical one,
+    // or |gamma| along the ray through the middle of the view when it shows no axis
+    let axes = [0, 1, 2, 3].map((q) => ({ q, a: q * Math.PI / 2, seen: span(q * Math.PI / 2, 12) }))
+      .filter((x) => x.seen && x.seen[0] < full && x.seen[1] - x.seen[0] > 60);
+    if (!axes.length) { const a = Math.atan2(oy - h / 2, w / 2 - ox); axes = [{ q: null, a, seen: span(a, 12) }]; }
+    for (const r of ticks(near / k, far / k, Math.max(2, Math.round((far - near) / 32)))) {
+      if (!(r > 0)) continue;
+      out.d += circleD(view, { cx: 0, cy: 0, rad: r });
+      for (const { q, a, seen } of axes) {
+        if (!seen || r * k < seen[0] || r * k > seen[1]) continue;
+        const p = point(a, r * k);
+        const text = q === null ? `|Γ| ${r}` : `${q > 1 ? '-' : ''}${q % 2 ? 'j' : ''}${r}`;
+        out.labels.push(q !== null && q % 2 ? { x: p.x + 5, y: p.y - 7, text, anchor: 'start' } : { x: p.x, y: p.y + 10, text, anchor: 'middle' });
+      }
+    }
+
+    // rays: the finer ones start where they are far enough apart
+    const step = [...RAY_STEPS].reverse().find((s) => far * s * Math.PI / 180 >= 60) || 30;
+    const whole = near === 0;
+    const mid = whole ? 0 : Math.atan2(oy - h / 2, w / 2 - ox) * 180 / Math.PI;
+    const half = whole ? 180 : Math.min(180, Math.max(...[[0, 0], [w, 0], [0, h], [w, h]].map(([x, y]) => {
+      const a = Math.atan2(oy - y, x - ox) * 180 / Math.PI - mid;
+      return Math.abs(a - 360 * Math.round(a / 360));
+    })));
+    const first = whole ? Math.round(-180 / step) + 1 : Math.ceil((mid - half) / step);
+    const last = whole ? Math.round(180 / step) : Math.floor((mid + half) / step);
+    for (let n = first; n <= last; n += 1) {
+      const deg = key(n * step);
+      const a = deg * Math.PI / 180;
+      const start = Math.abs(deg / 30 - Math.round(deg / 30)) < 1e-9 ? 0 : 12 / (step * Math.PI / 180);
+      if (start < full) {
+        const p0 = point(a, start);
+        const p1 = point(a, full);
+        out.d += `M${num(p0.x)} ${num(p0.y)}L${num(p1.x)} ${num(p1.y)}`;
+      }
+      const s = span(a, 14);
+      const at = s && Math.min(s[1], full + 16);
+      if (s && at > Math.max(s[0], 40)) {
+        const p = point(a, at);
+        const turn = key(deg - 360 * Math.ceil((deg - 180) / 360));      // -180 excluded, 180 included
+        out.labels.push({ x: p.x, y: p.y, text: `${turn}°` });
+      }
+    }
+    return out;
+  };
+
   /** Grid of the region outside the unit disc, where the resistance (or the
    *  conductance, sign < 0) is negative: an active one-port. Drawn up to
    *  |gamma| = limit. Constant-r circles for a few negative values, and the
@@ -215,5 +286,5 @@
     return out;
   };
 
-  return { makeView, toPx, toGamma, toPlane, fromPlane, fitPlane, planePoint, arcTo, circleD, rSeg, xSeg, qArcD, polyD, pointAlong, arrowD, visibleRange, grid, outerGrid, nice, ticks };
+  return { makeView, kyOf, toPx, toGamma, toPlane, fromPlane, fitPlane, planePoint, arcTo, circleD, rSeg, xSeg, qArcD, polyD, pointAlong, arrowD, visibleRange, grid, polarGrid, outerGrid, nice, ticks };
 })();

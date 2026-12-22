@@ -12,7 +12,8 @@
  * view.proj: absent, the plane drawn is gamma (Smith chart). 'z' or 'y': it is
  * the normalized impedance or admittance plane, k is then the pixels per unit
  * of z or y. toPx and toGamma stay the only way in and out: the callers keep
- * working in gamma, whatever the plane.
+ * working in gamma, whatever the plane. view.ky, on these planes only: another
+ * scale for the vertical axis (absent: the same, k); circles become ellipses.
  * ========================================================================== */
 const SmithChart = (() => {
   'use strict';
@@ -20,6 +21,7 @@ const SmithChart = (() => {
 
   const num = (v) => String(Math.round(v * 100) / 100);
   const makeView = (w, h, k, ox = w / 2, oy = h / 2) => ({ w, h, k, ox, oy });
+  const kyOf = (view) => view.ky || view.k;
   /** Gamma -> normalized z or y, and back; the pole gives a finite far point. */
   const ONE = K.make(1, 0);
   const FAR = 1e9;
@@ -39,9 +41,9 @@ const SmithChart = (() => {
   const fromPlane = (view, w) => (view.proj ? unproject(view.proj, w) : w);
   const toPx = (view, g) => {
     const p = toPlane(view, g);
-    return { x: view.ox + p.re * view.k, y: view.oy - p.im * view.k };
+    return { x: view.ox + p.re * view.k, y: view.oy - p.im * kyOf(view) };
   };
-  const toGamma = (view, x, y) => fromPlane(view, K.make((x - view.ox) / view.k, (view.oy - y) / view.k));
+  const toGamma = (view, x, y) => fromPlane(view, K.make((x - view.ox) / view.k, (view.oy - y) / kyOf(view)));
 
   /** Gamma of the point r + jx of a plane; an infinite coordinate is the pole. */
   const planePoint = (r, x, sign) => {
@@ -71,10 +73,27 @@ const SmithChart = (() => {
     return { cx: 2 * u.re / den - 1, cy: -2 * u.im / den, rad: Math.abs(2 * (den === d ? c.rad : Math.sqrt(Math.max(0, c.rad * c.rad + d - den))) / den) };
   };
 
+  /** Circle seen with two scales. A very large one is drawn as the polyline of
+   *  the part near the view: renderers are not exact on huge radii. */
+  const ellipseD = (view, p, rx, ry) => {
+    if (Math.max(rx, ry) <= 1e5) return `M${num(p.x - rx)} ${num(p.y)}a${num(rx)} ${num(ry)} 0 1 0 ${num(2 * rx)} 0a${num(rx)} ${num(ry)} 0 1 0 ${num(-2 * rx)} 0`;
+    const s = ry / rx;                 // back to the scale of x, where it is a circle
+    const mid = Math.atan2((view.h / 2 - p.y) / s, view.w / 2 - p.x);
+    const span = Math.min(Math.PI, 2 * (view.w + view.h / s) / rx);
+    let d = '';
+    for (let i = -128; i <= 128; i += 1) {
+      const a = mid + span * i / 128;
+      d += `${d ? 'L' : 'M'}${num(p.x + rx * Math.cos(a))} ${num(p.y + ry * Math.sin(a))}`;
+    }
+    return d;
+  };
+
   const circleD = (view, c0) => {
     const c = view.proj ? circleInPlane(view.proj, c0) : c0;
-    const p = view.proj ? { x: view.ox + c.cx * view.k, y: view.oy - c.cy * view.k } : toPx(view, K.make(c.cx, c.cy));
+    const p = view.proj ? { x: view.ox + c.cx * view.k, y: view.oy - c.cy * kyOf(view) } : toPx(view, K.make(c.cx, c.cy));
     const r = c.rad * view.k;
+    const ry = c.rad * kyOf(view);
+    if (ry !== r) return ellipseD(view, p, r, ry);
     if (view.proj && r > 1e5) {        // flat at this scale: the tangent nearest to the middle of the view
       const dx = view.w / 2 - p.x;
       const dy = view.h / 2 - p.y;
@@ -112,8 +131,9 @@ const SmithChart = (() => {
   /** Constant-Q arc from gamma = -1 to +1 (upper = inductive half). */
   const qArcD = (view, q, upper) => {
     if (view.proj) {                   // |x| = q r (or |b| = q g): a ray from the origin
-      const n = 2e4 / Math.hypot(1, q);
-      return `M${num(view.ox)} ${num(view.oy)}L${num(view.ox + n)} ${num(view.oy + (upper === (view.proj === 'z') ? -1 : 1) * q * n)}`;
+      const slope = q * kyOf(view) / view.k;
+      const n = 2e4 / Math.hypot(1, slope);
+      return `M${num(view.ox)} ${num(view.oy)}L${num(view.ox + n)} ${num(view.oy + (upper === (view.proj === 'z') ? -1 : 1) * slope * n)}`;
     }
     const c = rf.qArc(q, upper);
     const p0 = toPx(view, K.make(-1, 0));
@@ -168,8 +188,9 @@ const SmithChart = (() => {
 
   /** View of the z or y plane (or of gamma, proj = null) that shows the given
    *  gamma curves and points. Points far out, near an open circuit, are left
-   *  out: the frame keeps to a few times the median distance. */
-  const fitPlane = (w, h, proj, gammas, margin = 38) => {
+   *  out: the frame keeps to a few times the median distance. `equal`: one
+   *  scale for both axes; otherwise each axis fills the view. */
+  const fitPlane = (w, h, proj, gammas, margin = 38, equal = true) => {
     const at = gammas.filter((g) => g && K.isFinite(g)).map((g) => (proj ? project(proj, g) : g));
     const size = at.map((p) => K.abs(p)).sort((a, b) => a - b);
     const cap = Math.max(3, size.length ? 4 * size[Math.floor(size.length / 2)] : 0);
@@ -179,9 +200,13 @@ const SmithChart = (() => {
       box.x0 = Math.min(box.x0, p.re); box.x1 = Math.max(box.x1, p.re);
       box.y0 = Math.min(box.y0, p.im); box.y1 = Math.max(box.y1, p.im);
     }
-    const k = Math.min(Math.max(40, w - 2 * margin) / (box.x1 - box.x0), Math.max(40, h - 2 * margin) / (box.y1 - box.y0));
-    const view = makeView(w, h, k, w / 2 - (box.x0 + box.x1) / 2 * k, h / 2 + (box.y0 + box.y1) / 2 * k);
-    return proj ? { ...view, proj } : view;
+    const fx = Math.max(40, w - 2 * margin) / (box.x1 - box.x0);
+    const fy = Math.max(40, h - 2 * margin) / (box.y1 - box.y0);
+    const free = proj && !equal;
+    const k = free ? fx : Math.min(fx, fy);
+    const ky = free ? fy : k;
+    const view = makeView(w, h, k, w / 2 - (box.x0 + box.x1) / 2 * k, h / 2 + (box.y0 + box.y1) / 2 * ky);
+    return proj ? { ...view, proj, ...(free ? { ky } : {}) } : view;
   };
 
   /** Pixel point and direction at a fraction of the length of a gamma polyline. */

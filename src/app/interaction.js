@@ -271,6 +271,7 @@
     const b = ev.target.closest('button');
     if (b) setPlane(b.dataset.plane);
   });
+  $('btn-equal').addEventListener('click', () => setEqualAxes(!state.equalAxes));
   $('btn-zin').addEventListener('click', () => zoomAt(state.view.w / 2, state.view.h / 2, 1.4));
   $('btn-zout').addEventListener('click', () => zoomAt(state.view.w / 2, state.view.h / 2, 1 / 1.4));
   $('btn-zfit').addEventListener('click', () => { fitView(); drawAll(); });

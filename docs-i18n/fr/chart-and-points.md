@@ -5,9 +5,16 @@
 L'abaque montre le plan Z, le plan Y ou les deux superposés (les deux par défaut ; le choix est dans Options → Réglages, Plans affichés). La densité de la grille
 s'adapte au niveau de zoom. Les graduations sont normalisées ou en Ω / mS.
 
-Les boutons Smith / Z / Y / Γ au-dessus de l'abaque changent le plan lui-même. Z, Y et Γ sont des plans
-cartésiens (R et X, G et B, Re Γ et Im Γ) : les trajectoires, le sweep, les cercles et les points y sont
-tous projetés, et les points s'y glissent comme sur l'abaque de Smith.
+Les boutons Smith / Z (R, X) / Y (G, B) / Polar (Γ) au-dessus de l'abaque changent le plan lui-même. Les
+trajectoires, le sweep, les cercles et les points y sont tous projetés, et les points s'y glissent comme sur
+l'abaque de Smith. Un marqueur affiche d'abord les coordonnées du plan.
+
+- Z et Y sont des plans cartésiens : R et X, G et B. Chaque axe remplit la fenêtre, les cercles peuvent donc
+  ressembler à des ellipses. Le bouton 1:1 donne la même échelle aux deux axes.
+- Polar montre Γ comme le format Polar d'un analyseur de réseau : cercles de |Γ|
+  constant et rayons de phase constante. L'abaque de Smith est le même plan sous une autre grille : une
+  courbe a donc la même forme sur les deux. Les axes sont gradués en Re Γ et Im Γ, le bord en degrés, et un
+  marqueur donne la partie réelle, la partie imaginaire et l'angle.
 
 L'option « Abaque étendu » montre l'abaque jusqu'à |Γ| = 2, avec la grille de la région r < 0. Les points
 où |Γ| > 1 sont signalés « Actif / instable ».

@@ -5,9 +5,16 @@
 Das Diagramm zeigt die Z-Ebene, die Y-Ebene oder beide überlagert (standardmäßig beide; die Wahl steht unter Optionen → Einstellungen, Angezeigte Ebenen). Die Rasterdichte passt
 sich der Zoomstufe an. Die Beschriftungen sind normiert oder in Ω / mS.
 
-Die Schaltflächen Smith / Z / Y / Γ über dem Diagramm wechseln die Ebene selbst. Z, Y und Γ sind kartesische
-Ebenen (R und X, G und B, Re Γ und Im Γ): Trajektorien, Frequenzdurchlauf, Kreise und Punkte werden alle
-darauf abgebildet, und Punkte lassen sich dort wie im Smith-Diagramm ziehen.
+Die Schaltflächen Smith / Z (R, X) / Y (G, B) / Polar (Γ) über dem Diagramm wechseln die Ebene selbst.
+Trajektorien, Frequenzdurchlauf, Kreise und Punkte werden alle darauf abgebildet, und Punkte lassen sich dort
+wie im Smith-Diagramm ziehen. Ein Marker zeigt zuerst die Koordinaten der Ebene.
+
+- Z und Y sind kartesische Ebenen: R und X, G und B. Jede Achse füllt das Fenster, Kreise können daher wie
+  Ellipsen aussehen. Die Schaltfläche 1:1 gibt beiden Achsen denselben Maßstab.
+- Polar zeigt Γ wie das Format Polar eines Netzwerkanalysators: Kreise mit konstantem
+  |Γ| und Strahlen konstanter Phase. Das Smith-Diagramm ist dieselbe Ebene unter einem anderen Raster, eine
+  Kurve hat also in beiden dieselbe Form. Die Achsen sind in Re Γ und Im Γ geteilt, der Rand in Grad, und ein
+  Marker gibt Realteil, Imaginärteil und Winkel an.
 
 Die Option „Erweitertes Diagramm“ zeigt das Diagramm bis |Γ| = 2, mit dem Raster des Bereichs r < 0.
 Punkte mit |Γ| > 1 werden als „Aktiv / instabil“ gekennzeichnet.

@@ -3124,6 +3124,45 @@ test('z plane: the fitted view shows the points and leaves an open circuit out',
   ok(v.k > 100, 'the open circuit does not flatten the view');
 });
 
+test('z plane with two scales: pixels, ellipse, Q ray, and one scale on request', () => {
+  const at = [[4, -353], [34, -123]].map(([r, x]) => c((r * r + x * x - 2500) / ((r + 50) ** 2 + x * x), 100 * x / ((r + 50) ** 2 + x * x)));
+  const one = Chart.fitPlane(800, 600, 'z', at, 38, true);
+  const v = Chart.fitPlane(800, 600, 'z', at, 38, false);
+  same(one.ky, undefined);
+  close(v.k, 724, 1e-6); close(v.ky, 524 / (0.5 + 353 / 50), 1e-6);        // r from 0 to 1, x from -7.06 to 0.5
+  const p = Chart.toPx(v, at[0]);
+  close(p.x, v.ox + v.k * 4 / 50, 1e-6); close(p.y, v.oy + v.ky * 353 / 50, 1e-6);
+  const back = Chart.toGamma(v, p.x, p.y);
+  close(back.re, at[0].re, 1e-9); close(back.im, at[0].im, 1e-9);
+  // |gamma| = 1/3: centre r = 1.25, radius 0.75
+  const m = /^M([-\d.]+) ([-\d.]+)a([\d.]+) ([\d.]+)/.exec(Chart.circleD(v, { cx: 0, cy: 0, rad: 1 / 3 })).map(Number);
+  close(m[3], 0.75 * v.k, 0.01); close(m[4], 0.75 * v.ky, 0.01); close(m[1], v.ox + 0.5 * v.k, 0.01);
+  // |gamma| = 1 stays the reactive axis
+  for (const q of Chart.circleD(v, { cx: 0, cy: 0, rad: 1 }).slice(1).split('L')) { const [x, y] = q.split(' ').map(Number); if (y > 0 && y < 600) close(x, v.ox, 0.05); }
+  const ray = /L([-\d.]+) ([-\d.]+)/.exec(Chart.qArcD(v, 2, true));
+  close((v.oy - Number(ray[2])) / v.ky, 2 * (Number(ray[1]) - v.ox) / v.k, 1e-2 * Number(ray[1]) / v.k);
+  same(Chart.fitPlane(800, 600, null, at, 38, false).ky, undefined, 'gamma keeps one scale');
+});
+
+test('polar grid: circles of |gamma|, rays every 30 degrees, finer with the zoom, labels in the window', () => {
+  const texts = (g) => g.labels.map((l) => l.text);
+  const g = Chart.polarGrid(view600, 1);
+  for (const t of ['0.2', '1', '-0.2', 'j0.2', '-j0.2', '0°', '30°', '-150°', '180°']) ok(texts(g).includes(t), `${t} missing: ${texts(g)}`);
+  ok(!texts(g).includes('-180°'));
+  same(texts(g).filter((t) => t.endsWith('°')).length, 12);
+  const right = g.labels.find((l) => l.text === '90°');
+  close(right.x, 300, 1e-6); ok(right.y < 300 - 262, '90 degrees is at the top');
+  for (const k of [262, 800, 5000, 60000]) {
+    for (const [mag, deg] of [[0.98, -28], [0.6, 179], [0.3, 100]]) {
+      const a = deg * Math.PI / 180;
+      const z = Chart.polarGrid(Chart.makeView(600, 600, k, 300 - mag * k * Math.cos(a), 300 + mag * k * Math.sin(a)), 1);
+      ok(z.labels.length >= 4 && z.labels.length < 90, `k ${k}, ${deg}: ${z.labels.length} labels`);
+      for (const l of z.labels) ok(l.x >= 0 && l.x <= 600 && l.y >= 0 && l.y <= 610, `label ${l.text} outside`);
+    }
+  }
+  same(Chart.polarGrid(Chart.makeView(600, 600, 3000, -9000, 300), 1).labels.length, 0, 'disc outside the window');
+});
+
 /* --- Cursor measurements ---------------------------------------------------------------------- */
 
 const { measure } = Core;

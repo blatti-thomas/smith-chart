@@ -5,9 +5,16 @@
 La carta mostra il piano Z, il piano Y o entrambi sovrapposti (entrambi per impostazione predefinita; la scelta è in Opzioni → Impostazioni, Piani visualizzati). La densità della griglia si
 adatta al livello di zoom. Le etichette sono normalizzate oppure in Ω / mS.
 
-I pulsanti Smith / Z / Y / Γ sopra la carta cambiano il piano stesso. Z, Y e Γ sono piani cartesiani (R e X, G
-e B, Re Γ e Im Γ): traiettorie, sweep, cerchi e punti vi sono tutti proiettati, e i punti si trascinano come
-sulla carta di Smith.
+I pulsanti Smith / Z (R, X) / Y (G, B) / Polar (Γ) sopra la carta cambiano il piano stesso. Traiettorie, sweep,
+cerchi e punti vi sono tutti proiettati, e i punti si trascinano come sulla carta di Smith. Un marcatore
+mostra prima le coordinate del piano.
+
+- Z e Y sono piani cartesiani: R e X, G e B. Ogni asse riempie la finestra, quindi i cerchi possono apparire
+  come ellissi. Il pulsante 1:1 dà la stessa scala ai due assi.
+- Polar mostra Γ come il formato Polar di un analizzatore di reti: cerchi di |Γ|
+  costante e raggi di fase costante. La carta di Smith è lo stesso piano sotto un'altra griglia, quindi una
+  curva ha la stessa forma su entrambi. Gli assi sono graduati in Re Γ e Im Γ, il bordo in gradi, e un marcatore
+  dà parte reale, parte immaginaria e angolo.
 
 L'opzione «Carta estesa» mostra la carta fino a |Γ| = 2, con la griglia della regione r < 0. I punti con
 |Γ| > 1 sono segnalati come «attivo / instabile».

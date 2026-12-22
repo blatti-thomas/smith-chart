@@ -583,11 +583,12 @@
     },
     {
       name: 'set_view', write: false, covers: [],
-      description: 'Drives the display, not the project (nothing to undo, nothing saved): the plane (Smith chart, or Cartesian impedance, admittance or Gamma plane), fit the chart to its window, zoom (1 = fitted) and centre (a Gamma value, whatever the plane), Z / Y / both grids, normalised or absolute labels, which labels are drawn, the extended chart, the theme, the plots panel. Returns the view as it is now.',
+      description: 'Drives the display, not the project (nothing to undo, nothing saved): the plane (Smith chart, or Cartesian impedance or admittance plane, or polar Gamma plane), fit the chart to its window, zoom (1 = fitted) and centre (a Gamma value, whatever the plane), Z / Y / both grids, normalised or absolute labels, which labels are drawn, the extended chart, the theme, the plots panel. Returns the view as it is now.',
       inputSchema: {
         type: 'object',
         properties: {
-          plane: { type: 'string', enum: ['smith', 'z', 'y', 'gamma'], description: 'Smith chart, impedance plane (R, X), admittance plane (G, B) or Cartesian Gamma plane. A new plane is fitted.' },
+          plane: { type: 'string', enum: ['smith', 'z', 'y', 'gamma'], description: 'Smith chart, impedance plane (R, X), admittance plane (G, B) or gamma: polar grid, markers as Re, Im and angle of Gamma. A new plane is fitted.' },
+          equal_axes: { type: 'boolean', description: 'Impedance and admittance planes: one scale for both axes (circles stay circles). Default false: each axis fills the window. The chart is fitted again.' },
           fit: { type: 'boolean', description: 'Fit the chart to its window (done first, before zoom and centre).' },
           zoom: { type: 'number', minimum: 0.3, maximum: 600, description: 'Zoom relative to the fitted view.' },
           center: { type: 'object', properties: { re: { type: 'number' }, im: { type: 'number' } }, required: ['re', 'im'], additionalProperties: false, description: 'Gamma at the centre of the chart.' },
@@ -603,6 +604,7 @@
       run: (args) => {
         const num = (v, name) => { if (!Number.isFinite(v)) throw new Error(`${name} must be a number.`); return v; };
         if (args.plane !== undefined) { if (!['smith', 'z', 'y', 'gamma'].includes(args.plane)) throw new Error('plane: smith, z, y or gamma.'); setPlane(args.plane); }
+        if (args.equal_axes !== undefined) setEqualAxes(args.equal_axes === true);
         if (args.extended !== undefined) { prefs.extended = args.extended === true; savePrefs(); fitView(); }
         else if (args.fit === true) fitView();
         if (args.grids !== undefined) { if (!['z', 'y', 'zy'].includes(args.grids)) throw new Error('grids: z, y or zy.'); state.mode = args.grids; }
@@ -622,20 +624,20 @@
         if (args.zoom !== undefined) {
           const v = state.view;
           const k = Math.min(fitScale() * 600, Math.max(fitScale() * 0.3, fitScale() * num(args.zoom, 'zoom')));
-          state.view = { ...v, k, ox: v.w / 2 - (v.w / 2 - v.ox) * k / v.k, oy: v.h / 2 - (v.h / 2 - v.oy) * k / v.k };
+          state.view = scaledView(v, k, v.w / 2, v.h / 2);
           state.fitted = false;
         }
         if (args.center !== undefined) {
           const v = state.view;
           const mid = CR.toPlane(v, K.make(num(args.center.re, 'center.re'), num(args.center.im, 'center.im')));
-          state.view = { ...v, ox: v.w / 2 - mid.re * v.k, oy: v.h / 2 + mid.im * v.k };
+          state.view = { ...v, ox: v.w / 2 - mid.re * v.k, oy: v.h / 2 + mid.im * CR.kyOf(v) };
           state.fitted = false;
         }
         drawAll();
         const v = state.view;
         const mid = CR.toGamma(v, v.w / 2, v.h / 2);
         return {
-          ok: true, plane: state.plane, fitted: state.fitted, zoom: Number((v.k / fitScale()).toPrecision(6)), center: { re: Number(mid.re.toPrecision(6)), im: Number(mid.im.toPrecision(6)) },
+          ok: true, plane: state.plane, equal_axes: state.equalAxes, fitted: state.fitted, zoom: Number((v.k / fitScale()).toPrecision(6)), center: { re: Number(mid.re.toPrecision(6)), im: Number(mid.im.toPrecision(6)) },
           grids: state.mode, units: state.units, labels: { ...state.labels }, extended: prefs.extended, plots: state.plots,
           theme: root.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'), size: { width: v.w, height: v.h },
         };

@@ -6,7 +6,7 @@
   const reach = () => (prefs.extended ? EXTENT : 1);
 
   /* Plane drawn: 'smith' (gamma under the Z / Y grids), 'gamma' (the same with
-   * Cartesian axes), 'z' or 'y' (R + jX, G + jB: the curves are projected). */
+   * a polar grid, magnitude and phase), 'z' or 'y' (R + jX, G + jB: the curves are projected). */
   const projOf = () => (state.plane === 'z' || state.plane === 'y' ? state.plane : null);
   /** Everything the z or y view has to show. */
   const shownGammas = () => {
@@ -22,7 +22,7 @@
     ];
   };
   const fittedView = (w, h) => (projOf()
-    ? CR.fitPlane(w, h, projOf(), shownGammas(), MARGIN)
+    ? CR.fitPlane(w, h, projOf(), shownGammas(), MARGIN, state.equalAxes)
     : CR.makeView(w, h, Math.max(40, (Math.min(w, h) - 2 * MARGIN) / 2 / reach())));
   const fitView = () => {
     state.view = fittedView(svg.clientWidth || 600, svg.clientHeight || 600);
@@ -36,7 +36,21 @@
     fitView();
     drawAll();
   };
-  const showPlane = () => { for (const b of $('seg-plane').children) b.setAttribute('aria-pressed', String(b.dataset.plane === state.plane)); };
+  const showPlane = () => {
+    for (const b of $('seg-plane').children) b.setAttribute('aria-pressed', String(b.dataset.plane === state.plane));
+    $('btn-equal').hidden = !projOf();         // Smith and gamma keep one scale: their circles stay circles
+    $('btn-equal').setAttribute('aria-pressed', String(state.equalAxes));
+  };
+  const setEqualAxes = (on) => {
+    state.equalAxes = on;
+    showPlane();
+    if (projOf()) { fitView(); drawAll(); }
+  };
+  /** View v at the scale k, the point (x, y) of the window staying in place. */
+  const scaledView = (v, k, x, y) => {
+    const f = k / v.k;
+    return { ...v, k, ...(v.ky ? { ky: v.ky * f } : {}), ox: x - (x - v.ox) * f, oy: y - (y - v.oy) * f };
+  };
 
   /** Wrap fn so that it runs at most once per displayed frame, with the latest
    *  arguments. A burst of wheel or pointer events (a mouse may send a thousand
@@ -57,22 +71,31 @@
   const zoomAt = (x, y, factor) => {
     const v = state.view;
     const k = Math.min(fitScale() * 600, Math.max(fitScale() * 0.3, v.k * factor));
-    state.view = { ...v, k, ox: x - (x - v.ox) * k / v.k, oy: y - (y - v.oy) * k / v.k };
+    state.view = scaledView(v, k, x, y);
     state.fitted = false;
     drawAll();
   };
 
   const drawGrid = () => {
     const v = state.view;
-    if (state.plane !== 'smith') {
+    if (state.plane === 'gamma') {
+      const g = CR.polarGrid(v, reach());
+      $('l-grid-z').innerHTML = `<path class="p-axis" fill="none" d="${g.d}"/>`;
+      $('l-grid-y').innerHTML = '';
+      $('l-labels').innerHTML = g.labels.map((l) => `<text class="gl" x="${l.x.toFixed(1)}" y="${l.y.toFixed(1)}" text-anchor="${l.anchor || 'middle'}" dominant-baseline="central">${esc(l.text.replace('-', '−'))}</text>`).join('');
+      $('l-rim').innerHTML = `<path class="rim" d="${CR.circleD(v, { cx: 0, cy: 0, rad: 1 })}"/>`;
+      return;
+    }
+    if (projOf()) {
       const abs = state.units === 'abs';
       const z0 = state.project.z0;
       // what one unit of the plane is worth on the axes
       const unit = state.plane === 'z' && abs ? z0 : state.plane === 'y' && abs ? 1000 / z0 : 1;
-      const [reName, imName] = { z: abs ? ['R (Ω)', 'X (Ω)'] : ['r', 'x'], y: abs ? ['G (mS)', 'B (mS)'] : ['g', 'b'], gamma: ['Re Γ', 'Im Γ'] }[state.plane];
+      const [reName, imName] = { z: abs ? ['R (Ω)', 'X (Ω)'] : ['r', 'x'], y: abs ? ['G (mS)', 'B (mS)'] : ['g', 'b'] }[state.plane];
       const step = unit / v.k;
+      const stepY = unit / CR.kyOf(v);
       const xValues = CR.ticks(-v.ox * step, (v.w - v.ox) * step, Math.max(3, Math.floor(v.w / 70)));
-      const yValues = CR.ticks((v.oy - v.h) * step, v.oy * step, Math.max(3, Math.floor(v.h / 55)));
+      const yValues = CR.ticks((v.oy - v.h) * stepY, v.oy * stepY, Math.max(3, Math.floor(v.h / 55)));
       const labelY = Math.max(24, Math.min(v.h - 8, v.oy + 13));
       const labelX = Math.max(22, Math.min(v.w - 22, v.ox - 18));
       $('l-grid-z').innerHTML = xValues.map((x) => {
@@ -80,12 +103,12 @@
         return `<line class="p-grid" x1="${at}" x2="${at}" y2="${v.h}"/><text class="gl" x="${at}" y="${labelY}" text-anchor="middle">${sig(x)}</text>`;
       }).join('');
       $('l-grid-y').innerHTML = yValues.filter((y) => y !== 0).map((y) => {
-        const at = v.oy - y / step;
+        const at = v.oy - y / stepY;
         return `<line class="p-grid" y1="${at}" y2="${at}" x2="${v.w}"/><text class="gl" x="${labelX}" y="${at}" text-anchor="middle">${sig(y)}</text>`;
       }).join('');
       $('l-labels').innerHTML = '';
       const ref = CR.toPx(v, K.make(0, 0));        // the reference impedance, gamma = 0
-      const match = projOf() ? `<path class="p-axis" fill="none" d="M${ref.x - 6} ${ref.y}h12M${ref.x} ${ref.y - 6}v12"/><text class="gl" x="${ref.x + 5}" y="${ref.y - 6}">${state.plane === 'z' ? 'Z0' : 'Y0'}</text>` : `<path class="p-axis" fill="none" d="${CR.circleD(v, { cx: 0, cy: 0, rad: 1 })}"/>`;
+      const match = `<path class="p-axis" fill="none" d="M${ref.x - 6} ${ref.y}h12M${ref.x} ${ref.y - 6}v12"/><text class="gl" x="${ref.x + 5}" y="${ref.y - 6}">${state.plane === 'z' ? 'Z0' : 'Y0'}</text>`;
       $('l-rim').innerHTML = `<line class="p-axis" x1="${v.ox}" x2="${v.ox}" y2="${v.h}"/><line class="p-axis" y1="${v.oy}" y2="${v.oy}" x2="${v.w}"/>${match}<text class="gl" x="${v.w - 8}" y="${labelY > 40 ? labelY - 19 : labelY + 14}" text-anchor="end">${reName}</text><text class="gl" x="${Math.min(v.w - 50, Math.max(6, v.ox + 6))}" y="12">${imName}</text>`;
       return;
     }
@@ -285,7 +308,7 @@
     state.markPx.forEach((q, k) => {
       if (!q) return;
       if (markSettingsOf(p, k).locked) pts += chartLock(q);
-      pts += `${markDiamond(q, isMarkActive(p, k))}${placeLabel(boxes, q, `${markName(k)} · ${markText(p.fmarks[k])} · ${markValues(markerMetrics(p, k))}`, '')}`;
+      pts += `${markDiamond(q, isMarkActive(p, k))}${placeLabel(boxes, q, `${markName(k)} · ${markText(p.fmarks[k])} · ${markPlaneValues(markerMetrics(p, k))}`, '')}`;
     });
     $('l-points').innerHTML = pts;
     state.nodePx = nodePx;
@@ -309,7 +332,9 @@
       hide === 'y' ? '' : state.units === 'abs' ? `Y ${fmtY(y)}` : `y ${fmtCx(K.scale(y, state.project.z0))}`,
     ].filter(Boolean).join(' · ');
     coords.hidden = !g;
-    coords.textContent = (g ? `Γ ${fmtCx(g)} · ∠ ${K.abs(g) ? sig(angle(g), 5) + '°' : '–'}${grid && ' · ' + grid}` : '');
+    const polar = g ? `∠ ${K.abs(g) ? sig(angle(g), 5) + '°' : '–'}` : '';
+    // the coordinates of the axes come first
+    coords.textContent = !g ? '' : projOf() ? `${grid} · Γ ${sig(K.abs(g))} ${polar}` : state.plane === 'gamma' ? `Γ ${fmtCx(g)} ${polar} · |Γ| ${sig(K.abs(g))}` : `Γ ${fmtCx(g)} · ${polar}${grid && ' · ' + grid}`;
     let out = '';
     if (state.sweepIdx >= 0 && model.sweep && !measuredLoadHidden()) {
       const g = model.sweep[state.sweepIdx].gamma;

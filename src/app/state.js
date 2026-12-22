@@ -125,6 +125,7 @@
   const state = {
     project: emptyProject(),
     plane: 'smith',      // plane drawn: 'smith' | 'z' | 'y' | 'gamma'
+    equalAxes: false,    // z and y planes: one scale for both axes, else each axis fills the window
     mode: prefs.mode,    // 'z' | 'y' | 'zy'
     units: prefs.units,  // grid labels: 'norm' | 'abs'
     view: null,

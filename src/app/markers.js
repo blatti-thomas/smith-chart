@@ -116,6 +116,16 @@
     });
     pointButton(tr('Close'), closePointMenu);
   });
+  /** Values next to a marker of the chart: first the coordinates read on the axes of the plane drawn. */
+  const markPlaneValues = (m) => {
+    if (!m || state.plane === 'smith') return markValues(m);
+    const polar = `${sig(m.mag)} ∠ ${m.ang == null ? '–' : sig(m.ang, 5) + '°'}`;
+    if (state.plane === 'gamma') return `Γ ${fmtCx(m.gamma)} ∠ ${m.ang == null ? '–' : sig(m.ang, 5) + '°'} · |Γ| ${sig(m.mag)} · Z ${fmtZ(m.z)}`;
+    const z0 = state.project.z0;
+    const abs = state.units === 'abs';
+    const own = state.plane === 'z' ? (abs ? `Z ${fmtZ(m.z)}` : `z ${fmtCx(K.scale(m.z, 1 / z0))}`) : (abs ? `Y ${fmtY(m.y)}` : `y ${fmtCx(K.scale(m.y, z0))}`);
+    return `${own} · Γ ${polar}`;
+  };
   const markValues = (m) => m ? `Z ${fmtZ(m.z)} · Γ ${sig(m.mag)} ∠ ${m.ang == null ? '–' : sig(m.ang, 5) + '°'}` : '–';
   const openMarkerControls = (kind, k, x, y) => {
     state.pointPick = { kind, index: k };

@@ -5,9 +5,16 @@
 La carta muestra el plano Z, el plano Y o ambos superpuestos (ambos por defecto; la elección está en Opciones → Ajustes, Planos mostrados). La densidad de la cuadrícula se
 adapta al nivel de zoom. Las etiquetas están normalizadas o en Ω / mS.
 
-Los botones Smith / Z / Y / Γ sobre la carta cambian el propio plano. Z, Y y Γ son planos cartesianos (R y X, G
-y B, Re Γ e Im Γ): las trayectorias, el barrido, los círculos y los puntos se proyectan todos en ellos, y los
-puntos se arrastran como en la carta de Smith.
+Los botones Smith / Z (R, X) / Y (G, B) / Polar (Γ) sobre la carta cambian el propio plano. Las trayectorias, el
+barrido, los círculos y los puntos se proyectan todos en él, y los puntos se arrastran como en la carta de
+Smith. Un marcador muestra primero las coordenadas del plano.
+
+- Z e Y son planos cartesianos: R y X, G y B. Cada eje llena la ventana, así que los círculos pueden parecer
+  elipses. El botón 1:1 da la misma escala a los dos ejes.
+- Polar muestra Γ como el formato Polar de un analizador de redes: círculos de |Γ|
+  constante y rayos de fase constante. La carta de Smith es el mismo plano bajo otra cuadrícula, así que una
+  curva tiene la misma forma en ambos. Los ejes están graduados en Re Γ e Im Γ, el borde en grados, y un marcador
+  da la parte real, la parte imaginaria y el ángulo.
 
 La opción «Carta extendida» muestra la carta hasta |Γ| = 2, con la cuadrícula de la región r < 0. Los
 puntos con |Γ| > 1 se señalan como «Activo / inestable».

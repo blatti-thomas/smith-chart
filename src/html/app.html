@@ -61,10 +61,11 @@
       <div class="zoom" role="group" aria-label="Zoom">
         <div class="seg" id="seg-plane" role="group" aria-label="Plane of the chart">
           <button type="button" data-plane="smith" aria-pressed="true" title="Smith chart: reflection coefficient under the Z and Y grids">Smith</button>
-          <button type="button" data-plane="z" aria-pressed="false" title="Impedance plane: R across, X up">Z</button>
-          <button type="button" data-plane="y" aria-pressed="false" title="Admittance plane: G across, B up">Y</button>
-          <button type="button" data-plane="gamma" aria-pressed="false" title="Reflection coefficient plane: Re Γ across, Im Γ up">Γ</button>
+          <button type="button" data-plane="z" aria-pressed="false" title="Impedance plane: R across, X up">Z (R, X)</button>
+          <button type="button" data-plane="y" aria-pressed="false" title="Admittance plane: G across, B up">Y (G, B)</button>
+          <button type="button" data-plane="gamma" aria-pressed="false" title="Polar: Re Γ, Im Γ and angle, as on a network analyzer">Polar (Γ)</button>
         </div>
+        <button type="button" class="btn" id="btn-equal" aria-pressed="false" aria-label="Same scale on both axes" title="Same scale on both axes" hidden>1:1</button>
         <button type="button" class="btn" id="btn-cursors" aria-pressed="false" title="Measurement cursors A and B">Cursors</button>
         <button type="button" class="btn" id="btn-zin" aria-label="Zoom in">+</button>
         <button type="button" class="btn" id="btn-zout" aria-label="Zoom out">−</button>
