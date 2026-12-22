@@ -135,7 +135,7 @@
   const PLOT_FORMATS = ['logmag', 'linmag', 'phase', 'vswr', 'rl', 'ml', 'zre', 'zim', 'zmag', 'gd'];
   const PLOT_DEFAULT = ['logmag', 'vswr', 'phase'];
   /** Panels that the Panels menu can hide: work area, right-hand column, and each card of the column. */
-  const PANELS = ['schematic', 'plots', 'inspector', 'card-cursor', 'card-points', 'card-match', 'card-eseries', 'card-sweep', 'card-bands', 'card-marks', 'card-circles', 'card-amp', 'card-files', 'card-compare'];
+  const PANELS = ['schematic', 'plots', 'inspector', 'card-cursor', 'card-points', 'card-measure', 'card-match', 'card-eseries', 'card-sweep', 'card-bands', 'card-marks', 'card-circles', 'card-amp', 'card-files', 'card-compare'];
   /** User preferences, kept apart from the project. `normalizePrefs` keeps
    *  only known fields with valid values, so that stored preferences written
    *  by another version (or damaged) can never break the tool. A colour of
@@ -316,6 +316,8 @@
       const labels = out.fmarks.map((_, k) => labelOf(fmLabels[k]));
       if (labels.some(Boolean)) out.fmarkLabels = labels;
     }
+    const cursors = cleanCursors(src.cursors);
+    if (cursors) out.cursors = cursors;
     return syncDataPoints(out);
   };
 

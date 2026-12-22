@@ -18,6 +18,7 @@
     eseries: { values: (name) => E_SERIES[name], within: seriesWithin, snap: snapValue, detent, snapElements },
     amp: { figures: ampFigures, stabilityCircle, gainCircle, noiseCircle, noiseFigure, conjugateMatch, powerGains, deviceAt, table: ampTable },
     analysis: { traceStats, rowsInRange, optimizeDiscrete, toleranceRun },
+    measure: { at: curveAt, between: measureCurve, unwrapDeg, cleanCursors },
     ops: { elementFields, describeElementFields, moveElementTo, reorderElements, duplicateElement, editCollection, overlayFields, decimate },
     io: { stringify, parse: parseJson, parseTouchstone, parseCiti, terminated, touchstoneToTable, parseImpedanceTable, readDataFile, toCir, toCkt, circlesCsv, normalizeProject, normalizePrefs, PANELS, PLOT_FORMATS, exportProject, importProject, encodeLink, decodeLink, checkProjectName, NAME_MAX, RECENT_MAX, crc32, zip },
   };

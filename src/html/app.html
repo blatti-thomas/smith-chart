@@ -65,6 +65,7 @@
           <button type="button" data-plane="y" aria-pressed="false" title="Admittance plane: G across, B up">Y</button>
           <button type="button" data-plane="gamma" aria-pressed="false" title="Reflection coefficient plane: Re Γ across, Im Γ up">Γ</button>
         </div>
+        <button type="button" class="btn" id="btn-cursors" aria-pressed="false" title="Measurement cursors A and B">Cursors</button>
         <button type="button" class="btn" id="btn-zin" aria-label="Zoom in">+</button>
         <button type="button" class="btn" id="btn-zout" aria-label="Zoom out">−</button>
         <button type="button" class="btn" id="btn-zfit">Fit</button>
@@ -91,6 +92,17 @@
       <summary><span id="cursor-title" data-i18n-skip>Cursor</span></summary>
       <dl class="kv" id="cursor-list" data-i18n-skip></dl>
       <div id="cursor-flag" data-i18n-skip></div>
+    </details>
+    <details class="card ed" id="card-measure" data-tab="points" open>
+      <summary>Measurements</summary>
+      <div class="file-group">
+        <button type="button" class="btn sm" id="ms-on" aria-pressed="false">Cursors</button>
+        <button type="button" class="btn sm" id="ms-snap" aria-pressed="true" title="The cursors follow the curve. Off: free cursors, with levels Y1 and Y2 on the plots">Snap to curve</button>
+      </div>
+      <div class="row"><label for="ms-trace">Curve</label><select id="ms-trace" data-i18n-skip></select></div>
+      <div class="row"><label for="ms-plot">Plot</label><select id="ms-plot" data-i18n-skip></select></div>
+      <div class="row"><label for="ms-level">Threshold</label><input class="vf" id="ms-level" autocomplete="off" spellcheck="false"></div>
+      <div id="measure-table" data-i18n-skip></div>
     </details>
     <details class="card" id="card-points" data-tab="points" open>
       <summary>Points <small id="points-freq" data-i18n-skip></small></summary>

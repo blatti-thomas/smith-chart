@@ -3124,6 +3124,54 @@ test('z plane: the fitted view shows the points and leaves an open circuit out',
   ok(v.k > 100, 'the open circuit does not flatten the view');
 });
 
+/* --- Cursor measurements ---------------------------------------------------------------------- */
+
+const { measure } = Core;
+const sameAs = (a, b, what) => same(JSON.stringify(a), JSON.stringify(b), what);
+
+test('cursors: interpolation, slope, extremes and mean of a parabola worked by hand', () => {
+  const fs = Array.from({ length: 101 }, (_, i) => i);
+  const ys = fs.map((f) => (f - 40) ** 2 / 100 - 20);
+  close(measure.at(fs, ys, 10.5), ((10 - 40) ** 2 + (11 - 40) ** 2) / 200 - 20, 1e-12);
+  ok(Number.isNaN(measure.at(fs, ys, 101)), 'outside the curve');
+  const m = measure.between(fs, ys, 20, 80, { level: -16 });
+  close(m.a.y, -16, 1e-12); close(m.b.y, -4, 1e-12); close(m.dy, 12, 1e-12); close(m.slope, 0.2, 1e-12);
+  sameAs([m.min.f, m.min.y, m.max.f, m.max.y, m.pp], [40, -20, 80, -4, 16]);
+  // integral of x^2 / 100 from -20 to 40, over 60; the trapezoids add h^2 / 12 * f''
+  close(m.mean, (40 ** 3 + 20 ** 3) / 300 / 60 - 20 + 0.02 / 12, 1e-9);
+  close(m.band.lo, 20, 1e-9); close(m.band.hi, 60, 1e-9);
+  sameAs([m.band.openLo, m.band.openHi], [true, false], 'A stands on the crossing, B is far from it');
+  const back = measure.between(fs, ys, 80, 20);
+  close(back.slope, 0.2, 1e-12); same(back.df, -60);
+  same(measure.between(fs, ys, 60, 80, { level: -18 }).band, null, 'never under the level');
+});
+
+test('cursors: bandwidth of a series resonance against its closed form', () => {
+  const [R, L, C] = [50, 50e-9, 0.5e-12];
+  const p = project(50, 1e9, { kind: 'rlc', topology: 'series', r: R, l: L, c: C });
+  const fs = Core.net.frequencyList({ start: 0.6e9, stop: 1.6e9, points: 2001, scale: 'lin' });
+  const m = measure.between(fs, fs.map((f) => -Core.net.inputAt(p, f).rl), 0.6e9, 1.6e9, { level: -10 });
+  // |jX / (100 + jX)|^2 = 0.1  ->  X = 100 / 3 ; w L - 1 / (w C) = +-X  ->  w2 - w1 = X / L
+  close(m.band.width, 100 / 3 / L / (2 * Math.PI), 1e-4);
+});
+
+test('cursors: a phase is measured unwrapped, gaps are not bridged', () => {
+  const fs = [0, 1, 2, 3, 4];
+  const m = measure.between(fs, [170, 178, -174, -166, -158], 0, 4, { phase: true });
+  close(m.dy, 32, 1e-12); close(m.b.y, -158, 1e-12); close(m.mean, 186, 1e-12);
+  close(measure.between(fs, [170, 178, -174, -166, -158], 1.5, 3, { phase: true }).a.y, -178, 1e-12);
+  const gap = measure.between(fs, [1, 1, NaN, 3, 3], 0, 4);
+  close(gap.mean, 2, 1e-12); same(gap.pp, 2);
+});
+
+test('cursors: kept by a project file, cleaned of what is not valid', () => {
+  const read = (cursors) => Core.io.importProject(Core.io.exportProject({ ...project(50, 1e9, { re: 50, im: 0 }), cursors })).cursors;
+  sameAs(read({ on: true, snap: false, trace: 'sweep', plot: 2, level: -15, a: { f: 1e9 }, b: { g: { re: 0.1, im: -0.2 } }, y: { format: 'logmag', y1: -3, y2: -10 } }),
+    { on: true, snap: false, trace: 'sweep', plot: 2, level: -15, a: { f: 1e9 }, b: { g: { re: 0.1, im: -0.2 } }, y: { format: 'logmag', y1: -3, y2: -10 } });
+  sameAs(read({ on: 1, trace: '<b>', plot: 7, level: 'x', a: { f: -1 }, b: 3 }), { on: false, snap: true, trace: 'sweep', plot: 0, level: -10, a: {}, b: {} });
+  same(read(undefined), undefined, 'older files are unchanged');
+});
+
 const total = passed + failures.length;
 console.log(`\n${total} tests: ${passed} passed, ${failures.length} failed`);
 if (failures.length) {

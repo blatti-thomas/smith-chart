@@ -30,7 +30,7 @@
   });
   PLOTS.forEach((pl, n) => {
     const sel = $(`fmt-${n}`);
-    sel.addEventListener('change', () => { prefs.plots[n] = sel.value; plotVertical[n] = null; savePrefs(); drawPlots(); });
+    sel.addEventListener('change', () => { prefs.plots[n] = sel.value; plotVertical[n] = null; savePrefs(); drawPlots(); drawMeasureBox(); });
   });
 
   /* Vertical range of a plot: fixed for the classic formats; for the others,
@@ -127,7 +127,7 @@
       const el = $(pl.id);
       const W = Math.max(100, el.clientWidth || 300);
       const H = Math.max(92, el.clientHeight || 150);
-      const mg = { l: 44, r: 16, t: 28, b: 22 };
+      const mg = { l: 44, r: 16, t: cursorsOf().on ? 40 : 28, b: 22 };
       const fx = (f) => mg.l + (frequencyAxis(f, log) - a) / (b - a) * (W - mg.l - mg.r);
       const fmt = formatOf(n);
       $(`fmt-${n}`).value = prefs.plots[n];
@@ -215,6 +215,7 @@
       s += `<text class="p-title" x="${mg.l}" y="14">${esc(fmt.title)}</text>`;
       // legend of the comparison traces: their names, in their colours, right-aligned under the title line
       overVals.forEach((o, j) => { s += `<text class="p-tick" style="fill:${o.color}" x="${W - mg.r}" y="${14 + 11 * j}" text-anchor="end">${esc(overlayName(o.k))}</text>`; });
+      s += plotCursors(n, plotGeo[n]);
       s += `<g id="cur-${pl.id}"></g>`;
       el.setAttribute('viewBox', `0 0 ${W} ${H}`);
       el.innerHTML = s;
@@ -263,6 +264,9 @@
     const unit = (x, { W, mg }) => Math.max(0, Math.min(1, (x - mg.l) / (W - mg.l - mg.r)));
     let held = -1;
     let pressed = null;
+    let grip = null;          // part of the measurement cursors being dragged
+    const yOf = (ev, geo) => { const r = el.getBoundingClientRect(); return (ev.clientY - r.top) * geo.H / r.height; };
+    const moveGrip = perFrame((f, y, dip) => { if (grip && plotGeo[n]) movePlotCursor(n, grip, f, y, dip); });
     const place = (ev, snap = true) => {
       const geo = plotGeo[n];
       const { spec, fx } = geo;
@@ -287,6 +291,9 @@
     };
     el.addEventListener('pointermove', (ev) => {
       if (!plotGeo[n] || !model.sweep) return;
+      if (grip) { moveGrip(place(ev, !ev.shiftKey).f, yOf(ev, plotGeo[n]), ev.shiftKey); return; }
+      const over = plotCursorNear(n, xOf(ev, plotGeo[n]), yOf(ev, plotGeo[n]));
+      el.style.cursor = !over ? '' : over[0] === 'y' ? 'ns-resize' : 'ew-resize';
       const { x, f } = place(ev);
       if (held >= 0 && (ev.buttons & 1)) {
         if (markSettingsOf(state.project, held).locked || (pressed != null && Math.abs(x - pressed) < 4)) return;
@@ -311,6 +318,12 @@
     });
     el.addEventListener('pointerdown', (ev) => {
       if (ev.button !== 0 || !plotGeo[n] || !model.sweep) return;
+      grip = plotCursorNear(n, xOf(ev, plotGeo[n]), yOf(ev, plotGeo[n]));
+      if (grip) {
+        history.key = null;
+        try { el.setPointerCapture(ev.pointerId); } catch (err) { /* pointer can still move within the plot */ }
+        return;
+      }
       const { x, f } = place(ev);
       const points = nearby(x);
       const picked = points.find((p) => samePoint(state.pointPick, p)) || (points.length === 1 ? points[0] : null);
@@ -320,7 +333,7 @@
       history.key = null;
       if (held >= 0) try { el.setPointerCapture(ev.pointerId); } catch (err) { /* pointer can still move within the plot */ }
     });
-    const release = () => { held = -1; pressed = null; history.key = null; };
+    const release = () => { moveGrip.flush(); grip = null; held = -1; pressed = null; history.key = null; };
     el.addEventListener('pointerup', (ev) => {
       if (held >= 0 && pressed != null) openMarkerControls('mark', held, ev.clientX, ev.clientY);
       release();

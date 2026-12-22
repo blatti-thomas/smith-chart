@@ -660,7 +660,18 @@ body.snapped-half #btn-compact { display: inline-block; }
 .point-menu label { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .point-menu :is(input, select) { max-width: 180px; }
 .chart-coords { position: absolute; bottom: 25px; right: 8px; padding: 2px 6px; border: 1px solid var(--border); border-radius: 4px; background: var(--surface); color: var(--ink); font-size: 11px; font-variant-numeric: tabular-nums; pointer-events: none; }
-.angle-ray { stroke: var(--focus); stroke-width: 2; }
+.meas-ray, .meas-link, .meas-line, .meas-level { stroke: var(--focus); stroke-width: 1; pointer-events: none; }
+.meas-link, .meas-level { stroke-dasharray: 4 4; }
+.meas-level { opacity: 0.6; }
+.meas-level.free { opacity: 1; }
+.meas-line { stroke-width: 1.5; }
+.meas-dot { fill: var(--focus); stroke: var(--surface); stroke-width: 1.5; }
+.meas-point { cursor: grab; }
+.meas-point circle { fill: transparent; stroke: var(--focus); stroke-width: 1.5; }
+.meas-point path { stroke: var(--focus); stroke-width: 1; }
+.meas-point text, .meas-tag { fill: var(--focus); font-size: 12px; font-weight: 700; }
+.meas-tag { font-size: 10px; }
+.meas-read { fill: var(--focus); font-size: 10px; font-variant-numeric: tabular-nums; }
 .gl { fill: var(--ink-2); }
 .gl-z { fill: var(--z-text); }
 .gl-y { fill: var(--y-text); }
@@ -744,6 +755,7 @@ body.snapped-half #btn-compact { display: inline-block; }
           <button type="button" data-plane="y" aria-pressed="false" title="Admittance plane: G across, B up">Y</button>
           <button type="button" data-plane="gamma" aria-pressed="false" title="Reflection coefficient plane: Re Γ across, Im Γ up">Γ</button>
         </div>
+        <button type="button" class="btn" id="btn-cursors" aria-pressed="false" title="Measurement cursors A and B">Cursors</button>
         <button type="button" class="btn" id="btn-zin" aria-label="Zoom in">+</button>
         <button type="button" class="btn" id="btn-zout" aria-label="Zoom out">−</button>
         <button type="button" class="btn" id="btn-zfit">Fit</button>
@@ -770,6 +782,17 @@ body.snapped-half #btn-compact { display: inline-block; }
       <summary><span id="cursor-title" data-i18n-skip>Cursor</span></summary>
       <dl class="kv" id="cursor-list" data-i18n-skip></dl>
       <div id="cursor-flag" data-i18n-skip></div>
+    </details>
+    <details class="card ed" id="card-measure" data-tab="points" open>
+      <summary>Measurements</summary>
+      <div class="file-group">
+        <button type="button" class="btn sm" id="ms-on" aria-pressed="false">Cursors</button>
+        <button type="button" class="btn sm" id="ms-snap" aria-pressed="true" title="The cursors follow the curve. Off: free cursors, with levels Y1 and Y2 on the plots">Snap to curve</button>
+      </div>
+      <div class="row"><label for="ms-trace">Curve</label><select id="ms-trace" data-i18n-skip></select></div>
+      <div class="row"><label for="ms-plot">Plot</label><select id="ms-plot" data-i18n-skip></select></div>
+      <div class="row"><label for="ms-level">Threshold</label><input class="vf" id="ms-level" autocomplete="off" spellcheck="false"></div>
+      <div id="measure-table" data-i18n-skip></div>
     </details>
     <details class="card" id="card-points" data-tab="points" open>
       <summary>Points <small id="points-freq" data-i18n-skip></small></summary>
@@ -1644,6 +1667,23 @@ SmithI18n.register('fr', {
   "Impedance plane (R, X)": "Plan d'impédance (R, X)",
   "Admittance plane (G, B)": "Plan d'admittance (G, B)",
   "Reflection plane (Re Γ, Im Γ)": "Plan de réflexion (Re Γ, Im Γ)",
+  "Measurement cursors A and B": "Curseurs de mesure A et B",
+  "Cursors": "Curseurs",
+  "Measurements": "Mesures",
+  "Measurement cursors": "Curseurs de mesure",
+  "Snap to curve": "Accrocher à la courbe",
+  "The cursors follow the curve. Off: free cursors, with levels Y1 and Y2 on the plots": "Les curseurs suivent la courbe. Désactivé : curseurs libres, avec les niveaux Y1 et Y2 sur les tracés",
+  "Curve": "Courbe",
+  "Plot": "Tracé",
+  "Threshold": "Seuil",
+  "Two cursors, A and B, on the chart and on the plots. Drag them; they follow the chosen curve while Snap is on (Alt: the opposite on the chart, Shift: nearest minimum).": "Deux curseurs, A et B, sur le diagramme et sur les tracés. Glissez-les ; ils suivent la courbe choisie tant que l'accrochage est actif (Alt : l'inverse sur le diagramme, Maj : minimum le plus proche).",
+  "Slope": "Pente",
+  "Minimum": "Minimum",
+  "Maximum": "Maximum",
+  "Mean": "Moyenne",
+  "Peak to peak": "Crête à crête",
+  "Band {0} {1}": "Bande {0} {1}",
+  "Between A and B, on the curve of the chosen plot. The phase is unwrapped. Frequencies marked ≤ or ≥: the band goes beyond the cursors.": "Entre A et B, sur la courbe du tracé choisi. La phase est déroulée. Fréquences marquées ≤ ou ≥ : la bande dépasse les curseurs.",
 });
 
 // Deutsch
@@ -2230,6 +2270,23 @@ SmithI18n.register('de', {
   "Impedance plane (R, X)": "Impedanzebene (R, X)",
   "Admittance plane (G, B)": "Admittanzebene (G, B)",
   "Reflection plane (Re Γ, Im Γ)": "Reflexionsebene (Re Γ, Im Γ)",
+  "Measurement cursors A and B": "Messcursor A und B",
+  "Cursors": "Cursor",
+  "Measurements": "Messungen",
+  "Measurement cursors": "Messcursor",
+  "Snap to curve": "An Kurve einrasten",
+  "The cursors follow the curve. Off: free cursors, with levels Y1 and Y2 on the plots": "Die Cursor folgen der Kurve. Aus: freie Cursor, mit den Pegeln Y1 und Y2 in den Diagrammen",
+  "Curve": "Kurve",
+  "Plot": "Diagramm",
+  "Threshold": "Schwelle",
+  "Two cursors, A and B, on the chart and on the plots. Drag them; they follow the chosen curve while Snap is on (Alt: the opposite on the chart, Shift: nearest minimum).": "Zwei Cursor, A und B, im Diagramm und in den Frequenzverläufen. Ziehen Sie sie; sie folgen der gewählten Kurve, solange das Einrasten aktiv ist (Alt: im Diagramm umgekehrt, Umschalt: nächstes Minimum).",
+  "Slope": "Steigung",
+  "Minimum": "Minimum",
+  "Maximum": "Maximum",
+  "Mean": "Mittelwert",
+  "Peak to peak": "Spitze-Spitze",
+  "Band {0} {1}": "Band {0} {1}",
+  "Between A and B, on the curve of the chosen plot. The phase is unwrapped. Frequencies marked ≤ or ≥: the band goes beyond the cursors.": "Zwischen A und B, auf der Kurve des gewählten Diagramms. Die Phase ist abgewickelt. Mit ≤ oder ≥ markierte Frequenzen: Das Band reicht über die Cursor hinaus.",
 });
 
 // italiano
@@ -2816,6 +2873,23 @@ SmithI18n.register('it', {
   "Impedance plane (R, X)": "Piano di impedenza (R, X)",
   "Admittance plane (G, B)": "Piano di ammettenza (G, B)",
   "Reflection plane (Re Γ, Im Γ)": "Piano di riflessione (Re Γ, Im Γ)",
+  "Measurement cursors A and B": "Cursori di misura A e B",
+  "Cursors": "Cursori",
+  "Measurements": "Misure",
+  "Measurement cursors": "Cursori di misura",
+  "Snap to curve": "Aggancia alla curva",
+  "The cursors follow the curve. Off: free cursors, with levels Y1 and Y2 on the plots": "I cursori seguono la curva. Disattivato: cursori liberi, con i livelli Y1 e Y2 sui grafici",
+  "Curve": "Curva",
+  "Plot": "Grafico",
+  "Threshold": "Soglia",
+  "Two cursors, A and B, on the chart and on the plots. Drag them; they follow the chosen curve while Snap is on (Alt: the opposite on the chart, Shift: nearest minimum).": "Due cursori, A e B, sul diagramma e sui grafici. Trascinateli; seguono la curva scelta finché l'aggancio è attivo (Alt: il contrario sul diagramma, Maiusc: minimo più vicino).",
+  "Slope": "Pendenza",
+  "Minimum": "Minimo",
+  "Maximum": "Massimo",
+  "Mean": "Media",
+  "Peak to peak": "Picco-picco",
+  "Band {0} {1}": "Banda {0} {1}",
+  "Between A and B, on the curve of the chosen plot. The phase is unwrapped. Frequencies marked ≤ or ≥: the band goes beyond the cursors.": "Tra A e B, sulla curva del grafico scelto. La fase è srotolata. Frequenze con ≤ o ≥: la banda va oltre i cursori.",
 });
 
 // español
@@ -3402,6 +3476,23 @@ SmithI18n.register('es', {
   "Impedance plane (R, X)": "Plano de impedancia (R, X)",
   "Admittance plane (G, B)": "Plano de admitancia (G, B)",
   "Reflection plane (Re Γ, Im Γ)": "Plano de reflexión (Re Γ, Im Γ)",
+  "Measurement cursors A and B": "Cursores de medida A y B",
+  "Cursors": "Cursores",
+  "Measurements": "Medidas",
+  "Measurement cursors": "Cursores de medida",
+  "Snap to curve": "Ajustar a la curva",
+  "The cursors follow the curve. Off: free cursors, with levels Y1 and Y2 on the plots": "Los cursores siguen la curva. Desactivado: cursores libres, con los niveles Y1 e Y2 en las gráficas",
+  "Curve": "Curva",
+  "Plot": "Gráfica",
+  "Threshold": "Umbral",
+  "Two cursors, A and B, on the chart and on the plots. Drag them; they follow the chosen curve while Snap is on (Alt: the opposite on the chart, Shift: nearest minimum).": "Dos cursores, A y B, en el diagrama y en las gráficas. Arrástrelos; siguen la curva elegida mientras el ajuste está activo (Alt: lo contrario en el diagrama, Mayús: mínimo más cercano).",
+  "Slope": "Pendiente",
+  "Minimum": "Mínimo",
+  "Maximum": "Máximo",
+  "Mean": "Media",
+  "Peak to peak": "Pico a pico",
+  "Band {0} {1}": "Banda {0} {1}",
+  "Between A and B, on the curve of the chosen plot. The phase is unwrapped. Frequencies marked ≤ or ≥: the band goes beyond the cursors.": "Entre A y B, en la curva de la gráfica elegida. La fase está desenrollada. Frecuencias con ≤ o ≥: la banda rebasa los cursores.",
 });
 
 // Project folder (new project dialog, full save, zip download).
@@ -5988,7 +6079,7 @@ const SmithCore = (() => {
   const PLOT_FORMATS = ['logmag', 'linmag', 'phase', 'vswr', 'rl', 'ml', 'zre', 'zim', 'zmag', 'gd'];
   const PLOT_DEFAULT = ['logmag', 'vswr', 'phase'];
   /** Panels that the Panels menu can hide: work area, right-hand column, and each card of the column. */
-  const PANELS = ['schematic', 'plots', 'inspector', 'card-cursor', 'card-points', 'card-match', 'card-eseries', 'card-sweep', 'card-bands', 'card-marks', 'card-circles', 'card-amp', 'card-files', 'card-compare'];
+  const PANELS = ['schematic', 'plots', 'inspector', 'card-cursor', 'card-points', 'card-measure', 'card-match', 'card-eseries', 'card-sweep', 'card-bands', 'card-marks', 'card-circles', 'card-amp', 'card-files', 'card-compare'];
   /** User preferences, kept apart from the project. `normalizePrefs` keeps
    *  only known fields with valid values, so that stored preferences written
    *  by another version (or damaged) can never break the tool. A colour of
@@ -6169,6 +6260,8 @@ const SmithCore = (() => {
       const labels = out.fmarks.map((_, k) => labelOf(fmLabels[k]));
       if (labels.some(Boolean)) out.fmarkLabels = labels;
     }
+    const cursors = cleanCursors(src.cursors);
+    if (cursors) out.cursors = cursors;
     return syncDataPoints(out);
   };
 
@@ -6679,6 +6772,119 @@ const SmithCore = (() => {
   };
 
   /* ==========================================================================
+   * Cursor measurements on a sampled curve (ys versus fs, fs increasing).
+   * Between two samples the curve is the straight segment that is drawn.
+   * ======================================================================== */
+
+  /** Degrees made continuous: 360 is added or removed at every jump. */
+  const unwrapDeg = (ys) => {
+    let turn = 0;
+    let last = NaN;
+    return ys.map((y) => {
+      if (!Number.isFinite(y)) return NaN;
+      if (Number.isFinite(last)) turn -= Math.round((y - last) / 360) * 360;
+      last = y;
+      return y + turn;
+    });
+  };
+  /** Index i of the segment fs[i]..fs[i + 1] that holds f, -1 outside the curve. */
+  const segmentOf = (fs, f) => {
+    const n = fs.length;
+    if (!n || !(f >= fs[0] && f <= fs[n - 1])) return -1;
+    let lo = 0;
+    let hi = n - 1;
+    while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (fs[mid] <= f) lo = mid; else hi = mid; }
+    return lo;
+  };
+  const curveAt = (fs, ys, f) => {
+    const i = segmentOf(fs, f);
+    if (i < 0) return NaN;
+    if (fs[i] === f || i === fs.length - 1) return ys[i];
+    if (fs[i + 1] === f) return ys[i + 1];
+    return ys[i] + (ys[i + 1] - ys[i]) * (f - fs[i]) / (fs[i + 1] - fs[i]);
+  };
+  /** Measurements between frequencies a and b (any order). `level` with
+   *  `above`: the band around the extreme that stays at or under the level (or
+   *  at or above it). phase: true for wrapped degrees, measured unwrapped. */
+  const measureCurve = (fs, ys0, a, b, { level = null, above = false, phase = false } = {}) => {
+    const ya = curveAt(fs, ys0, a);
+    const yb = curveAt(fs, ys0, b);
+    let ys = ys0;
+    let shift = 0;
+    if (phase) {
+      ys = unwrapDeg(ys0);
+      const u = curveAt(fs, ys, a);
+      shift = Number.isFinite(u) ? -Math.round(u / 360) * 360 : 0;
+      ys = ys.map((y) => y + shift);
+    }
+    const at = (f) => ({ f, y: curveAt(fs, ys, f) });
+    const wrap = (y) => (phase ? y - Math.round(y / 360) * 360 : y);
+    const pa = at(a);
+    const pb = at(b);
+    const df = b - a;
+    const dy = pb.y - pa.y;
+    const [lo, hi] = a <= b ? [a, b] : [b, a];
+    const inside = fs.flatMap((f, i) => (f > lo && f < hi ? [{ f, y: ys[i] }] : []));
+    const pts = [at(lo), ...inside, ...(hi > lo ? [at(hi)] : [])].filter((p) => p.f >= fs[0] && p.f <= fs[fs.length - 1]);
+    const ok = pts.filter((p) => Number.isFinite(p.y));
+    const out = {
+      a: { f: a, y: phase ? wrap(pa.y) : ya }, b: { f: b, y: phase ? wrap(pb.y) : yb }, df, dy, slope: df ? dy / df : NaN,
+      min: null, max: null, mean: NaN, pp: NaN, band: null,
+    };
+    if (!ok.length) return out;
+    out.min = ok.reduce((m, p) => (p.y < m.y ? p : m));
+    out.max = ok.reduce((m, p) => (p.y > m.y ? p : m));
+    out.pp = out.max.y - out.min.y;
+    let area = 0;
+    let width = 0;
+    for (let i = 1; i < pts.length; i += 1) {
+      const [p, q] = [pts[i - 1], pts[i]];
+      if (!Number.isFinite(p.y) || !Number.isFinite(q.y)) continue;
+      area += (p.y + q.y) / 2 * (q.f - p.f);
+      width += q.f - p.f;
+    }
+    out.mean = width > 0 ? area / width : ok[0].y;
+    if (Number.isFinite(level)) {
+      const good = (y) => (above ? y >= level : y <= level);
+      const top = above ? out.max : out.min;
+      if (good(top.y)) {
+        const start = pts.indexOf(top);
+        const walk = (step) => {
+          for (let i = start; ; i += step) {
+            const p = pts[i];
+            const q = pts[i + step];
+            if (!q || !Number.isFinite(q.y)) return { f: p.f, open: true };
+            if (!good(q.y)) return { f: p.f + (q.f - p.f) * (level - p.y) / (q.y - p.y), open: false };
+          }
+        };
+        const l = walk(-1);
+        const r = walk(1);
+        out.band = { lo: l.f, hi: r.f, width: r.f - l.f, center: (l.f + r.f) / 2, openLo: l.open, openHi: r.open };
+      }
+    }
+    return out;
+  };
+
+  /** Cursors A and B of a project, only valid fields; undefined when absent.
+   *  f: frequency on the curve; g: free point of the chart (gamma), not snapped. */
+  const cleanCursors = (raw) => {
+    if (!raw || typeof raw !== 'object') return undefined;
+    const point = (v) => {
+      const p = v && typeof v === 'object' ? v : {};
+      const g = cxOf(p.g, null);
+      return { ...(posNum(p.f, 0) ? { f: p.f } : {}), ...(g && isFiniteCx(g) ? { g } : {}) };
+    };
+    const y = raw.y && typeof raw.y === 'object' && Number.isFinite(raw.y.y1) && Number.isFinite(raw.y.y2) && typeof raw.y.format === 'string'
+      ? { format: raw.y.format.slice(0, 20), y1: raw.y.y1, y2: raw.y.y2 } : null;
+    const trace = typeof raw.trace === 'string' && /^math:[0-3]$/.test(raw.trace) ? raw.trace : traceIdOf(raw.trace);
+    return {
+      on: raw.on === true, snap: raw.snap !== false, trace: trace || 'sweep',
+      plot: [0, 1, 2].includes(raw.plot) ? raw.plot : 0, level: Number.isFinite(raw.level) ? raw.level : -10,
+      a: point(raw.a), b: point(raw.b), ...(y ? { y } : {}),
+    };
+  };
+
+  /* ==========================================================================
    * Public surface
    * ======================================================================== */
   return {
@@ -6698,6 +6904,7 @@ const SmithCore = (() => {
     eseries: { values: (name) => E_SERIES[name], within: seriesWithin, snap: snapValue, detent, snapElements },
     amp: { figures: ampFigures, stabilityCircle, gainCircle, noiseCircle, noiseFigure, conjugateMatch, powerGains, deviceAt, table: ampTable },
     analysis: { traceStats, rowsInRange, optimizeDiscrete, toleranceRun },
+    measure: { at: curveAt, between: measureCurve, unwrapDeg, cleanCursors },
     ops: { elementFields, describeElementFields, moveElementTo, reorderElements, duplicateElement, editCollection, overlayFields, decimate },
     io: { stringify, parse: parseJson, parseTouchstone, parseCiti, terminated, touchstoneToTable, parseImpedanceTable, readDataFile, toCir, toCkt, circlesCsv, normalizeProject, normalizePrefs, PANELS, PLOT_FORMATS, exportProject, importProject, encodeLink, decodeLink, checkProjectName, NAME_MAX, RECENT_MAX, crc32, zip },
   };
@@ -7152,7 +7359,7 @@ const SmithChart = (() => {
  * ========================================================================== */
 (() => {
   'use strict';
-  const { cx: K, rf, eng, net, io, match, eseries, amp, ops, analysis } = SmithCore;
+  const { cx: K, rf, eng, net, io, match, eseries, amp, ops, analysis, measure } = SmithCore;
   const CR = SmithChart;
   const $ = (id) => document.getElementById(id);
   const tr = SmithI18n.t;
@@ -7721,7 +7928,7 @@ const SmithChart = (() => {
       const q = h.node >= 0 && state.nodePx[h.node] ? state.nodePx[h.node] : { x: h.x, y: h.y };
       out += `<line class="cross" x1="0" y1="${q.y.toFixed(1)}" x2="${v.w}" y2="${q.y.toFixed(1)}"/><line class="cross" x1="${q.x.toFixed(1)}" y1="0" x2="${q.x.toFixed(1)}" y2="${v.h}"/><circle class="cross-dot" cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="${h.node >= 0 ? 8 : 3}"/>`;
     }
-    $('l-cursor').innerHTML = out;
+    $('l-cursor').innerHTML = cursorLayer() + out;
   };
 
   /* --- Schematic ---------------------------------------------------------------------------- */
@@ -8963,7 +9170,7 @@ const SmithChart = (() => {
   });
   PLOTS.forEach((pl, n) => {
     const sel = $(`fmt-${n}`);
-    sel.addEventListener('change', () => { prefs.plots[n] = sel.value; plotVertical[n] = null; savePrefs(); drawPlots(); });
+    sel.addEventListener('change', () => { prefs.plots[n] = sel.value; plotVertical[n] = null; savePrefs(); drawPlots(); drawMeasureBox(); });
   });
 
   /* Vertical range of a plot: fixed for the classic formats; for the others,
@@ -9060,7 +9267,7 @@ const SmithChart = (() => {
       const el = $(pl.id);
       const W = Math.max(100, el.clientWidth || 300);
       const H = Math.max(92, el.clientHeight || 150);
-      const mg = { l: 44, r: 16, t: 28, b: 22 };
+      const mg = { l: 44, r: 16, t: cursorsOf().on ? 40 : 28, b: 22 };
       const fx = (f) => mg.l + (frequencyAxis(f, log) - a) / (b - a) * (W - mg.l - mg.r);
       const fmt = formatOf(n);
       $(`fmt-${n}`).value = prefs.plots[n];
@@ -9148,6 +9355,7 @@ const SmithChart = (() => {
       s += `<text class="p-title" x="${mg.l}" y="14">${esc(fmt.title)}</text>`;
       // legend of the comparison traces: their names, in their colours, right-aligned under the title line
       overVals.forEach((o, j) => { s += `<text class="p-tick" style="fill:${o.color}" x="${W - mg.r}" y="${14 + 11 * j}" text-anchor="end">${esc(overlayName(o.k))}</text>`; });
+      s += plotCursors(n, plotGeo[n]);
       s += `<g id="cur-${pl.id}"></g>`;
       el.setAttribute('viewBox', `0 0 ${W} ${H}`);
       el.innerHTML = s;
@@ -9196,6 +9404,9 @@ const SmithChart = (() => {
     const unit = (x, { W, mg }) => Math.max(0, Math.min(1, (x - mg.l) / (W - mg.l - mg.r)));
     let held = -1;
     let pressed = null;
+    let grip = null;          // part of the measurement cursors being dragged
+    const yOf = (ev, geo) => { const r = el.getBoundingClientRect(); return (ev.clientY - r.top) * geo.H / r.height; };
+    const moveGrip = perFrame((f, y, dip) => { if (grip && plotGeo[n]) movePlotCursor(n, grip, f, y, dip); });
     const place = (ev, snap = true) => {
       const geo = plotGeo[n];
       const { spec, fx } = geo;
@@ -9220,6 +9431,9 @@ const SmithChart = (() => {
     };
     el.addEventListener('pointermove', (ev) => {
       if (!plotGeo[n] || !model.sweep) return;
+      if (grip) { moveGrip(place(ev, !ev.shiftKey).f, yOf(ev, plotGeo[n]), ev.shiftKey); return; }
+      const over = plotCursorNear(n, xOf(ev, plotGeo[n]), yOf(ev, plotGeo[n]));
+      el.style.cursor = !over ? '' : over[0] === 'y' ? 'ns-resize' : 'ew-resize';
       const { x, f } = place(ev);
       if (held >= 0 && (ev.buttons & 1)) {
         if (markSettingsOf(state.project, held).locked || (pressed != null && Math.abs(x - pressed) < 4)) return;
@@ -9244,6 +9458,12 @@ const SmithChart = (() => {
     });
     el.addEventListener('pointerdown', (ev) => {
       if (ev.button !== 0 || !plotGeo[n] || !model.sweep) return;
+      grip = plotCursorNear(n, xOf(ev, plotGeo[n]), yOf(ev, plotGeo[n]));
+      if (grip) {
+        history.key = null;
+        try { el.setPointerCapture(ev.pointerId); } catch (err) { /* pointer can still move within the plot */ }
+        return;
+      }
       const { x, f } = place(ev);
       const points = nearby(x);
       const picked = points.find((p) => samePoint(state.pointPick, p)) || (points.length === 1 ? points[0] : null);
@@ -9253,7 +9473,7 @@ const SmithChart = (() => {
       history.key = null;
       if (held >= 0) try { el.setPointerCapture(ev.pointerId); } catch (err) { /* pointer can still move within the plot */ }
     });
-    const release = () => { held = -1; pressed = null; history.key = null; };
+    const release = () => { moveGrip.flush(); grip = null; held = -1; pressed = null; history.key = null; };
     el.addEventListener('pointerup', (ev) => {
       if (held >= 0 && pressed != null) openMarkerControls('mark', held, ev.clientX, ev.clientY);
       release();
@@ -9292,6 +9512,217 @@ const SmithChart = (() => {
   });
   const plotResize = new ResizeObserver(perFrame(drawPlots));
   for (const panel of plotPanels) plotResize.observe(panel);
+  /* --- Cursors A and B: measurements on the chart and on the plots ----------------------- */
+
+  const CURSOR_KEYS = ['a', 'b'];
+  const cursorsOf = (p = state.project) => p.cursors || measure.cleanCursors({});
+  /** One undoable edit of the cursors. */
+  const setCursors = (mutate, key) => change((p) => { p.cursors = cursorsOf(p); mutate(p.cursors, p); }, key);
+
+  /** Trace of the chart that the cursors follow. */
+  const cursorTrace = () => {
+    const traces = markerTraces();
+    return traces.find((t) => t.id && t.id === cursorsOf().trace) || traces[0] || null;
+  };
+  /** Curve of plot n that the cursors follow: { fs, ys, fmt, name }. */
+  const curveOfPlot = (n) => {
+    const fmt = formatOf(n);
+    const t = cursorTrace();
+    if (!t) return null;
+    const ys = fmt.series ? fmt.series(t.samples) : t.samples.map(fmt.value);
+    return { fs: t.samples.map((m) => m.f), ys, fmt, name: t.name };
+  };
+  /** Frequency of a cursor, kept on a curve; one and two thirds of it by default. */
+  const cursorF = (key, fs) => {
+    const f = cursorsOf()[key].f;
+    const [lo, hi] = [fs[0], fs[fs.length - 1]];
+    return f > 0 ? Math.max(lo, Math.min(hi, f)) : lo + (hi - lo) * (key === 'a' ? 1 : 2) / 3;
+  };
+  /** Point of a cursor on the chart: { gamma, f } (f absent when it is free). */
+  const cursorPoint = (key) => {
+    const c = cursorsOf()[key];
+    if (c.g) return { gamma: c.g };
+    const t = cursorTrace();
+    if (!t) return { gamma: key === 'a' ? model.nodes[model.nodes.length - 1].gamma : K.make(0, 0) };
+    const fs = t.samples.map((m) => m.f);
+    const f = cursorF(key, fs);
+    const part = (get) => measure.at(fs, t.samples.map((m) => get(m.gamma)), f);
+    return { f, gamma: K.make(part((g) => g.re), part((g) => g.im)) };
+  };
+  /** Levels Y1 and Y2 of the free cursors, in the unit of plot n. */
+  const cursorLevels = (n, lo, hi) => {
+    const y = cursorsOf().y;
+    return y && y.format === prefs.plots[n] ? { y1: y.y1, y2: y.y2 } : { y1: lo + (hi - lo) * 2 / 3, y2: lo + (hi - lo) / 3 };
+  };
+  const measurePlot = (n) => {
+    const curve = curveOfPlot(n);
+    if (!curve) return null;
+    const { fs, ys, fmt } = curve;
+    return { ...curve, m: measure.between(fs, ys, cursorF('a', fs), cursorF('b', fs), { level: cursorsOf().level, above: fmt.range === 'rl', phase: fmt.range === 'phase' }) };
+  };
+  const wrapDeg = (d) => d - Math.round(d / 360) * 360;
+  const argDeg = (g) => K.arg(g) * 180 / Math.PI;
+
+  /** Cursors on the chart. */
+  const cursorLayer = () => {
+    state.cursorPx = {};
+    if (!cursorsOf().on) return '';
+    const v = state.view;
+    const px = CURSOR_KEYS.map((key) => {
+      const { gamma } = cursorPoint(key);
+      return K.isFinite(gamma) ? CR.toPx(v, gamma) : null;
+    });
+    let out = '';
+    const inGamma = !v.proj;
+    if (px[0] && px[1]) out += `<line class="meas-link" x1="${px[0].x.toFixed(1)}" y1="${px[0].y.toFixed(1)}" x2="${px[1].x.toFixed(1)}" y2="${px[1].y.toFixed(1)}"/>`;
+    px.forEach((q, i) => {
+      if (!q) return;
+      const key = CURSOR_KEYS[i];
+      state.cursorPx[key] = q;
+      const [x, y] = [q.x.toFixed(1), q.y.toFixed(1)];
+      if (inGamma) out += `<line class="meas-ray" x1="${v.ox}" y1="${v.oy}" x2="${x}" y2="${y}"/>`;
+      out += `<g class="meas-point"><circle cx="${x}" cy="${y}" r="8"/><path d="M${x} ${(q.y - 12).toFixed(1)}v24M${(q.x - 12).toFixed(1)} ${y}h24"/><text x="${(q.x + 11).toFixed(1)}" y="${(q.y + 18).toFixed(1)}">${key.toUpperCase()}</text></g>`;
+    });
+    return out;
+  };
+  const cursorNear = (x, y) => CURSOR_KEYS.map((key) => ({ key, q: state.cursorPx && state.cursorPx[key] }))
+    .filter(({ q }) => q && cursorsOf().on && Math.hypot(q.x - x, q.y - y) <= 10)
+    .sort((a, b) => Math.hypot(a.q.x - x, a.q.y - y) - Math.hypot(b.q.x - x, b.q.y - y))[0]?.key;
+  /** Cursor dragged on the chart: along the curve, or anywhere when Snap is off or Alt is held. */
+  const moveCursorTo = (key, x, y, { altKey = false, shiftKey = false } = {}) => {
+    const t = cursorTrace();
+    const free = !t || cursorsOf().snap === altKey;
+    const place = free ? null : placeOnCurve(x, y, [t]);
+    if (!free && !place) return;
+    let f = place?.f;
+    if (shiftKey && place) { const dip = net.nearestDip(t.samples, f); if (Number.isFinite(dip)) f = dip; }
+    const g = CR.toGamma(state.view, x, y);
+    setCursors((c) => { c[key] = free ? { ...c[key], g } : { f }; }, `cursor:${key}`);
+  };
+
+  const cursorDelta = (m, fmt) => (Number.isFinite(m.dy) ? fmt.text(m.dy) : '-');
+  /** Cursors on plot n, for drawPlots. */
+  const plotCursors = (n, { W, H, mg, fx, fy, lo, hi, spec }) => {
+    const c = cursorsOf();
+    const got = c.on ? measurePlot(n) : null;
+    if (!got) return '';
+    const { m, fmt } = got;
+    const inView = (f) => f >= spec.start && f <= spec.stop;
+    const yPx = (y) => Math.max(mg.t, Math.min(H - mg.b, fy(y)));
+    let out = '';
+    CURSOR_KEYS.forEach((key) => {
+      const { f, y } = m[key];
+      if (!inView(f)) return;
+      const x = fx(f).toFixed(1);
+      out += `<line class="meas-line" x1="${x}" x2="${x}" y1="${mg.t}" y2="${H - mg.b}"/><text class="meas-tag" x="${x}" y="${H - mg.b + 10}" text-anchor="middle">${key.toUpperCase()}</text>`;
+      if (c.snap && Number.isFinite(y)) out += `<line class="meas-level" x1="${mg.l}" x2="${W - mg.r}" y1="${yPx(y).toFixed(1)}" y2="${yPx(y).toFixed(1)}"/><circle class="meas-dot" cx="${x}" cy="${yPx(y).toFixed(1)}" r="4"/>`;
+    });
+    let text = `A ${Number.isFinite(m.a.y) ? fmt.text(m.a.y) : '-'} · B ${Number.isFinite(m.b.y) ? fmt.text(m.b.y) : '-'} · Δ ${cursorDelta(m, fmt)}`;
+    if (!c.snap) {
+      const { y1, y2 } = cursorLevels(n, lo, hi);
+      [y1, y2].forEach((y, i) => { out += `<line class="meas-level free" x1="${mg.l}" x2="${W - mg.r}" y1="${yPx(y).toFixed(1)}" y2="${yPx(y).toFixed(1)}"/><text class="meas-tag" x="${W - mg.r + 2}" y="${(yPx(y) + 3).toFixed(1)}">Y${i + 1}</text>`; });
+      text = `Y1 ${fmt.text(y1)} · Y2 ${fmt.text(y2)} · ΔY ${fmt.text(y2 - y1)}`;
+    }
+    return `${out}<text class="meas-read" x="${mg.l + 4}" y="${mg.t - 3}">${esc(`${text} · Δf ${eng.format(m.df, 'Hz', 4)}`)}</text>`;
+  };
+  /** Part of a cursor under the pointer of plot n: 'a', 'b', 'y1', 'y2' or null. */
+  const plotCursorNear = (n, x, y) => {
+    const c = cursorsOf();
+    const curve = c.on ? curveOfPlot(n) : null;
+    if (!curve) return null;
+    const { fx, fy, lo, hi } = plotGeo[n];
+    const near = CURSOR_KEYS.map((key) => ({ key, d: Math.abs(fx(cursorF(key, curve.fs)) - x) }));
+    if (!c.snap) { const l = cursorLevels(n, lo, hi); near.push({ key: 'y1', d: Math.abs(fy(l.y1) - y) }, { key: 'y2', d: Math.abs(fy(l.y2) - y) }); }
+    return near.filter((o) => o.d <= 6).sort((a, b) => a.d - b.d)[0]?.key || null;
+  };
+  /** Part `key` of the cursors of plot n moved to frequency f or height y (px). */
+  const movePlotCursor = (n, key, f, y, dip) => {
+    const { fy, lo, hi, mg, H } = plotGeo[n];
+    if (key === 'a' || key === 'b') {
+      const curve = curveOfPlot(n);
+      if (!curve) return;
+      let at = f;
+      if (dip) { const t = cursorTrace(); const d = net.nearestDip(t.samples, f); if (Number.isFinite(d)) at = d; }
+      at = Math.max(curve.fs[0], Math.min(curve.fs.at(-1), at));
+      setCursors((c) => { c.plot = n; c[key] = { f: at }; }, `cursor:${key}`);
+      return;
+    }
+    const v = hi - (y - mg.t) / (H - mg.t - mg.b) * (hi - lo);
+    if (!Number.isFinite(fy(v))) return;
+    const now = cursorLevels(n, lo, hi);
+    setCursors((c) => { c.plot = n; c.y = { ...now, [key]: Math.max(lo, Math.min(hi, v)), format: prefs.plots[n] }; }, `cursor:${key}`);
+  };
+
+  /* The Measurements card. */
+  const slopeText = (m, fmt) => {
+    if (!Number.isFinite(m.slope)) return '-';
+    const [k, unit] = [[1e9, 'GHz'], [1e6, 'MHz'], [1e3, 'kHz'], [1, 'Hz']].find(([v]) => Math.abs(m.df) >= v / 10) || [1, 'Hz'];
+    return `${fmt.text(m.slope * k)}/${unit}`;
+  };
+  const drawMeasureBox = () => {
+    const c = cursorsOf();
+    for (const id of ['btn-cursors', 'ms-on']) $(id).setAttribute('aria-pressed', String(c.on));
+    $('ms-snap').setAttribute('aria-pressed', String(c.snap));
+    const traces = markerTraces();
+    $('ms-trace').innerHTML = traces.map((t, i) => `<option value="${i}">${esc(t.name)}</option>`).join('');
+    $('ms-trace').value = String(Math.max(0, traces.findIndex((t) => t.id && t.id === c.trace)));
+    $('ms-trace').disabled = !traces.length;
+    $('ms-plot').innerHTML = PLOTS.map((_, n) => `<option value="${n}">${n + 1} · ${esc(formatOf(n).title)}</option>`).join('');
+    $('ms-plot').value = String(c.plot);
+    const level = $('ms-level');
+    if (document.activeElement !== level) level.value = sig(c.level);
+    const box = $('measure-table');
+    if (!c.on) { box.innerHTML = `<p class="info">${esc(tr('Two cursors, A and B, on the chart and on the plots. Drag them; they follow the chosen curve while Snap is on (Alt: the opposite on the chart, Shift: nearest minimum).'))}</p>`; return; }
+    const [a, b] = CURSOR_KEYS.map(cursorPoint);
+    const z0 = state.project.z0;
+    const cell = (v) => `<td class="num">${esc(v)}</td>`;
+    const row = (name, ...cells) => `<tr><td>${esc(name)}</td>${cells.map(cell).join('')}</tr>`;
+    const f = (v) => (v == null ? '-' : eng.format(v, 'Hz', 5));
+    const [za, zb] = [a, b].map((p) => rf.gammaToZ(p.gamma, z0));
+    const ohms = (name, part) => row(name, ...[za[part], zb[part], zb[part] - za[part]].map((v) => (Number.isFinite(v) ? sig(v) : '-')));
+    const mag = (g) => `${sig(gammaDb(K.abs(g)))} dB`;
+    let out = '<table class="bands-table"><thead><tr><th></th><th class="num">A</th><th class="num">B</th><th class="num">B − A</th></tr></thead><tbody>'
+      + row('f', f(a.f), f(b.f), a.f != null && b.f != null ? f(b.f - a.f) : '-')
+      + ohms('R (Ω)', 're') + ohms('X (Ω)', 'im')
+      + row('|Γ|', mag(a.gamma), mag(b.gamma), '')
+      + row('∠Γ', `${sig(argDeg(a.gamma), 5)}°`, `${sig(argDeg(b.gamma), 5)}°`, `${sig(wrapDeg(argDeg(b.gamma) - argDeg(a.gamma)), 5)}°`)
+      + row('|ΔΓ|', '', '', sig(K.abs(K.sub(b.gamma, a.gamma))));
+    const got = measurePlot(c.plot);
+    if (got) {
+      const { m, fmt } = got;
+      const text = (v) => (Number.isFinite(v) ? fmt.text(v) : '-');
+      const at = (p) => (p ? [text(p.y), `@ ${f(p.f)}`] : ['-', '']);
+      const wide = (name, value) => `<tr><td>${esc(name)}</td><td class="num" colspan="3">${esc(value)}</td></tr>`;
+      out += row(fmt.title, text(m.a.y), text(m.b.y), text(m.dy));
+      const span = m.band && `${f(m.band.width)} (${m.band.openLo ? '≤ ' : ''}${f(m.band.lo)} … ${m.band.openHi ? '≥ ' : ''}${f(m.band.hi)})`;
+      out += wide(tr('Slope'), slopeText(m, fmt)) + wide(tr('Minimum'), at(m.min).join(' ')) + wide(tr('Maximum'), at(m.max).join(' '))
+        + wide(tr('Mean'), text(m.mean)) + wide(tr('Peak to peak'), text(m.pp))
+        + wide(tr('Band {0} {1}', fmt.range === 'rl' ? '≥' : '≤', fmt.text(c.level)), span || '-');
+    }
+    box.innerHTML = `${out}</tbody></table><p class="info">${esc(tr('Between A and B, on the curve of the chosen plot. The phase is unwrapped. Frequencies marked ≤ or ≥: the band goes beyond the cursors.'))}</p>`;
+  };
+  const toggleCursors = () => setCursors((c) => { c.on = !c.on; });
+  $('btn-cursors').addEventListener('click', toggleCursors);
+  $('ms-on').addEventListener('click', toggleCursors);
+  $('ms-snap').addEventListener('click', () => setCursors((c) => {
+    c.snap = !c.snap;
+    if (c.snap) for (const key of CURSOR_KEYS) delete c[key].g;
+  }));
+  $('ms-trace').addEventListener('change', (ev) => {
+    const t = markerTraces()[Number(ev.target.value)];
+    if (!t) return;
+    setCursors((c) => {
+      if (t.owner) t.owner.traceId ||= 'trace-' + crypto.randomUUID();
+      c.trace = t.owner?.traceId || t.id;
+    });
+  });
+  $('ms-plot').addEventListener('change', (ev) => setCursors((c) => { c.plot = Number(ev.target.value); }));
+  $('ms-level').addEventListener('change', (ev) => {
+    const v = eng.parse(ev.target.value);
+    if (Number.isFinite(v)) setCursors((c) => { c.level = v; });
+    else drawMeasureBox();
+  });
+
   /* --- Side panels: matching and preferred values ------------------------------------------ */
 
   const families = () => [['L', tr('L network')], ['pi', tr('π network, specified Q')], ['T', tr('T network, specified Q')], ['stub', tr('Line + stub')], ['stub2', tr('Double stub')], ['quarter', tr('Quarter-wave')], ['line', tr('Line + reactance')]];
@@ -10096,7 +10527,7 @@ const SmithChart = (() => {
   /* --- Refresh ---------------------------------------------------------------------- */
 
   const drawAll = () => { drawGrid(); drawData(); drawCursor(); };
-  const refresh = () => { recompute(); drawAll(); drawSchematic(); drawPanels(); drawEditor(); drawSide(); drawMarksBox(); drawCompareBox(); drawPlots(); showReadout(); scheduleLink(); };
+  const refresh = () => { recompute(); drawAll(); drawSchematic(); drawPanels(); drawEditor(); drawSide(); drawMarksBox(); drawCompareBox(); drawPlots(); drawMeasureBox(); showReadout(); scheduleLink(); };
 
   /* --- Chart interaction ------------------------------------------------------------------- */
 
@@ -10204,7 +10635,8 @@ const SmithChart = (() => {
   svg.addEventListener('pointerdown', (ev) => {
     if (ev.button !== 0) return;
     const { x, y } = localXY(ev);
-    const points = pointCandidates(x, y);
+    const cursor = cursorNear(x, y);
+    const points = cursor ? [] : pointCandidates(x, y);
     const chosen = points.find((p) => samePoint(state.pointPick, p)) || (points.length === 1 ? points[0] : null);
     const node = chosen?.kind === 'node' ? chosen.index : -1;
     const p = state.project;
@@ -10214,7 +10646,8 @@ const SmithChart = (() => {
       : kind === 'fixed' ? p.markers[k].locked : kind === 'dp' ? p.dps[k].locked
         : node === 0 && p.dps[p.dp].locked;
     if (locked || (!chosen && points.length) || ev.shiftKey) kind = 'hold';
-    drag = { x, y, ox: state.view.ox, oy: state.view.oy, moved: false, id: ev.pointerId, node, kind, chosen, points };
+    if (cursor) kind = 'cursor';
+    drag = { x, y, ox: state.view.ox, oy: state.view.oy, moved: false, id: ev.pointerId, node, kind, chosen, points, cursor };
     try { svg.setPointerCapture(ev.pointerId); } catch (err) { /* pointer can still move within the chart */ }
     svg.focus({ preventScroll: true });
   });
@@ -10224,7 +10657,7 @@ const SmithChart = (() => {
     const points = pointCandidates(x, y);
     pointChoices(points, ev, placeOnCurve(x, y, markerTraces(), 14) || { f: state.project.f0 });
   });
-  const pointerMoved = perFrame((x, y) => {
+  const pointerMoved = perFrame((x, y, keys) => {
     if (drag) {
       if (!drag.moved && Math.hypot(x - drag.x, y - drag.y) < 4) return;
       if (!drag.moved && drag.node >= 0 && drag.kind !== 'hold' && state.selected !== drag.node) { state.selected = drag.node; state.slider.center = null; }
@@ -10232,6 +10665,7 @@ const SmithChart = (() => {
       drag.moved = true;
       const g = CR.toGamma(state.view, x, y);
       if (drag.kind === 'hold') return;
+      if (drag.kind === 'cursor') { moveCursorTo(drag.cursor, x, y, keys); return; }
       if (drag.kind === 'mark') {
         const k = drag.chosen.index;
         const trace = traceForMark(state.project, k);
@@ -10271,12 +10705,14 @@ const SmithChart = (() => {
     state.sweepIdx = node < 0 ? nearestSweep(x, y) : -1;
     drawCursor(); drawPlotCursor(); showReadout();
   });
-  svg.addEventListener('pointermove', (ev) => { const { x, y } = localXY(ev); pointerMoved(x, y); });
+  svg.addEventListener('pointermove', (ev) => { const { x, y } = localXY(ev); pointerMoved(x, y, { altKey: ev.altKey, shiftKey: ev.shiftKey }); });
   svg.addEventListener('pointerup', (ev) => {
     pointerMoved.flush();
     if (!drag) return;
     const { x, y } = localXY(ev);
-    if (!drag.moved && ev.shiftKey) {
+    if (drag.cursor) {
+      if (!drag.moved) drawAll();
+    } else if (!drag.moved && ev.shiftKey) {
       const place = placeOnCurve(x, y, markerTraces(), 14);
       if (place) addMark(place.f, place.trace);
     } else if (!drag.moved) {
@@ -11140,6 +11576,7 @@ const SmithChart = (() => {
       [tr('Flip schematic'), press('btn-flip'), { on: () => Boolean(state.flip) }],
       [tr('Course mode'), toggleCourse, { on: () => Boolean(state.course) }],
       null,
+      [tr('Measurement cursors'), toggleCursors, { on: () => cursorsOf().on }],
       [tr('Fit view'), () => { fitView(); drawAll(); }, { key: '0' }],
       [tr('Dark theme'), toggleTheme, { on: isDark }],
     ]],
@@ -11147,7 +11584,7 @@ const SmithChart = (() => {
       ...[['schematic', tr('Schematic')], ['plots', tr('Frequency plots')], ['inspector', tr('Inspector')]]
         .map(([id, label]) => [label, () => setPanel(id, !panelMenuShown(id)), { on: () => panelMenuShown(id) }]),
       null,
-      ...[['card-cursor', tr('Cursor')], ['card-points', tr('Points')], ['card-match', tr('Automatic matching')],
+      ...[['card-cursor', tr('Cursor')], ['card-points', tr('Points')], ['card-measure', tr('Measurements')], ['card-match', tr('Automatic matching')],
         ['card-eseries', tr('Preferred values')], ['card-sweep', tr('Frequency sweep')], ['card-bands', tr('Multi-band')], ['card-marks', tr('Markers')], ['card-circles', tr('Circles')],
         ['card-amp', tr('Amplifier (S-parameters)')], ['card-files', tr('Files and exports')], ['card-compare', tr('Comparison')]]
         .map(([id, label]) => [label, () => setPanel(id, !panelMenuShown(id)), { on: () => panelMenuShown(id) }]),

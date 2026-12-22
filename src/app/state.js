@@ -3,7 +3,7 @@
  * ========================================================================== */
 (() => {
   'use strict';
-  const { cx: K, rf, eng, net, io, match, eseries, amp, ops, analysis } = SmithCore;
+  const { cx: K, rf, eng, net, io, match, eseries, amp, ops, analysis, measure } = SmithCore;
   const CR = SmithChart;
   const $ = (id) => document.getElementById(id);
   const tr = SmithI18n.t;

@@ -1,7 +1,7 @@
   /* --- Refresh ---------------------------------------------------------------------- */
 
   const drawAll = () => { drawGrid(); drawData(); drawCursor(); };
-  const refresh = () => { recompute(); drawAll(); drawSchematic(); drawPanels(); drawEditor(); drawSide(); drawMarksBox(); drawCompareBox(); drawPlots(); showReadout(); scheduleLink(); };
+  const refresh = () => { recompute(); drawAll(); drawSchematic(); drawPanels(); drawEditor(); drawSide(); drawMarksBox(); drawCompareBox(); drawPlots(); drawMeasureBox(); showReadout(); scheduleLink(); };
 
   /* --- Chart interaction ------------------------------------------------------------------- */
 
@@ -109,7 +109,8 @@
   svg.addEventListener('pointerdown', (ev) => {
     if (ev.button !== 0) return;
     const { x, y } = localXY(ev);
-    const points = pointCandidates(x, y);
+    const cursor = cursorNear(x, y);
+    const points = cursor ? [] : pointCandidates(x, y);
     const chosen = points.find((p) => samePoint(state.pointPick, p)) || (points.length === 1 ? points[0] : null);
     const node = chosen?.kind === 'node' ? chosen.index : -1;
     const p = state.project;
@@ -119,7 +120,8 @@
       : kind === 'fixed' ? p.markers[k].locked : kind === 'dp' ? p.dps[k].locked
         : node === 0 && p.dps[p.dp].locked;
     if (locked || (!chosen && points.length) || ev.shiftKey) kind = 'hold';
-    drag = { x, y, ox: state.view.ox, oy: state.view.oy, moved: false, id: ev.pointerId, node, kind, chosen, points };
+    if (cursor) kind = 'cursor';
+    drag = { x, y, ox: state.view.ox, oy: state.view.oy, moved: false, id: ev.pointerId, node, kind, chosen, points, cursor };
     try { svg.setPointerCapture(ev.pointerId); } catch (err) { /* pointer can still move within the chart */ }
     svg.focus({ preventScroll: true });
   });
@@ -129,7 +131,7 @@
     const points = pointCandidates(x, y);
     pointChoices(points, ev, placeOnCurve(x, y, markerTraces(), 14) || { f: state.project.f0 });
   });
-  const pointerMoved = perFrame((x, y) => {
+  const pointerMoved = perFrame((x, y, keys) => {
     if (drag) {
       if (!drag.moved && Math.hypot(x - drag.x, y - drag.y) < 4) return;
       if (!drag.moved && drag.node >= 0 && drag.kind !== 'hold' && state.selected !== drag.node) { state.selected = drag.node; state.slider.center = null; }
@@ -137,6 +139,7 @@
       drag.moved = true;
       const g = CR.toGamma(state.view, x, y);
       if (drag.kind === 'hold') return;
+      if (drag.kind === 'cursor') { moveCursorTo(drag.cursor, x, y, keys); return; }
       if (drag.kind === 'mark') {
         const k = drag.chosen.index;
         const trace = traceForMark(state.project, k);
@@ -176,12 +179,14 @@
     state.sweepIdx = node < 0 ? nearestSweep(x, y) : -1;
     drawCursor(); drawPlotCursor(); showReadout();
   });
-  svg.addEventListener('pointermove', (ev) => { const { x, y } = localXY(ev); pointerMoved(x, y); });
+  svg.addEventListener('pointermove', (ev) => { const { x, y } = localXY(ev); pointerMoved(x, y, { altKey: ev.altKey, shiftKey: ev.shiftKey }); });
   svg.addEventListener('pointerup', (ev) => {
     pointerMoved.flush();
     if (!drag) return;
     const { x, y } = localXY(ev);
-    if (!drag.moved && ev.shiftKey) {
+    if (drag.cursor) {
+      if (!drag.moved) drawAll();
+    } else if (!drag.moved && ev.shiftKey) {
       const place = placeOnCurve(x, y, markerTraces(), 14);
       if (place) addMark(place.f, place.trace);
     } else if (!drag.moved) {

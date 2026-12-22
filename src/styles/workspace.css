@@ -119,7 +119,18 @@ body.snapped-half #btn-compact { display: inline-block; }
 .point-menu label { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .point-menu :is(input, select) { max-width: 180px; }
 .chart-coords { position: absolute; bottom: 25px; right: 8px; padding: 2px 6px; border: 1px solid var(--border); border-radius: 4px; background: var(--surface); color: var(--ink); font-size: 11px; font-variant-numeric: tabular-nums; pointer-events: none; }
-.angle-ray { stroke: var(--focus); stroke-width: 2; }
+.meas-ray, .meas-link, .meas-line, .meas-level { stroke: var(--focus); stroke-width: 1; pointer-events: none; }
+.meas-link, .meas-level { stroke-dasharray: 4 4; }
+.meas-level { opacity: 0.6; }
+.meas-level.free { opacity: 1; }
+.meas-line { stroke-width: 1.5; }
+.meas-dot { fill: var(--focus); stroke: var(--surface); stroke-width: 1.5; }
+.meas-point { cursor: grab; }
+.meas-point circle { fill: transparent; stroke: var(--focus); stroke-width: 1.5; }
+.meas-point path { stroke: var(--focus); stroke-width: 1; }
+.meas-point text, .meas-tag { fill: var(--focus); font-size: 12px; font-weight: 700; }
+.meas-tag { font-size: 10px; }
+.meas-read { fill: var(--focus); font-size: 10px; font-variant-numeric: tabular-nums; }
 .gl { fill: var(--ink-2); }
 .gl-z { fill: var(--z-text); }
 .gl-y { fill: var(--y-text); }
