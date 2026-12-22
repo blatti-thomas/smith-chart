@@ -81,7 +81,7 @@ Chacun des trois graphes en fréquence a un menu de format, comme sur un analyse
 - VSWR, perte de retour, perte de désadaptation
 - Partie réelle, partie imaginaire et module de Zin
 - Retard de groupe de Γ (−dφ/dω, en ns)
-- Maths : les [traces calculées](#traces-calculées)
+- Maths : les [traces calculées](#traces-calculees)
 
 Les formats choisis sont un réglage de l'utilisateur, conservé d'une session à l'autre ; ils ne font pas
 partie du projet. Survoler un graphe déplace le curseur sur l'abaque, et inversement.
