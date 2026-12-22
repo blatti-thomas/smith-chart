@@ -2,6 +2,12 @@
 
 Cambios de cada versión, de la más reciente a la más antigua.
 
+## 0.12.0 - 2026-12-22
+
+- El plano Γ pasa a ser Polar, como en un analizador de redes: círculos de |Γ|, rayos de fase, ejes graduados en Re Γ e Im Γ
+- Los marcadores muestran primero los valores del plano dibujado: parte real, parte imaginaria y ángulo en Polar, Z o Y en los demás planos
+- Planos Z e Y: cada eje tiene su propia escala, con un botón 1:1 para la misma escala en los dos
+
 ## 0.11.0 - 2026-12-22
 
 - Planos de Smith, Z, Y y Γ que proyectan las trayectorias, el barrido, los círculos y los puntos, no solo los ejes

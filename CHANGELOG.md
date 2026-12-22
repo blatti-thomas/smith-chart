@@ -2,6 +2,12 @@
 
 Changes of each version, newest first.
 
+## 0.12.0 - 2026-12-22
+
+- The Γ plane is now Polar, as on a network analyzer: circles of |Γ|, phase rays, axes graduated in Re Γ and Im Γ
+- Markers first show the values of the plane drawn: real part, imaginary part and angle in Polar, Z or Y in the other planes
+- Z and Y planes: each axis has its own scale, with a 1:1 button for the same scale on both
+
 ## 0.11.0 - 2026-12-22
 
 - Smith, Z, Y and Γ planes that project the trajectories, sweep, circles and points, not only the axes

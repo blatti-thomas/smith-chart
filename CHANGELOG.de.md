@@ -2,6 +2,12 @@
 
 Änderungen jeder Version, die neueste zuerst.
 
+## 0.12.0 - 2026-12-22
+
+- Die Γ-Ebene ist jetzt Polar, wie auf einem Netzwerkanalysator: Kreise mit konstantem |Γ|, Phasenstrahlen, Achsen in Re Γ und Im Γ geteilt
+- Marker zeigen zuerst die Werte der dargestellten Ebene: Realteil, Imaginärteil und Winkel in Polar, Z oder Y in den anderen Ebenen
+- Z- und Y-Ebene: jede Achse hat ihren eigenen Maßstab, mit einer Schaltfläche 1:1 für denselben Maßstab auf beiden
+
 ## 0.11.0 - 2026-12-22
 
 - Smith-, Z-, Y- und Γ-Ebene, die Verläufe, Sweep, Kreise und Punkte projizieren, nicht nur die Achsen

@@ -2,6 +2,12 @@
 
 Modifiche di ogni versione, dalla più recente alla più vecchia.
 
+## 0.12.0 - 2026-12-22
+
+- Il piano Γ diventa Polar, come su un analizzatore di reti: cerchi di |Γ|, raggi di fase, assi graduati in Re Γ e Im Γ
+- I marcatori mostrano prima i valori del piano visualizzato: parte reale, parte immaginaria e angolo in Polar, Z o Y negli altri piani
+- Piani Z e Y: ogni asse ha la propria scala, con un pulsante 1:1 per la stessa scala su entrambi
+
 ## 0.11.0 - 2026-12-22
 
 - Piani di Smith, Z, Y e Γ che proiettano le traiettorie, lo sweep, i cerchi e i punti, non solo gli assi

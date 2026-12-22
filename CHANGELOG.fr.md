@@ -2,6 +2,12 @@
 
 Changements de chaque version, de la plus récente à la plus ancienne.
 
+## 0.12.0 - 2026-12-22
+
+- Le plan Γ devient Polar, comme sur un analyseur de réseau : cercles de |Γ|, rayons de phase, axes gradués en Re Γ et Im Γ
+- Les marqueurs affichent d’abord les valeurs du plan affiché : partie réelle, partie imaginaire et angle en Polar, Z ou Y dans les autres plans
+- Plans Z et Y : chaque axe a sa propre échelle, avec un bouton 1:1 pour la même échelle sur les deux
+
 ## 0.11.0 - 2026-12-22
 
 - Plans de Smith, Z, Y et Γ qui projettent les trajectoires, le sweep, les cercles et les points, et plus seulement les axes
