@@ -1,7 +1,7 @@
   /* --- Refresh ---------------------------------------------------------------------- */
 
   const drawAll = () => { drawGrid(); drawData(); drawCursor(); };
-  const refresh = () => { recompute(); drawAll(); drawSchematic(); drawPanels(); drawEditor(); drawSide(); drawMarksBox(); drawCompareBox(); drawPlots(); drawMeasureBox(); showReadout(); scheduleLink(); };
+  const refresh = () => { recompute(); drawAll(); drawSchematic(); drawPanels(); drawEditor(); drawSide(); drawMarksBox(); drawCompareBox(); drawPlots(); drawMeasureBox(); drawMathBox(); showReadout(); scheduleLink(); };
 
   /* --- Chart interaction ------------------------------------------------------------------- */
 

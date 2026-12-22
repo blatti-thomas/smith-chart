@@ -3172,6 +3172,63 @@ test('cursors: kept by a project file, cleaned of what is not valid', () => {
   same(read(undefined), undefined, 'older files are unchanged');
 });
 
+/* --- Math traces ------------------------------------------------------------------------------ */
+
+const mathOn = (expr, sweep, extra = {}) => Core.math.evaluate(expr, sweep, { z0: 50, ...extra });
+
+test('math: precedence, signs, powers and functions against values worked by hand', () => {
+  for (const [expr, value] of [['1+2*3', 7], ['(1+2)*3', 9], ['8/4/2', 1], ['8-4-2', 2], ['-2^2', -4], ['2^-1', 0.5], ['2^3^2', 512], ['--3', 3], ['1.5e3 / .5', 3000],
+    ['sqrt(2)^2', 2], ['log(exp(3))', 3], ['log10(1000)', 3], ['db(10)', 20], ['min(3, 1, 2)', 1], ['max(3, 1, 2)', 3], ['pi', Math.PI], ['abs(3+4*j)', 5],
+    ['abs(S11)', 0.5], ['re(conj(S11)*S11)', 0.25], ['phase(j)', 90], ['f*Z0', 100], ['im(sqrt(-4))', 2], ['re(exp(j*pi))', -1], ['re(j^j)', Math.exp(-Math.PI / 2)]]) {
+    close(mathOn(expr, [{ f: 2, gamma: { re: 0.3, im: 0.4 } }]).ys[0], value, 1e-12, expr);
+  }
+});
+
+test('math: Z and Y of a trace against the network, comparison traces, gaps', () => {
+  const p = project(50, 1e9, { kind: 'rlc', topology: 'series', r: 20, l: 5e-9, c: 3e-12 });
+  const sweep = Core.net.sweep(p, { start: 0.5e9, stop: 1.5e9, points: 11, scale: 'lin' });
+  const x = (f) => 2 * Math.PI * f * 5e-9 - 1 / (2 * Math.PI * f * 3e-12);
+  const [rez, imz, imy] = ['re(Z)', 'im(Z)', 'im(Y)'].map((e) => mathOn(e, sweep).ys);
+  sweep.forEach(({ f }, i) => { close(rez[i], 20, 1e-9); close(imz[i], x(f), 1e-9); close(imy[i], -x(f) / (400 + x(f) ** 2), 1e-9); });
+  const overlays = [{ points: [{ f: 0.7e9, z: { re: 100, im: 0 } }, { f: 1.2e9, z: { re: 100, im: 0 } }] }];
+  const t = mathOn('abs(T1)', sweep, { overlays }).ys;
+  sameAs(t.map(Number.isFinite), sweep.map(({ f }) => f >= 0.7e9 && f <= 1.2e9), 'no value outside the file');
+  close(t[5], 1 / 3, 1e-12);
+  same(mathOn('Z', sweep).complex, true);
+  same(mathOn('abs(Z)', sweep).complex, false);
+  same(mathOn('1/(f-f)', sweep).ys.some(Number.isFinite), false, 'a division by zero is a gap');
+});
+
+test('math: deriv is exact on a parabola with uneven steps, phase is unwrapped', () => {
+  const fs = [1, 2, 4, 5, 9, 10];
+  const turning = (list) => list.map((f) => ({ f, gamma: { re: Math.cos(-f), im: Math.sin(-f) } }));
+  const d = mathOn('deriv(3*f^2 - f)', turning(fs)).ys;
+  for (let i = 1; i < 5; i += 1) close(d[i], 6 * fs[i] - 1, 1e-12);
+  mathOn('deriv(phase(S11))', turning(Array.from({ length: 50 }, (_, i) => i))).ys.forEach((v) => close(v, -180 / Math.PI, 1e-9));
+});
+
+test('math: a wrong expression is refused with its reason, never run', () => {
+  const code = (expr) => { try { mathOn(expr, [{ f: 1, gamma: { re: 0, im: 0 } }]); return 'none'; } catch (e) { return e.code; } };
+  for (const [expr, want] of [['', 'empty'], ['1+', 'end'], ['(1', 'end'], ['1)', 'token'], ['2 3', 'token'], ['f$', 'char'], ['foo', 'name'], ['foo(1)', 'function'], ['abs(1,2)', 'args'],
+    ['abs()', 'token'], ['T1', 'trace'], ['constructor', 'name'], ['constructor(1)', 'function'], ['Z.x', 'char'], ['1'.repeat(201), 'long'], ['alert(1)', 'function']]) same(code(expr), want, expr);
+});
+
+test('math: kept by a project file, cleaned, four at most', () => {
+  const read = (maths) => Core.io.importProject(Core.io.exportProject({ ...project(50, 1e9, { re: 50, im: 0 }), maths })).maths;
+  sameAs(read([{ expr: ' abs(Z) ', color: '#ABCDEF' }, { expr: 'oops(', color: 'red', hidden: true }]), [{ expr: 'abs(Z)', color: '#abcdef' }, { expr: 'oops(', color: Core.math.COLORS[1], hidden: true }]);
+  same(read(Array.from({ length: 9 }, () => ({ expr: 'f' }))).length, 4);
+  same(read('x'), undefined);
+  same(read(undefined), undefined);
+});
+
+test('math: nearest local minimum of a curve', () => {
+  const fs = [0, 1, 2, 3, 4, 5, 6];
+  const ys = [5, 1, 3, 4, 2, 6, 0];
+  same(measure.nearestMin(fs, ys, 1.4), 1);
+  same(measure.nearestMin(fs, ys, 5), 4);
+  ok(Number.isNaN(measure.nearestMin(fs, fs, 3)));
+});
+
 const total = passed + failures.length;
 console.log(`\n${total} tests: ${passed} passed, ${failures.length} failed`);
 if (failures.length) {

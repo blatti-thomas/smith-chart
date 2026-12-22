@@ -100,9 +100,16 @@
         <button type="button" class="btn sm" id="ms-snap" aria-pressed="true" title="The cursors follow the curve. Off: free cursors, with levels Y1 and Y2 on the plots">Snap to curve</button>
       </div>
       <div class="row"><label for="ms-trace">Curve</label><select id="ms-trace" data-i18n-skip></select></div>
-      <div class="row"><label for="ms-plot">Plot</label><select id="ms-plot" data-i18n-skip></select></div>
+      <div class="row"><label for="ms-plot">On plot</label><select id="ms-plot" data-i18n-skip></select></div>
       <div class="row"><label for="ms-level">Threshold</label><input class="vf" id="ms-level" autocomplete="off" spellcheck="false"></div>
       <div id="measure-table" data-i18n-skip></div>
+    </details>
+    <details class="card ed" id="card-math" data-tab="points" open>
+      <summary>Math</summary>
+      <div class="file-group">
+        <button type="button" class="btn sm" id="math-add">Add a math trace</button>
+      </div>
+      <div id="math-box" data-i18n-skip></div>
     </details>
     <details class="card" id="card-points" data-tab="points" open>
       <summary>Points <small id="points-freq" data-i18n-skip></small></summary>

@@ -3,7 +3,7 @@
  * ========================================================================== */
 (() => {
   'use strict';
-  const { cx: K, rf, eng, net, io, match, eseries, amp, ops, analysis, measure } = SmithCore;
+  const { cx: K, rf, eng, net, io, match, eseries, amp, ops, analysis, measure, math } = SmithCore;
   const CR = SmithChart;
   const $ = (id) => document.getElementById(id);
   const tr = SmithI18n.t;
@@ -206,6 +206,16 @@
         ref: net.compareReference(p).index,
       };
     }
+    // math traces: { ys, complex } or { error } per expression, null without a sweep
+    model.maths = (p.maths || []).map(({ expr }) => {
+      try {
+        if (model.sweep) return math.evaluate(expr, model.sweep, { z0: p.z0, overlays: p.overlays || [] });
+        math.parse(expr);
+        return null;
+      } catch (error) {
+        return { error };
+      }
+    });
     if (state.selected > p.elements.length) state.selected = -1;
     if (!model.sweep || state.sweepIdx >= model.sweep.length) state.sweepIdx = -1;
   };

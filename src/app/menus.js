@@ -120,7 +120,7 @@
       ...[['schematic', tr('Schematic')], ['plots', tr('Frequency plots')], ['inspector', tr('Inspector')]]
         .map(([id, label]) => [label, () => setPanel(id, !panelMenuShown(id)), { on: () => panelMenuShown(id) }]),
       null,
-      ...[['card-cursor', tr('Cursor')], ['card-points', tr('Points')], ['card-measure', tr('Measurements')], ['card-match', tr('Automatic matching')],
+      ...[['card-cursor', tr('Cursor')], ['card-points', tr('Points')], ['card-measure', tr('Measurements')], ['card-math', tr('Math')], ['card-match', tr('Automatic matching')],
         ['card-eseries', tr('Preferred values')], ['card-sweep', tr('Frequency sweep')], ['card-bands', tr('Multi-band')], ['card-marks', tr('Markers')], ['card-circles', tr('Circles')],
         ['card-amp', tr('Amplifier (S-parameters)')], ['card-files', tr('Files and exports')], ['card-compare', tr('Comparison')]]
         .map(([id, label]) => [label, () => setPanel(id, !panelMenuShown(id)), { on: () => panelMenuShown(id) }]),

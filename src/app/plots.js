@@ -16,6 +16,8 @@
     zim: { menu: 'Im Zin (Ω)', title: 'Im(Zin) (Ω)', range: 'auto', value: zPart((z) => z.im), text: (v) => `${sig(v)} Ω` },
     zmag: { menu: '|Zin| (Ω)', title: '|Zin| (Ω)', range: 'auto0', value: zPart((z) => Math.hypot(z.re, z.im)), text: (v) => `${sig(v)} Ω` },
     gd: { get menu() { return tr('Group delay (ns)'); }, get title() { return tr('Group delay of Γ (ns)'); }, range: 'auto', series: (sw) => net.groupDelay(sw.map((m) => m.f), sw.map((m) => m.gamma)).map((t) => t * 1e9), text: (v) => `${sig(v)} ns` },
+    // the math traces, drawn like comparison traces: no curve of the network itself
+    math: { get menu() { return tr('Math'); }, get title() { return tr('Math'); }, range: 'auto', math: true, series: (sw) => sw.map(() => NaN), text: (v) => sig(v) },
   };
   const formatOf = (n) => FORMATS[prefs.plots[n]] || FORMATS[io.PLOT_FORMATS[0]];
   /** Menus and accessible names of the plots, in the current language. */
@@ -120,7 +122,8 @@
     // shown comparison traces, the part of each inside the sweep
     const overs = (model.overlays ? model.overlays.traces : []).map((trace, k) => {
       const inside = trace ? trace.filter((m) => m.f >= sweep.start && m.f <= sweep.stop) : [];
-      return inside.length ? { k, ms: inside, color: state.project.overlays[k].color } : null;
+      const o = state.project.overlays[k];
+      return inside.length ? { k, ms: inside, color: o.color, stroke: overlayStroke(o), name: overlayName(k), owner: o } : null;
     }).filter(Boolean);
 
     PLOTS.forEach((pl, n) => {
@@ -133,7 +136,7 @@
       $(`fmt-${n}`).value = prefs.plots[n];
       $(pl.id).setAttribute('aria-label', tr('{0} versus frequency', fmt.title));
       const vals = fmt.series ? fmt.series(sw) : sw.map(fmt.value);
-      const overVals = overs.map((o) => ({ ...o, vals: fmt.series ? fmt.series(o.ms) : o.ms.map(fmt.value) }));
+      const overVals = fmt.math ? mathLines() : overs.map((o) => ({ ...o, vals: fmt.series ? fmt.series(o.ms) : o.ms.map(fmt.value) }));
       // spread of the response under component tolerances (tolerance tool): the band between the extremes at each frequency
       const tol = state.tolerance;
       let band = null;
@@ -192,7 +195,7 @@
         const m = markerMetrics(state.project, k);
         const t = traceForMark(state.project, k);
         if (measuredLoadHidden() && !t?.overlay) return;
-        const series = t?.overlay ? overVals.find((o) => state.project.overlays[o.k] === t.owner) : { ms: sw, vals };
+        const series = t?.overlay ? overVals.find((o) => o.owner === t.owner) : { ms: sw, vals };
         const val = !m ? null : !fmt.series ? fmt.value(m) : series?.vals[series.ms.reduce((nearest, row, j, list) =>
           Math.abs(row.f - f) < Math.abs(list[nearest].f - f) ? j : nearest, 0)];
         const x = fx(f);
@@ -211,10 +214,10 @@
         if (idx.length > 1) s += `<path class="p-env" clip-path="url(#clip-${pl.id})" d="M${pts('hi', idx).join('L')}L${pts('lo', idx.slice().reverse()).join('L')}Z"/>`;
       }
       if (!measuredLoadHidden()) s += `<path class="p-line" clip-path="url(#clip-${pl.id})" d="${d}"/>`;
-      for (const o of overVals) s += `<path class="p-over" style="${overlayStroke(state.project.overlays[o.k])}" clip-path="url(#clip-${pl.id})" d="${line(o.ms, o.vals)}"/>`;
+      for (const o of overVals) s += `<path class="p-over" style="${o.stroke}" clip-path="url(#clip-${pl.id})" d="${line(o.ms, o.vals)}"/>`;
       s += `<text class="p-title" x="${mg.l}" y="14">${esc(fmt.title)}</text>`;
       // legend of the comparison traces: their names, in their colours, right-aligned under the title line
-      overVals.forEach((o, j) => { s += `<text class="p-tick" style="fill:${o.color}" x="${W - mg.r}" y="${14 + 11 * j}" text-anchor="end">${esc(overlayName(o.k))}</text>`; });
+      overVals.forEach((o, j) => { s += `<text class="p-tick" style="fill:${o.color}" x="${W - mg.r}" y="${(fmt.math ? mg.t + 10 : 14) + 11 * j}" text-anchor="end">${esc(o.name)}</text>`; });
       s += plotCursors(n, plotGeo[n]);
       s += `<g id="cur-${pl.id}"></g>`;
       el.setAttribute('viewBox', `0 0 ${W} ${H}`);
@@ -235,6 +238,7 @@
       const x = fx(m.f);
       if (x < mg.l || x > W - mg.r) { g.innerHTML = ''; return; }
       const v = measuredLoadHidden() ? NaN : y.vals[i];
+      const read = y.fmt.math ? y.overs.map((o) => y.fmt.text(o.vals[i])).join(' ; ') || '-' : Number.isFinite(v) ? y.fmt.text(v) : '-';
       const yv = Number.isFinite(v) ? Math.max(mg.t, Math.min(H - mg.b, y.fy(v))) : null;
       // comparison traces: their sample nearest to the cursor frequency
       const dots = y.overs.map((o) => {
@@ -246,7 +250,7 @@
         if (!Number.isFinite(ov)) return '';
         return `<circle class="p-over-dot" style="fill:${o.color}" cx="${fx(o.ms[j].f).toFixed(1)}" cy="${Math.max(mg.t, Math.min(H - mg.b, y.fy(ov))).toFixed(1)}" r="3.5"/>`;
       }).join('');
-      g.innerHTML = `<line class="p-cross" x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${mg.t}" y2="${H - mg.b}"/>${dots}${yv == null ? '' : `<circle class="p-dot" cx="${x.toFixed(1)}" cy="${yv.toFixed(1)}" r="4"/>`}<text class="p-read" x="${W - mg.r}" y="14" text-anchor="end">${esc(Number.isFinite(v) ? y.fmt.text(v) : '-')} · ${esc(eng.format(m.f, 'Hz'))}</text>`;
+      g.innerHTML = `<line class="p-cross" x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${mg.t}" y2="${H - mg.b}"/>${dots}${yv == null ? '' : `<circle class="p-dot" cx="${x.toFixed(1)}" cy="${yv.toFixed(1)}" r="4"/>`}<text class="p-read" x="${W - mg.r}" y="14" text-anchor="end">${esc(read)} · ${esc(eng.format(m.f, 'Hz'))}</text>`;
     });
   };
 

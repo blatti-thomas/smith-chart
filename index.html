@@ -296,10 +296,10 @@ input[aria-invalid="true"] { border-color: var(--crit); }
 .tol-run { fill: none; stroke: var(--sweep); stroke-opacity: 0.16; stroke-width: 1; stroke-linejoin: round; pointer-events: none; }
 .overlay { fill: none; stroke-width: calc(1.75px * var(--w-sweep, 1)); stroke-linejoin: round; stroke-linecap: round; }
 .overlay-f0 { fill: var(--surface); stroke-width: 2; }
-#compare-box .btn svg { display: block; width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
-#compare-box .btn[data-show] .slash { display: none; }
-#compare-box .btn[data-show][aria-pressed="false"] .slash { display: inline; }
-#compare-box .btn[data-show][aria-pressed="false"] { color: var(--muted); }
+:is(#compare-box, #math-box) .btn svg { display: block; width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+:is(#compare-box, #math-box) .btn[data-show] .slash { display: none; }
+:is(#compare-box, #math-box) .btn[data-show][aria-pressed="false"] .slash { display: inline; }
+:is(#compare-box, #math-box) .btn[data-show][aria-pressed="false"] { color: var(--muted); }
 #compare-box .btn[data-ref][aria-pressed="true"] { background: var(--ink); color: var(--panel); }
 .overlay-dot { stroke: none; }
 /* ------------------------------------------------------------- inspector */
@@ -790,9 +790,16 @@ body.snapped-half #btn-compact { display: inline-block; }
         <button type="button" class="btn sm" id="ms-snap" aria-pressed="true" title="The cursors follow the curve. Off: free cursors, with levels Y1 and Y2 on the plots">Snap to curve</button>
       </div>
       <div class="row"><label for="ms-trace">Curve</label><select id="ms-trace" data-i18n-skip></select></div>
-      <div class="row"><label for="ms-plot">Plot</label><select id="ms-plot" data-i18n-skip></select></div>
+      <div class="row"><label for="ms-plot">On plot</label><select id="ms-plot" data-i18n-skip></select></div>
       <div class="row"><label for="ms-level">Threshold</label><input class="vf" id="ms-level" autocomplete="off" spellcheck="false"></div>
       <div id="measure-table" data-i18n-skip></div>
+    </details>
+    <details class="card ed" id="card-math" data-tab="points" open>
+      <summary>Math</summary>
+      <div class="file-group">
+        <button type="button" class="btn sm" id="math-add">Add a math trace</button>
+      </div>
+      <div id="math-box" data-i18n-skip></div>
     </details>
     <details class="card" id="card-points" data-tab="points" open>
       <summary>Points <small id="points-freq" data-i18n-skip></small></summary>
@@ -1672,18 +1679,36 @@ SmithI18n.register('fr', {
   "Measurements": "Mesures",
   "Measurement cursors": "Curseurs de mesure",
   "Snap to curve": "Accrocher à la courbe",
-  "The cursors follow the curve. Off: free cursors, with levels Y1 and Y2 on the plots": "Les curseurs suivent la courbe. Désactivé : curseurs libres, avec les niveaux Y1 et Y2 sur les tracés",
-  "Curve": "Courbe",
-  "Plot": "Tracé",
+  "The cursors follow the curve. Off: free cursors, with levels Y1 and Y2 on the plots": "Les curseurs suivent la courbe. Désactivé : curseurs libres, avec les niveaux Y1 et Y2 sur les graphes",
+  "On plot": "Graphe",
   "Threshold": "Seuil",
-  "Two cursors, A and B, on the chart and on the plots. Drag them; they follow the chosen curve while Snap is on (Alt: the opposite on the chart, Shift: nearest minimum).": "Deux curseurs, A et B, sur le diagramme et sur les tracés. Glissez-les ; ils suivent la courbe choisie tant que l'accrochage est actif (Alt : l'inverse sur le diagramme, Maj : minimum le plus proche).",
+  "Two cursors, A and B, on the chart and on the plots. Drag them; they follow the chosen curve while Snap is on (Alt: the opposite on the chart, Shift: nearest minimum).": "Deux curseurs, A et B, sur l'abaque et sur les graphes. Glissez-les ; ils suivent la courbe choisie tant que l'accrochage est actif (Alt : l'inverse sur l'abaque, Maj : minimum le plus proche).",
   "Slope": "Pente",
   "Minimum": "Minimum",
   "Maximum": "Maximum",
   "Mean": "Moyenne",
   "Peak to peak": "Crête à crête",
   "Band {0} {1}": "Bande {0} {1}",
-  "Between A and B, on the curve of the chosen plot. The phase is unwrapped. Frequencies marked ≤ or ≥: the band goes beyond the cursors.": "Entre A et B, sur la courbe du tracé choisi. La phase est déroulée. Fréquences marquées ≤ ou ≥ : la bande dépasse les curseurs.",
+  "Between A and B, on the curve of the chosen plot. The phase is unwrapped. Frequencies marked ≤ or ≥: the band goes beyond the cursors.": "Entre A et B, sur la courbe du graphe choisi. La phase est déroulée. Fréquences marquées ≤ ou ≥ : la bande dépasse les curseurs.",
+  "Math": "Maths",
+  "Math {0}": "Maths {0}",
+  "Add a math trace": "Ajouter une trace calculée",
+  "Type an expression.": "Saisissez une expression.",
+  "Expression too long ({0} characters at most).": "Expression trop longue ({0} caractères au plus).",
+  "Unexpected character \"{0}\" at position {1}.": "Caractère inattendu « {0} » à la position {1}.",
+  "Unexpected \"{0}\" at position {1}.": "« {0} » inattendu à la position {1}.",
+  "The expression is incomplete.": "L'expression est incomplète.",
+  "Unknown function: {0}": "Fonction inconnue : {0}",
+  "Unknown name: {0}": "Nom inconnu : {0}",
+  "Wrong number of arguments: {0}": "Nombre d'arguments incorrect : {0}",
+  "Comparison trace {0} is not loaded.": "La trace de comparaison {0} n'est pas chargée.",
+  "Expression of math trace {0}": "Expression de la trace calculée {0}",
+  "Remove math trace {0}": "Supprimer la trace calculée {0}",
+  "Color of math trace {0}": "Couleur de la trace calculée {0}",
+  "Drawn on the plots set to the Math format. Names: S11, Z, Y, f, Z0, T1, T2… (comparison traces), pi, j.": "Dessinées sur les graphes au format Maths. Noms : S11, Z, Y, f, Z0, T1, T2… (traces de comparaison), pi, j.",
+  "Functions: abs, re, im, phase (degrees, unwrapped), db, conj, sqrt, log, log10, exp, min, max, deriv (per hertz).": "Fonctions : abs, re, im, phase (degrés, déroulée), db, conj, sqrt, log, log10, exp, min, max, deriv (par hertz).",
+  "No value on this sweep.": "Aucune valeur sur ce sweep.",
+  "Complex result: its real part is drawn. Use abs, re, im, db or phase.": "Résultat complexe : la partie réelle est dessinée. Utilisez abs, re, im, db ou phase.",
 });
 
 // Deutsch
@@ -2275,11 +2300,10 @@ SmithI18n.register('de', {
   "Measurements": "Messungen",
   "Measurement cursors": "Messcursor",
   "Snap to curve": "An Kurve einrasten",
-  "The cursors follow the curve. Off: free cursors, with levels Y1 and Y2 on the plots": "Die Cursor folgen der Kurve. Aus: freie Cursor, mit den Pegeln Y1 und Y2 in den Diagrammen",
-  "Curve": "Kurve",
-  "Plot": "Diagramm",
+  "The cursors follow the curve. Off: free cursors, with levels Y1 and Y2 on the plots": "Die Cursor folgen der Kurve. Aus: freie Cursor, mit den Pegeln Y1 und Y2 in den Frequenzdiagrammen",
+  "On plot": "Frequenzdiagramm",
   "Threshold": "Schwelle",
-  "Two cursors, A and B, on the chart and on the plots. Drag them; they follow the chosen curve while Snap is on (Alt: the opposite on the chart, Shift: nearest minimum).": "Zwei Cursor, A und B, im Diagramm und in den Frequenzverläufen. Ziehen Sie sie; sie folgen der gewählten Kurve, solange das Einrasten aktiv ist (Alt: im Diagramm umgekehrt, Umschalt: nächstes Minimum).",
+  "Two cursors, A and B, on the chart and on the plots. Drag them; they follow the chosen curve while Snap is on (Alt: the opposite on the chart, Shift: nearest minimum).": "Zwei Cursor, A und B, im Smith-Diagramm und in den Frequenzdiagrammen. Ziehen Sie sie; sie folgen der gewählten Kurve, solange das Einrasten aktiv ist (Alt: im Smith-Diagramm umgekehrt, Umschalt: nächstes Minimum).",
   "Slope": "Steigung",
   "Minimum": "Minimum",
   "Maximum": "Maximum",
@@ -2287,6 +2311,25 @@ SmithI18n.register('de', {
   "Peak to peak": "Spitze-Spitze",
   "Band {0} {1}": "Band {0} {1}",
   "Between A and B, on the curve of the chosen plot. The phase is unwrapped. Frequencies marked ≤ or ≥: the band goes beyond the cursors.": "Zwischen A und B, auf der Kurve des gewählten Diagramms. Die Phase ist abgewickelt. Mit ≤ oder ≥ markierte Frequenzen: Das Band reicht über die Cursor hinaus.",
+  "Math": "Mathematik",
+  "Math {0}": "Mathe {0}",
+  "Add a math trace": "Berechnete Kurve hinzufügen",
+  "Type an expression.": "Geben Sie einen Ausdruck ein.",
+  "Expression too long ({0} characters at most).": "Ausdruck zu lang (höchstens {0} Zeichen).",
+  "Unexpected character \"{0}\" at position {1}.": "Unerwartetes Zeichen „{0}“ an Position {1}.",
+  "Unexpected \"{0}\" at position {1}.": "„{0}“ an Position {1} nicht erwartet.",
+  "The expression is incomplete.": "Der Ausdruck ist unvollständig.",
+  "Unknown function: {0}": "Unbekannte Funktion: {0}",
+  "Unknown name: {0}": "Unbekannter Name: {0}",
+  "Wrong number of arguments: {0}": "Falsche Anzahl Argumente: {0}",
+  "Comparison trace {0} is not loaded.": "Vergleichskurve {0} ist nicht geladen.",
+  "Expression of math trace {0}": "Ausdruck der berechneten Kurve {0}",
+  "Remove math trace {0}": "Berechnete Kurve {0} entfernen",
+  "Color of math trace {0}": "Farbe der berechneten Kurve {0}",
+  "Drawn on the plots set to the Math format. Names: S11, Z, Y, f, Z0, T1, T2… (comparison traces), pi, j.": "Gezeichnet in den Frequenzdiagrammen im Format Mathematik. Namen: S11, Z, Y, f, Z0, T1, T2… (Vergleichskurven), pi, j.",
+  "Functions: abs, re, im, phase (degrees, unwrapped), db, conj, sqrt, log, log10, exp, min, max, deriv (per hertz).": "Funktionen: abs, re, im, phase (Grad, abgewickelt), db, conj, sqrt, log, log10, exp, min, max, deriv (pro Hertz).",
+  "No value on this sweep.": "Kein Wert in diesem Frequenzdurchlauf.",
+  "Complex result: its real part is drawn. Use abs, re, im, db or phase.": "Komplexes Ergebnis: Gezeichnet wird der Realteil. Verwenden Sie abs, re, im, db oder phase.",
 });
 
 // italiano
@@ -2879,10 +2922,9 @@ SmithI18n.register('it', {
   "Measurement cursors": "Cursori di misura",
   "Snap to curve": "Aggancia alla curva",
   "The cursors follow the curve. Off: free cursors, with levels Y1 and Y2 on the plots": "I cursori seguono la curva. Disattivato: cursori liberi, con i livelli Y1 e Y2 sui grafici",
-  "Curve": "Curva",
-  "Plot": "Grafico",
+  "On plot": "Grafico",
   "Threshold": "Soglia",
-  "Two cursors, A and B, on the chart and on the plots. Drag them; they follow the chosen curve while Snap is on (Alt: the opposite on the chart, Shift: nearest minimum).": "Due cursori, A e B, sul diagramma e sui grafici. Trascinateli; seguono la curva scelta finché l'aggancio è attivo (Alt: il contrario sul diagramma, Maiusc: minimo più vicino).",
+  "Two cursors, A and B, on the chart and on the plots. Drag them; they follow the chosen curve while Snap is on (Alt: the opposite on the chart, Shift: nearest minimum).": "Due cursori, A e B, sulla carta e sui grafici. Trascinateli; seguono la curva scelta finché l'aggancio è attivo (Alt: il contrario sulla carta, Maiusc: minimo più vicino).",
   "Slope": "Pendenza",
   "Minimum": "Minimo",
   "Maximum": "Massimo",
@@ -2890,6 +2932,25 @@ SmithI18n.register('it', {
   "Peak to peak": "Picco-picco",
   "Band {0} {1}": "Banda {0} {1}",
   "Between A and B, on the curve of the chosen plot. The phase is unwrapped. Frequencies marked ≤ or ≥: the band goes beyond the cursors.": "Tra A e B, sulla curva del grafico scelto. La fase è srotolata. Frequenze con ≤ o ≥: la banda va oltre i cursori.",
+  "Math": "Matematica",
+  "Math {0}": "Mat. {0}",
+  "Add a math trace": "Aggiungi una curva calcolata",
+  "Type an expression.": "Inserite un'espressione.",
+  "Expression too long ({0} characters at most).": "Espressione troppo lunga (al massimo {0} caratteri).",
+  "Unexpected character \"{0}\" at position {1}.": "Carattere inatteso \"{0}\" alla posizione {1}.",
+  "Unexpected \"{0}\" at position {1}.": "\"{0}\" inatteso alla posizione {1}.",
+  "The expression is incomplete.": "L'espressione è incompleta.",
+  "Unknown function: {0}": "Funzione sconosciuta: {0}",
+  "Unknown name: {0}": "Nome sconosciuto: {0}",
+  "Wrong number of arguments: {0}": "Numero di argomenti errato: {0}",
+  "Comparison trace {0} is not loaded.": "La curva di confronto {0} non è caricata.",
+  "Expression of math trace {0}": "Espressione della curva calcolata {0}",
+  "Remove math trace {0}": "Rimuovi la curva calcolata {0}",
+  "Color of math trace {0}": "Colore della curva calcolata {0}",
+  "Drawn on the plots set to the Math format. Names: S11, Z, Y, f, Z0, T1, T2… (comparison traces), pi, j.": "Disegnate sui grafici in formato Matematica. Nomi: S11, Z, Y, f, Z0, T1, T2… (curve di confronto), pi, j.",
+  "Functions: abs, re, im, phase (degrees, unwrapped), db, conj, sqrt, log, log10, exp, min, max, deriv (per hertz).": "Funzioni: abs, re, im, phase (gradi, srotolata), db, conj, sqrt, log, log10, exp, min, max, deriv (per hertz).",
+  "No value on this sweep.": "Nessun valore su questo sweep.",
+  "Complex result: its real part is drawn. Use abs, re, im, db or phase.": "Risultato complesso: viene disegnata la parte reale. Usate abs, re, im, db o phase.",
 });
 
 // español
@@ -3481,18 +3542,36 @@ SmithI18n.register('es', {
   "Measurements": "Medidas",
   "Measurement cursors": "Cursores de medida",
   "Snap to curve": "Ajustar a la curva",
-  "The cursors follow the curve. Off: free cursors, with levels Y1 and Y2 on the plots": "Los cursores siguen la curva. Desactivado: cursores libres, con los niveles Y1 e Y2 en las gráficas",
-  "Curve": "Curva",
-  "Plot": "Gráfica",
+  "The cursors follow the curve. Off: free cursors, with levels Y1 and Y2 on the plots": "Los cursores siguen la curva. Desactivado: cursores libres, con los niveles Y1 e Y2 en los gráficos",
+  "On plot": "Gráfico",
   "Threshold": "Umbral",
-  "Two cursors, A and B, on the chart and on the plots. Drag them; they follow the chosen curve while Snap is on (Alt: the opposite on the chart, Shift: nearest minimum).": "Dos cursores, A y B, en el diagrama y en las gráficas. Arrástrelos; siguen la curva elegida mientras el ajuste está activo (Alt: lo contrario en el diagrama, Mayús: mínimo más cercano).",
+  "Two cursors, A and B, on the chart and on the plots. Drag them; they follow the chosen curve while Snap is on (Alt: the opposite on the chart, Shift: nearest minimum).": "Dos cursores, A y B, en la carta y en los gráficos. Arrástrelos; siguen la curva elegida mientras el ajuste está activo (Alt: lo contrario en la carta, Mayús: mínimo más cercano).",
   "Slope": "Pendiente",
   "Minimum": "Mínimo",
   "Maximum": "Máximo",
   "Mean": "Media",
   "Peak to peak": "Pico a pico",
   "Band {0} {1}": "Banda {0} {1}",
-  "Between A and B, on the curve of the chosen plot. The phase is unwrapped. Frequencies marked ≤ or ≥: the band goes beyond the cursors.": "Entre A y B, en la curva de la gráfica elegida. La fase está desenrollada. Frecuencias con ≤ o ≥: la banda rebasa los cursores.",
+  "Between A and B, on the curve of the chosen plot. The phase is unwrapped. Frequencies marked ≤ or ≥: the band goes beyond the cursors.": "Entre A y B, en la curva del gráfico elegido. La fase está desenrollada. Frecuencias con ≤ o ≥: la banda rebasa los cursores.",
+  "Math": "Matemáticas",
+  "Math {0}": "Mat. {0}",
+  "Add a math trace": "Añadir una curva calculada",
+  "Type an expression.": "Escriba una expresión.",
+  "Expression too long ({0} characters at most).": "Expresión demasiado larga ({0} caracteres como máximo).",
+  "Unexpected character \"{0}\" at position {1}.": "Carácter inesperado \"{0}\" en la posición {1}.",
+  "Unexpected \"{0}\" at position {1}.": "\"{0}\" inesperado en la posición {1}.",
+  "The expression is incomplete.": "La expresión está incompleta.",
+  "Unknown function: {0}": "Función desconocida: {0}",
+  "Unknown name: {0}": "Nombre desconocido: {0}",
+  "Wrong number of arguments: {0}": "Número de argumentos incorrecto: {0}",
+  "Comparison trace {0} is not loaded.": "La curva de comparación {0} no está cargada.",
+  "Expression of math trace {0}": "Expresión de la curva calculada {0}",
+  "Remove math trace {0}": "Quitar la curva calculada {0}",
+  "Color of math trace {0}": "Color de la curva calculada {0}",
+  "Drawn on the plots set to the Math format. Names: S11, Z, Y, f, Z0, T1, T2… (comparison traces), pi, j.": "Dibujadas en los gráficos con formato Matemáticas. Nombres: S11, Z, Y, f, Z0, T1, T2… (curvas de comparación), pi, j.",
+  "Functions: abs, re, im, phase (degrees, unwrapped), db, conj, sqrt, log, log10, exp, min, max, deriv (per hertz).": "Funciones: abs, re, im, phase (grados, desenrollada), db, conj, sqrt, log, log10, exp, min, max, deriv (por hercio).",
+  "No value on this sweep.": "Ningún valor en este barrido.",
+  "Complex result: its real part is drawn. Use abs, re, im, db or phase.": "Resultado complejo: se dibuja la parte real. Use abs, re, im, db o phase.",
 });
 
 // Project folder (new project dialog, full save, zip download).
@@ -6076,10 +6155,10 @@ const SmithCore = (() => {
   };
 
   /* Display formats of the three frequency plots, as on a network analyser. */
-  const PLOT_FORMATS = ['logmag', 'linmag', 'phase', 'vswr', 'rl', 'ml', 'zre', 'zim', 'zmag', 'gd'];
+  const PLOT_FORMATS = ['logmag', 'linmag', 'phase', 'vswr', 'rl', 'ml', 'zre', 'zim', 'zmag', 'gd', 'math'];
   const PLOT_DEFAULT = ['logmag', 'vswr', 'phase'];
   /** Panels that the Panels menu can hide: work area, right-hand column, and each card of the column. */
-  const PANELS = ['schematic', 'plots', 'inspector', 'card-cursor', 'card-points', 'card-measure', 'card-match', 'card-eseries', 'card-sweep', 'card-bands', 'card-marks', 'card-circles', 'card-amp', 'card-files', 'card-compare'];
+  const PANELS = ['schematic', 'plots', 'inspector', 'card-cursor', 'card-points', 'card-measure', 'card-math', 'card-match', 'card-eseries', 'card-sweep', 'card-bands', 'card-marks', 'card-circles', 'card-amp', 'card-files', 'card-compare'];
   /** User preferences, kept apart from the project. `normalizePrefs` keeps
    *  only known fields with valid values, so that stored preferences written
    *  by another version (or damaged) can never break the tool. A colour of
@@ -6262,6 +6341,8 @@ const SmithCore = (() => {
     }
     const cursors = cleanCursors(src.cursors);
     if (cursors) out.cursors = cursors;
+    const maths = cleanMaths(src.maths);
+    if (maths) out.maths = maths;
     return syncDataPoints(out);
   };
 
@@ -6803,6 +6884,9 @@ const SmithCore = (() => {
     if (fs[i + 1] === f) return ys[i + 1];
     return ys[i] + (ys[i + 1] - ys[i]) * (f - fs[i]) / (fs[i + 1] - fs[i]);
   };
+  /** Frequency of the local minimum of a curve nearest to f, NaN when it has none. */
+  const nearestMin = (fs, ys, f) => fs.reduce((best, x, i) => (i > 0 && ys[i] < ys[i - 1] && ys[i] <= ys[i + 1]
+    && !(Math.abs(best - f) <= Math.abs(x - f)) ? x : best), NaN);
   /** Measurements between frequencies a and b (any order). `level` with
    *  `above`: the band around the extreme that stays at or under the level (or
    *  at or above it). phase: true for wrapped degrees, measured unwrapped. */
@@ -6885,6 +6969,183 @@ const SmithCore = (() => {
   };
 
   /* ==========================================================================
+   * Math on the traces: a small expression language on complex numbers.
+   * An expression is parsed into a tree and evaluated over the whole sweep at
+   * once, one complex value per frequency. Text is never run as code.
+   * ======================================================================== */
+
+  const MAX_MATHS = 4;
+  const MATH_COLORS = ['#b45309', '#7c3aed', '#0e7490', '#be185d'];
+  const MATH_TEXT_MAX = 200;
+  const NOT_A_VALUE = Object.freeze(cx(NaN, NaN));
+  /** Error of an expression: code (see mathMessage in the app), what is wrong, position. */
+  const mathError = (code, what = '', at = 0) => Object.assign(new Error(`${code} ${what}`.trim()), { code, what, at });
+
+  const each = (fn) => (x) => x.map((v) => fn(v));
+  const realOf = (fn) => each((v) => cx(fn(v), 0));
+  const powCx = (a, b) => {
+    if (b.im === 0 && Number.isInteger(b.re) && Math.abs(b.re) <= 64) {
+      let out = ONE;
+      for (let i = 0; i < Math.abs(b.re); i += 1) out = mul(out, a);
+      return b.re < 0 ? div(ONE, out) : out;
+    }
+    if (a.im === 0 && a.re >= 0 && b.im === 0) return cx(a.re ** b.re, 0);
+    if (isZero(a)) return NOT_A_VALUE;
+    const [l, t] = [Math.log(abs(a)), arg(a)];
+    const m = Math.exp(b.re * l - b.im * t);
+    const w = b.im * l + b.re * t;
+    return cx(m * Math.cos(w), m * Math.sin(w));
+  };
+  /** Derivative versus the frequencies fs (per hertz), exact for a parabola inside the range. */
+  const derivative = (x, fs) => {
+    const slope = (i) => (i < 0 || i + 1 >= fs.length ? null : scale(sub(x[i + 1], x[i]), 1 / (fs[i + 1] - fs[i])));
+    return x.map((_, i) => {
+      const [l, r] = [slope(i - 1), slope(i)];
+      if (!l || !r) return l || r || NOT_A_VALUE;
+      const [h1, h2] = [fs[i] - fs[i - 1], fs[i + 1] - fs[i]];
+      return scale(add(scale(l, h2), scale(r, h1)), 1 / (h1 + h2));
+    });
+  };
+  /** min and max, on real parts: of one trace over the sweep, of several at each frequency. */
+  const extreme = (pick) => (...args) => {
+    if (args.length > 1) return args[0].map((_, i) => cx(pick(...args.map((x) => x[i].re)), 0));
+    const all = args[0].map((v) => v.re).filter(Number.isFinite);
+    const v = all.length ? cx(all.reduce((a, b) => pick(a, b)), 0) : NOT_A_VALUE;
+    return args[0].map(() => v);
+  };
+  /* name -> { args: [least, most], run(...lists) }; run gets the frequencies as `this`. */
+  const MATH_FUNCTIONS = {
+    abs: { args: [1, 1], run: realOf(abs) },
+    re: { args: [1, 1], run: realOf((v) => v.re) },
+    im: { args: [1, 1], run: realOf((v) => v.im) },
+    phase: { args: [1, 1], run: (x) => unwrapDeg(x.map((v) => (isZero(v) ? NaN : arg(v) * 180 / Math.PI))).map((y) => cx(y, 0)) },
+    db: { args: [1, 1], run: realOf((v) => 20 * Math.log10(abs(v))) },
+    conj: { args: [1, 1], run: each(conj) },
+    sqrt: { args: [1, 1], run: each((v) => (isZero(v) ? ZERO : powCx(v, cx(0.5, 0)))) },
+    log: { args: [1, 1], run: each((v) => cx(Math.log(abs(v)), arg(v))) },
+    log10: { args: [1, 1], run: each((v) => cx(Math.log10(abs(v)), arg(v) / Math.LN10)) },
+    exp: { args: [1, 1], run: each((v) => cx(Math.exp(v.re) * Math.cos(v.im), v.im === 0 ? 0 : Math.exp(v.re) * Math.sin(v.im))) },
+    min: { args: [1, 8], run: extreme(Math.min) },
+    max: { args: [1, 8], run: extreme(Math.max) },
+    deriv: { args: [1, 1], run(x) { return derivative(x, this); } },
+  };
+  const MATH_NAMES = { s11: 'S11', z: 'Z', y: 'Y', f: 'f', z0: 'Z0', pi: 'pi', j: 'j', i: 'j' };
+  const MATH_OPS = { '+': add, '-': sub, '*': mul, '/': div, '^': powCx };
+
+  /** Tree of an expression; throws a mathError. Precedence: + -, * /, sign, ^ (right to left). */
+  const parseMath = (text) => {
+    const src = String(text);
+    if (!src.trim()) throw mathError('empty');
+    if (src.length > MATH_TEXT_MAX) throw mathError('long', String(MATH_TEXT_MAX));
+    const tokens = [];
+    const re = /\s*(?:((?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?)|([A-Za-z]\w*)|([-+*/^(),]))/y;
+    const end = src.trimEnd().length;
+    let pos = 0;
+    while (pos < end) {
+      re.lastIndex = pos;
+      const m = re.exec(src);
+      if (!m) {
+        const rest = src.slice(pos).trimStart();
+        throw mathError('char', String.fromCodePoint(rest.codePointAt(0)), src.length - rest.length);
+      }
+      pos = re.lastIndex;
+      const word = m[1] || m[2] || m[3];
+      tokens.push({ text: word, at: pos - word.length, ...(m[1] ? { num: Number(word) } : m[2] ? { name: word } : { op: word }) });
+    }
+    let k = 0;
+    const is = (...ops) => k < tokens.length && ops.includes(tokens[k].op);
+    const unexpected = () => (k < tokens.length ? mathError('token', tokens[k].text, tokens[k].at) : mathError('end', '', end));
+    const expect = (op) => { if (!is(op)) throw unexpected(); k += 1; };
+    const chain = (next, ...ops) => () => {
+      let left = next();
+      while (is(...ops)) { const { op } = tokens[k]; k += 1; left = { op, a: left, b: next() }; }
+      return left;
+    };
+    const atom = () => {
+      const t = tokens[k];
+      if (!t) throw unexpected();
+      if (t.num !== undefined) { k += 1; return { num: t.num }; }
+      if (t.op === '(') { k += 1; const v = sum(); expect(')'); return v; }
+      if (!t.name) throw unexpected();
+      k += 1;
+      const low = t.name.toLowerCase();
+      if (is('(')) {
+        const fn = Object.hasOwn(MATH_FUNCTIONS, low) ? MATH_FUNCTIONS[low] : null;
+        if (!fn) throw mathError('function', t.name, t.at);
+        k += 1;
+        const args = [sum()];
+        while (is(',')) { k += 1; args.push(sum()); }
+        expect(')');
+        if (args.length < fn.args[0] || args.length > fn.args[1]) throw mathError('args', t.name, t.at);
+        return { fn: low, args };
+      }
+      if (/^t[1-9]\d?$/.test(low)) return { trace: Number(low.slice(1)) - 1, at: t.at };
+      if (!Object.hasOwn(MATH_NAMES, low)) throw mathError('name', t.name, t.at);
+      return { name: MATH_NAMES[low] };
+    };
+    const power = () => {
+      const base = atom();
+      if (!is('^')) return base;
+      k += 1;
+      return { op: '^', a: base, b: sign() };
+    };
+    const sign = () => {
+      if (is('-')) { k += 1; return { neg: sign() }; }
+      if (is('+')) { k += 1; return sign(); }
+      return power();
+    };
+    const product = chain(sign, '*', '/');
+    const sum = chain(product, '+', '-');
+    const tree = sum();
+    if (k < tokens.length) throw unexpected();
+    return tree;
+  };
+
+  /** Value of an expression on the read-outs of a sweep ({ f, gamma }).
+   *  overlays: comparison traces ([{ points }]), read at the same frequencies.
+   *  Returns { values: complex list, ys: real parts (NaN where undefined), complex }. */
+  const evalMath = (text, sweep, { z0, overlays = [] }) => {
+    const fs = sweep.map((m) => m.f);
+    const fill = (v) => fs.map(() => v);
+    // + 0 turns -0 into 0: the sign of a zero would pick the side of the cut of sqrt, log and phase
+    const clean = (list) => list.map((v) => (isFiniteCx(v) ? cx(v.re + 0, v.im + 0) : NOT_A_VALUE));
+    const names = {
+      S11: () => sweep.map((m) => m.gamma),
+      Z: () => sweep.map((m) => scale(div(add(ONE, m.gamma), sub(ONE, m.gamma)), z0)),
+      Y: () => sweep.map((m) => scale(div(sub(ONE, m.gamma), add(ONE, m.gamma)), 1 / z0)),
+      f: () => fs.map((f) => cx(f, 0)),
+      Z0: () => fill(cx(z0, 0)),
+      pi: () => fill(cx(Math.PI, 0)),
+      j: () => fill(cx(0, 1)),
+    };
+    const run = (n) => {
+      if (n.num !== undefined) return fill(cx(n.num, 0));
+      if (n.name) return clean(names[n.name]());
+      if (n.neg) return clean(run(n.neg).map((v) => neg(v)));
+      if (n.fn) return clean(MATH_FUNCTIONS[n.fn].run.apply(fs, n.args.map((x) => run(x))));
+      if (n.trace !== undefined) {
+        const o = overlays[n.trace];
+        if (!o) throw mathError('trace', `T${n.trace + 1}`, n.at);
+        return fs.map((f) => traceAt(o.points, f, z0)?.gamma || NOT_A_VALUE);
+      }
+      const [a, b] = [run(n.a), run(n.b)];
+      return clean(a.map((v, i) => MATH_OPS[n.op](v, b[i])));
+    };
+    const values = run(parseMath(text));
+    return { values, ys: values.map((v) => v.re), complex: values.some((v) => Math.abs(v.im) > 1e-9 * abs(v)) };
+  };
+
+  /** Math traces of a project: [{ expr, color, hidden? }], undefined when there is none. */
+  const cleanMaths = (raw) => {
+    const list = (Array.isArray(raw) ? raw : []).filter((m) => m && typeof m.expr === 'string').slice(0, MAX_MATHS).map((m, k) => ({
+      expr: m.expr.trim().slice(0, MATH_TEXT_MAX),
+      color: typeof m.color === 'string' && /^#[0-9a-f]{6}$/i.test(m.color) ? m.color.toLowerCase() : MATH_COLORS[k],
+      ...(m.hidden === true ? { hidden: true } : {}),
+    }));
+    return list.length ? list : undefined;
+  };
+
+  /* ==========================================================================
    * Public surface
    * ======================================================================== */
   return {
@@ -6904,7 +7165,8 @@ const SmithCore = (() => {
     eseries: { values: (name) => E_SERIES[name], within: seriesWithin, snap: snapValue, detent, snapElements },
     amp: { figures: ampFigures, stabilityCircle, gainCircle, noiseCircle, noiseFigure, conjugateMatch, powerGains, deviceAt, table: ampTable },
     analysis: { traceStats, rowsInRange, optimizeDiscrete, toleranceRun },
-    measure: { at: curveAt, between: measureCurve, unwrapDeg, cleanCursors },
+    measure: { at: curveAt, between: measureCurve, nearestMin, unwrapDeg, cleanCursors },
+    math: { parse: parseMath, evaluate: evalMath, clean: cleanMaths, MAX_MATHS, COLORS: MATH_COLORS },
     ops: { elementFields, describeElementFields, moveElementTo, reorderElements, duplicateElement, editCollection, overlayFields, decimate },
     io: { stringify, parse: parseJson, parseTouchstone, parseCiti, terminated, touchstoneToTable, parseImpedanceTable, readDataFile, toCir, toCkt, circlesCsv, normalizeProject, normalizePrefs, PANELS, PLOT_FORMATS, exportProject, importProject, encodeLink, decodeLink, checkProjectName, NAME_MAX, RECENT_MAX, crc32, zip },
   };
@@ -7359,7 +7621,7 @@ const SmithChart = (() => {
  * ========================================================================== */
 (() => {
   'use strict';
-  const { cx: K, rf, eng, net, io, match, eseries, amp, ops, analysis, measure } = SmithCore;
+  const { cx: K, rf, eng, net, io, match, eseries, amp, ops, analysis, measure, math } = SmithCore;
   const CR = SmithChart;
   const $ = (id) => document.getElementById(id);
   const tr = SmithI18n.t;
@@ -7562,6 +7824,16 @@ const SmithChart = (() => {
         ref: net.compareReference(p).index,
       };
     }
+    // math traces: { ys, complex } or { error } per expression, null without a sweep
+    model.maths = (p.maths || []).map(({ expr }) => {
+      try {
+        if (model.sweep) return math.evaluate(expr, model.sweep, { z0: p.z0, overlays: p.overlays || [] });
+        math.parse(expr);
+        return null;
+      } catch (error) {
+        return { error };
+      }
+    });
     if (state.selected > p.elements.length) state.selected = -1;
     if (!model.sweep || state.sweepIdx >= model.sweep.length) state.sweepIdx = -1;
   };
@@ -9156,6 +9428,8 @@ const SmithChart = (() => {
     zim: { menu: 'Im Zin (Ω)', title: 'Im(Zin) (Ω)', range: 'auto', value: zPart((z) => z.im), text: (v) => `${sig(v)} Ω` },
     zmag: { menu: '|Zin| (Ω)', title: '|Zin| (Ω)', range: 'auto0', value: zPart((z) => Math.hypot(z.re, z.im)), text: (v) => `${sig(v)} Ω` },
     gd: { get menu() { return tr('Group delay (ns)'); }, get title() { return tr('Group delay of Γ (ns)'); }, range: 'auto', series: (sw) => net.groupDelay(sw.map((m) => m.f), sw.map((m) => m.gamma)).map((t) => t * 1e9), text: (v) => `${sig(v)} ns` },
+    // the math traces, drawn like comparison traces: no curve of the network itself
+    math: { get menu() { return tr('Math'); }, get title() { return tr('Math'); }, range: 'auto', math: true, series: (sw) => sw.map(() => NaN), text: (v) => sig(v) },
   };
   const formatOf = (n) => FORMATS[prefs.plots[n]] || FORMATS[io.PLOT_FORMATS[0]];
   /** Menus and accessible names of the plots, in the current language. */
@@ -9260,7 +9534,8 @@ const SmithChart = (() => {
     // shown comparison traces, the part of each inside the sweep
     const overs = (model.overlays ? model.overlays.traces : []).map((trace, k) => {
       const inside = trace ? trace.filter((m) => m.f >= sweep.start && m.f <= sweep.stop) : [];
-      return inside.length ? { k, ms: inside, color: state.project.overlays[k].color } : null;
+      const o = state.project.overlays[k];
+      return inside.length ? { k, ms: inside, color: o.color, stroke: overlayStroke(o), name: overlayName(k), owner: o } : null;
     }).filter(Boolean);
 
     PLOTS.forEach((pl, n) => {
@@ -9273,7 +9548,7 @@ const SmithChart = (() => {
       $(`fmt-${n}`).value = prefs.plots[n];
       $(pl.id).setAttribute('aria-label', tr('{0} versus frequency', fmt.title));
       const vals = fmt.series ? fmt.series(sw) : sw.map(fmt.value);
-      const overVals = overs.map((o) => ({ ...o, vals: fmt.series ? fmt.series(o.ms) : o.ms.map(fmt.value) }));
+      const overVals = fmt.math ? mathLines() : overs.map((o) => ({ ...o, vals: fmt.series ? fmt.series(o.ms) : o.ms.map(fmt.value) }));
       // spread of the response under component tolerances (tolerance tool): the band between the extremes at each frequency
       const tol = state.tolerance;
       let band = null;
@@ -9332,7 +9607,7 @@ const SmithChart = (() => {
         const m = markerMetrics(state.project, k);
         const t = traceForMark(state.project, k);
         if (measuredLoadHidden() && !t?.overlay) return;
-        const series = t?.overlay ? overVals.find((o) => state.project.overlays[o.k] === t.owner) : { ms: sw, vals };
+        const series = t?.overlay ? overVals.find((o) => o.owner === t.owner) : { ms: sw, vals };
         const val = !m ? null : !fmt.series ? fmt.value(m) : series?.vals[series.ms.reduce((nearest, row, j, list) =>
           Math.abs(row.f - f) < Math.abs(list[nearest].f - f) ? j : nearest, 0)];
         const x = fx(f);
@@ -9351,10 +9626,10 @@ const SmithChart = (() => {
         if (idx.length > 1) s += `<path class="p-env" clip-path="url(#clip-${pl.id})" d="M${pts('hi', idx).join('L')}L${pts('lo', idx.slice().reverse()).join('L')}Z"/>`;
       }
       if (!measuredLoadHidden()) s += `<path class="p-line" clip-path="url(#clip-${pl.id})" d="${d}"/>`;
-      for (const o of overVals) s += `<path class="p-over" style="${overlayStroke(state.project.overlays[o.k])}" clip-path="url(#clip-${pl.id})" d="${line(o.ms, o.vals)}"/>`;
+      for (const o of overVals) s += `<path class="p-over" style="${o.stroke}" clip-path="url(#clip-${pl.id})" d="${line(o.ms, o.vals)}"/>`;
       s += `<text class="p-title" x="${mg.l}" y="14">${esc(fmt.title)}</text>`;
       // legend of the comparison traces: their names, in their colours, right-aligned under the title line
-      overVals.forEach((o, j) => { s += `<text class="p-tick" style="fill:${o.color}" x="${W - mg.r}" y="${14 + 11 * j}" text-anchor="end">${esc(overlayName(o.k))}</text>`; });
+      overVals.forEach((o, j) => { s += `<text class="p-tick" style="fill:${o.color}" x="${W - mg.r}" y="${(fmt.math ? mg.t + 10 : 14) + 11 * j}" text-anchor="end">${esc(o.name)}</text>`; });
       s += plotCursors(n, plotGeo[n]);
       s += `<g id="cur-${pl.id}"></g>`;
       el.setAttribute('viewBox', `0 0 ${W} ${H}`);
@@ -9375,6 +9650,7 @@ const SmithChart = (() => {
       const x = fx(m.f);
       if (x < mg.l || x > W - mg.r) { g.innerHTML = ''; return; }
       const v = measuredLoadHidden() ? NaN : y.vals[i];
+      const read = y.fmt.math ? y.overs.map((o) => y.fmt.text(o.vals[i])).join(' ; ') || '-' : Number.isFinite(v) ? y.fmt.text(v) : '-';
       const yv = Number.isFinite(v) ? Math.max(mg.t, Math.min(H - mg.b, y.fy(v))) : null;
       // comparison traces: their sample nearest to the cursor frequency
       const dots = y.overs.map((o) => {
@@ -9386,7 +9662,7 @@ const SmithChart = (() => {
         if (!Number.isFinite(ov)) return '';
         return `<circle class="p-over-dot" style="fill:${o.color}" cx="${fx(o.ms[j].f).toFixed(1)}" cy="${Math.max(mg.t, Math.min(H - mg.b, y.fy(ov))).toFixed(1)}" r="3.5"/>`;
       }).join('');
-      g.innerHTML = `<line class="p-cross" x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${mg.t}" y2="${H - mg.b}"/>${dots}${yv == null ? '' : `<circle class="p-dot" cx="${x.toFixed(1)}" cy="${yv.toFixed(1)}" r="4"/>`}<text class="p-read" x="${W - mg.r}" y="14" text-anchor="end">${esc(Number.isFinite(v) ? y.fmt.text(v) : '-')} · ${esc(eng.format(m.f, 'Hz'))}</text>`;
+      g.innerHTML = `<line class="p-cross" x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${mg.t}" y2="${H - mg.b}"/>${dots}${yv == null ? '' : `<circle class="p-dot" cx="${x.toFixed(1)}" cy="${yv.toFixed(1)}" r="4"/>`}<text class="p-read" x="${W - mg.r}" y="14" text-anchor="end">${esc(read)} · ${esc(eng.format(m.f, 'Hz'))}</text>`;
     });
   };
 
@@ -9527,6 +9803,11 @@ const SmithChart = (() => {
   /** Curve of plot n that the cursors follow: { fs, ys, fmt, name }. */
   const curveOfPlot = (n) => {
     const fmt = formatOf(n);
+    if (fmt.math) {
+      const lines = mathLines();
+      const line = lines.find((l) => cursorsOf().trace === `math:${l.k}`) || lines[0];
+      return line ? { fs: line.ms.map((m) => m.f), ys: line.vals, fmt, name: line.name } : null;
+    }
     const t = cursorTrace();
     if (!t) return null;
     const ys = fmt.series ? fmt.series(t.samples) : t.samples.map(fmt.value);
@@ -9642,7 +9923,7 @@ const SmithChart = (() => {
       const curve = curveOfPlot(n);
       if (!curve) return;
       let at = f;
-      if (dip) { const t = cursorTrace(); const d = net.nearestDip(t.samples, f); if (Number.isFinite(d)) at = d; }
+      if (dip) { const d = curve.fmt.math ? measure.nearestMin(curve.fs, curve.ys, f) : net.nearestDip(cursorTrace().samples, f); if (Number.isFinite(d)) at = d; }
       at = Math.max(curve.fs[0], Math.min(curve.fs.at(-1), at));
       setCursors((c) => { c.plot = n; c[key] = { f: at }; }, `cursor:${key}`);
       return;
@@ -9664,9 +9945,11 @@ const SmithChart = (() => {
     for (const id of ['btn-cursors', 'ms-on']) $(id).setAttribute('aria-pressed', String(c.on));
     $('ms-snap').setAttribute('aria-pressed', String(c.snap));
     const traces = markerTraces();
-    $('ms-trace').innerHTML = traces.map((t, i) => `<option value="${i}">${esc(t.name)}</option>`).join('');
-    $('ms-trace').value = String(Math.max(0, traces.findIndex((t) => t.id && t.id === c.trace)));
-    $('ms-trace').disabled = !traces.length;
+    const lines = mathLines();
+    $('ms-trace').innerHTML = [...traces.map((t, i) => [i, t.name]), ...lines.map((l) => [`math:${l.k}`, `${mathName(l.k)} · ${l.name}`])]
+      .map(([v, name]) => `<option value="${v}">${esc(name)}</option>`).join('');
+    $('ms-trace').value = lines.some((l) => c.trace === `math:${l.k}`) ? c.trace : String(Math.max(0, traces.findIndex((t) => t.id && t.id === c.trace)));
+    $('ms-trace').disabled = !traces.length && !lines.length;
     $('ms-plot').innerHTML = PLOTS.map((_, n) => `<option value="${n}">${n + 1} · ${esc(formatOf(n).title)}</option>`).join('');
     $('ms-plot').value = String(c.plot);
     const level = $('ms-level');
@@ -9709,6 +9992,12 @@ const SmithChart = (() => {
     if (c.snap) for (const key of CURSOR_KEYS) delete c[key].g;
   }));
   $('ms-trace').addEventListener('change', (ev) => {
+    if (ev.target.value.startsWith('math:')) {
+      const trace = ev.target.value;
+      showMathPlot();
+      setCursors((c) => { c.trace = trace; if (!formatOf(c.plot).math) c.plot = prefs.plots.indexOf('math'); });
+      return;
+    }
     const t = markerTraces()[Number(ev.target.value)];
     if (!t) return;
     setCursors((c) => {
@@ -10524,10 +10813,102 @@ const SmithChart = (() => {
     }
   });
 
+  /* --- Math traces -------------------------------------------------------------------------- */
+
+  const mathsOf = (p = state.project) => p.maths || [];
+  const mathName = (k) => tr('Math {0}', k + 1);
+  const mathMessage = ({ code, what, at, message }) => ({
+    empty: () => tr('Type an expression.'),
+    long: () => tr('Expression too long ({0} characters at most).', what),
+    char: () => tr('Unexpected character "{0}" at position {1}.', what, at + 1),
+    token: () => tr('Unexpected "{0}" at position {1}.', what, at + 1),
+    end: () => tr('The expression is incomplete.'),
+    function: () => tr('Unknown function: {0}', what),
+    name: () => tr('Unknown name: {0}', what),
+    args: () => tr('Wrong number of arguments: {0}', what),
+    trace: () => tr('Comparison trace {0} is not loaded.', what),
+  }[code] || (() => message))();
+  /** Math traces that can be drawn, in the form of the comparison traces of drawPlots. */
+  const mathLines = () => (model.maths || []).flatMap((r, k) => {
+    const m = mathsOf()[k];
+    return r && r.ys && !m.hidden ? [{ k, ms: model.sweep, vals: r.ys, color: m.color, stroke: `stroke:${m.color}`, name: m.expr }] : [];
+  });
+
+  let mathShape = '';
+  const drawMathBox = () => {
+    const list = mathsOf();
+    const box = $('math-box');
+    const shape = `${list.length} ${SmithI18n.lang}`;
+    if (shape !== mathShape || !box.firstChild) {
+      mathShape = shape;
+      box.innerHTML = list.map((_, k) => `<div class="row band-row"><label for="mx-${k}" id="mx-tag-${k}">${k + 1}</label><input class="vf" id="mx-${k}" maxlength="200" autocomplete="off" spellcheck="false" aria-label="${esc(tr('Expression of math trace {0}', k + 1))}">`
+          + `<button type="button" class="btn sm" data-del="${k}" aria-label="${esc(tr('Remove math trace {0}', k + 1))}">×</button></div>`
+          + `<div class="row band-row band-style"><label></label><input type="color" id="mx-color-${k}" aria-label="${esc(tr('Color of math trace {0}', k + 1))}">`
+          + `<button type="button" class="btn sm" data-show="${k}" title="${esc(tr('Shown'))}" aria-label="${esc(tr('Shown'))}">${ICON_EYE}</button></div>`
+          + `<p class="info" id="mx-note-${k}" role="status"></p>`).join('')
+        + `<p class="info">${esc(tr('Drawn on the plots set to the Math format. Names: S11, Z, Y, f, Z0, T1, T2… (comparison traces), pi, j.'))}<br>${esc(tr('Functions: abs, re, im, phase (degrees, unwrapped), db, conj, sqrt, log, log10, exp, min, max, deriv (per hertz).'))}</p>`;
+    }
+    list.forEach((m, k) => {
+      const input = $(`mx-${k}`);
+      if (!(document.activeElement === input && input.dataset.dirty === '1')) input.value = m.expr;
+      $(`mx-tag-${k}`).style.color = m.color;
+      $(`mx-color-${k}`).value = m.color;
+      box.querySelector(`[data-show="${k}"]`).setAttribute('aria-pressed', String(!m.hidden));
+      const r = model.maths && model.maths[k];
+      const note = $(`mx-note-${k}`);
+      input.setAttribute('aria-invalid', String(Boolean(r && r.error)));
+      note.textContent = !r ? '' : r.error ? mathMessage(r.error)
+        : !r.ys.some(Number.isFinite) ? tr('No value on this sweep.')
+          : r.complex ? tr('Complex result: its real part is drawn. Use abs, re, im, db or phase.') : '';
+      note.hidden = !note.textContent;
+    });
+    $('math-add').disabled = list.length >= math.MAX_MATHS;
+  };
+  /** Give the math traces a plot: the third one when none has the Math format. */
+  const showMathPlot = () => {
+    if (prefs.plots.includes('math')) return;
+    prefs.plots[2] = 'math';
+    plotVertical[2] = null;
+    savePrefs();
+    drawPlots();
+    drawMeasureBox();
+  };
+  $('math-add').addEventListener('click', () => {
+    if (mathsOf().length >= math.MAX_MATHS) return;
+    change((p) => {
+      const used = mathsOf(p).map((m) => m.color);
+      p.maths = [...mathsOf(p), { expr: p.overlays?.length ? 'db(S11) - db(T1)' : 'abs(Z)', color: math.COLORS.find((c) => !used.includes(c)) || math.COLORS[0] }];
+    });
+    showMathPlot();
+    $(`mx-${mathsOf().length - 1}`).select();
+  });
+  $('math-box').addEventListener('input', (ev) => { if (ev.target.classList.contains('vf')) ev.target.dataset.dirty = '1'; });
+  $('math-box').addEventListener('change', (ev) => {
+    const t = ev.target;
+    let m = /^mx-(\d+)$/.exec(t.id);
+    if (m) { t.dataset.dirty = ''; change((p) => { p.maths[Number(m[1])].expr = t.value.trim(); }); return; }
+    m = /^mx-color-(\d+)$/.exec(t.id);
+    if (m && /^#[0-9a-f]{6}$/i.test(t.value)) change((p) => { p.maths[Number(m[1])].color = t.value.toLowerCase(); });
+  });
+  $('math-box').addEventListener('click', (ev) => {
+    const t = ev.target.closest('button');
+    if (!t) return;
+    if (t.dataset.del != null) {
+      const k = Number(t.dataset.del);
+      change((p) => {
+        p.maths.splice(k, 1);
+        if (!p.maths.length) delete p.maths;
+        // the cursors stay on the same expression
+        const at = /^math:(\d)$/.exec(p.cursors?.trace || '');
+        if (at && Number(at[1]) >= k) p.cursors.trace = Number(at[1]) === k ? 'sweep' : `math:${Number(at[1]) - 1}`;
+      });
+    } else if (t.dataset.show != null) change((p) => { const m = p.maths[Number(t.dataset.show)]; if (m.hidden) delete m.hidden; else m.hidden = true; });
+  });
+
   /* --- Refresh ---------------------------------------------------------------------- */
 
   const drawAll = () => { drawGrid(); drawData(); drawCursor(); };
-  const refresh = () => { recompute(); drawAll(); drawSchematic(); drawPanels(); drawEditor(); drawSide(); drawMarksBox(); drawCompareBox(); drawPlots(); drawMeasureBox(); showReadout(); scheduleLink(); };
+  const refresh = () => { recompute(); drawAll(); drawSchematic(); drawPanels(); drawEditor(); drawSide(); drawMarksBox(); drawCompareBox(); drawPlots(); drawMeasureBox(); drawMathBox(); showReadout(); scheduleLink(); };
 
   /* --- Chart interaction ------------------------------------------------------------------- */
 
@@ -11584,7 +11965,7 @@ const SmithChart = (() => {
       ...[['schematic', tr('Schematic')], ['plots', tr('Frequency plots')], ['inspector', tr('Inspector')]]
         .map(([id, label]) => [label, () => setPanel(id, !panelMenuShown(id)), { on: () => panelMenuShown(id) }]),
       null,
-      ...[['card-cursor', tr('Cursor')], ['card-points', tr('Points')], ['card-measure', tr('Measurements')], ['card-match', tr('Automatic matching')],
+      ...[['card-cursor', tr('Cursor')], ['card-points', tr('Points')], ['card-measure', tr('Measurements')], ['card-math', tr('Math')], ['card-match', tr('Automatic matching')],
         ['card-eseries', tr('Preferred values')], ['card-sweep', tr('Frequency sweep')], ['card-bands', tr('Multi-band')], ['card-marks', tr('Markers')], ['card-circles', tr('Circles')],
         ['card-amp', tr('Amplifier (S-parameters)')], ['card-files', tr('Files and exports')], ['card-compare', tr('Comparison')]]
         .map(([id, label]) => [label, () => setPanel(id, !panelMenuShown(id)), { on: () => panelMenuShown(id) }]),

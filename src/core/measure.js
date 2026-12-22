@@ -30,6 +30,9 @@
     if (fs[i + 1] === f) return ys[i + 1];
     return ys[i] + (ys[i + 1] - ys[i]) * (f - fs[i]) / (fs[i + 1] - fs[i]);
   };
+  /** Frequency of the local minimum of a curve nearest to f, NaN when it has none. */
+  const nearestMin = (fs, ys, f) => fs.reduce((best, x, i) => (i > 0 && ys[i] < ys[i - 1] && ys[i] <= ys[i + 1]
+    && !(Math.abs(best - f) <= Math.abs(x - f)) ? x : best), NaN);
   /** Measurements between frequencies a and b (any order). `level` with
    *  `above`: the band around the extreme that stays at or under the level (or
    *  at or above it). phase: true for wrapped degrees, measured unwrapped. */

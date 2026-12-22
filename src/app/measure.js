@@ -13,6 +13,11 @@
   /** Curve of plot n that the cursors follow: { fs, ys, fmt, name }. */
   const curveOfPlot = (n) => {
     const fmt = formatOf(n);
+    if (fmt.math) {
+      const lines = mathLines();
+      const line = lines.find((l) => cursorsOf().trace === `math:${l.k}`) || lines[0];
+      return line ? { fs: line.ms.map((m) => m.f), ys: line.vals, fmt, name: line.name } : null;
+    }
     const t = cursorTrace();
     if (!t) return null;
     const ys = fmt.series ? fmt.series(t.samples) : t.samples.map(fmt.value);
@@ -128,7 +133,7 @@
       const curve = curveOfPlot(n);
       if (!curve) return;
       let at = f;
-      if (dip) { const t = cursorTrace(); const d = net.nearestDip(t.samples, f); if (Number.isFinite(d)) at = d; }
+      if (dip) { const d = curve.fmt.math ? measure.nearestMin(curve.fs, curve.ys, f) : net.nearestDip(cursorTrace().samples, f); if (Number.isFinite(d)) at = d; }
       at = Math.max(curve.fs[0], Math.min(curve.fs.at(-1), at));
       setCursors((c) => { c.plot = n; c[key] = { f: at }; }, `cursor:${key}`);
       return;
@@ -150,9 +155,11 @@
     for (const id of ['btn-cursors', 'ms-on']) $(id).setAttribute('aria-pressed', String(c.on));
     $('ms-snap').setAttribute('aria-pressed', String(c.snap));
     const traces = markerTraces();
-    $('ms-trace').innerHTML = traces.map((t, i) => `<option value="${i}">${esc(t.name)}</option>`).join('');
-    $('ms-trace').value = String(Math.max(0, traces.findIndex((t) => t.id && t.id === c.trace)));
-    $('ms-trace').disabled = !traces.length;
+    const lines = mathLines();
+    $('ms-trace').innerHTML = [...traces.map((t, i) => [i, t.name]), ...lines.map((l) => [`math:${l.k}`, `${mathName(l.k)} · ${l.name}`])]
+      .map(([v, name]) => `<option value="${v}">${esc(name)}</option>`).join('');
+    $('ms-trace').value = lines.some((l) => c.trace === `math:${l.k}`) ? c.trace : String(Math.max(0, traces.findIndex((t) => t.id && t.id === c.trace)));
+    $('ms-trace').disabled = !traces.length && !lines.length;
     $('ms-plot').innerHTML = PLOTS.map((_, n) => `<option value="${n}">${n + 1} · ${esc(formatOf(n).title)}</option>`).join('');
     $('ms-plot').value = String(c.plot);
     const level = $('ms-level');
@@ -195,6 +202,12 @@
     if (c.snap) for (const key of CURSOR_KEYS) delete c[key].g;
   }));
   $('ms-trace').addEventListener('change', (ev) => {
+    if (ev.target.value.startsWith('math:')) {
+      const trace = ev.target.value;
+      showMathPlot();
+      setCursors((c) => { c.trace = trace; if (!formatOf(c.plot).math) c.plot = prefs.plots.indexOf('math'); });
+      return;
+    }
     const t = markerTraces()[Number(ev.target.value)];
     if (!t) return;
     setCursors((c) => {
