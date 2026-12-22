@@ -12603,7 +12603,7 @@ const SmithChart = (() => {
   };
   const MCP_SCHEMA_TEXT = [
     'Units are SI: Hz, ohm, henry, farad, degrees. Complex numbers are { re, im }.',
-    'Project: { z0, f0, load, dps, dp, elements, markers, circles, sweep, amp, bands, fmarks, overlays, name, author, description }.',
+    'Project: { z0, f0, load, dps, dp, elements, markers, circles, sweep, amp, bands, fmarks, overlays, cursors, maths, name, author, description }.',
     'load: { kind: "z", z: {re, im} } | { kind: "rlc", topology: "series"|"parallel", r, l, c } | { kind: "table", points: [{ f, z }] }.',
     'elements go from the load to the source, each with conn "series" or "shunt":',
     '  { kind: "R"|"L"|"C", conn, value } (L and C may carry loss: { mode: "esr", esr } or { mode: "q", q, f });',
@@ -12615,6 +12615,11 @@ const SmithChart = (() => {
     'overlays: comparison traces drawn over the chart and the plots, the load is not changed (at most 16):',
     '  [{ name, points: [{ f, z }], color: "#rrggbb", hidden?: true, ref?: true }]. Their gaps are taken to the overlay',
     '  with ref: true, else to the input of the network; get_results returns them in "comparison".',
+    'cursors (optional, measurement cursors A and B): { on, snap, trace: "sweep"|"context"|traceId|"math:0".."math:3", plot: 0|1|2, level,',
+    '  a: { f }, b: { f } }; snap: false allows a free point of the chart, a: { g: {re, im} } (Gamma). level: threshold of the band. See measure.',
+    'maths (optional, at most 4 math traces, drawn on the plots set to the Math format): [{ expr, color: "#rrggbb", hidden?: true }].',
+    '  Names in expr: S11, Z, Y (input of the network), f, Z0, pi, j, T1, T2.. (S11 of the comparison traces, from 1). Operators + - * / ^.',
+    '  Functions: abs, re, im, phase (degrees, unwrapped), db (20 log10), conj, sqrt, log, log10, exp, min, max, deriv (per hertz). Example: "abs(S11 - T1)".',
     'Lines (TL, STUB) can be given by length_mm with er or eps_eff (effective relative permittivity) and fref instead of deg; they are',
     '  stored as deg at fref, and the tools return both (deg, lengthMm, velocityFactor, epsEff). L and C loss: esr (ohm) or q with qf (Hz, default f0).',
     'Overlays also carry style: { width: 0.4 to 4, dash: "solid"|"dashed"|"dotted", markers: boolean }.',
@@ -12759,7 +12764,7 @@ const SmithChart = (() => {
     },
     {
       name: 'update_project', write: true, covers: [],
-      description: 'Changes top-level fields of the project (z0, f0, load, sweep, bands, circles, markers, fmarks, overlays, amp, name, author, description) by replacing each field given. One undo step.',
+      description: 'Changes top-level fields of the project (z0, f0, load, sweep, bands, circles, markers, fmarks, overlays, cursors, maths, amp, name, author, description) by replacing each field given. One undo step.',
       inputSchema: { type: 'object', properties: { patch: { ...MCP_OBJ, description: 'Fields to replace, e.g. { "f0": 868e6, "sweep": { "on": true, "start": 8e8, "stop": 9e8, "points": 101, "scale": "lin" } }.' } }, required: ['patch'], additionalProperties: false },
       run: (args) => {
         if (!args.patch || typeof args.patch !== 'object' || Array.isArray(args.patch)) throw new Error('patch must be an object.');
@@ -12979,6 +12984,64 @@ const SmithChart = (() => {
         const out = { source, ...stats };
         if (args.series === true) out.series = ops.decimate(rows, args.max_points).map((m) => ({ f: m.f, s11Db: m.mag === 0 ? null : 20 * Math.log10(m.mag), vswr: m.vswr }));
         return mcpClean(out);
+      },
+    },
+    {
+      name: 'measure', write: false, covers: [],
+      description: 'Oscilloscope-style measurement of one curve between two frequencies a and b: value at a and b, difference, slope (per hertz), minimum, maximum, mean, peak to peak, and with level the band around the extreme (openLo / openHi: the band goes beyond a or b). The curve is a quantity of the network or of a comparison trace, or expr, a math expression (see maths in get_schema). a and b default to the measurement cursors of the project. The phase is unwrapped. Computed on the sweep of the project when it is on and holds a and b, else from a to b.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          quantity: { type: 'string', enum: ['logmag', 'linmag', 'phase', 'vswr', 'rl', 'ml', 'zre', 'zim', 'zmag', 'gd'], description: 'S11 in dB (default), |Gamma|, phase in degrees, VSWR, return loss and mismatch loss in dB, real part, imaginary part and magnitude of Z in ohms, group delay in ns.' },
+          expr: { type: 'string', maxLength: 200, description: 'Math expression instead of quantity, e.g. "re(Z) - 50". The real part is measured.' },
+          source: { description: '"network" (default), or { "overlay": index } for a comparison trace (not with expr: use T1, T2...).', anyOf: [{ type: 'string', enum: ['network'] }, { type: 'object', properties: { overlay: { type: 'integer', minimum: 0 } }, required: ['overlay'], additionalProperties: false }] },
+          a: { type: 'number', exclusiveMinimum: 0, description: 'Hz.' },
+          b: { type: 'number', exclusiveMinimum: 0, description: 'Hz.' },
+          points: { type: 'integer', minimum: 2, maximum: 5001, description: 'Frequencies computed when the sweep of the project is not used. Default 401.' },
+          level: { type: 'number', description: 'Threshold of the band, in the unit of the curve.' },
+          above: { type: 'boolean', description: 'Band at or above the level (default for rl), else at or below.' },
+        },
+        additionalProperties: false,
+      },
+      run: (args) => {
+        const p = state.project;
+        const { expr, a, b, level } = args;
+        const src = args.source === undefined ? 'network' : args.source;
+        const quantity = args.quantity === undefined ? 'logmag' : args.quantity;
+        const fmt = Object.hasOwn(FORMATS, quantity) ? FORMATS[quantity] : null;
+        if (!fmt || fmt.math) throw new Error(`quantity: ${io.PLOT_FORMATS.filter((k) => k !== 'math').join(', ')}.`);
+        if (expr !== undefined && (typeof expr !== 'string' || args.quantity !== undefined || src !== 'network')) throw new Error('expr is a text, given without quantity and source.');
+        for (const [name, f] of [['a', a], ['b', b]]) if (f !== undefined && !(Number.isFinite(f) && f > 0)) throw new Error(`${name} must be a frequency in Hz, above 0.`);
+        if (level !== undefined && !Number.isFinite(level)) throw new Error('level must be a number.');
+        const points = args.points === undefined ? 401 : args.points;
+        if (!(Number.isInteger(points) && points >= 2 && points <= 5001)) throw new Error('points: 2 to 5001.');
+        let rows;
+        let source = 'network';
+        if (src === 'network') {
+          const [lo, hi] = [p.sweep.start, p.sweep.stop];
+          const held = (f) => f === undefined || (f >= lo && f <= hi);
+          if (p.sweep.on && model.sweep && model.sweep.length && held(a) && held(b)) rows = model.sweep;
+          else if (a !== undefined && b !== undefined && a !== b) rows = net.sweep(p, { start: Math.min(a, b), stop: Math.max(a, b), points });
+          else throw new Error('Give a and b (different), or turn on the sweep (update_project, sweep).');
+        } else if (src && typeof src === 'object' && Number.isInteger(src.overlay)) {
+          const o = p.overlays[src.overlay];
+          if (!o) throw new Error(`No overlay ${src.overlay} (there are ${p.overlays.length}).`);
+          rows = net.traceMetrics(o.points, p.z0);
+          source = { overlay: src.overlay, name: overlayName(src.overlay) };
+        } else throw new Error('source: "network" or { overlay: index }.');
+        const fs = rows.map((m) => m.f);
+        for (const [name, f] of [['a', a], ['b', b]]) if (f !== undefined && !(f >= fs[0] && f <= fs[fs.length - 1])) throw new Error(`${name} is outside the curve (${fs[0]} to ${fs[fs.length - 1]} Hz).`);
+        let ys;
+        let complex = false;
+        if (expr !== undefined) {
+          try { ({ ys, complex } = math.evaluate(expr, rows, { z0: p.z0, overlays: p.overlays })); } catch (err) {
+            throw new Error(`expr: ${err.code === 'empty' ? 'empty' : err.code === 'end' ? 'incomplete' : `${err.code} "${err.what}" at position ${err.at + 1}`}.`);
+          }
+        } else ys = fmt.series ? fmt.series(rows) : rows.map(fmt.value);
+        const phase = expr === undefined && fmt.range === 'phase';
+        const above = args.above === undefined ? expr === undefined && fmt.range === 'rl' : args.above === true;
+        const m = measure.between(fs, ys, a === undefined ? cursorF('a', fs) : a, b === undefined ? cursorF('b', fs) : b, { level: level === undefined ? null : level, above, phase });
+        return mcpClean({ source, ...(expr === undefined ? { quantity } : { expr }), ...(complex ? { note: 'Complex result: its real part is measured.' } : {}), ...m });
       },
     },
     {

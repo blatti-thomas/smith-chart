@@ -5,6 +5,10 @@
 Das Diagramm zeigt die Z-Ebene, die Y-Ebene oder beide überlagert (standardmäßig beide; die Wahl steht unter Optionen → Einstellungen, Angezeigte Ebenen). Die Rasterdichte passt
 sich der Zoomstufe an. Die Beschriftungen sind normiert oder in Ω / mS.
 
+Die Schaltflächen Smith / Z / Y / Γ über dem Diagramm wechseln die Ebene selbst. Z, Y und Γ sind kartesische
+Ebenen (R und X, G und B, Re Γ und Im Γ): Trajektorien, Frequenzdurchlauf, Kreise und Punkte werden alle
+darauf abgebildet, und Punkte lassen sich dort wie im Smith-Diagramm ziehen.
+
 Die Option „Erweitertes Diagramm“ zeigt das Diagramm bis |Γ| = 2, mit dem Raster des Bereichs r < 0.
 Punkte mit |Γ| > 1 werden als „Aktiv / instabil“ gekennzeichnet.
 
@@ -77,10 +81,53 @@ Jedes der drei Frequenzdiagramme hat ein Formatmenü, wie bei einem Netzwerkanal
 - VSWR, Rückflussdämpfung, Fehlanpassungsdämpfung
 - Realteil, Imaginärteil und Betrag von Zin
 - Gruppenlaufzeit von Γ (−dφ/dω, in ns)
+- Mathematik: die [berechneten Kurven](#berechnete-kurven)
 
 Die gewählten Formate sind eine Benutzereinstellung, die von einer Sitzung zur nächsten erhalten bleibt;
 sie gehören nicht zum Projekt. Fährt man mit der Maus über ein Diagramm, bewegt sich der Cursor im
 Smith-Diagramm, und umgekehrt.
+
+## Messcursor
+
+Die Schaltfläche **Cursor** über dem Diagramm zeigt zwei Cursor, A und B, im Smith-Diagramm und in den drei
+Frequenzdiagrammen, wie bei einem Oszilloskop. Ziehen Sie sie im Smith-Diagramm oder in einem
+Frequenzdiagramm. Das Panel „Messungen“ wählt die verfolgte Kurve (Frequenzdurchlauf, gemessene Last,
+Vergleichskurve oder berechnete Kurve) und das gemessene Frequenzdiagramm.
+
+| Modus | Verhalten |
+|---|---|
+| **An Kurve einrasten** ein (Standard) | A und B gleiten auf der Kurve, bei denselben Frequenzen in allen Diagrammen |
+| **An Kurve einrasten** aus | A und B sind freie Punkte im Smith-Diagramm; auch die Pegel Y1 und Y2 lassen sich in den Frequenzdiagrammen ziehen |
+| Alt beim Ziehen im Smith-Diagramm | Das Gegenteil von An Kurve einrasten |
+| Umschalt beim Ziehen | Nächstes Minimum der Kurve |
+
+Die Tabelle zeigt Frequenz, R, X und Γ bei A und B, ihre Differenzen und dann für das gemessene
+Frequenzdiagramm die Werte, die Steigung, Minimum, Maximum, Mittelwert, Spitze-Spitze-Wert und das Band. Das
+Band ist der Bereich um das Minimum, der auf oder unter der **Schwelle** bleibt (bei der Rückflussdämpfung um
+das Maximum, auf oder über ihr). Es wird nur zwischen A und B gesucht: ≤ oder ≥ vor einer Frequenz bedeutet,
+dass es weiter reicht. Zwischen zwei Stützstellen des Frequenzdurchlaufs wird linear interpoliert. Die Cursor
+werden im Projekt gespeichert.
+
+## Berechnete Kurven
+
+Das Panel „Mathematik“ berechnet bis zu vier Kurven aus dem Frequenzdurchlauf, der eingeschaltet sein muss. Sie
+werden in den Frequenzdiagrammen im Format **Mathematik** gezeichnet; die erste stellt das dritte
+Frequenzdiagramm darauf ein, wenn keines dieses Format hat. Die Cursor können ihnen folgen.
+
+| Element | Bedeutung |
+|---|---|
+| `S11`, `Z`, `Y` | Reflexionsfaktor, Impedanz (Ω) und Admittanz (S) am Eingang des Netzwerks, komplex |
+| `T1`, `T2`… | S11 der Vergleichskurven, in ihrer Reihenfolge, bei denselben Frequenzen |
+| `f`, `Z0`, `pi`, `j` | Frequenz (Hz), Bezugsimpedanz, Konstanten |
+| `+ - * / ^` und Klammern | Komplexe Rechnung |
+| `abs`, `re`, `im`, `phase`, `conj` | Betrag, Teile, Phase (Grad, abgewickelt), Konjugierte |
+| `db`, `log`, `log10`, `exp`, `sqrt` | 20·log10 des Betrags, natürlicher und dekadischer Logarithmus, Exponentialfunktion, Quadratwurzel |
+| `min`, `max` | Mit einem Argument der Extremwert über den Durchlauf, mit mehreren der Extremwert bei jeder Frequenz |
+| `deriv` | Ableitung nach der Frequenz, pro Hertz |
+
+Beispiele: `abs(S11 - T1)` (Abstand zu einer Vergleichskurve), `im(Z)/(2*pi*f)*1e9` (äquivalente
+Serieninduktivität in nH), `db(S11) - min(db(S11))`. Ist das Ergebnis komplex, wird sein Realteil gezeichnet und
+ein Hinweis angezeigt. Die Ausdrücke werden im Projekt gespeichert.
 
 ## Frequenzmarker
 

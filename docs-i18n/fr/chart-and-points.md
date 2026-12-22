@@ -5,6 +5,10 @@
 L'abaque montre le plan Z, le plan Y ou les deux superposés (les deux par défaut ; le choix est dans Options → Réglages, Plans affichés). La densité de la grille
 s'adapte au niveau de zoom. Les graduations sont normalisées ou en Ω / mS.
 
+Les boutons Smith / Z / Y / Γ au-dessus de l'abaque changent le plan lui-même. Z, Y et Γ sont des plans
+cartésiens (R et X, G et B, Re Γ et Im Γ) : les trajectoires, le sweep, les cercles et les points y sont
+tous projetés, et les points s'y glissent comme sur l'abaque de Smith.
+
 L'option « Abaque étendu » montre l'abaque jusqu'à |Γ| = 2, avec la grille de la région r < 0. Les points
 où |Γ| > 1 sont signalés « Actif / instable ».
 
@@ -77,9 +81,51 @@ Chacun des trois graphes en fréquence a un menu de format, comme sur un analyse
 - VSWR, perte de retour, perte de désadaptation
 - Partie réelle, partie imaginaire et module de Zin
 - Retard de groupe de Γ (−dφ/dω, en ns)
+- Maths : les [traces calculées](#traces-calculées)
 
 Les formats choisis sont un réglage de l'utilisateur, conservé d'une session à l'autre ; ils ne font pas
 partie du projet. Survoler un graphe déplace le curseur sur l'abaque, et inversement.
+
+## Curseurs de mesure
+
+Le bouton **Curseurs** au-dessus de l'abaque affiche deux curseurs, A et B, sur l'abaque et sur les trois
+graphes, comme sur un oscilloscope. Glissez-les sur l'abaque ou sur un graphe. Le panneau « Mesures »
+choisit la courbe suivie (sweep, charge mesurée, trace de comparaison ou trace calculée) et le graphe mesuré.
+
+| Mode | Comportement |
+|---|---|
+| **Accrocher à la courbe** actif (par défaut) | A et B glissent le long de la courbe, aux mêmes fréquences sur l'abaque et sur les graphes |
+| **Accrocher à la courbe** inactif | A et B sont des points libres de l'abaque ; les niveaux Y1 et Y2 se glissent aussi sur les graphes |
+| Alt en glissant sur l'abaque | L'inverse de Accrocher à la courbe |
+| Maj en glissant | Minimum le plus proche de la courbe |
+
+Le tableau donne la fréquence, R, X et Γ en A et B, leurs différences, puis, pour le graphe mesuré, les
+valeurs, la pente, le minimum, le maximum, la moyenne, la valeur crête à crête et la bande. La bande est la
+plage autour du minimum qui reste au niveau du **Seuil** ou en dessous (autour du maximum, au niveau du seuil
+ou au-dessus, pour la perte de retour). Elle n'est cherchée qu'entre A et B : ≤ ou ≥ devant une fréquence
+signifie qu'elle va plus loin. Entre deux échantillons du sweep, les valeurs sont interpolées linéairement.
+Les curseurs sont enregistrés dans le projet.
+
+## Traces calculées
+
+Le panneau « Maths » calcule jusqu'à quatre traces à partir du sweep, qui doit être actif. Elles sont dessinées
+sur les graphes au format **Maths** ; la première met le troisième graphe à ce format si aucun ne l'a. Les
+curseurs peuvent les suivre.
+
+| Élément | Signification |
+|---|---|
+| `S11`, `Z`, `Y` | Coefficient de réflexion, impédance (Ω) et admittance (S) à l'entrée du réseau, complexes |
+| `T1`, `T2`… | S11 des traces de comparaison, dans leur ordre, aux mêmes fréquences |
+| `f`, `Z0`, `pi`, `j` | Fréquence (Hz), impédance de référence, constantes |
+| `+ - * / ^` et parenthèses | Calcul complexe |
+| `abs`, `re`, `im`, `phase`, `conj` | Module, parties, phase (degrés, déroulée), conjugué |
+| `db`, `log`, `log10`, `exp`, `sqrt` | 20·log10 du module, logarithmes naturel et décimal, exponentielle, racine carrée |
+| `min`, `max` | Avec un argument, l'extrême sur tout le sweep ; avec plusieurs, l'extrême à chaque fréquence |
+| `deriv` | Dérivée par rapport à la fréquence, par hertz |
+
+Exemples : `abs(S11 - T1)` (écart à une trace de comparaison), `im(Z)/(2*pi*f)*1e9` (inductance série
+équivalente en nH), `db(S11) - min(db(S11))`. Si le résultat est complexe, sa partie réelle est dessinée et une
+note le signale. Les expressions sont enregistrées dans le projet.
 
 ## Marqueurs de fréquence
 

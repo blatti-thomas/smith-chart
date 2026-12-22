@@ -27,8 +27,9 @@ Ein Fenster enthält ein Projekt: Der Agent listet die Fenster (`list_windows`) 
 |---|---|---|
 | `list_windows`, `get_schema`, `get_project`, `get_results` | nein | Offene Fenster und Projekte, Projektformat, berechnete Werte (Z, Γ, VSWR, RL, Q, Bänder, Sweep) |
 | `export_data` | nein | Punkte, Sweep und Kreise (CSV), LTspice- und Smith-Netzlisten, Diagramm, Kurven und Schaltbild als SVG, PNG (Breite, Höhe, dpi, transparent, Zuschnitt, Legende) oder Vektor-PDF, Link; `path` schreibt in den freigegebenen Ordner |
-| `set_view` | nein | Nur Anzeige: Einpassen, Zoom, Mitte, Z-/Y-Gitter, Einheiten, Beschriftungen, erweitertes Diagramm, Theme, Kurven |
+| `set_view` | nein | Nur Anzeige: Einpassen, Zoom, Mitte, Ebene (Smith, Z, Y, Γ), Z-/Y-Gitter, Einheiten, Beschriftungen, erweitertes Diagramm, Theme, Kurven |
 | `analyze` | nein | S11 und VSWR am besten und schlechtesten Punkt, Frequenz des Minimums, Bänder mit einer Rückflussdämpfung ab einem Ziel (fmin, fmax, Breite), für das Netzwerk oder eine Vergleichskurve |
+| `measure` | nein | Werte einer Kurve bei zwei Frequenzen, Differenz, Steigung, Minimum, Maximum, Mittelwert, Spitze-Spitze und Band an einer Schwelle, für das Netzwerk, eine Vergleichskurve oder einen mathematischen Ausdruck |
 | `tolerance` | nein | Streuung der Antwort bei Bauteiltoleranzen (Ecken oder Monte-Carlo mit Seed, `rel` oder `abs`), im Diagramm und in den Kurven gezeichnet |
 | `optimize_discrete` | ja | Beste Werte aus E12 / E24 / E96 oder aus einer eigenen Liste für gewählte Elemente |
 | `set_project`, `update_project`, `add_element`, `update_element`, `remove_element` | ja | Das Projekt bearbeiten |

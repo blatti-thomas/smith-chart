@@ -5,6 +5,10 @@
 The chart shows the Z plane, the Y plane, or both superimposed (both by default; the choice is in Options → Settings, Displayed planes). The grid density adapts to the
 zoom level. Labels are normalized or in Ω / mS.
 
+The Smith / Z / Y / Γ buttons above the chart change the plane itself. Z, Y and Γ are Cartesian planes
+(R and X, G and B, Re Γ and Im Γ): the trajectories, the sweep, the circles and the points are all
+projected onto them, and points are dragged there as on the Smith chart.
+
 The "Extended chart" option shows the chart up to |Γ| = 2, with the grid of the r < 0 region. Points with
 |Γ| > 1 are flagged "active / unstable".
 
@@ -75,9 +79,49 @@ Each of the three frequency plots has a format menu, as on a network analyzer:
 - VSWR, return loss, mismatch loss
 - Real part, imaginary part and magnitude of Zin
 - Group delay of Γ (−dφ/dω, in ns)
+- Math: the [math traces](#math-traces)
 
 The chosen formats are a user setting, kept from one session to the next; they are not part of the
 project. Hovering over a plot moves the cursor on the chart, and the other way round.
+
+## Measurement cursors
+
+The **Cursors** button above the chart shows two cursors, A and B, on the chart and on the three plots, as on
+an oscilloscope. Drag them on the chart or on a plot. The "Measurements" panel chooses the curve they follow
+(sweep, measured load, comparison trace or math trace) and the plot that is measured.
+
+| Mode | Behaviour |
+|---|---|
+| **Snap to curve** on (default) | A and B slide along the curve, at the same frequencies on the chart and on the plots |
+| **Snap to curve** off | A and B are free points of the chart; the levels Y1 and Y2 can also be dragged on the plots |
+| Alt while dragging on the chart | The opposite of Snap to curve |
+| Shift while dragging | Nearest minimum of the curve |
+
+The table gives the frequency, R, X and Γ at A and B, their differences, then for the measured plot the
+values, the slope, the minimum, the maximum, the mean, the peak-to-peak value and the band. The band is the
+range around the minimum that stays at or under the **Threshold** (around the maximum, at or above it, for
+the return loss). It is searched between A and B only: ≤ or ≥ before a frequency means that it goes further.
+Values between two samples of the sweep are interpolated linearly. The cursors are saved in the project.
+
+## Math traces
+
+The "Math" panel computes up to four traces from the sweep, which must be on. They are drawn on the plots set
+to the **Math** format; the first one sets the third plot to it when no plot has it. The cursors can follow them.
+
+| Element | Meaning |
+|---|---|
+| `S11`, `Z`, `Y` | Reflection coefficient, impedance (Ω) and admittance (S) at the network input, complex |
+| `T1`, `T2`… | S11 of the comparison traces, in their order, at the same frequencies |
+| `f`, `Z0`, `pi`, `j` | Frequency (Hz), reference impedance, constants |
+| `+ - * / ^` and brackets | Complex arithmetic |
+| `abs`, `re`, `im`, `phase`, `conj` | Magnitude, parts, phase (degrees, unwrapped), conjugate |
+| `db`, `log`, `log10`, `exp`, `sqrt` | 20·log10 of the magnitude, natural and decimal logarithms, exponential, square root |
+| `min`, `max` | With one argument, the extreme over the sweep; with several, the extreme at each frequency |
+| `deriv` | Derivative with respect to the frequency, per hertz |
+
+Examples: `abs(S11 - T1)` (distance to a comparison trace), `im(Z)/(2*pi*f)*1e9` (equivalent series
+inductance in nH), `db(S11) - min(db(S11))`. When the result is complex, its real part is drawn and a note
+says so. The expressions are saved in the project.
 
 ## Frequency markers
 

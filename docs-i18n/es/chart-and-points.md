@@ -5,6 +5,10 @@
 La carta muestra el plano Z, el plano Y o ambos superpuestos (ambos por defecto; la elección está en Opciones → Ajustes, Planos mostrados). La densidad de la cuadrícula se
 adapta al nivel de zoom. Las etiquetas están normalizadas o en Ω / mS.
 
+Los botones Smith / Z / Y / Γ sobre la carta cambian el propio plano. Z, Y y Γ son planos cartesianos (R y X, G
+y B, Re Γ e Im Γ): las trayectorias, el barrido, los círculos y los puntos se proyectan todos en ellos, y los
+puntos se arrastran como en la carta de Smith.
+
 La opción «Carta extendida» muestra la carta hasta |Γ| = 2, con la cuadrícula de la región r < 0. Los
 puntos con |Γ| > 1 se señalan como «Activo / inestable».
 
@@ -75,9 +79,50 @@ Cada uno de los tres gráficos en frecuencia tiene un menú de formato, como en 
 - VSWR, pérdida de retorno, pérdida por desadaptación
 - Parte real, parte imaginaria y módulo de Zin
 - Retardo de grupo de Γ (−dφ/dω, en ns)
+- Matemáticas: las [curvas calculadas](#curvas-calculadas)
 
 Los formatos elegidos son un ajuste del usuario, conservado de una sesión a otra; no forman parte del
 proyecto. Pasar el ratón sobre un gráfico mueve el cursor en la carta, y viceversa.
+
+## Cursores de medida
+
+El botón **Cursores** sobre la carta muestra dos cursores, A y B, en la carta y en los tres gráficos, como en un
+osciloscopio. Arrástrelos en la carta o en un gráfico. El panel «Medidas» elige la curva que siguen (barrido,
+carga medida, traza de comparación o curva calculada) y el gráfico medido.
+
+| Modo | Comportamiento |
+|---|---|
+| **Ajustar a la curva** activado (por defecto) | A y B se deslizan por la curva, a las mismas frecuencias en la carta y en los gráficos |
+| **Ajustar a la curva** desactivado | A y B son puntos libres de la carta; los niveles Y1 e Y2 también se arrastran en los gráficos |
+| Alt al arrastrar en la carta | Lo contrario de Ajustar a la curva |
+| Mayús al arrastrar | Mínimo más cercano de la curva |
+
+La tabla da la frecuencia, R, X y Γ en A y B, sus diferencias y, para el gráfico medido, los valores, la
+pendiente, el mínimo, el máximo, la media, el valor pico a pico y la banda. La banda es el intervalo alrededor
+del mínimo que se mantiene en el **Umbral** o por debajo (alrededor del máximo, en el umbral o por encima, para
+la pérdida de retorno). Solo se busca entre A y B: ≤ o ≥ delante de una frecuencia significa que va más allá.
+Entre dos muestras del barrido los valores se interpolan linealmente. Los cursores se guardan en el proyecto.
+
+## Curvas calculadas
+
+El panel «Matemáticas» calcula hasta cuatro curvas a partir del barrido, que debe estar activado. Se dibujan en
+los gráficos con formato **Matemáticas**; la primera pone el tercer gráfico en ese formato si ninguno lo tiene.
+Los cursores pueden seguirlas.
+
+| Elemento | Significado |
+|---|---|
+| `S11`, `Z`, `Y` | Coeficiente de reflexión, impedancia (Ω) y admitancia (S) a la entrada de la red, complejos |
+| `T1`, `T2`… | S11 de las trazas de comparación, en su orden, a las mismas frecuencias |
+| `f`, `Z0`, `pi`, `j` | Frecuencia (Hz), impedancia de referencia, constantes |
+| `+ - * / ^` y paréntesis | Cálculo complejo |
+| `abs`, `re`, `im`, `phase`, `conj` | Módulo, partes, fase (grados, desenrollada), conjugado |
+| `db`, `log`, `log10`, `exp`, `sqrt` | 20·log10 del módulo, logaritmos natural y decimal, exponencial, raíz cuadrada |
+| `min`, `max` | Con un argumento, el extremo en todo el barrido; con varios, el extremo en cada frecuencia |
+| `deriv` | Derivada respecto a la frecuencia, por hercio |
+
+Ejemplos: `abs(S11 - T1)` (distancia a una traza de comparación), `im(Z)/(2*pi*f)*1e9` (inductancia serie
+equivalente en nH), `db(S11) - min(db(S11))`. Si el resultado es complejo, se dibuja su parte real y una nota lo
+indica. Las expresiones se guardan en el proyecto.
 
 ## Marcadores de frecuencia
 

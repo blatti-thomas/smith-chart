@@ -5,6 +5,10 @@
 La carta mostra il piano Z, il piano Y o entrambi sovrapposti (entrambi per impostazione predefinita; la scelta è in Opzioni → Impostazioni, Piani visualizzati). La densità della griglia si
 adatta al livello di zoom. Le etichette sono normalizzate oppure in Ω / mS.
 
+I pulsanti Smith / Z / Y / Γ sopra la carta cambiano il piano stesso. Z, Y e Γ sono piani cartesiani (R e X, G
+e B, Re Γ e Im Γ): traiettorie, sweep, cerchi e punti vi sono tutti proiettati, e i punti si trascinano come
+sulla carta di Smith.
+
 L'opzione «Carta estesa» mostra la carta fino a |Γ| = 2, con la griglia della regione r < 0. I punti con
 |Γ| > 1 sono segnalati come «attivo / instabile».
 
@@ -77,9 +81,50 @@ Ciascuno dei tre grafici in frequenza ha un menu di formato, come su un analizza
 - VSWR, perdita di ritorno, perdita di disadattamento
 - Parte reale, parte immaginaria e modulo di Zin
 - Ritardo di gruppo di Γ (−dφ/dω, in ns)
+- Matematica: le [curve calcolate](#curve-calcolate)
 
 I formati scelti sono un'impostazione dell'utente, conservata da una sessione all'altra; non fanno parte del
 progetto. Passare il puntatore su un grafico sposta il cursore sulla carta, e viceversa.
+
+## Cursori di misura
+
+Il pulsante **Cursori** sopra la carta mostra due cursori, A e B, sulla carta e sui tre grafici, come su un
+oscilloscopio. Trascinali sulla carta o su un grafico. Il pannello «Misure» sceglie la curva seguita (sweep,
+carico misurato, traccia di confronto o curva calcolata) e il grafico misurato.
+
+| Modalità | Comportamento |
+|---|---|
+| **Aggancia alla curva** attivo (predefinito) | A e B scorrono lungo la curva, alle stesse frequenze sulla carta e sui grafici |
+| **Aggancia alla curva** disattivo | A e B sono punti liberi della carta; anche i livelli Y1 e Y2 si trascinano sui grafici |
+| Alt trascinando sulla carta | Il contrario di Aggancia alla curva |
+| Maiusc trascinando | Minimo della curva più vicino |
+
+La tabella dà la frequenza, R, X e Γ in A e B, le loro differenze, poi per il grafico misurato i valori, la
+pendenza, il minimo, il massimo, la media, il valore picco-picco e la banda. La banda è l'intervallo attorno al
+minimo che resta alla **Soglia** o al di sotto (attorno al massimo, alla soglia o al di sopra, per la perdita di
+ritorno). È cercata solo tra A e B: ≤ o ≥ davanti a una frequenza significa che prosegue oltre. Tra due campioni
+dello sweep i valori sono interpolati linearmente. I cursori sono salvati nel progetto.
+
+## Curve calcolate
+
+Il pannello «Matematica» calcola fino a quattro curve a partire dallo sweep, che deve essere attivo. Sono
+disegnate sui grafici in formato **Matematica**; la prima imposta il terzo grafico su questo formato se nessuno
+lo ha. I cursori possono seguirle.
+
+| Elemento | Significato |
+|---|---|
+| `S11`, `Z`, `Y` | Coefficiente di riflessione, impedenza (Ω) e ammettenza (S) all'ingresso della rete, complessi |
+| `T1`, `T2`… | S11 delle tracce di confronto, nel loro ordine, alle stesse frequenze |
+| `f`, `Z0`, `pi`, `j` | Frequenza (Hz), impedenza di riferimento, costanti |
+| `+ - * / ^` e parentesi | Calcolo complesso |
+| `abs`, `re`, `im`, `phase`, `conj` | Modulo, parti, fase (gradi, srotolata), coniugato |
+| `db`, `log`, `log10`, `exp`, `sqrt` | 20·log10 del modulo, logaritmi naturale e decimale, esponenziale, radice quadrata |
+| `min`, `max` | Con un argomento, l'estremo su tutto lo sweep; con più argomenti, l'estremo a ogni frequenza |
+| `deriv` | Derivata rispetto alla frequenza, per hertz |
+
+Esempi: `abs(S11 - T1)` (distanza da una traccia di confronto), `im(Z)/(2*pi*f)*1e9` (induttanza serie
+equivalente in nH), `db(S11) - min(db(S11))`. Se il risultato è complesso, ne è disegnata la parte reale e una
+nota lo segnala. Le espressioni sono salvate nel progetto.
 
 ## Marcatori di frequenza
 
