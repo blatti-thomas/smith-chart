@@ -152,19 +152,11 @@
   state.labels = prefs.labels;
   const ringText = (svg) => (state.labels.rings ? svg : svg.replace(/<text class="ring-label"[^>]*>[^<]*<\/text>/g, ''));
 
-  /** Label next to a point, in the first corner that is free. */
+  /** Label next to a point, kept inside the chart. */
   const placeLabel = (boxes, p, text, cls) => {
-    const w = text.length * 6.6 + 4;
-    const corners = [[8, -9, 'start'], [8, 13, 'start'], [-8, -9, 'end'], [-8, 13, 'end']];
-    let pick = corners[0];
-    let box = null;
-    for (const c of corners) {
-      const x0 = c[2] === 'start' ? p.x + c[0] : p.x + c[0] - w;
-      const b = { x0, x1: x0 + w, y0: p.y + c[1] - 8, y1: p.y + c[1] + 6 };
-      if (!boxes.some((o) => b.x0 < o.x1 && b.x1 > o.x0 && b.y0 < o.y1 && b.y1 > o.y0)) { pick = c; box = b; break; }
-    }
-    if (box) boxes.push(box);
-    return `<text class="pt-label ${cls}" x="${(p.x + pick[0]).toFixed(1)}" y="${(p.y + pick[1]).toFixed(1)}" text-anchor="${pick[2]}">${esc(text)}</text>`;
+    const { x, y, anchor, lines } = CR.labelAt(state.view, boxes, p, text);
+    const body = lines.length === 1 ? esc(text) : lines.map((s, i) => `<tspan x="${x.toFixed(1)}" dy="${i ? 13 : 0}">${esc(s)}</tspan>`).join('');
+    return `<text class="pt-label ${cls}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${anchor}">${body}</text>`;
   };
 
   const LOCK_PATH = '<path d="M5 7V5a3 3 0 0 1 6 0v2M8 10v2"/><rect x="3.5" y="7" width="9" height="7" rx="1.5"/>';

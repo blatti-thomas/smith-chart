@@ -243,3 +243,40 @@ const SmithChart = (() => {
     return `M${num(at.x)} ${num(at.y)}L${num(bx + hx)} ${num(by + hy)}L${num(bx - hx)} ${num(by - hy)}Z`;
   };
 
+  const LABEL = { char: 6.6, up: 8, down: 6, line: 13, pad: 3 };
+  /** Where the text next to the point p goes: { x, y, anchor, lines }, y being the baseline of the first line.
+   *  First choice: a corner of the point that is free and inside the view. Else the text slides along the border,
+   *  above or below the point. A text wider than the view is cut into lines at its " · ". The box taken is added
+   *  to `boxes`, those of the labels and points already there. A point out of the view keeps its label next to it. */
+  const labelAt = (view, boxes, p, text) => {
+    const { char, up, down, line, pad } = LABEL;
+    const widthOf = (s) => s.length * char + 4;
+    const room = view.w - 2 * pad;
+    const lines = [];
+    for (const part of widthOf(text) > room ? text.split(' · ') : [text]) {
+      const longer = lines.length ? `${lines[lines.length - 1]} · ${part}` : part;
+      if (lines.length && widthOf(longer) <= room) lines[lines.length - 1] = longer;
+      else lines.push(part);
+    }
+    const w = Math.max(...lines.map(widthOf));
+    const extra = line * (lines.length - 1);
+    const place = (x0, y, anchor = 'start') => ({ x: anchor === 'end' ? x0 + w : x0, y, anchor, lines, box: { x0, x1: x0 + w, y0: y - up, y1: y + down + extra } });
+    const corners = [
+      place(p.x + 8, p.y - 9 - extra), place(p.x + 8, p.y + 13),
+      place(p.x - 8 - w, p.y - 9 - extra, 'end'), place(p.x - 8 - w, p.y + 13, 'end'),
+    ];
+    const free = ({ box: b }) => !boxes.some((o) => b.x0 < o.x1 && b.x1 > o.x0 && b.y0 < o.y1 && b.y1 > o.y0);
+    const inside = ({ box: b }) => b.x0 >= pad && b.x1 <= view.w - pad && b.y0 >= pad && b.y1 <= view.h - pad;
+    const seen = p.x >= 0 && p.x <= view.w && p.y >= 0 && p.y <= view.h;
+    let pick;
+    if (!seen) pick = corners.find(free);
+    else {
+      const x0 = Math.max(pad, Math.min(p.x + 8, view.w - pad - w));
+      const slid = [0, 1, 2].flatMap((row) => [p.y - 15 - extra - row * (line + extra), p.y + 18 + row * (line + extra)].map((y) => place(x0, y, x0 < p.x + 8 ? 'end' : 'start')));
+      const all = [...corners, ...slid].filter(inside);
+      pick = all.find(free) || all[0];
+    }
+    if (pick) boxes.push(pick.box);
+    const { x, y, anchor } = pick || corners[0];
+    return { x, y, anchor, lines };
+  };

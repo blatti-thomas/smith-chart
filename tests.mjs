@@ -3268,6 +3268,31 @@ test('math: nearest local minimum of a curve', () => {
   ok(Number.isNaN(measure.nearestMin(fs, fs, 3)));
 });
 
+test('label of a point: inside the view, whole, next to the point', () => {
+  const text = 'M1 · 870 MHz · Γ 0.8627 − j0.4633 ∠ −28.24° · |Γ| 0.9792 · Z 8.8 − j198.4 Ω';
+  for (const w of [300, 420, 620, 1200]) {
+    for (const [x, y] of [[w / 2, 200], [w - 5, 200], [5, 200], [w - 40, 8], [w - 40, 392]]) {
+      const boxes = [];
+      const at = Chart.labelAt(Chart.makeView(w, 400, 150), boxes, { x, y }, text);
+      const [b] = boxes;
+      ok(b.x0 >= 0 && b.x1 <= w && b.y0 >= 0 && b.y1 <= 400, `${w} px, point ${x} ${y}`);
+      ok(!(b.x0 < x && b.x1 > x && b.y0 < y && b.y1 > y), `${w} px, point ${x} ${y}: covered`);
+      same(at.lines.join(' · '), text);
+      same(at.lines.length > 1, w < 520);
+    }
+  }
+});
+
+test('label of a point: two labels at the border do not overlap, the usual corner is kept', () => {
+  const view = Chart.makeView(620, 400, 150);
+  const boxes = [];
+  for (const y of [200, 204]) Chart.labelAt(view, boxes, { x: 600, y }, 'x'.repeat(80));
+  ok(boxes[0].y1 <= boxes[1].y0 || boxes[1].y1 <= boxes[0].y0);
+  const at = Chart.labelAt(view, [], { x: 100, y: 100 }, 'M1');
+  same([at.x, at.y, at.anchor].join(), '108,91,start');
+  same(Chart.labelAt(view, [], { x: 900, y: 100 }, 'M1').x, 908);
+});
+
 const total = passed + failures.length;
 console.log(`\n${total} tests: ${passed} passed, ${failures.length} failed`);
 if (failures.length) {

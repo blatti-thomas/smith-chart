@@ -7424,6 +7424,43 @@ const SmithChart = (() => {
     return `M${num(at.x)} ${num(at.y)}L${num(bx + hx)} ${num(by + hy)}L${num(bx - hx)} ${num(by - hy)}Z`;
   };
 
+  const LABEL = { char: 6.6, up: 8, down: 6, line: 13, pad: 3 };
+  /** Where the text next to the point p goes: { x, y, anchor, lines }, y being the baseline of the first line.
+   *  First choice: a corner of the point that is free and inside the view. Else the text slides along the border,
+   *  above or below the point. A text wider than the view is cut into lines at its " · ". The box taken is added
+   *  to `boxes`, those of the labels and points already there. A point out of the view keeps its label next to it. */
+  const labelAt = (view, boxes, p, text) => {
+    const { char, up, down, line, pad } = LABEL;
+    const widthOf = (s) => s.length * char + 4;
+    const room = view.w - 2 * pad;
+    const lines = [];
+    for (const part of widthOf(text) > room ? text.split(' · ') : [text]) {
+      const longer = lines.length ? `${lines[lines.length - 1]} · ${part}` : part;
+      if (lines.length && widthOf(longer) <= room) lines[lines.length - 1] = longer;
+      else lines.push(part);
+    }
+    const w = Math.max(...lines.map(widthOf));
+    const extra = line * (lines.length - 1);
+    const place = (x0, y, anchor = 'start') => ({ x: anchor === 'end' ? x0 + w : x0, y, anchor, lines, box: { x0, x1: x0 + w, y0: y - up, y1: y + down + extra } });
+    const corners = [
+      place(p.x + 8, p.y - 9 - extra), place(p.x + 8, p.y + 13),
+      place(p.x - 8 - w, p.y - 9 - extra, 'end'), place(p.x - 8 - w, p.y + 13, 'end'),
+    ];
+    const free = ({ box: b }) => !boxes.some((o) => b.x0 < o.x1 && b.x1 > o.x0 && b.y0 < o.y1 && b.y1 > o.y0);
+    const inside = ({ box: b }) => b.x0 >= pad && b.x1 <= view.w - pad && b.y0 >= pad && b.y1 <= view.h - pad;
+    const seen = p.x >= 0 && p.x <= view.w && p.y >= 0 && p.y <= view.h;
+    let pick;
+    if (!seen) pick = corners.find(free);
+    else {
+      const x0 = Math.max(pad, Math.min(p.x + 8, view.w - pad - w));
+      const slid = [0, 1, 2].flatMap((row) => [p.y - 15 - extra - row * (line + extra), p.y + 18 + row * (line + extra)].map((y) => place(x0, y, x0 < p.x + 8 ? 'end' : 'start')));
+      const all = [...corners, ...slid].filter(inside);
+      pick = all.find(free) || all[0];
+    }
+    if (pick) boxes.push(pick.box);
+    const { x, y, anchor } = pick || corners[0];
+    return { x, y, anchor, lines };
+  };
   /* --- Adaptive grid ---------------------------------------------------------- */
 
   const BANDS = [0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500];
@@ -7712,7 +7749,7 @@ const SmithChart = (() => {
     return out;
   };
 
-  return { makeView, kyOf, toPx, toGamma, toPlane, fromPlane, fitPlane, planePoint, arcTo, circleD, rSeg, xSeg, qArcD, polyD, pointAlong, arrowD, visibleRange, grid, polarGrid, outerGrid, nice, ticks };
+  return { makeView, kyOf, toPx, toGamma, toPlane, fromPlane, fitPlane, planePoint, arcTo, circleD, rSeg, xSeg, qArcD, polyD, pointAlong, arrowD, labelAt, visibleRange, grid, polarGrid, outerGrid, nice, ticks };
 })();
 </script>
 
@@ -8132,19 +8169,11 @@ const SmithChart = (() => {
   state.labels = prefs.labels;
   const ringText = (svg) => (state.labels.rings ? svg : svg.replace(/<text class="ring-label"[^>]*>[^<]*<\/text>/g, ''));
 
-  /** Label next to a point, in the first corner that is free. */
+  /** Label next to a point, kept inside the chart. */
   const placeLabel = (boxes, p, text, cls) => {
-    const w = text.length * 6.6 + 4;
-    const corners = [[8, -9, 'start'], [8, 13, 'start'], [-8, -9, 'end'], [-8, 13, 'end']];
-    let pick = corners[0];
-    let box = null;
-    for (const c of corners) {
-      const x0 = c[2] === 'start' ? p.x + c[0] : p.x + c[0] - w;
-      const b = { x0, x1: x0 + w, y0: p.y + c[1] - 8, y1: p.y + c[1] + 6 };
-      if (!boxes.some((o) => b.x0 < o.x1 && b.x1 > o.x0 && b.y0 < o.y1 && b.y1 > o.y0)) { pick = c; box = b; break; }
-    }
-    if (box) boxes.push(box);
-    return `<text class="pt-label ${cls}" x="${(p.x + pick[0]).toFixed(1)}" y="${(p.y + pick[1]).toFixed(1)}" text-anchor="${pick[2]}">${esc(text)}</text>`;
+    const { x, y, anchor, lines } = CR.labelAt(state.view, boxes, p, text);
+    const body = lines.length === 1 ? esc(text) : lines.map((s, i) => `<tspan x="${x.toFixed(1)}" dy="${i ? 13 : 0}">${esc(s)}</tspan>`).join('');
+    return `<text class="pt-label ${cls}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${anchor}">${body}</text>`;
   };
 
   const LOCK_PATH = '<path d="M5 7V5a3 3 0 0 1 6 0v2M8 10v2"/><rect x="3.5" y="7" width="9" height="7" rx="1.5"/>';
