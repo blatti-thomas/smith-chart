@@ -6,6 +6,7 @@
 // the application (every FILE_ACTIONS entry is covered by a tool or excluded with a reason).
 import { readFileSync } from 'node:fs';
 import { spawn } from 'node:child_process';
+import { EventEmitter } from 'node:events';
 import net from 'node:net';
 import { dirname, join } from 'node:path';
 import { createRequire } from 'node:module';
@@ -366,6 +367,51 @@ await test('host: batch calls read files from the shared folder and refuse what 
   ok(!(await h.run('batch', { calls: [{ tool: 'add_overlay', args: { path: join(outside, 'secret.s1p') } }] })).ok, 'outside path refused in a batch');
 });
 
+
+await test('host: a tab of the application answers its first request; closing it ends the pending ones', async () => {
+  const require = createRequire(import.meta.url);
+  const Module = require('node:module');
+  const home = fsx.mkdtempSync(join(share, 'home-'));
+  const saved = { load: Module._load, HOME: process.env.HOME, USERPROFILE: process.env.USERPROFILE };
+  const handlers = {};
+  let quit = () => {};
+  const frame = { url: 'index' };
+  let answers = true;
+  // same shape as the tabs of main.js: the events are those of webContents only
+  const contents = Object.assign(new EventEmitter(), {
+    id: 7, mainFrame: frame, isLoading: () => false,
+    send: (_channel, id) => { if (answers) setImmediate(() => handlers['mcp:reply']({ sender: contents, senderFrame: frame }, id, { ok: true, result: { tools: TOOLS } })); },
+  });
+  const tab = { webContents: contents, isDestroyed: () => false, getTitle: () => 'Tab' };
+  process.env.HOME = home; process.env.USERPROFILE = home;           // mcp.json goes there, not in the real home
+  Module._load = (name, ...rest) => (name === 'electron'
+    ? { BrowserWindow: class {}, dialog: {}, ipcMain: { handle: (k, fn) => { handlers[k] = fn; } }, app: { getVersion: () => '0', on: (_e, fn) => { quit = fn; } } }
+    : saved.load(name, ...rest));
+  try {
+    fsx.writeFileSync(join(home, 'mcp-settings.json'), JSON.stringify({ enabled: true }));
+    await require('./mcp-host.js').setupMcp({
+      windows: () => [tab], focusedWindow: () => tab, isAppWindow: () => true, windowOf: () => tab, rootOf: () => null,
+      sameDocument: () => true, indexFile: 'index', userData: home,
+    });
+    const info = JSON.parse(fsx.readFileSync(join(home, '.smith-chart', 'mcp.json'), 'utf8'));
+    const ask = (msg) => new Promise((resolve, reject) => {
+      const s = net.connect({ host: info.host, port: info.port }, () => s.write(`${JSON.stringify({ id: 1, token: info.token, ...msg })}\n`));
+      let text = '';
+      s.on('data', (d) => { text += d; if (text.includes('\n')) { s.end(); resolve(JSON.parse(text)); } });
+      s.on('error', reject);
+    });
+    const first = await ask({ op: 'list' });
+    ok(first.ok, `first request: ${first.error}`);
+    answers = false;
+    const waiting = ask({ op: 'call', tool: 'get_project' });
+    setTimeout(() => contents.emit('destroyed'), 100);
+    ok(/closed or reloaded/.test((await waiting).error), 'pending request ended');
+  } finally {
+    await quit();
+    Module._load = saved.load;
+    for (const k of ['HOME', 'USERPROFILE']) if (saved[k] === undefined) delete process.env[k]; else process.env[k] = saved[k];
+  }
+});
 
 fsx.rmSync(share, { recursive: true, force: true }); fsx.rmSync(outside, { recursive: true, force: true });
 await server.close();

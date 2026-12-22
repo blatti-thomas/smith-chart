@@ -329,7 +329,7 @@ function setupMcp({ windows, focusedWindow, isAppWindow, rootOf, windowOf, sameD
       const drop = () => {
         for (const [k, e] of pending) if (e.contentsId === winId) { clearTimeout(e.timer); pending.delete(k); e.reject(new Error('The window was closed or reloaded.')); }
       };
-      win.once('closed', drop);
+      win.webContents.once('destroyed', drop);           // win is a tab of main.js, not a BrowserWindow: no events of its own
       win.webContents.on('did-start-navigation', (_e, _url, _inPlace, isMainFrame) => { if (isMainFrame) drop(); });
     }
     win.webContents.send('mcp:request', reqId, message);
