@@ -59,8 +59,12 @@
         <g id="l-cursor" data-i18n-skip></g>
       </svg>
       <div class="zoom" role="group" aria-label="Zoom">
-        <button type="button" class="btn" id="btn-complex" aria-pressed="false">Complex plane</button>
-        <button type="button" class="btn" id="btn-angle" aria-pressed="false" hidden>Measure angle</button>
+        <div class="seg" id="seg-plane" role="group" aria-label="Plane of the chart">
+          <button type="button" data-plane="smith" aria-pressed="true" title="Smith chart: reflection coefficient under the Z and Y grids">Smith</button>
+          <button type="button" data-plane="z" aria-pressed="false" title="Impedance plane: R across, X up">Z</button>
+          <button type="button" data-plane="y" aria-pressed="false" title="Admittance plane: G across, B up">Y</button>
+          <button type="button" data-plane="gamma" aria-pressed="false" title="Reflection coefficient plane: Re Γ across, Im Γ up">Γ</button>
+        </div>
         <button type="button" class="btn" id="btn-zin" aria-label="Zoom in">+</button>
         <button type="button" class="btn" id="btn-zout" aria-label="Zoom out">−</button>
         <button type="button" class="btn" id="btn-zfit">Fit</button>

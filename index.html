@@ -738,8 +738,12 @@ body.snapped-half #btn-compact { display: inline-block; }
         <g id="l-cursor" data-i18n-skip></g>
       </svg>
       <div class="zoom" role="group" aria-label="Zoom">
-        <button type="button" class="btn" id="btn-complex" aria-pressed="false">Complex plane</button>
-        <button type="button" class="btn" id="btn-angle" aria-pressed="false" hidden>Measure angle</button>
+        <div class="seg" id="seg-plane" role="group" aria-label="Plane of the chart">
+          <button type="button" data-plane="smith" aria-pressed="true" title="Smith chart: reflection coefficient under the Z and Y grids">Smith</button>
+          <button type="button" data-plane="z" aria-pressed="false" title="Impedance plane: R across, X up">Z</button>
+          <button type="button" data-plane="y" aria-pressed="false" title="Admittance plane: G across, B up">Y</button>
+          <button type="button" data-plane="gamma" aria-pressed="false" title="Reflection coefficient plane: Re Γ across, Im Γ up">Γ</button>
+        </div>
         <button type="button" class="btn" id="btn-zin" aria-label="Zoom in">+</button>
         <button type="button" class="btn" id="btn-zout" aria-label="Zoom out">−</button>
         <button type="button" class="btn" id="btn-zfit">Fit</button>
@@ -1627,12 +1631,19 @@ SmithI18n.register('fr', {
   "Center": "Centre",
   "This project is already open in another tab.": "Ce projet est déjà ouvert dans un autre onglet.",
   "New tab": "Nouvel onglet",
-  "Complex plane": "Plan complexe",
-  "Measure angle": "Mesurer un angle",
   "Point and marker controls": "Réglages des points et marqueurs",
   "At most 200 elements.": "200 éléments au maximum.",
   'More': 'Plus',
   'Schematic': 'Schéma',
+  "Plane of the chart": "Plan du diagramme",
+  "Smith chart: reflection coefficient under the Z and Y grids": "Abaque de Smith : coefficient de réflexion sous les grilles Z et Y",
+  "Impedance plane: R across, X up": "Plan d'impédance : R en abscisse, X en ordonnée",
+  "Admittance plane: G across, B up": "Plan d'admittance : G en abscisse, B en ordonnée",
+  "Reflection coefficient plane: Re Γ across, Im Γ up": "Plan du coefficient de réflexion : Re Γ en abscisse, Im Γ en ordonnée",
+  "Smith chart": "Abaque de Smith",
+  "Impedance plane (R, X)": "Plan d'impédance (R, X)",
+  "Admittance plane (G, B)": "Plan d'admittance (G, B)",
+  "Reflection plane (Re Γ, Im Γ)": "Plan de réflexion (Re Γ, Im Γ)",
 });
 
 // Deutsch
@@ -2206,12 +2217,19 @@ SmithI18n.register('de', {
   "Center": "Mitte",
   "This project is already open in another tab.": "Dieses Projekt ist bereits in einem anderen Tab geöffnet.",
   "New tab": "Neuer Tab",
-  "Complex plane": "Komplexe Ebene",
-  "Measure angle": "Winkel messen",
   "Point and marker controls": "Punkt- und Markereinstellungen",
   "At most 200 elements.": "Höchstens 200 Bauteile.",
   'More': 'Mehr',
   'Schematic': 'Schaltplan',
+  "Plane of the chart": "Ebene des Diagramms",
+  "Smith chart: reflection coefficient under the Z and Y grids": "Smith-Diagramm: Reflexionsfaktor unter den Z- und Y-Gittern",
+  "Impedance plane: R across, X up": "Impedanzebene: R waagrecht, X senkrecht",
+  "Admittance plane: G across, B up": "Admittanzebene: G waagrecht, B senkrecht",
+  "Reflection coefficient plane: Re Γ across, Im Γ up": "Ebene des Reflexionsfaktors: Re Γ waagrecht, Im Γ senkrecht",
+  "Smith chart": "Smith-Diagramm",
+  "Impedance plane (R, X)": "Impedanzebene (R, X)",
+  "Admittance plane (G, B)": "Admittanzebene (G, B)",
+  "Reflection plane (Re Γ, Im Γ)": "Reflexionsebene (Re Γ, Im Γ)",
 });
 
 // italiano
@@ -2785,12 +2803,19 @@ SmithI18n.register('it', {
   "Center": "Centro",
   "This project is already open in another tab.": "Questo progetto è già aperto in un’altra scheda.",
   "New tab": "Nuova scheda",
-  "Complex plane": "Piano complesso",
-  "Measure angle": "Misura angolo",
   "Point and marker controls": "Controlli di punti e marcatori",
   "At most 200 elements.": "Al massimo 200 componenti.",
   'More': 'Altro',
   'Schematic': 'Schema',
+  "Plane of the chart": "Piano del diagramma",
+  "Smith chart: reflection coefficient under the Z and Y grids": "Carta di Smith: coefficiente di riflessione sotto le griglie Z e Y",
+  "Impedance plane: R across, X up": "Piano di impedenza: R in ascissa, X in ordinata",
+  "Admittance plane: G across, B up": "Piano di ammettenza: G in ascissa, B in ordinata",
+  "Reflection coefficient plane: Re Γ across, Im Γ up": "Piano del coefficiente di riflessione: Re Γ in ascissa, Im Γ in ordinata",
+  "Smith chart": "Carta di Smith",
+  "Impedance plane (R, X)": "Piano di impedenza (R, X)",
+  "Admittance plane (G, B)": "Piano di ammettenza (G, B)",
+  "Reflection plane (Re Γ, Im Γ)": "Piano di riflessione (Re Γ, Im Γ)",
 });
 
 // español
@@ -3364,12 +3389,19 @@ SmithI18n.register('es', {
   "Center": "Centro",
   "This project is already open in another tab.": "Este proyecto ya está abierto en otra pestaña.",
   "New tab": "Nueva pestaña",
-  "Complex plane": "Plano complejo",
-  "Measure angle": "Medir ángulo",
   "Point and marker controls": "Controles de puntos y marcadores",
   "At most 200 elements.": "Como máximo 200 componentes.",
   'More': 'Más',
   'Schematic': 'Esquema',
+  "Plane of the chart": "Plano del diagrama",
+  "Smith chart: reflection coefficient under the Z and Y grids": "Carta de Smith: coeficiente de reflexión bajo las rejillas Z e Y",
+  "Impedance plane: R across, X up": "Plano de impedancia: R en abscisas, X en ordenadas",
+  "Admittance plane: G across, B up": "Plano de admitancia: G en abscisas, B en ordenadas",
+  "Reflection coefficient plane: Re Γ across, Im Γ up": "Plano del coeficiente de reflexión: Re Γ en abscisas, Im Γ en ordenadas",
+  "Smith chart": "Carta de Smith",
+  "Impedance plane (R, X)": "Plano de impedancia (R, X)",
+  "Admittance plane (G, B)": "Plano de admitancia (G, B)",
+  "Reflection plane (Re Γ, Im Γ)": "Plano de reflexión (Re Γ, Im Γ)",
 });
 
 // Project folder (new project dialog, full save, zip download).
@@ -6683,6 +6715,11 @@ const SmithCore = (() => {
  * pixels per unit of gamma. Screen y points DOWN, Im(gamma) points UP.
  * `sign` selects the plane: +1 impedance, -1 admittance (the same grid rotated
  * by 180°, gamma -> -gamma).
+ *
+ * view.proj: absent, the plane drawn is gamma (Smith chart). 'z' or 'y': it is
+ * the normalized impedance or admittance plane, k is then the pixels per unit
+ * of z or y. toPx and toGamma stay the only way in and out: the callers keep
+ * working in gamma, whatever the plane.
  * ========================================================================== */
 const SmithChart = (() => {
   'use strict';
@@ -6690,8 +6727,28 @@ const SmithChart = (() => {
 
   const num = (v) => String(Math.round(v * 100) / 100);
   const makeView = (w, h, k, ox = w / 2, oy = h / 2) => ({ w, h, k, ox, oy });
-  const toPx = (view, g) => ({ x: view.ox + g.re * view.k, y: view.oy - g.im * view.k });
-  const toGamma = (view, x, y) => K.make((x - view.ox) / view.k, (view.oy - y) / view.k);
+  /** Gamma -> normalized z or y, and back; the pole gives a finite far point. */
+  const ONE = K.make(1, 0);
+  const FAR = 1e9;
+  const project = (proj, g) => {
+    const s = proj === 'y' ? -1 : 1;
+    const num1 = K.make(1 + s * g.re, s * g.im);
+    const den = K.make(1 - s * g.re, -s * g.im);
+    return K.abs(den) < 1 / FAR ? K.make(FAR, 0) : K.div(num1, den);
+  };
+  const unproject = (proj, w) => {
+    const den = K.add(w, ONE);
+    const g = K.abs(den) < 1 / FAR ? K.make(FAR, 0) : K.div(K.sub(w, ONE), den);
+    return proj === 'y' ? K.neg(g) : g;
+  };
+  /** Coordinates of a gamma in the plane of the view, and the reverse. */
+  const toPlane = (view, g) => (view.proj ? project(view.proj, g) : g);
+  const fromPlane = (view, w) => (view.proj ? unproject(view.proj, w) : w);
+  const toPx = (view, g) => {
+    const p = toPlane(view, g);
+    return { x: view.ox + p.re * view.k, y: view.oy - p.im * view.k };
+  };
+  const toGamma = (view, x, y) => fromPlane(view, K.make((x - view.ox) / view.k, (view.oy - y) / view.k));
 
   /** Gamma of the point r + jx of a plane; an infinite coordinate is the pole. */
   const planePoint = (r, x, sign) => {
@@ -6710,9 +6767,30 @@ const SmithChart = (() => {
     return `A${num(radPx)} ${num(radPx)} 0 ${large} ${sweep} ${num(p1.x)} ${num(p1.y)}`;
   };
 
-  const circleD = (view, c) => {
-    const p = toPx(view, K.make(c.cx, c.cy));
+  /** Image of a gamma circle in the z or y plane, a circle again:
+   *  z = 2 / u - 1 with u = 1 - gamma (y: u = 1 + gamma). Through the pole the
+   *  image is a line, given here as a circle of very large radius. */
+  const circleInPlane = (proj, c) => {
+    const s = proj === 'y' ? -1 : 1;
+    const u = K.make(1 - s * c.cx, -s * c.cy);
+    const d = u.re * u.re + u.im * u.im - c.rad * c.rad;
+    const den = Math.abs(d) < 1e-9 ? 1e-9 : d;
+    return { cx: 2 * u.re / den - 1, cy: -2 * u.im / den, rad: Math.abs(2 * (den === d ? c.rad : Math.sqrt(Math.max(0, c.rad * c.rad + d - den))) / den) };
+  };
+
+  const circleD = (view, c0) => {
+    const c = view.proj ? circleInPlane(view.proj, c0) : c0;
+    const p = view.proj ? { x: view.ox + c.cx * view.k, y: view.oy - c.cy * view.k } : toPx(view, K.make(c.cx, c.cy));
     const r = c.rad * view.k;
+    if (view.proj && r > 1e5) {        // flat at this scale: the tangent nearest to the middle of the view
+      const dx = view.w / 2 - p.x;
+      const dy = view.h / 2 - p.y;
+      const n = Math.hypot(dx, dy) || 1;
+      const x = p.x + dx / n * r;
+      const y = p.y + dy / n * r;
+      const l = 2e4;
+      return `M${num(x - dy / n * l)} ${num(y + dx / n * l)}L${num(x + dy / n * l)} ${num(y - dx / n * l)}`;
+    }
     return `M${num(p.x - r)} ${num(p.y)}a${num(r)} ${num(r)} 0 1 0 ${num(2 * r)} 0a${num(r)} ${num(r)} 0 1 0 ${num(-2 * r)} 0`;
   };
 
@@ -6740,6 +6818,10 @@ const SmithChart = (() => {
 
   /** Constant-Q arc from gamma = -1 to +1 (upper = inductive half). */
   const qArcD = (view, q, upper) => {
+    if (view.proj) {                   // |x| = q r (or |b| = q g): a ray from the origin
+      const n = 2e4 / Math.hypot(1, q);
+      return `M${num(view.ox)} ${num(view.oy)}L${num(view.ox + n)} ${num(view.oy + (upper === (view.proj === 'z') ? -1 : 1) * q * n)}`;
+    }
     const c = rf.qArc(q, upper);
     const p0 = toPx(view, K.make(-1, 0));
     const pm = toPx(view, K.make(0, upper ? c.rad - 1 / q : 1 / q - c.rad));
@@ -6766,9 +6848,17 @@ const SmithChart = (() => {
       if (last && tail) d += `L${num(tail.x)} ${num(tail.y)}`;
       last = null; tail = null;
     };
+    let before = null;      // z + 1 (or y + 1) of the previous point
     for (const g of gammas) {
       if (!K.isFinite(g) || Math.abs(g.re) > 40 || Math.abs(g.im) > 40) { lift(); prev = null; continue; }
       const p = toPx(view, g);
+      if (view.proj) {
+        if (Math.abs(p.x) > 1e6 || Math.abs(p.y) > 1e6) { lift(); prev = null; continue; }
+        const w = K.add(toPlane(view, g), ONE);
+        // both ends far out and on opposite sides: the curve goes round through infinity
+        if (prev && Math.min(K.abs(w), K.abs(before)) > 3 && w.re * before.re + w.im * before.im < 0) { lift(); prev = null; }
+        before = w;
+      }
       const s = side(p);
       if (prev) {
         if (prevSide & s) lift();
@@ -6783,9 +6873,28 @@ const SmithChart = (() => {
     return d;
   };
 
+  /** View of the z or y plane (or of gamma, proj = null) that shows the given
+   *  gamma curves and points. Points far out, near an open circuit, are left
+   *  out: the frame keeps to a few times the median distance. */
+  const fitPlane = (w, h, proj, gammas, margin = 38) => {
+    const at = gammas.filter((g) => g && K.isFinite(g)).map((g) => (proj ? project(proj, g) : g));
+    const size = at.map((p) => K.abs(p)).sort((a, b) => a - b);
+    const cap = Math.max(3, size.length ? 4 * size[Math.floor(size.length / 2)] : 0);
+    const box = { x0: 0, x1: 1, y0: -0.5, y1: 0.5 };
+    for (const p of at) {
+      if (K.abs(p) > cap) continue;
+      box.x0 = Math.min(box.x0, p.re); box.x1 = Math.max(box.x1, p.re);
+      box.y0 = Math.min(box.y0, p.im); box.y1 = Math.max(box.y1, p.im);
+    }
+    const k = Math.min(Math.max(40, w - 2 * margin) / (box.x1 - box.x0), Math.max(40, h - 2 * margin) / (box.y1 - box.y0));
+    const view = makeView(w, h, k, w / 2 - (box.x0 + box.x1) / 2 * k, h / 2 + (box.y0 + box.y1) / 2 * k);
+    return proj ? { ...view, proj } : view;
+  };
+
   /** Pixel point and direction at a fraction of the length of a gamma polyline. */
   const pointAlong = (view, gammas, fraction) => {
-    const pts = gammas.filter((g) => K.isFinite(g)).map((g) => toPx(view, g));
+    let pts = gammas.filter((g) => K.isFinite(g)).map((g) => toPx(view, g));
+    if (view.proj) pts = pts.filter((p) => p.x >= 0 && p.x <= view.w && p.y >= 0 && p.y <= view.h);
     let total = 0;
     for (let i = 1; i < pts.length; i += 1) total += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
     if (!(total > 0)) return null;
@@ -7033,7 +7142,7 @@ const SmithChart = (() => {
     return out;
   };
 
-  return { makeView, toPx, toGamma, planePoint, arcTo, circleD, rSeg, xSeg, qArcD, polyD, pointAlong, arrowD, visibleRange, grid, outerGrid, nice, ticks };
+  return { makeView, toPx, toGamma, toPlane, fromPlane, fitPlane, planePoint, arcTo, circleD, rSeg, xSeg, qArcD, polyD, pointAlong, arrowD, visibleRange, grid, outerGrid, nice, ticks };
 })();
 </script>
 
@@ -7164,6 +7273,7 @@ const SmithChart = (() => {
 
   const state = {
     project: emptyProject(),
+    plane: 'smith',      // plane drawn: 'smith' | 'z' | 'y' | 'gamma'
     mode: prefs.mode,    // 'z' | 'y' | 'zy'
     units: prefs.units,  // grid labels: 'norm' | 'abs'
     view: null,
@@ -7294,13 +7404,38 @@ const SmithChart = (() => {
   const EXTENT = 2;        // |gamma| shown by the extended chart
   const reach = () => (prefs.extended ? EXTENT : 1);
 
+  /* Plane drawn: 'smith' (gamma under the Z / Y grids), 'gamma' (the same with
+   * Cartesian axes), 'z' or 'y' (R + jX, G + jB: the curves are projected). */
+  const projOf = () => (state.plane === 'z' || state.plane === 'y' ? state.plane : null);
+  /** Everything the z or y view has to show. */
+  const shownGammas = () => {
+    const p = state.project;
+    const hidden = measuredLoadHidden(p);
+    const of = (trace) => (trace || []).map((m) => m.gamma);
+    return [
+      ...model.nodes.filter((m, i) => i !== 0 || !(hidden || p.dps[p.dp].hidden)).map((m) => m.gamma),
+      ...p.dps.filter((z, k) => k !== p.dp && !z.hidden).map((z) => rf.zToGamma(z, p.z0)),
+      ...p.markers.map((mk) => rf.zToGamma(mk.z, p.z0)),
+      ...(hidden ? [] : [...of(model.sweep), ...of(model.context)]),
+      ...(model.overlays ? model.overlays.traces.flatMap(of) : []),
+    ];
+  };
+  const fittedView = (w, h) => (projOf()
+    ? CR.fitPlane(w, h, projOf(), shownGammas(), MARGIN)
+    : CR.makeView(w, h, Math.max(40, (Math.min(w, h) - 2 * MARGIN) / 2 / reach())));
   const fitView = () => {
-    const w = svg.clientWidth || 600;
-    const h = svg.clientHeight || 600;
-    state.view = CR.makeView(w, h, Math.max(40, (Math.min(w, h) - 2 * MARGIN) / 2 / reach()));
+    state.view = fittedView(svg.clientWidth || 600, svg.clientHeight || 600);
     state.fitted = true;
   };
-  const fitScale = () => Math.max(40, (Math.min(state.view.w, state.view.h) - 2 * MARGIN) / 2 / reach());
+  const fitScale = () => fittedView(state.view.w, state.view.h).k;
+  const setPlane = (plane) => {
+    state.plane = plane;
+    showPlane();
+    state.hover = null;
+    fitView();
+    drawAll();
+  };
+  const showPlane = () => { for (const b of $('seg-plane').children) b.setAttribute('aria-pressed', String(b.dataset.plane === state.plane)); };
 
   /** Wrap fn so that it runs at most once per displayed frame, with the latest
    *  arguments. A burst of wheel or pointer events (a mouse may send a thousand
@@ -7321,30 +7456,36 @@ const SmithChart = (() => {
   const zoomAt = (x, y, factor) => {
     const v = state.view;
     const k = Math.min(fitScale() * 600, Math.max(fitScale() * 0.3, v.k * factor));
-    const g = CR.toGamma(v, x, y);
-    state.view = { ...v, k, ox: x - g.re * k, oy: y + g.im * k };
+    state.view = { ...v, k, ox: x - (x - v.ox) * k / v.k, oy: y - (y - v.oy) * k / v.k };
     state.fitted = false;
     drawAll();
   };
 
   const drawGrid = () => {
     const v = state.view;
-    if (state.complex) {
-      const step = 1 / v.k;
+    if (state.plane !== 'smith') {
+      const abs = state.units === 'abs';
+      const z0 = state.project.z0;
+      // what one unit of the plane is worth on the axes
+      const unit = state.plane === 'z' && abs ? z0 : state.plane === 'y' && abs ? 1000 / z0 : 1;
+      const [reName, imName] = { z: abs ? ['R (Ω)', 'X (Ω)'] : ['r', 'x'], y: abs ? ['G (mS)', 'B (mS)'] : ['g', 'b'], gamma: ['Re Γ', 'Im Γ'] }[state.plane];
+      const step = unit / v.k;
       const xValues = CR.ticks(-v.ox * step, (v.w - v.ox) * step, Math.max(3, Math.floor(v.w / 70)));
       const yValues = CR.ticks((v.oy - v.h) * step, v.oy * step, Math.max(3, Math.floor(v.h / 55)));
-      const labelY = Math.max(10, Math.min(v.h - 8, v.oy + 13));
+      const labelY = Math.max(24, Math.min(v.h - 8, v.oy + 13));
       const labelX = Math.max(22, Math.min(v.w - 22, v.ox - 18));
       $('l-grid-z').innerHTML = xValues.map((x) => {
-        const at = v.ox + x * v.k;
+        const at = v.ox + x / step;
         return `<line class="p-grid" x1="${at}" x2="${at}" y2="${v.h}"/><text class="gl" x="${at}" y="${labelY}" text-anchor="middle">${sig(x)}</text>`;
       }).join('');
       $('l-grid-y').innerHTML = yValues.filter((y) => y !== 0).map((y) => {
-        const at = v.oy - y * v.k;
+        const at = v.oy - y / step;
         return `<line class="p-grid" y1="${at}" y2="${at}" x2="${v.w}"/><text class="gl" x="${labelX}" y="${at}" text-anchor="middle">${sig(y)}</text>`;
       }).join('');
       $('l-labels').innerHTML = '';
-      $('l-rim').innerHTML = `<line class="p-axis" x1="${v.ox}" x2="${v.ox}" y2="${v.h}"/><line class="p-axis" y1="${v.oy}" y2="${v.oy}" x2="${v.w}"/><text class="gl" x="${v.w - 30}" y="${labelY}">Re Γ</text><text class="gl" x="${labelX}" y="12">Im Γ</text>`;
+      const ref = CR.toPx(v, K.make(0, 0));        // the reference impedance, gamma = 0
+      const match = projOf() ? `<path class="p-axis" fill="none" d="M${ref.x - 6} ${ref.y}h12M${ref.x} ${ref.y - 6}v12"/><text class="gl" x="${ref.x + 5}" y="${ref.y - 6}">${state.plane === 'z' ? 'Z0' : 'Y0'}</text>` : `<path class="p-axis" fill="none" d="${CR.circleD(v, { cx: 0, cy: 0, rad: 1 })}"/>`;
+      $('l-rim').innerHTML = `<line class="p-axis" x1="${v.ox}" x2="${v.ox}" y2="${v.h}"/><line class="p-axis" y1="${v.oy}" y2="${v.oy}" x2="${v.w}"/>${match}<text class="gl" x="${v.w - 8}" y="${labelY > 40 ? labelY - 19 : labelY + 14}" text-anchor="end">${reName}</text><text class="gl" x="${Math.min(v.w - 50, Math.max(6, v.ox + 6))}" y="12">${imName}</text>`;
       return;
     }
     const placed = [];
@@ -7556,19 +7697,18 @@ const SmithChart = (() => {
     const h = state.hover;
     const v = state.view;
     const coords = $('chart-coords');
-    const angles = state.anglePoints || [];
     const angle = (g) => K.arg(g) * 180 / Math.PI;
-    const delta = angles.length === 2 ? ((angle(angles[1]) - angle(angles[0]) + 540) % 360) - 180 : null;
     const g = h?.gamma;
     const z = g ? rf.gammaToZ(g, state.project.z0) : null;
     const y = g ? rf.gammaToY(g, state.project.z0) : null;
-    const grid = !z ? '' : [
-      state.mode === 'y' ? '' : state.units === 'abs' ? `Z ${fmtZ(z)}` : `z ${fmtCx(K.scale(z, 1 / state.project.z0))}`,
-      state.mode === 'z' ? '' : state.units === 'abs' ? `Y ${fmtY(y)}` : `y ${fmtCx(K.scale(y, state.project.z0))}`,
+    const only = state.plane === 'smith' ? state.mode : state.plane;      // the coordinates of the plane in use
+    const hide = only === 'y' ? 'z' : only === 'z' ? 'y' : '';
+    const grid = !z || only === 'gamma' ? '' : [
+      hide === 'z' ? '' : state.units === 'abs' ? `Z ${fmtZ(z)}` : `z ${fmtCx(K.scale(z, 1 / state.project.z0))}`,
+      hide === 'y' ? '' : state.units === 'abs' ? `Y ${fmtY(y)}` : `y ${fmtCx(K.scale(y, state.project.z0))}`,
     ].filter(Boolean).join(' · ');
-    coords.hidden = !g && delta === null;
-    coords.textContent = (g ? `Γ ${fmtCx(g)} · ∠ ${K.abs(g) ? sig(angle(g), 5) + '°' : '–'}${state.complex ? '' : ' · ' + grid}` : '')
-      + (delta === null ? '' : `${g ? ' · ' : ''}Δ∠ ${sig(delta, 5)}°`);
+    coords.hidden = !g;
+    coords.textContent = (g ? `Γ ${fmtCx(g)} · ∠ ${K.abs(g) ? sig(angle(g), 5) + '°' : '–'}${grid && ' · ' + grid}` : '');
     let out = '';
     if (state.sweepIdx >= 0 && model.sweep && !measuredLoadHidden()) {
       const g = model.sweep[state.sweepIdx].gamma;
@@ -7580,10 +7720,6 @@ const SmithChart = (() => {
     if (h) {
       const q = h.node >= 0 && state.nodePx[h.node] ? state.nodePx[h.node] : { x: h.x, y: h.y };
       out += `<line class="cross" x1="0" y1="${q.y.toFixed(1)}" x2="${v.w}" y2="${q.y.toFixed(1)}"/><line class="cross" x1="${q.x.toFixed(1)}" y1="0" x2="${q.x.toFixed(1)}" y2="${v.h}"/><circle class="cross-dot" cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="${h.node >= 0 ? 8 : 3}"/>`;
-    }
-    for (const g of angles) {
-      const pt = CR.toPx(v, g);
-      out += `<line class="angle-ray" x1="${v.ox}" y1="${v.oy}" x2="${pt.x}" y2="${pt.y}"/><circle class="cross-dot" cx="${pt.x}" cy="${pt.y}" r="4"/>`;
     }
     $('l-cursor').innerHTML = out;
   };
@@ -9693,11 +9829,11 @@ const SmithChart = (() => {
   const loadProject = (project, message) => {
     closePointMenu();
     state.pointPick = null;
-    state.anglePoints = [];
     plotZoom = null;
     plotVertical.length = 0;
     state.selected = -1;
     change(() => { state.project = project; });
+    if (projOf()) { fitView(); drawAll(); }
     say(message);
   };
   const readFile = (input, handler) => {
@@ -10077,7 +10213,7 @@ const SmithChart = (() => {
     const locked = kind === 'mark' ? markSettingsOf(p, k).locked
       : kind === 'fixed' ? p.markers[k].locked : kind === 'dp' ? p.dps[k].locked
         : node === 0 && p.dps[p.dp].locked;
-    if (locked || (!chosen && points.length) || state.measureAngle || ev.shiftKey) kind = 'hold';
+    if (locked || (!chosen && points.length) || ev.shiftKey) kind = 'hold';
     drag = { x, y, ox: state.view.ox, oy: state.view.oy, moved: false, id: ev.pointerId, node, kind, chosen, points };
     try { svg.setPointerCapture(ev.pointerId); } catch (err) { /* pointer can still move within the chart */ }
     svg.focus({ preventScroll: true });
@@ -10140,11 +10276,7 @@ const SmithChart = (() => {
     pointerMoved.flush();
     if (!drag) return;
     const { x, y } = localXY(ev);
-    if (!drag.moved && state.measureAngle) {
-      const g = CR.toGamma(state.view, x, y);
-      if (K.abs(g) > 1e-12) state.anglePoints = state.anglePoints?.length === 1 ? [...state.anglePoints, g] : [g];
-      drawCursor();
-    } else if (!drag.moved && ev.shiftKey) {
+    if (!drag.moved && ev.shiftKey) {
       const place = placeOnCurve(x, y, markerTraces(), 14);
       if (place) addMark(place.f, place.trace);
     } else if (!drag.moved) {
@@ -10190,7 +10322,7 @@ const SmithChart = (() => {
    * A measured or R-L-C load is never replaced: a double-click on its curve moves
    * f0 to that frequency, which is where the match starts. */
   svg.addEventListener('dblclick', (ev) => {
-    if (ev.shiftKey || state.measureAngle || !pointMenu.hidden) return;
+    if (ev.shiftKey || !pointMenu.hidden) return;
     const { x, y } = localXY(ev);
     if (pointCandidates(x, y).length) return;
     if (state.project.load.kind !== 'z') {
@@ -10225,20 +10357,10 @@ const SmithChart = (() => {
     }
     ev.preventDefault();
   });
-  $('btn-complex').addEventListener('click', () => {
-    state.complex = !state.complex;
-    $('btn-complex').setAttribute('aria-pressed', String(state.complex));
-    $('btn-angle').hidden = !state.complex;
-    if (!state.complex && state.measureAngle) $('btn-angle').click();
-    drawAll();
+  $('seg-plane').addEventListener('click', (ev) => {
+    const b = ev.target.closest('button');
+    if (b) setPlane(b.dataset.plane);
   });
-  $('btn-angle').addEventListener('click', () => {
-    state.measureAngle = !state.measureAngle;
-    state.anglePoints = [];
-    $('btn-angle').setAttribute('aria-pressed', String(state.measureAngle));
-    drawCursor();
-  });
-
   $('btn-zin').addEventListener('click', () => zoomAt(state.view.w / 2, state.view.h / 2, 1.4));
   $('btn-zout').addEventListener('click', () => zoomAt(state.view.w / 2, state.view.h / 2, 1 / 1.4));
   $('btn-zfit').addEventListener('click', () => { fitView(); drawAll(); });
@@ -11008,6 +11130,11 @@ const SmithChart = (() => {
       null,
       [tr('Normalized graduations'), pickSeg('seg-units', 'units', 'norm'), { on: () => state.units === 'norm' }],
       [tr('Graduations in ohms and siemens'), pickSeg('seg-units', 'units', 'abs'), { on: () => state.units === 'abs' }],
+      null,
+      [tr('Smith chart'), pickSeg('seg-plane', 'plane', 'smith'), { on: () => state.plane === 'smith' }],
+      [tr('Impedance plane (R, X)'), pickSeg('seg-plane', 'plane', 'z'), { on: () => state.plane === 'z' }],
+      [tr('Admittance plane (G, B)'), pickSeg('seg-plane', 'plane', 'y'), { on: () => state.plane === 'y' }],
+      [tr('Reflection plane (Re Γ, Im Γ)'), pickSeg('seg-plane', 'plane', 'gamma'), { on: () => state.plane === 'gamma' }],
       null,
       [tr('Extended chart'), press('pf-extended'), { on: () => prefs.extended }],
       [tr('Flip schematic'), press('btn-flip'), { on: () => Boolean(state.flip) }],
@@ -12167,10 +12294,11 @@ const SmithChart = (() => {
     },
     {
       name: 'set_view', write: false, covers: [],
-      description: 'Drives the display, not the project (nothing to undo, nothing saved): fit the chart to its window, zoom (1 = fitted) and centre (a point of the Gamma plane), Z / Y / both grids, normalised or absolute labels, which labels are drawn, the extended chart, the theme, the plots panel. Returns the view as it is now.',
+      description: 'Drives the display, not the project (nothing to undo, nothing saved): the plane (Smith chart, or Cartesian impedance, admittance or Gamma plane), fit the chart to its window, zoom (1 = fitted) and centre (a Gamma value, whatever the plane), Z / Y / both grids, normalised or absolute labels, which labels are drawn, the extended chart, the theme, the plots panel. Returns the view as it is now.',
       inputSchema: {
         type: 'object',
         properties: {
+          plane: { type: 'string', enum: ['smith', 'z', 'y', 'gamma'], description: 'Smith chart, impedance plane (R, X), admittance plane (G, B) or Cartesian Gamma plane. A new plane is fitted.' },
           fit: { type: 'boolean', description: 'Fit the chart to its window (done first, before zoom and centre).' },
           zoom: { type: 'number', minimum: 0.3, maximum: 600, description: 'Zoom relative to the fitted view.' },
           center: { type: 'object', properties: { re: { type: 'number' }, im: { type: 'number' } }, required: ['re', 'im'], additionalProperties: false, description: 'Gamma at the centre of the chart.' },
@@ -12185,6 +12313,7 @@ const SmithChart = (() => {
       },
       run: (args) => {
         const num = (v, name) => { if (!Number.isFinite(v)) throw new Error(`${name} must be a number.`); return v; };
+        if (args.plane !== undefined) { if (!['smith', 'z', 'y', 'gamma'].includes(args.plane)) throw new Error('plane: smith, z, y or gamma.'); setPlane(args.plane); }
         if (args.extended !== undefined) { prefs.extended = args.extended === true; savePrefs(); fitView(); }
         else if (args.fit === true) fitView();
         if (args.grids !== undefined) { if (!['z', 'y', 'zy'].includes(args.grids)) throw new Error('grids: z, y or zy.'); state.mode = args.grids; }
@@ -12204,20 +12333,20 @@ const SmithChart = (() => {
         if (args.zoom !== undefined) {
           const v = state.view;
           const k = Math.min(fitScale() * 600, Math.max(fitScale() * 0.3, fitScale() * num(args.zoom, 'zoom')));
-          const mid = CR.toGamma(v, v.w / 2, v.h / 2);
-          state.view = { ...v, k, ox: v.w / 2 - mid.re * k, oy: v.h / 2 + mid.im * k };
+          state.view = { ...v, k, ox: v.w / 2 - (v.w / 2 - v.ox) * k / v.k, oy: v.h / 2 - (v.h / 2 - v.oy) * k / v.k };
           state.fitted = false;
         }
         if (args.center !== undefined) {
           const v = state.view;
-          state.view = { ...v, ox: v.w / 2 - num(args.center.re, 'center.re') * v.k, oy: v.h / 2 + num(args.center.im, 'center.im') * v.k };
+          const mid = CR.toPlane(v, K.make(num(args.center.re, 'center.re'), num(args.center.im, 'center.im')));
+          state.view = { ...v, ox: v.w / 2 - mid.re * v.k, oy: v.h / 2 + mid.im * v.k };
           state.fitted = false;
         }
         drawAll();
         const v = state.view;
         const mid = CR.toGamma(v, v.w / 2, v.h / 2);
         return {
-          ok: true, fitted: state.fitted, zoom: Number((v.k / fitScale()).toPrecision(6)), center: { re: Number(mid.re.toPrecision(6)), im: Number(mid.im.toPrecision(6)) },
+          ok: true, plane: state.plane, fitted: state.fitted, zoom: Number((v.k / fitScale()).toPrecision(6)), center: { re: Number(mid.re.toPrecision(6)), im: Number(mid.im.toPrecision(6)) },
           grids: state.mode, units: state.units, labels: { ...state.labels }, extended: prefs.extended, plots: state.plots,
           theme: root.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'), size: { width: v.w, height: v.h },
         };

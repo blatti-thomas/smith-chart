@@ -215,5 +215,5 @@
     return out;
   };
 
-  return { makeView, toPx, toGamma, planePoint, arcTo, circleD, rSeg, xSeg, qArcD, polyD, pointAlong, arrowD, visibleRange, grid, outerGrid, nice, ticks };
+  return { makeView, toPx, toGamma, toPlane, fromPlane, fitPlane, planePoint, arcTo, circleD, rSeg, xSeg, qArcD, polyD, pointAlong, arrowD, visibleRange, grid, outerGrid, nice, ticks };
 })();

@@ -118,7 +118,7 @@
     const locked = kind === 'mark' ? markSettingsOf(p, k).locked
       : kind === 'fixed' ? p.markers[k].locked : kind === 'dp' ? p.dps[k].locked
         : node === 0 && p.dps[p.dp].locked;
-    if (locked || (!chosen && points.length) || state.measureAngle || ev.shiftKey) kind = 'hold';
+    if (locked || (!chosen && points.length) || ev.shiftKey) kind = 'hold';
     drag = { x, y, ox: state.view.ox, oy: state.view.oy, moved: false, id: ev.pointerId, node, kind, chosen, points };
     try { svg.setPointerCapture(ev.pointerId); } catch (err) { /* pointer can still move within the chart */ }
     svg.focus({ preventScroll: true });
@@ -181,11 +181,7 @@
     pointerMoved.flush();
     if (!drag) return;
     const { x, y } = localXY(ev);
-    if (!drag.moved && state.measureAngle) {
-      const g = CR.toGamma(state.view, x, y);
-      if (K.abs(g) > 1e-12) state.anglePoints = state.anglePoints?.length === 1 ? [...state.anglePoints, g] : [g];
-      drawCursor();
-    } else if (!drag.moved && ev.shiftKey) {
+    if (!drag.moved && ev.shiftKey) {
       const place = placeOnCurve(x, y, markerTraces(), 14);
       if (place) addMark(place.f, place.trace);
     } else if (!drag.moved) {
@@ -231,7 +227,7 @@
    * A measured or R-L-C load is never replaced: a double-click on its curve moves
    * f0 to that frequency, which is where the match starts. */
   svg.addEventListener('dblclick', (ev) => {
-    if (ev.shiftKey || state.measureAngle || !pointMenu.hidden) return;
+    if (ev.shiftKey || !pointMenu.hidden) return;
     const { x, y } = localXY(ev);
     if (pointCandidates(x, y).length) return;
     if (state.project.load.kind !== 'z') {
@@ -266,20 +262,10 @@
     }
     ev.preventDefault();
   });
-  $('btn-complex').addEventListener('click', () => {
-    state.complex = !state.complex;
-    $('btn-complex').setAttribute('aria-pressed', String(state.complex));
-    $('btn-angle').hidden = !state.complex;
-    if (!state.complex && state.measureAngle) $('btn-angle').click();
-    drawAll();
+  $('seg-plane').addEventListener('click', (ev) => {
+    const b = ev.target.closest('button');
+    if (b) setPlane(b.dataset.plane);
   });
-  $('btn-angle').addEventListener('click', () => {
-    state.measureAngle = !state.measureAngle;
-    state.anglePoints = [];
-    $('btn-angle').setAttribute('aria-pressed', String(state.measureAngle));
-    drawCursor();
-  });
-
   $('btn-zin').addEventListener('click', () => zoomAt(state.view.w / 2, state.view.h / 2, 1.4));
   $('btn-zout').addEventListener('click', () => zoomAt(state.view.w / 2, state.view.h / 2, 1 / 1.4));
   $('btn-zfit').addEventListener('click', () => { fitView(); drawAll(); });

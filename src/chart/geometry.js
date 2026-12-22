@@ -8,6 +8,11 @@
  * pixels per unit of gamma. Screen y points DOWN, Im(gamma) points UP.
  * `sign` selects the plane: +1 impedance, -1 admittance (the same grid rotated
  * by 180°, gamma -> -gamma).
+ *
+ * view.proj: absent, the plane drawn is gamma (Smith chart). 'z' or 'y': it is
+ * the normalized impedance or admittance plane, k is then the pixels per unit
+ * of z or y. toPx and toGamma stay the only way in and out: the callers keep
+ * working in gamma, whatever the plane.
  * ========================================================================== */
 const SmithChart = (() => {
   'use strict';
@@ -15,8 +20,28 @@ const SmithChart = (() => {
 
   const num = (v) => String(Math.round(v * 100) / 100);
   const makeView = (w, h, k, ox = w / 2, oy = h / 2) => ({ w, h, k, ox, oy });
-  const toPx = (view, g) => ({ x: view.ox + g.re * view.k, y: view.oy - g.im * view.k });
-  const toGamma = (view, x, y) => K.make((x - view.ox) / view.k, (view.oy - y) / view.k);
+  /** Gamma -> normalized z or y, and back; the pole gives a finite far point. */
+  const ONE = K.make(1, 0);
+  const FAR = 1e9;
+  const project = (proj, g) => {
+    const s = proj === 'y' ? -1 : 1;
+    const num1 = K.make(1 + s * g.re, s * g.im);
+    const den = K.make(1 - s * g.re, -s * g.im);
+    return K.abs(den) < 1 / FAR ? K.make(FAR, 0) : K.div(num1, den);
+  };
+  const unproject = (proj, w) => {
+    const den = K.add(w, ONE);
+    const g = K.abs(den) < 1 / FAR ? K.make(FAR, 0) : K.div(K.sub(w, ONE), den);
+    return proj === 'y' ? K.neg(g) : g;
+  };
+  /** Coordinates of a gamma in the plane of the view, and the reverse. */
+  const toPlane = (view, g) => (view.proj ? project(view.proj, g) : g);
+  const fromPlane = (view, w) => (view.proj ? unproject(view.proj, w) : w);
+  const toPx = (view, g) => {
+    const p = toPlane(view, g);
+    return { x: view.ox + p.re * view.k, y: view.oy - p.im * view.k };
+  };
+  const toGamma = (view, x, y) => fromPlane(view, K.make((x - view.ox) / view.k, (view.oy - y) / view.k));
 
   /** Gamma of the point r + jx of a plane; an infinite coordinate is the pole. */
   const planePoint = (r, x, sign) => {
@@ -35,9 +60,30 @@ const SmithChart = (() => {
     return `A${num(radPx)} ${num(radPx)} 0 ${large} ${sweep} ${num(p1.x)} ${num(p1.y)}`;
   };
 
-  const circleD = (view, c) => {
-    const p = toPx(view, K.make(c.cx, c.cy));
+  /** Image of a gamma circle in the z or y plane, a circle again:
+   *  z = 2 / u - 1 with u = 1 - gamma (y: u = 1 + gamma). Through the pole the
+   *  image is a line, given here as a circle of very large radius. */
+  const circleInPlane = (proj, c) => {
+    const s = proj === 'y' ? -1 : 1;
+    const u = K.make(1 - s * c.cx, -s * c.cy);
+    const d = u.re * u.re + u.im * u.im - c.rad * c.rad;
+    const den = Math.abs(d) < 1e-9 ? 1e-9 : d;
+    return { cx: 2 * u.re / den - 1, cy: -2 * u.im / den, rad: Math.abs(2 * (den === d ? c.rad : Math.sqrt(Math.max(0, c.rad * c.rad + d - den))) / den) };
+  };
+
+  const circleD = (view, c0) => {
+    const c = view.proj ? circleInPlane(view.proj, c0) : c0;
+    const p = view.proj ? { x: view.ox + c.cx * view.k, y: view.oy - c.cy * view.k } : toPx(view, K.make(c.cx, c.cy));
     const r = c.rad * view.k;
+    if (view.proj && r > 1e5) {        // flat at this scale: the tangent nearest to the middle of the view
+      const dx = view.w / 2 - p.x;
+      const dy = view.h / 2 - p.y;
+      const n = Math.hypot(dx, dy) || 1;
+      const x = p.x + dx / n * r;
+      const y = p.y + dy / n * r;
+      const l = 2e4;
+      return `M${num(x - dy / n * l)} ${num(y + dx / n * l)}L${num(x + dy / n * l)} ${num(y - dx / n * l)}`;
+    }
     return `M${num(p.x - r)} ${num(p.y)}a${num(r)} ${num(r)} 0 1 0 ${num(2 * r)} 0a${num(r)} ${num(r)} 0 1 0 ${num(-2 * r)} 0`;
   };
 
@@ -65,6 +111,10 @@ const SmithChart = (() => {
 
   /** Constant-Q arc from gamma = -1 to +1 (upper = inductive half). */
   const qArcD = (view, q, upper) => {
+    if (view.proj) {                   // |x| = q r (or |b| = q g): a ray from the origin
+      const n = 2e4 / Math.hypot(1, q);
+      return `M${num(view.ox)} ${num(view.oy)}L${num(view.ox + n)} ${num(view.oy + (upper === (view.proj === 'z') ? -1 : 1) * q * n)}`;
+    }
     const c = rf.qArc(q, upper);
     const p0 = toPx(view, K.make(-1, 0));
     const pm = toPx(view, K.make(0, upper ? c.rad - 1 / q : 1 / q - c.rad));
@@ -91,9 +141,17 @@ const SmithChart = (() => {
       if (last && tail) d += `L${num(tail.x)} ${num(tail.y)}`;
       last = null; tail = null;
     };
+    let before = null;      // z + 1 (or y + 1) of the previous point
     for (const g of gammas) {
       if (!K.isFinite(g) || Math.abs(g.re) > 40 || Math.abs(g.im) > 40) { lift(); prev = null; continue; }
       const p = toPx(view, g);
+      if (view.proj) {
+        if (Math.abs(p.x) > 1e6 || Math.abs(p.y) > 1e6) { lift(); prev = null; continue; }
+        const w = K.add(toPlane(view, g), ONE);
+        // both ends far out and on opposite sides: the curve goes round through infinity
+        if (prev && Math.min(K.abs(w), K.abs(before)) > 3 && w.re * before.re + w.im * before.im < 0) { lift(); prev = null; }
+        before = w;
+      }
       const s = side(p);
       if (prev) {
         if (prevSide & s) lift();
@@ -108,9 +166,28 @@ const SmithChart = (() => {
     return d;
   };
 
+  /** View of the z or y plane (or of gamma, proj = null) that shows the given
+   *  gamma curves and points. Points far out, near an open circuit, are left
+   *  out: the frame keeps to a few times the median distance. */
+  const fitPlane = (w, h, proj, gammas, margin = 38) => {
+    const at = gammas.filter((g) => g && K.isFinite(g)).map((g) => (proj ? project(proj, g) : g));
+    const size = at.map((p) => K.abs(p)).sort((a, b) => a - b);
+    const cap = Math.max(3, size.length ? 4 * size[Math.floor(size.length / 2)] : 0);
+    const box = { x0: 0, x1: 1, y0: -0.5, y1: 0.5 };
+    for (const p of at) {
+      if (K.abs(p) > cap) continue;
+      box.x0 = Math.min(box.x0, p.re); box.x1 = Math.max(box.x1, p.re);
+      box.y0 = Math.min(box.y0, p.im); box.y1 = Math.max(box.y1, p.im);
+    }
+    const k = Math.min(Math.max(40, w - 2 * margin) / (box.x1 - box.x0), Math.max(40, h - 2 * margin) / (box.y1 - box.y0));
+    const view = makeView(w, h, k, w / 2 - (box.x0 + box.x1) / 2 * k, h / 2 + (box.y0 + box.y1) / 2 * k);
+    return proj ? { ...view, proj } : view;
+  };
+
   /** Pixel point and direction at a fraction of the length of a gamma polyline. */
   const pointAlong = (view, gammas, fraction) => {
-    const pts = gammas.filter((g) => K.isFinite(g)).map((g) => toPx(view, g));
+    let pts = gammas.filter((g) => K.isFinite(g)).map((g) => toPx(view, g));
+    if (view.proj) pts = pts.filter((p) => p.x >= 0 && p.x <= view.w && p.y >= 0 && p.y <= view.h);
     let total = 0;
     for (let i = 1; i < pts.length; i += 1) total += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
     if (!(total > 0)) return null;

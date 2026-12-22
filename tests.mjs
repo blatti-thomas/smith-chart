@@ -3072,6 +3072,58 @@ test('analysis: tolerances, corners and a repeatable Monte-Carlo (25 ohm load + 
   throws(() => analysis.toleranceRun(p, { variations: v, freqs: [1e9], mode: 'montecarlo', n: 0 }), 'n');
 });
 
+/* --- Z and Y planes of the chart ------------------------------------------------------------- */
+
+test('z and y planes: pixels against z = (1 + g) / (1 - g) worked by hand, and back', () => {
+  for (const proj of ['z', 'y']) {
+    const v = { ...Chart.makeView(800, 600, 40, 100, 300), proj };
+    for (const [r, x] of [[1, 0], [0.5, -2], [3, 4], [0, 1], [-0.5, 0.2]]) {
+      const d = (r + 1) ** 2 + x * x;             // g = (z - 1) / (z + 1), real arithmetic
+      let g = c((r * r + x * x - 1) / d, 2 * x / d);
+      if (proj === 'y') g = c(-g.re, -g.im);
+      const p = Chart.toPx(v, g);
+      close(p.x, 100 + 40 * r, 1e-9); close(p.y, 300 - 40 * x, 1e-9);
+      const back = Chart.toGamma(v, p.x, p.y);
+      close(back.re, g.re, 1e-9); close(back.im, g.im, 1e-9);
+    }
+    ok(Number.isFinite(Chart.toPx(v, c(proj === 'z' ? 1 : -1, 0)).x), 'the pole stays a finite number');
+  }
+});
+
+test('z plane: the image of a gamma circle passes through the images of its points', () => {
+  for (const proj of ['z', 'y']) {
+    const v = { ...Chart.makeView(800, 600, 40, 100, 300), proj };
+    for (const circle of [{ cx: 0, cy: 0, rad: 0.5 }, { cx: 0.3, cy: -0.2, rad: 0.4 }, { cx: 0.8, cy: 0.5, rad: 1.2 }]) {
+      const m = /^M([-\d.]+) ([-\d.]+)a([\d.]+)/.exec(Chart.circleD(v, circle));
+      const [cx, cy, r] = [Number(m[1]) + Number(m[3]), Number(m[2]), Number(m[3])];
+      for (let a = 0; a < 6.2; a += 0.7) {
+        const p = Chart.toPx(v, c(circle.cx + circle.rad * Math.cos(a), circle.cy + circle.rad * Math.sin(a)));
+        close(Math.hypot(p.x - cx, p.y - cy), r, 0.02 + r * 1e-4);
+      }
+    }
+    const rim = /^M([-\d.]+) [-\d.]+L([-\d.]+)/.exec(Chart.circleD(v, { cx: 0, cy: 0, rad: 1 }));
+    close(Number(rim[1]), 100, 0.05); close(Number(rim[2]), 100, 0.05);      // |gamma| = 1 is the reactive axis
+  }
+});
+
+test('z plane: a trace that goes round through the open circuit is cut, not joined across', () => {
+  const v = { ...Chart.makeView(800, 600, 40, 100, 300), proj: 'z' };
+  const g = (x) => c((x * x - 1) / (x * x + 1), 2 * x / (x * x + 1));      // lossless z = jx
+  const pens = (xs) => (Chart.polyD(v, xs.map(g)).match(/M/g) || []).length;
+  same(pens([-2, -1, 0, 1, 2]), 1);
+  same(pens([1, 3, 6, -6, -3, -1]), 2);
+  const constR = Chart.polyD(v, [-3, 0, 3].map((x) => c((1 * 1 + x * x - 1) / (4 + x * x), 2 * x / (4 + x * x))));
+  same(constR, 'M140 420L140 300L140 180', 'R = Z0 is a vertical line');
+});
+
+test('z plane: the fitted view shows the points and leaves an open circuit out', () => {
+  const at = [c(0, 0), c(0.2, 0.5), c(-0.4, -0.3), c(0.999999, 0)];
+  const v = Chart.fitPlane(800, 600, 'z', at);
+  same(v.proj, 'z');
+  for (const g of at.slice(0, 3)) { const p = Chart.toPx(v, g); ok(p.x > 30 && p.x < 770 && p.y > 30 && p.y < 570, 'point outside the view'); }
+  ok(v.k > 100, 'the open circuit does not flatten the view');
+});
+
 const total = passed + failures.length;
 console.log(`\n${total} tests: ${passed} passed, ${failures.length} failed`);
 if (failures.length) {

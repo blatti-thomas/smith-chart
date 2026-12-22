@@ -124,6 +124,7 @@
 
   const state = {
     project: emptyProject(),
+    plane: 'smith',      // plane drawn: 'smith' | 'z' | 'y' | 'gamma'
     mode: prefs.mode,    // 'z' | 'y' | 'zy'
     units: prefs.units,  // grid labels: 'norm' | 'abs'
     view: null,

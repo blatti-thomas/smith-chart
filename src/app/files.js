@@ -123,11 +123,11 @@
   const loadProject = (project, message) => {
     closePointMenu();
     state.pointPick = null;
-    state.anglePoints = [];
     plotZoom = null;
     plotVertical.length = 0;
     state.selected = -1;
     change(() => { state.project = project; });
+    if (projOf()) { fitView(); drawAll(); }
     say(message);
   };
   const readFile = (input, handler) => {

@@ -5,13 +5,38 @@
   const EXTENT = 2;        // |gamma| shown by the extended chart
   const reach = () => (prefs.extended ? EXTENT : 1);
 
+  /* Plane drawn: 'smith' (gamma under the Z / Y grids), 'gamma' (the same with
+   * Cartesian axes), 'z' or 'y' (R + jX, G + jB: the curves are projected). */
+  const projOf = () => (state.plane === 'z' || state.plane === 'y' ? state.plane : null);
+  /** Everything the z or y view has to show. */
+  const shownGammas = () => {
+    const p = state.project;
+    const hidden = measuredLoadHidden(p);
+    const of = (trace) => (trace || []).map((m) => m.gamma);
+    return [
+      ...model.nodes.filter((m, i) => i !== 0 || !(hidden || p.dps[p.dp].hidden)).map((m) => m.gamma),
+      ...p.dps.filter((z, k) => k !== p.dp && !z.hidden).map((z) => rf.zToGamma(z, p.z0)),
+      ...p.markers.map((mk) => rf.zToGamma(mk.z, p.z0)),
+      ...(hidden ? [] : [...of(model.sweep), ...of(model.context)]),
+      ...(model.overlays ? model.overlays.traces.flatMap(of) : []),
+    ];
+  };
+  const fittedView = (w, h) => (projOf()
+    ? CR.fitPlane(w, h, projOf(), shownGammas(), MARGIN)
+    : CR.makeView(w, h, Math.max(40, (Math.min(w, h) - 2 * MARGIN) / 2 / reach())));
   const fitView = () => {
-    const w = svg.clientWidth || 600;
-    const h = svg.clientHeight || 600;
-    state.view = CR.makeView(w, h, Math.max(40, (Math.min(w, h) - 2 * MARGIN) / 2 / reach()));
+    state.view = fittedView(svg.clientWidth || 600, svg.clientHeight || 600);
     state.fitted = true;
   };
-  const fitScale = () => Math.max(40, (Math.min(state.view.w, state.view.h) - 2 * MARGIN) / 2 / reach());
+  const fitScale = () => fittedView(state.view.w, state.view.h).k;
+  const setPlane = (plane) => {
+    state.plane = plane;
+    showPlane();
+    state.hover = null;
+    fitView();
+    drawAll();
+  };
+  const showPlane = () => { for (const b of $('seg-plane').children) b.setAttribute('aria-pressed', String(b.dataset.plane === state.plane)); };
 
   /** Wrap fn so that it runs at most once per displayed frame, with the latest
    *  arguments. A burst of wheel or pointer events (a mouse may send a thousand
@@ -32,30 +57,36 @@
   const zoomAt = (x, y, factor) => {
     const v = state.view;
     const k = Math.min(fitScale() * 600, Math.max(fitScale() * 0.3, v.k * factor));
-    const g = CR.toGamma(v, x, y);
-    state.view = { ...v, k, ox: x - g.re * k, oy: y + g.im * k };
+    state.view = { ...v, k, ox: x - (x - v.ox) * k / v.k, oy: y - (y - v.oy) * k / v.k };
     state.fitted = false;
     drawAll();
   };
 
   const drawGrid = () => {
     const v = state.view;
-    if (state.complex) {
-      const step = 1 / v.k;
+    if (state.plane !== 'smith') {
+      const abs = state.units === 'abs';
+      const z0 = state.project.z0;
+      // what one unit of the plane is worth on the axes
+      const unit = state.plane === 'z' && abs ? z0 : state.plane === 'y' && abs ? 1000 / z0 : 1;
+      const [reName, imName] = { z: abs ? ['R (Ω)', 'X (Ω)'] : ['r', 'x'], y: abs ? ['G (mS)', 'B (mS)'] : ['g', 'b'], gamma: ['Re Γ', 'Im Γ'] }[state.plane];
+      const step = unit / v.k;
       const xValues = CR.ticks(-v.ox * step, (v.w - v.ox) * step, Math.max(3, Math.floor(v.w / 70)));
       const yValues = CR.ticks((v.oy - v.h) * step, v.oy * step, Math.max(3, Math.floor(v.h / 55)));
-      const labelY = Math.max(10, Math.min(v.h - 8, v.oy + 13));
+      const labelY = Math.max(24, Math.min(v.h - 8, v.oy + 13));
       const labelX = Math.max(22, Math.min(v.w - 22, v.ox - 18));
       $('l-grid-z').innerHTML = xValues.map((x) => {
-        const at = v.ox + x * v.k;
+        const at = v.ox + x / step;
         return `<line class="p-grid" x1="${at}" x2="${at}" y2="${v.h}"/><text class="gl" x="${at}" y="${labelY}" text-anchor="middle">${sig(x)}</text>`;
       }).join('');
       $('l-grid-y').innerHTML = yValues.filter((y) => y !== 0).map((y) => {
-        const at = v.oy - y * v.k;
+        const at = v.oy - y / step;
         return `<line class="p-grid" y1="${at}" y2="${at}" x2="${v.w}"/><text class="gl" x="${labelX}" y="${at}" text-anchor="middle">${sig(y)}</text>`;
       }).join('');
       $('l-labels').innerHTML = '';
-      $('l-rim').innerHTML = `<line class="p-axis" x1="${v.ox}" x2="${v.ox}" y2="${v.h}"/><line class="p-axis" y1="${v.oy}" y2="${v.oy}" x2="${v.w}"/><text class="gl" x="${v.w - 30}" y="${labelY}">Re Γ</text><text class="gl" x="${labelX}" y="12">Im Γ</text>`;
+      const ref = CR.toPx(v, K.make(0, 0));        // the reference impedance, gamma = 0
+      const match = projOf() ? `<path class="p-axis" fill="none" d="M${ref.x - 6} ${ref.y}h12M${ref.x} ${ref.y - 6}v12"/><text class="gl" x="${ref.x + 5}" y="${ref.y - 6}">${state.plane === 'z' ? 'Z0' : 'Y0'}</text>` : `<path class="p-axis" fill="none" d="${CR.circleD(v, { cx: 0, cy: 0, rad: 1 })}"/>`;
+      $('l-rim').innerHTML = `<line class="p-axis" x1="${v.ox}" x2="${v.ox}" y2="${v.h}"/><line class="p-axis" y1="${v.oy}" y2="${v.oy}" x2="${v.w}"/>${match}<text class="gl" x="${v.w - 8}" y="${labelY > 40 ? labelY - 19 : labelY + 14}" text-anchor="end">${reName}</text><text class="gl" x="${Math.min(v.w - 50, Math.max(6, v.ox + 6))}" y="12">${imName}</text>`;
       return;
     }
     const placed = [];
@@ -267,19 +298,18 @@
     const h = state.hover;
     const v = state.view;
     const coords = $('chart-coords');
-    const angles = state.anglePoints || [];
     const angle = (g) => K.arg(g) * 180 / Math.PI;
-    const delta = angles.length === 2 ? ((angle(angles[1]) - angle(angles[0]) + 540) % 360) - 180 : null;
     const g = h?.gamma;
     const z = g ? rf.gammaToZ(g, state.project.z0) : null;
     const y = g ? rf.gammaToY(g, state.project.z0) : null;
-    const grid = !z ? '' : [
-      state.mode === 'y' ? '' : state.units === 'abs' ? `Z ${fmtZ(z)}` : `z ${fmtCx(K.scale(z, 1 / state.project.z0))}`,
-      state.mode === 'z' ? '' : state.units === 'abs' ? `Y ${fmtY(y)}` : `y ${fmtCx(K.scale(y, state.project.z0))}`,
+    const only = state.plane === 'smith' ? state.mode : state.plane;      // the coordinates of the plane in use
+    const hide = only === 'y' ? 'z' : only === 'z' ? 'y' : '';
+    const grid = !z || only === 'gamma' ? '' : [
+      hide === 'z' ? '' : state.units === 'abs' ? `Z ${fmtZ(z)}` : `z ${fmtCx(K.scale(z, 1 / state.project.z0))}`,
+      hide === 'y' ? '' : state.units === 'abs' ? `Y ${fmtY(y)}` : `y ${fmtCx(K.scale(y, state.project.z0))}`,
     ].filter(Boolean).join(' · ');
-    coords.hidden = !g && delta === null;
-    coords.textContent = (g ? `Γ ${fmtCx(g)} · ∠ ${K.abs(g) ? sig(angle(g), 5) + '°' : '–'}${state.complex ? '' : ' · ' + grid}` : '')
-      + (delta === null ? '' : `${g ? ' · ' : ''}Δ∠ ${sig(delta, 5)}°`);
+    coords.hidden = !g;
+    coords.textContent = (g ? `Γ ${fmtCx(g)} · ∠ ${K.abs(g) ? sig(angle(g), 5) + '°' : '–'}${grid && ' · ' + grid}` : '');
     let out = '';
     if (state.sweepIdx >= 0 && model.sweep && !measuredLoadHidden()) {
       const g = model.sweep[state.sweepIdx].gamma;
@@ -291,10 +321,6 @@
     if (h) {
       const q = h.node >= 0 && state.nodePx[h.node] ? state.nodePx[h.node] : { x: h.x, y: h.y };
       out += `<line class="cross" x1="0" y1="${q.y.toFixed(1)}" x2="${v.w}" y2="${q.y.toFixed(1)}"/><line class="cross" x1="${q.x.toFixed(1)}" y1="0" x2="${q.x.toFixed(1)}" y2="${v.h}"/><circle class="cross-dot" cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="${h.node >= 0 ? 8 : 3}"/>`;
-    }
-    for (const g of angles) {
-      const pt = CR.toPx(v, g);
-      out += `<line class="angle-ray" x1="${v.ox}" y1="${v.oy}" x2="${pt.x}" y2="${pt.y}"/><circle class="cross-dot" cx="${pt.x}" cy="${pt.y}" r="4"/>`;
     }
     $('l-cursor').innerHTML = out;
   };
